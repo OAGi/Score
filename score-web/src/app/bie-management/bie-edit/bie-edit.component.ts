@@ -3030,12 +3030,11 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             : target.checked
         }));
       }
-    }).pipe(
-      finalize(() => {
-        this.isUpdating = false;
-      })
-    ).subscribe((selection?: StateDependencySelection) => {
+    }).subscribe((selection?: StateDependencySelection) => {
+      // The flag stays set from the selection to the end of the request below: the selection completes right after it
+      // emits, so a `finalize` on it would clear the flag while the request is still running.
       if (selection === undefined) {
+        this.isUpdating = false;
         return;
       }
       this.isUpdating = true;
@@ -3084,12 +3083,11 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             : target.checked
         }));
       }
-    }).pipe(
-      finalize(() => {
-        this.isUpdating = false;
-      })
-    ).subscribe((selection?: StateDependencySelection) => {
+    }).subscribe((selection?: StateDependencySelection) => {
+      // The flag stays set from the selection to the end of the request below: the selection completes right after it
+      // emits, so a `finalize` on it would clear the flag while the request is still running.
       if (selection === undefined) {
+        this.isUpdating = false;
         return;
       }
       this.isUpdating = true;

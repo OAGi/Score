@@ -480,3 +480,41 @@ describe('BieEditComponent business term editing', () => {
     expect(editable(ctx, undefined)).toBe(false);
   });
 });
+
+describe('BieEditComponent keeps the state buttons disabled while a state change or discard runs', () => {
+  function ctxFor(selection: any, request$: any) {
+    const ctx: any = {
+      isUpdating: false,
+      rootNode: {topLevelAsbiepId: 1},
+      topLevelAsbiepId: 1,
+      stateTransitionFlowService: {requestDependencySelection: vi.fn().mockReturnValue(of(selection))},
+      service: {setState: vi.fn().mockReturnValue(request$), discard: vi.fn().mockReturnValue(request$)},
+      snackBar: {open: vi.fn()},
+      router: {navigateByUrl: vi.fn()},
+      openStateUpdateErrorDialog: vi.fn()
+    };
+    return ctx;
+  }
+  const selection = {topLevelAsbiepIds: [], codeListManifestIds: []};
+
+  it('Update state is still updating while setState has not answered', () => {
+    const ctx = ctxFor(selection, new Subject<any>());
+    BieEditComponent.prototype.updateState.call(ctx, 'QA');
+    expect(ctx.service.setState).toHaveBeenCalled();
+    expect(ctx.isUpdating).toBe(true);
+  });
+
+  it('Discard is still updating while discard has not answered', () => {
+    const ctx = ctxFor(selection, new Subject<any>());
+    BieEditComponent.prototype.discard.call(ctx);
+    expect(ctx.service.discard).toHaveBeenCalled();
+    expect(ctx.isUpdating).toBe(true);
+  });
+
+  it('a cancelled selection clears the flag without a request', () => {
+    const ctx = ctxFor(undefined, new Subject<any>());
+    BieEditComponent.prototype.updateState.call(ctx, 'QA');
+    expect(ctx.service.setState).not.toHaveBeenCalled();
+    expect(ctx.isUpdating).toBe(false);
+  });
+});
