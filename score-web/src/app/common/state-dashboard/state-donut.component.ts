@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, Input, inject} from '@angular/core';
 import {Router} from '@angular/router';
+import {Destination, DestinationsDirective} from '../destinations/destinations';
 import {StateProgressBarItem, stateProgressBarQuery} from '../state-progress-bar/state-progress-bar';
 
 /* As in Angular Material Blocks' donut charts: the ring is about 40% of the outer radius (58) thick. */
@@ -20,6 +21,7 @@ export interface DonutSegment {
 @Component({
   selector: 'score-state-donut',
   standalone: true,
+  imports: [DestinationsDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <svg class="donut" viewBox="0 0 120 120" role="img" [attr.aria-label]="label + ' ' + total">
@@ -32,7 +34,7 @@ export interface DonutSegment {
                 [class.link]="!segment.item.disabled"
                 [attr.role]="segment.item.disabled ? null : 'link'"
                 [attr.tabindex]="segment.item.disabled ? null : 0"
-                (click)="open(segment.item)" (keydown.enter)="open(segment.item)"
+                [scoreDestinations]="destinationsOf(segment.item)" (keydown.enter)="openOnly(segment.item)"
                 transform="rotate(-90 60 60)">
           <title>{{ segment.name }}</title>
         </circle>
@@ -82,9 +84,19 @@ export class StateDonutComponent {
     });
   }
 
-  open(item: StateProgressBarItem) {
-    if (!item.disabled) {
-      this.router.navigate([item.href[0]], {queryParams: {q: stateProgressBarQuery(item)}});
+  /** The pages that a segment opens, as the chip of the state does: the ones the item names, or the list of its `href`. */
+  destinationsOf(item: StateProgressBarItem): Destination[] {
+    if (item.disabled) {
+      return [];
+    }
+    return item.destinations ?? [{label: item.name, route: item.href[0], queryParams: {q: stateProgressBarQuery(item)}}];
+  }
+
+  /** Enter on a segment of one page opens it; a segment of several asks in a menu, which `scoreDestinations` opens. */
+  openOnly(item: StateProgressBarItem) {
+    const destinations = this.destinationsOf(item);
+    if (destinations.length === 1) {
+      this.router.navigate([destinations[0].route], {queryParams: destinations[0].queryParams});
     }
   }
 }

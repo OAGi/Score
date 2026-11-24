@@ -2,6 +2,7 @@ import {TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {base64Decode} from '../utility';
 import {StateProgressBarItem} from '../state-progress-bar/state-progress-bar';
+import {StateDonutComponent} from './state-donut.component';
 import {StateSummaryComponent} from './state-summary.component';
 import {UserStateRankingComponent} from './user-state-ranking.component';
 
@@ -40,6 +41,32 @@ describe('state dashboard components', () => {
     it('shows one donut without the user\'s own items, and no chip when there is nothing', () => {
       expect(render([item('WIP', 3)]).nativeElement.querySelectorAll('.figure').length).toBe(1);
       expect(render([item('WIP', 0)]).nativeElement.querySelectorAll('mat-chip').length).toBe(0);
+    });
+  });
+
+  describe('StateDonutComponent', () => {
+    function render(items: StateProgressBarItem[]) {
+      const fixture = TestBed.createComponent(StateDonutComponent);
+      fixture.componentInstance.data = items;
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    it('opens the pages that the item names, as its chip does', () => {
+      const destinations = [
+        {label: 'Core Components (2)', route: '/core_component', queryParams: {q: 'a'}},
+        {label: 'Code Lists (1)', route: '/code_list', queryParams: {q: 'b'}}
+      ];
+      const fixture = render([{...item('WIP', 3), destinations}]);
+      const segment = fixture.componentInstance.segments[0];
+      expect(fixture.componentInstance.destinationsOf(segment.item)).toEqual(destinations);
+    });
+
+    it('opens the list of its href when the item names no page, and nothing when disabled', () => {
+      const fixture = render([item('WIP', 3), {...item('QA', 1), disabled: true}]);
+      const [wip, qa] = fixture.componentInstance.segments;
+      expect(fixture.componentInstance.destinationsOf(wip.item).map(d => d.route)).toEqual(['/core_component']);
+      expect(fixture.componentInstance.destinationsOf(qa.item)).toEqual([]);
     });
   });
 
