@@ -3542,15 +3542,20 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       // so only those remain editable/resubmittable.
       const savedDocIds = new Set(resultsByDoc.filter(r => r.ok).map(r => r.oasDocId));
       this.removedOasBindings = this.removedOasBindings.filter(b => !savedDocIds.has(b.oasDocId));
-      this.service.getRootNode(this.topLevelAsbiepId).subscribe(rootNode => {
-        const saved = new BieEditAbieNode(rootNode).bieForOasDocList.filter(b => savedDocIds.has(b.oasDocId));
-        this.rootNode.bieForOasDocList = [...this.oasBindings.filter(b => !savedDocIds.has(b.oasDocId)), ...saved];
-        this.seedOasCommittedErrorTypes();
-      });
       const firstError = failures[0].error;
       const message = (firstError && firstError.error && (firstError.error.violations?.[0]?.message || firstError.error.message))
         ? (firstError.error.violations?.[0]?.message || firstError.error.message) : 'Failed to update OpenAPI Document information.';
-      this.snackBar.open(message, '', {duration: 5000});
+      // The message is shown once the panel shows what was saved; when that cannot be fetched, it says so, for the saved
+      // documents would be sent again by the next Update.
+      this.service.getRootNode(this.topLevelAsbiepId).subscribe({
+        next: rootNode => {
+          const saved = new BieEditAbieNode(rootNode).bieForOasDocList.filter(b => savedDocIds.has(b.oasDocId));
+          this.rootNode.bieForOasDocList = [...this.oasBindings.filter(b => !savedDocIds.has(b.oasDocId)), ...saved];
+          this.seedOasCommittedErrorTypes();
+          this.snackBar.open(message, '', {duration: 5000});
+        },
+        error: () => this.snackBar.open(message + ' The saved OpenAPI Documents could not be refreshed; reload the page before updating again.', '', {duration: 8000})
+      });
     });
   }
 

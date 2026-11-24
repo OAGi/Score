@@ -1,5 +1,5 @@
 import {vi} from 'vitest';
-import {of, throwError} from 'rxjs';
+import {of, Subject, throwError} from 'rxjs';
 import {BieEditComponent} from './bie-edit.component';
 import {OasDocChangeResult} from '../openapi-doc/domain/oas-doc-change';
 
@@ -119,27 +119,83 @@ describe('BieEditComponent OpenAPI bindings (#1519)', () => {
   });
 
   describe('a save that fails for one of the documents', () => {
-    it('does not send the saved document again: its removed bindings are dropped and its bindings come from the server', () => {
-      const added = binding(1, 0, {isNew: true, clientKey: 'new-1'});
-      const removedOfA = binding(1, 12);
-      const failing = binding(2, 21);
-      const c = panel([added, failing]);
-      c.removedOasBindings = [removedOfA];
+    const fail = (message: string) => throwError(() => ({error: {message}}));
+
+    /** A panel whose documents in `failing` fail to save, and whose server answers `rootNode` (or `rootNodeAnswer`) when asked. */
+    function savingPanel(bindings: any[], failing: number[], rootNodeAnswer: any, removed: any[] = []): any {
+      const c = panel(bindings);
+      c.removedOasBindings = removed;
       c.topLevelAsbiepId = 5;
       c.loading = false;
       c.snackBar = {open: vi.fn()};
       c.hasOasChanges = () => true;
       c.hasOasErrors = () => false;
       c.seedOasCommittedErrorTypes = vi.fn();
-      c.openAPIService.saveChanges = vi.fn((oasDocId: number) => oasDocId === 1 ? of({}) : throwError(() => ({error: {message: 'no'}})));
-      c.service = {getRootNode: vi.fn(() => of({type: 'ABIE', bieForOasDocList: [{oasDocId: 1, oasOperationId: 99}]}))};
+      c.openAPIService.saveChanges = vi.fn((oasDocId: number) => failing.includes(oasDocId) ? fail('no ' + oasDocId) : of({}));
+      c.service = {getRootNode: vi.fn(() => rootNodeAnswer)};
+      return c;
+    }
+    const rootNodeOf = (...list: any[]) => of({type: 'ABIE', bieForOasDocList: list});
+    const rowsOf = (c: any) => c.oasBindings.map((b: any) => [b.oasDocId, b.oasOperationId, b.isNew]);
+
+    it('does not send the saved document again: its removed bindings are dropped and its bindings come from the server', () => {
+      const added = binding(1, 0, {isNew: true, clientKey: 'new-1'});
+      const failing = binding(2, 21);
+      const c = savingPanel([added, failing], [2], rootNodeOf({oasDocId: 1, oasOperationId: 99}), [binding(1, 12)]);
 
       c.updateOasDocInformation();
 
       expect(c.removedOasBindings).toEqual([]);
-      expect(c.oasBindings.map((b: any) => [b.oasDocId, b.oasOperationId, b.isNew])).toEqual([[2, 21, false], [1, 99, false]]);
+      expect(rowsOf(c)).toEqual([[2, 21, false], [1, 99, false]]);
       expect(c.oasChangeSetOf(1)).toMatchObject({added: [], removed: [], operations: []});
       expect(c.oasChangeSetOf(2).operations).toEqual([failing]);
+    });
+
+    it('says why it failed only once the panel shows what was saved', () => {
+      const answer = new Subject<any>();
+      const c = savingPanel([binding(1, 11), binding(2, 21)], [2], answer);
+
+      c.updateOasDocInformation();
+      expect(c.snackBar.open).not.toHaveBeenCalled();
+
+      answer.next({type: 'ABIE', bieForOasDocList: [{oasDocId: 1, oasOperationId: 11}]});
+      expect(c.snackBar.open).toHaveBeenCalledTimes(1);
+      expect(c.snackBar.open.mock.calls[0][0]).toBe('no 2');
+    });
+
+    it('keeps the failed documents\' removed bindings, and asks for a reload when the saved ones cannot be fetched', () => {
+      const removedOfFailing = binding(2, 22);
+      const c = savingPanel([binding(1, 11), binding(2, 21)], [2], throwError(() => new Error('offline')),
+        [binding(1, 12), removedOfFailing]);
+
+      c.updateOasDocInformation();
+
+      expect(c.removedOasBindings).toEqual([removedOfFailing]);
+      expect(c.snackBar.open).toHaveBeenCalledTimes(1);
+      expect(c.snackBar.open.mock.calls[0][0]).toContain('no 2');
+      expect(c.snackBar.open.mock.calls[0][0]).toContain('could not be refreshed');
+      expect(c.loading).toBe(false);
+    });
+
+    it('keeps only the failed documents when the others saved, and says the first failure', () => {
+      const c = savingPanel([binding(1, 11), binding(2, 21), binding(3, 31), binding(4, 41)], [2, 4],
+        rootNodeOf({oasDocId: 1, oasOperationId: 111}, {oasDocId: 3, oasOperationId: 331}));
+
+      c.updateOasDocInformation();
+
+      expect(rowsOf(c)).toEqual([[2, 21, false], [4, 41, false], [1, 111, false], [3, 331, false]]);
+      expect(c.oasChangeSetOf(2).operations.length).toBe(1);
+      expect(c.oasChangeSetOf(4).operations.length).toBe(1);
+      expect(c.snackBar.open.mock.calls[0][0]).toBe('no 2');
+    });
+
+    it('keeps every document dirty when none of them saved', () => {
+      const c = savingPanel([binding(1, 11), binding(2, 21)], [1, 2], rootNodeOf());
+
+      c.updateOasDocInformation();
+
+      expect(rowsOf(c)).toEqual([[1, 11, false], [2, 21, false]]);
+      expect(c.snackBar.open.mock.calls[0][0]).toBe('no 1');
     });
   });
 });
