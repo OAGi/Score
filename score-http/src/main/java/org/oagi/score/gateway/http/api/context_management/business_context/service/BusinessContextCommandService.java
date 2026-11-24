@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.context_management.business_context.service;
 
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
@@ -38,8 +39,16 @@ public class BusinessContextCommandService {
     @Autowired
     private RepositoryFactory repositoryFactory;
 
+    @Autowired
+    private ApplicationConfigurationQueryService configService;
+
     private BusinessContextCommandRepository command(ScoreUser requester) {
         return repositoryFactory.businessContextCommandRepository(requester);
+    }
+
+    // Mention Tenants in user-facing messages only on instances that use the Tenant feature.
+    private boolean tenantEnabled(ScoreUser requester) {
+        return configService.isTenantEnabled(requester);
     }
 
     private BusinessContextQueryRepository query(ScoreUser requester) {
@@ -128,8 +137,9 @@ public class BusinessContextCommandService {
         }
         if (query(requester).isBusinessContextUsed(businessContextId)) {
             throw new IllegalArgumentException(
-                    "Business context (ID: " + businessContextId + ") is in use by one or more BIEs. " +
-                            "Remove its assignments before deletion.");
+                    "Business context (ID: " + businessContextId + ") is in use by one or more "
+                            + (tenantEnabled(requester) ? "BIEs or Tenants. Remove its assignments and Tenant memberships"
+                            : "BIEs. Remove its assignments") + " before deletion.");
         }
 
         return discard(requester, Arrays.asList(businessContextId)) == 1;
@@ -150,7 +160,7 @@ public class BusinessContextCommandService {
             throw new IllegalArgumentException("Business context ID list must not be null or empty.");
         }
 
-        // Filter out business contexts that are in use by any BIE.
+        // Filter out business contexts that are in use by any BIE or Tenant.
         var query = query(requester);
         List<BusinessContextId> deletableBusinessContexts = businessContextIdList.stream()
                 .filter(id -> !query.isBusinessContextUsed(id))
@@ -158,8 +168,9 @@ public class BusinessContextCommandService {
 
         if (deletableBusinessContexts.isEmpty()) {
             throw new IllegalArgumentException(
-                    "All provided business contexts are in use by one or more BIEs. " +
-                            "Remove their assignments before deletion.");
+                    "All provided business contexts are in use by one or more "
+                            + (tenantEnabled(requester) ? "BIEs or Tenants. Remove their assignments and Tenant memberships"
+                            : "BIEs. Remove their assignments") + " before deletion.");
         }
 
         return command(requester).delete(

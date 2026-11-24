@@ -162,9 +162,11 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
     }
 
     private boolean isUsed(BusinessContextId businessContextId) {
-        return dslContext().selectCount().from(BIZ_CTX_ASSIGNMENT)
-                .where(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.eq(valueOf(businessContextId)))
-                .fetchOptionalInto(Integer.class).orElse(0) > 0;
+        // A business context is in use when a BIE is assigned to it or a Tenant includes it.
+        return dslContext().fetchExists(BIZ_CTX_ASSIGNMENT,
+                BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.eq(valueOf(businessContextId)))
+                || dslContext().fetchExists(TENANT_BUSINESS_CTX,
+                TENANT_BUSINESS_CTX.BIZ_CTX_ID.eq(valueOf(businessContextId)));
     }
 
     @Override
