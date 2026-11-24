@@ -39,6 +39,9 @@ const CODE_LIST_UPLIFT_TABLE = defineTable({
   ],
 });
 
+/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. */
+const FIXED_LIST_PARAMS = {access: 'CanView', ownedByDeveloper: 'false'};
+
 @Component({
   standalone: false,
   selector: 'score-code-list-uplift',
@@ -104,13 +107,18 @@ export class CodeListUpliftComponent {
     afterNextRender(() => this.start());
   }
 
+  /** The branches whose code lists can be uplifted: those that have any. The target can be any newer branch. */
+  get sourceReleaseList(): ReleaseSummary[] {
+    return this.releases.filter(e => !!e.count);
+  }
+
   /** Once the table view has the query of the URL: the library that it works for, and the branches. */
   private start() {
     this.libraryService.getLibrarySummaryList().subscribe(libraries => {
       this.libraryChoice.init(libraries);
       this.applyLibrary();
 
-      this.releaseService.getReleaseSummaryList(this.libraryChoice.library?.libraryId, ['Published']).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('code-lists', this.libraryChoice.library?.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS}).subscribe(releases => {
         this.initReleases(releases);
         this.ready.set(true);
       });
@@ -119,7 +127,7 @@ export class CodeListUpliftComponent {
 
   /** The code lists that the user can view, which are not the developers'. */
   private applyLibrary() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, access: 'CanView', ownedByDeveloper: 'false'});
+    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, ...FIXED_LIST_PARAMS});
   }
 
   /** The code lists of the source branch are listed. */
@@ -147,22 +155,22 @@ export class CodeListUpliftComponent {
   initReleases(releases: ReleaseSummary[]) {
     this.releases = releases.filter(e => !e.workingRelease);
     this.selection.clear();
-    if (this.releases.length === 0) {
+    if (this.sourceReleaseList.length === 0) {
       this.sourceRelease = undefined;
       this.targetRelease = undefined;
     } else {
       const savedReleaseId = loadBranch(this.auth.getUserToken(), this.cookieType);
       if (savedReleaseId) {
-        this.sourceRelease = this.releases.filter(e => e.releaseId === savedReleaseId)[0];
+        this.sourceRelease = this.sourceReleaseList.filter(e => e.releaseId === savedReleaseId)[0];
         if (!this.sourceRelease) {
-          this.sourceRelease = this.releases[0];
+          this.sourceRelease = this.sourceReleaseList[0];
           saveBranch(this.auth.getUserToken(), this.cookieType, this.sourceRelease.releaseId);
         }
       } else {
-        this.sourceRelease = this.releases[0];
+        this.sourceRelease = this.sourceReleaseList[0];
       }
 
-      initFilter(this.sourceReleaseListFilterCtrl, this.sourceReleaseFilteredList, this.releases, (e) => e.releaseNum);
+      initFilter(this.sourceReleaseListFilterCtrl, this.sourceReleaseFilteredList, this.sourceReleaseList, (e) => e.releaseNum);
       initFilter(this.targetReleaseListFilterCtrl, this.targetReleaseFilteredList, this.targetReleaseList, (e) => e.releaseNum);
 
       const targetReleaseList = this.targetReleaseList;
@@ -175,7 +183,7 @@ export class CodeListUpliftComponent {
 
   onLibraryChange(library: LibrarySummary) {
     this.libraryChoice.choose(library);
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('code-lists', library.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS}).subscribe(releases => {
       this.initReleases(releases);
       // A change of the library's parameter searches by itself.
       this.applyLibrary();

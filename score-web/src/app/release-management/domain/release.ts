@@ -5,6 +5,14 @@ export class ReleaseSummary {
   releaseNum: string;
   state: string;
   workingRelease: boolean;
+  /** How many entries of the screen's list the branch has, when the screen asked for it; the selector shows it. */
+  count?: number;
+}
+
+/** What the `/counts` of a list answers for each branch that has any. */
+export interface ReleaseCount {
+  releaseNum: string;
+  count: number;
 }
 
 export class ReleaseListEntry {

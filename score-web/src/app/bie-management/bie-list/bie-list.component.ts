@@ -106,7 +106,7 @@ export class BieListComponent {
         this.ready.set(true);
         return;
       }
-      this.releaseService.getReleaseSummaryList(libraryId, ['Published']).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('bies', libraryId, ['Published'], {dropEmpty: true}).subscribe(releases => {
         this.initReleases(releases);
         this.ready.set(true);
       });
@@ -141,7 +141,7 @@ export class BieListComponent {
       this.view().onSearch();
       return;
     }
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], {dropEmpty: true}).subscribe(releases => {
       this.initReleases(releases);
       // A change of the library's parameter searches by itself.
       this.applyLibrary();

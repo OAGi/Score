@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.code_list_management.repository;
 
+import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
 import org.oagi.score.gateway.http.api.bie_management.model.CodeListBieReferenceRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
@@ -9,6 +10,7 @@ import org.oagi.score.gateway.http.api.code_list_management.model.*;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
@@ -30,6 +32,14 @@ public interface CodeListQueryRepository {
 
     CodeListSummaryRecord getCodeListSummary(
             CodeListManifestId codeListManifestId);
+
+    /**
+     * Counts the code lists of each release of the library; a release that has none is left out.
+     *
+     * @param access           keeps what the list keeps for it; {@code null} for all.
+     * @param ownedByDeveloper {@code true} or {@code false} to count only the code lists of developers or of end users; {@code null} for all.
+     */
+    List<ReleaseCountRecord> getCodeListCountList(LibraryId libraryId, AccessPrivilege access, Boolean ownedByDeveloper);
 
     List<CodeListSummaryRecord> getCodeListSummaryList();
 

@@ -10,9 +10,12 @@ import org.oagi.score.gateway.http.api.code_list_management.model.CodeListDetail
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListListEntryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.code_list_management.repository.CodeListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -47,6 +50,11 @@ public class CodeListQueryService {
 
     @Autowired
     private CcQueryService ccQueryService;
+
+    public List<ReleaseCountRecord> getCodeListCountList(
+            ScoreUser requester, LibraryId libraryId, AccessPrivilege access, Boolean ownedByDeveloper) {
+        return query(requester).getCodeListCountList(libraryId, access, ownedByDeveloper);
+    }
 
     public List<CodeListSummaryRecord> getCodeListSummaryList(
             ScoreUser requester, ReleaseId releaseId) {

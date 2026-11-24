@@ -11,7 +11,7 @@
     <div searchPrefix class="d-flex align-items-center" style="width: 22rem; padding: 0 0.5rem 0 1rem;">
       <mat-form-field appearance="outline">
         <mat-label>Source Branch</mat-label>
-        <mat-select [(ngModel)]="sourceRelease" (ngModelChange)="onSourceReleaseChange(sourceRelease)">
+        <mat-select [(ngModel)]="sourceRelease" (ngModelChange)="onSourceReleaseChange(sourceRelease)" placeholder="Source Branch">
           <mat-select-trigger class="d-flex">
             <span>{{ sourceRelease?.releaseNum }}</span>
           </mat-select-trigger>
@@ -23,7 +23,7 @@
           @for (release of sourceReleaseFilteredList | async; track release) {
             <mat-option [value]="release">
               <div class="d-flex">
-                <span class="release-num">{{ release.releaseNum }}</span>
+                <span class="release-num">{{ release.releaseNum }}</span>@if (release.count) { <span class="ms-1" style="opacity: 0.7">({{ release.count }})</span> }
               </div>
             </mat-option>
           }
@@ -32,7 +32,7 @@
       <mat-icon class="ms-3 me-3">arrow_forward</mat-icon>
       <mat-form-field appearance="outline">
         <mat-label>Target Branch</mat-label>
-        <mat-select [(ngModel)]="targetRelease">
+        <mat-select [(ngModel)]="targetRelease" placeholder="Target Branch">
           <mat-select-trigger class="d-flex">
             <span>{{ targetRelease?.releaseNum }}</span>
           </mat-select-trigger>

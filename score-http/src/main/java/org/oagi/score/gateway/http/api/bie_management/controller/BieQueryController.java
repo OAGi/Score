@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -11,6 +12,7 @@ import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.plantuml.service.PlantUmlService;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
 import org.oagi.score.gateway.http.common.model.*;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static java.util.stream.Collectors.toSet;
@@ -173,6 +176,30 @@ public class BieQueryController {
         response.setSize(pageRequest.pageSize());
         response.setLength(resultAndCount.count());
         return response;
+    }
+
+    @GetMapping(value = "/counts")
+    @Operation(summary = "How many BIEs of each release of the library the BIE list of a screen shows before the user searches.",
+            description = "Takes the parameters of the BIE list that a screen always applies, which say what that list is of, " +
+                    "and none that the user searches by.")
+    public List<ReleaseCountRecord> getBieCountList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "access", required = false) String access,
+            @RequestParam(name = "states", required = false) String states,
+            @RequestParam(name = "excludeTopLevelAsbiepIds", required = false) String excludeTopLevelAsbiepIds,
+            @RequestParam(name = "excludePropertyTerms", required = false) String excludePropertyTerms,
+            @RequestParam(name = "ownedByDeveloper", required = false) Boolean ownedByDeveloper) {
+
+        var fixedCriteria = BieListFilterCriteria.builder(libraryId, Collections.emptySet())
+                .access(hasLength(access) ? AccessPrivilege.valueOf(access) : null)
+                .states(separate(states).map(e -> BieState.valueOf(e)).collect(toSet()))
+                .excludeTopLevelAsbiepIdList(
+                        separate(excludeTopLevelAsbiepIds).map(e -> TopLevelAsbiepId.from(e)).collect(toSet()))
+                .excludePropertyTermList(separate(excludePropertyTerms).collect(toSet()))
+                .ownedByDeveloper(ownedByDeveloper);
+
+        return bieQueryService.getBieCountList(sessionService.asScoreUser(user), fixedCriteria);
     }
 
     @GetMapping(value = "/{topLevelAsbiepId:[\\d]+}/plantuml")

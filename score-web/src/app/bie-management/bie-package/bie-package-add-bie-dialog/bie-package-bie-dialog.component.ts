@@ -94,7 +94,7 @@ export class BiePackageBieDialogComponent {
     if (!!this.data?.den && !!this.data?.excludeTopLevelAsbiepIds) {
       this.view().setFilter('den', this.data.den);
     }
-    this.releaseService.getReleaseSummaryList(this.data.biePackage.libraryId).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', this.data.biePackage.libraryId, undefined, {filter: this.extraParams, dropEmpty: true}).subscribe(releases => {
       this.releaseChoice.init(releases.filter(e => !e.workingRelease), 0);
       this.applyRelease();
       this.ready.set(true);

@@ -2,6 +2,7 @@ package org.oagi.score.gateway.http.api.release_management.repository.jooq;
 
 import org.jooq.*;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
 import org.jooq.types.UInteger;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;

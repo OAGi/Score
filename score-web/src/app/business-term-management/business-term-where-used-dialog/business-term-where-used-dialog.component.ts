@@ -33,8 +33,13 @@ export class BusinessTermWhereUsedDialogComponent implements OnInit {
   /** The branches (releases) that the BIEs are of, to choose from; none chosen by default, which keeps every BIE. */
   readonly releases = computed(() => {
     const byId = new Map<number, ReleaseSummary>();
-    this.usages().forEach(usage => byId.set(usage.releaseId,
-      {releaseId: usage.releaseId, releaseNum: usage.releaseNum, state: '', workingRelease: false}));
+    this.usages().forEach(usage => {
+      const release = byId.get(usage.releaseId) ?? {
+        releaseId: usage.releaseId, releaseNum: usage.releaseNum, state: '', workingRelease: false, count: 0
+      };
+      release.count = (release.count ?? 0) + 1;
+      byId.set(usage.releaseId, release);
+    });
     return [...byId.values()].sort((a, b) => b.releaseNum.localeCompare(a.releaseNum, undefined, {numeric: true}));
   });
   readonly selectedReleases = signal<ReleaseSummary[]>([]);

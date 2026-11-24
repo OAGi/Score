@@ -139,11 +139,11 @@ export class BieBusinessTermAssignDialogComponent {
 
   constructor() {
     if (this.data.libraryId) {
-      this.releaseService.getReleaseSummaryList(this.data.libraryId).subscribe(releases => this.filterOptions.update(options => ({
+      this.releaseService.getReleaseSummaryListWithCount('business-terms', this.data.libraryId, undefined, {dropEmpty: true}).subscribe(releases => this.filterOptions.update(options => ({
         ...options,
         releaseIdList: releases
           .sort((a, b) => b.releaseNum.localeCompare(a.releaseNum, undefined, {numeric: true}))
-          .map(r => ({value: '' + r.releaseId, label: r.releaseNum}))
+          .map(r => ({value: '' + r.releaseId, label: r.releaseNum + ' (' + r.count + ')'}))
       })));
     }
     this.businessContextService.getBusinessContextSummaries().subscribe(businessContexts => this.filterOptions.update(options => ({

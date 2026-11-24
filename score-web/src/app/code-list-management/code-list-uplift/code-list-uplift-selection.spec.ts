@@ -25,7 +25,10 @@ describe('CodeListUpliftComponent selection', () => {
       targetReleaseListFilterCtrl: {},
       targetReleaseFilteredList: {},
       libraryChoice: {choose: vi.fn()},
-      releaseService: {getReleaseSummaryList: () => of(releases)},
+      releaseService: {getReleaseSummaryListWithCount: () => of(releases)},
+      get sourceReleaseList() {
+        return (this.releases as { count?: number }[]).filter(e => !!e.count);
+      },
       view: () => view,
       applySourceRelease: vi.fn(),
       applyLibrary: vi.fn(),
@@ -51,5 +54,13 @@ describe('CodeListUpliftComponent selection', () => {
     CodeListUpliftComponent.prototype.onLibraryChange.call(self as never, {libraryId: 2} as never);
     expect(self.sourceRelease).toBeUndefined();
     expect(self.targetRelease).toBeUndefined();
+  });
+
+  it('offers as the source only the branches that have code lists, and as the target the newer ones, with or without', () => {
+    const self = newSelf([{...published(1), count: 3}, published(2), published(3)]);
+    CodeListUpliftComponent.prototype.initReleases.call(self as never, [{...published(1), count: 3}, published(2), published(3)] as never);
+    // `releases` is what the component keeps from the list given.
+    expect((self as never as { sourceReleaseList: { releaseId: number }[] }).sourceReleaseList.map(r => r.releaseId)).toEqual([1]);
+    expect(self.sourceRelease).toEqual(expect.objectContaining({releaseId: 1}));
   });
 });

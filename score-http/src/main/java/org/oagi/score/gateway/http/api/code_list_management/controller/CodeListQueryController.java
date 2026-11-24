@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.code_list_management.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
@@ -12,6 +13,7 @@ import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.
 import org.oagi.score.gateway.http.api.code_list_management.service.CodeListQueryService;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
@@ -42,6 +44,20 @@ public class CodeListQueryController {
 
     @Autowired
     private SessionService sessionService;
+
+    @GetMapping(value = "/counts")
+    @Operation(summary = "How many code lists of each release of the library the code list list of a screen shows before the user searches.",
+            description = "Takes the parameters of the code list list that a screen always applies, which say what that list is of, " +
+                    "and none that the user searches by.")
+    public List<ReleaseCountRecord> getCodeListCountList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "access", required = false) String access,
+            @RequestParam(name = "ownedByDeveloper", required = false) Boolean ownedByDeveloper) {
+
+        return codeListQueryService.getCodeListCountList(sessionService.asScoreUser(user), libraryId,
+                hasLength(access) ? AccessPrivilege.valueOf(access) : null, ownedByDeveloper);
+    }
 
     @GetMapping(value = "/summaries")
     public List<CodeListSummaryRecord> getCodeListSummaryList(

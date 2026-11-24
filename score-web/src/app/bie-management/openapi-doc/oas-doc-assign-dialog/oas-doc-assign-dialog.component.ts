@@ -34,6 +34,9 @@ const OAS_DOC_ASSIGN_TABLE = defineTable({
     {type: 'text', key: 'releaseId', label: 'Branch', hidden: true}],
 });
 
+/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. */
+const FIXED_LIST_PARAMS = {access: 'CanView'};
+
 @Component({
   standalone: false,
   selector: 'score-oas-doc-assign-dialog',
@@ -156,7 +159,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
     this.libraryService.getLibrarySummaryList().subscribe(libraries => {
       this.libraryChoice.init(libraries);
       this.applyLibrary();
-      this.releaseService.getReleaseSummaryList(this.libraryChoice.library?.libraryId, ['Published']).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('bies', this.libraryChoice.library?.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS, dropEmpty: true}).subscribe(releases => {
         this.releaseChoice.init(releases.filter(e => !e.workingRelease), 0);
         this.applyRelease();
         this.ready.set(true);
@@ -166,7 +169,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
 
   /** Only what the user can view. */
   private applyLibrary() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, access: 'CanView'});
+    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, ...FIXED_LIST_PARAMS});
   }
 
   private applyRelease() {
@@ -182,7 +185,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
 
   onLibraryChange(library: LibrarySummary) {
     this.libraryChoice.choose(library);
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS, dropEmpty: true}).subscribe(releases => {
       this.releaseChoice.init(releases.filter(e => !e.workingRelease));
       this.applyRelease();
       this.selection.clear();

@@ -28,6 +28,9 @@ const BIE_EXPRESS_TABLE = defineTable({
     {type: 'text', key: 'releaseIds', label: 'Branch', hidden: true}],
 });
 
+/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. The Meta Header and the Pagination Response are left out: they are included in another BIE. */
+const FIXED_LIST_PARAMS = {access: 'CanView', excludePropertyTerms: ['Meta Header', 'Pagination Response'].join(',')};
+
 @Component({
   standalone: false,
   selector: 'score-bie-express',
@@ -103,7 +106,7 @@ export class BieExpressComponent implements OnInit {
     this.libraryService.getLibrarySummaryList().subscribe(libraries => {
       this.libraryChoice.init(libraries);
       this.applyLibrary();
-      this.releaseService.getReleaseSummaryList(this.libraryChoice.library?.libraryId, ['Published']).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('bies', this.libraryChoice.library?.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS, dropEmpty: true}).subscribe(releases => {
         this.releaseChoice.init(releases.filter(e => !e.workingRelease), requestedReleaseId);
         this.applyRelease();
         this.ready.set(true);
@@ -113,11 +116,7 @@ export class BieExpressComponent implements OnInit {
 
   /** Only what the user can view, but the Meta Header and the Pagination Response, which are included in another BIE. */
   private applyLibrary() {
-    this.extraParams.set({
-      libraryId: '' + this.libraryChoice.library?.libraryId,
-      access: 'CanView',
-      excludePropertyTerms: ['Meta Header', 'Pagination Response'].join(',')
-    });
+    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, ...FIXED_LIST_PARAMS});
   }
 
   private applyRelease() {
@@ -133,7 +132,7 @@ export class BieExpressComponent implements OnInit {
 
   onLibraryChange(library: LibrarySummary) {
     this.libraryChoice.choose(library);
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS, dropEmpty: true}).subscribe(releases => {
       this.releaseChoice.init(releases.filter(e => !e.workingRelease));
       this.applyRelease();
       this.selection.clear();

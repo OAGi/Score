@@ -1,9 +1,14 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.BieListEntryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.repository.criteria.BieListFilterCriteria;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
+import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
+import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -24,11 +29,38 @@ public class BieQueryService {
     @Autowired
     private RepositoryFactory repositoryFactory;
 
+    @Autowired
+    private ApplicationConfigurationQueryService configService;
+
+    @Autowired
+    private TenantQueryService tenantService;
+
     public ResultAndCount<BieListEntryRecord> getBieList(
             ScoreUser requester, BieListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         var bieQuery = repositoryFactory.bieQueryRepository(requester);
         return bieQuery.getBieList(filterCriteria, pageRequest);
+    }
+
+    /** @param criteria what the list of the screen always applies; the tenants of the requester are added here. */
+    public List<ReleaseCountRecord> getBieCountList(ScoreUser requester, BieListFilterCriteria.Builder criteria) {
+        return countBies(requester, criteria, false);
+    }
+
+    /** How many BIEs of each release of the library have a business term assigned. */
+    public List<ReleaseCountRecord> getBieWithBusinessTermCountList(ScoreUser requester, LibraryId libraryId) {
+        return countBies(requester, BieListFilterCriteria.builder(libraryId, Collections.emptySet()), true);
+    }
+
+    private List<ReleaseCountRecord> countBies(
+            ScoreUser requester, BieListFilterCriteria.Builder criteria, boolean withBusinessTerm) {
+
+        boolean tenantEnabled = configService.isTenantEnabled(requester);
+        Collection<TenantId> userTenantIdList = (tenantEnabled && !requester.isAdministrator()) ?
+                tenantService.getUserTenantsRoleByUser(requester) : Collections.emptyList();
+
+        return repositoryFactory.bieQueryRepository(requester).getBieCountList(
+                criteria.tenantEnabled(tenantEnabled).userTenantIdList(userTenantIdList).build(), withBusinessTerm);
     }
 
     public String generatePlantUmlText(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId, String topLevelAsbiepLinkTemplate) {

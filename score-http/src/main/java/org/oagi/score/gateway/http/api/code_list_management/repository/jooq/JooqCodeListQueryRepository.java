@@ -25,6 +25,7 @@ import org.oagi.score.gateway.http.api.log_management.model.LogId;
 import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.common.model.*;
@@ -64,6 +65,42 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
         return queryBuilder.select()
                 .where(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.in(valueOf(codeListManifestIds)))
                 .fetch(queryBuilder.mapper());
+    }
+
+    @Override
+    public List<ReleaseCountRecord> getCodeListCountList(LibraryId libraryId, AccessPrivilege access, Boolean ownedByDeveloper) {
+        List<Condition> conditions = new ArrayList<>();
+        conditions.add(RELEASE.LIBRARY_ID.eq(valueOf(libraryId)));
+        if (access != null) {
+            conditions.add(accessCondition(access));
+        }
+        if (ownedByDeveloper != null) {
+            conditions.add(ownedByDeveloperCondition(ownedByDeveloper));
+        }
+        return dslContext().select(RELEASE.RELEASE_NUM, count())
+                .from(CODE_LIST_MANIFEST)
+                .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                .join(RELEASE).on(CODE_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(ownerTable()).on(CODE_LIST.OWNER_USER_ID.eq(ownerTablePk()))
+                .where(conditions)
+                .groupBy(RELEASE.RELEASE_NUM)
+                .fetch(r -> new ReleaseCountRecord(r.get(RELEASE.RELEASE_NUM), r.value2()));
+    }
+
+    /** What the requester can edit (his own) or view (QA or Production, or his own). */
+    private Condition accessCondition(AccessPrivilege access) {
+        Condition own = ownerTablePk().eq(valueOf(requester().userId()));
+        return switch (access) {
+            case CanEdit -> own;
+            case CanView -> or(
+                    CODE_LIST.STATE.in(Arrays.asList(QA, Production).stream().map(e -> e.name()).collect(Collectors.toSet())),
+                    own);
+            default -> noCondition();
+        };
+    }
+
+    private Condition ownedByDeveloperCondition(boolean ownedByDeveloper) {
+        return ownerTable().IS_DEVELOPER.eq((byte) (ownedByDeveloper ? 1 : 0));
     }
 
     @Override
@@ -988,7 +1025,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 conditions.add(CODE_LIST.EXTENSIBLE_INDICATOR.eq((byte) (filterCriteria.extensible() ? 1 : 0)));
             }
             if (filterCriteria.ownedByDeveloper() != null) {
-                conditions.add(ownerTable().IS_DEVELOPER.eq((byte) (filterCriteria.ownedByDeveloper() ? 1 : 0)));
+                conditions.add(ownedByDeveloperCondition(filterCriteria.ownedByDeveloper()));
             }
             if (filterCriteria.newComponent() != null) {
                 conditions.add(filterCriteria.newComponent() ?
@@ -996,21 +1033,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         or(RELEASE.PREV_RELEASE_ID.isNull(), CODE_LIST_MANIFEST.PREV_CODE_LIST_MANIFEST_ID.isNotNull()));
             }
             if (filterCriteria.access() != null) {
-                switch (filterCriteria.access()) {
-                    case CanEdit:
-                        conditions.add(ownerTablePk().eq(valueOf(requester().userId())));
-                        break;
-
-                    case CanView:
-                        conditions.add(
-                                or(
-                                        CODE_LIST.STATE.in(Arrays.asList(QA, Production)
-                                                .stream().map(e -> e.name()).collect(Collectors.toSet())),
-                                        ownerTablePk().eq(valueOf(requester().userId()))
-                                )
-                        );
-                        break;
-                }
+                conditions.add(accessCondition(filterCriteria.access()));
             }
             if (filterCriteria.namespaces() != null && !filterCriteria.namespaces().isEmpty()) {
                 conditions.add(CODE_LIST.NAMESPACE_ID.in(valueOf(filterCriteria.namespaces())));

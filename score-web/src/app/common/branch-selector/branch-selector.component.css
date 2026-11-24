@@ -32,3 +32,9 @@ score-branch-selector .additional-selection {
 .score-branch-selector-panel .mat-select-search-inner .mat-select-search-toggle-all-checkbox .mdc-form-field {
   padding-bottom: 0;
 }
+
+/* How many entries of the screen's list the branch has, after its number. */
+.score-branch-selector-panel .release-count {
+  margin-left: 0.25rem;
+  opacity: 0.7;
+}

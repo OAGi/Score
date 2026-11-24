@@ -24,14 +24,14 @@
         @for (r of filtered(); track r.releaseId) {
           <mat-option [value]="r">
             <div class="d-flex">
-              <span class="ps-2 release-num">{{ r.releaseNum }}</span>
+              <span class="ps-2 release-num">{{ r.releaseNum }}@if (r.count !== undefined) { <span class="release-count">({{ r.count }})</span> }</span>
             </div>
           </mat-option>
         }
       </mat-select>
     } @else {
       <mat-select [ngModel]="single()" (ngModelChange)="selectedChange.emit($event)" [compareWith]="compareRelease"
-                  [required]="required()" panelClass="score-branch-selector-panel">
+                  [required]="required()" placeholder="Branch" panelClass="score-branch-selector-panel">
         <mat-select-trigger class="d-flex">
           <span>{{ single()?.releaseNum }}</span>
         </mat-select-trigger>
@@ -44,7 +44,7 @@
         @for (r of filtered(); track r.releaseId) {
           <mat-option [value]="r">
             <div class="d-flex">
-              <span class="release-num">{{ r.releaseNum }}</span>
+              <span class="release-num">{{ r.releaseNum }}@if (r.count !== undefined) { <span class="release-count">({{ r.count }})</span> }</span>
             </div>
           </mat-option>
         }

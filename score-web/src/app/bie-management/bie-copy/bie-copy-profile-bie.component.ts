@@ -28,6 +28,9 @@ const BIE_COPY_TABLE = defineTable({
     {type: 'text', key: 'bizCtxIds', label: 'Business contexts', hidden: true}],
 });
 
+/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. */
+const FIXED_LIST_PARAMS = {access: 'CanView'};
+
 @Component({
   standalone: false,
   selector: 'score-bie-copy-asccp',
@@ -86,7 +89,7 @@ export class BieCopyProfileBieComponent {
         // Issue #1625
         this.view().setFilter('businessContext', this.bizCtxList.map(e => e.name).join(', '));
 
-        this.releaseService.getReleaseSummaryList(this.libraryChoice.library?.libraryId, ['Published']).subscribe(releases => {
+        this.releaseService.getReleaseSummaryListWithCount('bies', this.libraryChoice.library?.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS, dropEmpty: true}).subscribe(releases => {
           this.initReleases(releases);
           this.ready.set(true);
         });
@@ -98,7 +101,7 @@ export class BieCopyProfileBieComponent {
 
   /** Only what the user can view. */
   private applyLibrary() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, access: 'CanView'});
+    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, ...FIXED_LIST_PARAMS});
   }
 
   /** The branches of the library that the BIEs can be of, and those chosen. */
@@ -132,7 +135,7 @@ export class BieCopyProfileBieComponent {
     this.libraryChoice.choose(library);
     this.selectedReleases = [];
     this.applyReleases();
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS, dropEmpty: true}).subscribe(releases => {
       this.initReleases(releases);
       // A change of the library's parameter searches by itself.
       this.applyLibrary();

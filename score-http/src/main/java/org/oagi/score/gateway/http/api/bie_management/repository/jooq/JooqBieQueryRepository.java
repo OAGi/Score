@@ -29,6 +29,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryBie;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
@@ -72,6 +73,11 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
         int count = dslContext().fetchCount(where);
         List<BieListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
         return new ResultAndCount(result, count);
+    }
+
+    @Override
+    public List<ReleaseCountRecord> getBieCountList(BieListFilterCriteria filterCriteria, boolean withBusinessTerm) {
+        return new BieListQueryBuilder(filterCriteria).countByRelease(withBusinessTerm);
     }
 
     private class BieListQueryBuilder {
@@ -153,7 +159,12 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                 );
             }
 
-            return dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields()))
+            return joins(dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields())));
+        }
+
+        /** The BIEs with the tables that the list shows and filters by. */
+        private <R extends org.jooq.Record> SelectOnConditionStep<R> joins(SelectSelectStep<R> select) {
+            return select
                     .from(TOP_LEVEL_ASBIEP)
                     .join(ASBIEP).on(and(
                             ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID),
@@ -181,6 +192,22 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                     .leftJoin(RELEASE.as("based_release")).on(TOP_LEVEL_ASBIEP.as("based").RELEASE_ID.eq(RELEASE.as("based_release").RELEASE_ID))
                     .leftJoin(ASBIEP.as("based_asbiep")).on(TOP_LEVEL_ASBIEP.as("based").ASBIEP_ID.eq(ASBIEP.as("based_asbiep").ASBIEP_ID))
                     .leftJoin(ASCCP_MANIFEST.as("based_asccp_manifest")).on(ASBIEP.as("based_asbiep").BASED_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.as("based_asccp_manifest").ASCCP_MANIFEST_ID));
+        }
+
+        /** How many BIEs each release has among those that the criteria keep (leave the releases out of the criteria). */
+        List<ReleaseCountRecord> countByRelease(boolean withBusinessTerm) {
+            List<Condition> conditions = conditions();
+            if (withBusinessTerm) {
+                conditions.add(exists(selectOne().from(ASBIE).join(ASBIE_BIZTERM).on(ASBIE_BIZTERM.ASBIE_ID.eq(ASBIE.ASBIE_ID))
+                        .where(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID)))
+                        .or(exists(selectOne().from(BBIE).join(BBIE_BIZTERM).on(BBIE_BIZTERM.BBIE_ID.eq(BBIE.BBIE_ID))
+                                .where(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID)))));
+            }
+            var count = countDistinct(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID);
+            return joins(dslContext().select(releaseTable().RELEASE_NUM, count))
+                    .where(conditions)
+                    .groupBy(releaseTable().RELEASE_NUM)
+                    .fetch(r -> new ReleaseCountRecord(r.get(releaseTable().RELEASE_NUM), r.get(count)));
         }
 
         List<Condition> conditions() {

@@ -1,17 +1,20 @@
 package org.oagi.score.gateway.http.api.business_term_management.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
+import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
 import org.oagi.score.gateway.http.api.business_term_management.model.*;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AsbieBbieListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AssignedBusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.BusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.service.BusinessTermQueryService;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
@@ -45,6 +48,9 @@ public class BusinessTermQueryController {
 
     @Autowired
     private BusinessTermQueryService businessTermQueryService;
+
+    @Autowired
+    private BieQueryService bieQueryService;
 
     @Autowired
     private SessionService sessionService;
@@ -161,6 +167,15 @@ public class BusinessTermQueryController {
         response.setSize(pageRequest.pageSize());
         response.setLength(resultAndCount.count());
         return response;
+    }
+
+    @GetMapping(value = "/counts")
+    @Operation(summary = "How many BIEs of each release of the library have a business term assigned, whatever the filters of the list are.")
+    public List<ReleaseCountRecord> getBieWithBusinessTermCountList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId) {
+
+        return bieQueryService.getBieWithBusinessTermCountList(sessionService.asScoreUser(user), libraryId);
     }
 
     @GetMapping(value = "/check-uniqueness")

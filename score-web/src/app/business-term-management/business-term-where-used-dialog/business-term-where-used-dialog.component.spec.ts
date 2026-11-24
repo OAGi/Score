@@ -114,6 +114,13 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
     expect(dialog.title).toBe('Where Used: 1 BIE');
   });
 
+  it('counts the BIEs of each branch for the branch choices', () => {
+    const dialog = create([inRelease(1, 1, '10.12'), inRelease(2, 2, '10.13.3'), inRelease(3, 2, '10.13.3')]);
+    dialog.ngOnInit();
+
+    expect(dialog.releases().map(r => [r.releaseNum, r.count])).toEqual([['10.13.3', 2], ['10.12', 1]]);
+  });
+
   it('starts with the branches and business contexts chosen in the search it was opened from, leaving out those no BIE has', () => {
     const retail = ctx(1, 'Retail');
     const dialog = create([

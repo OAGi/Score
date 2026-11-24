@@ -12,6 +12,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
+import org.oagi.score.gateway.http.api.bie_management.repository.jooq.JooqBieQueryRepository;
 import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermId;
 import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermUsageNodeRecord;
 import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermUsageRecord;
@@ -506,6 +507,56 @@ class JooqBusinessTermUsageDbTest {
         assertEquals(List.of(businessTerm), ofBranch.stream().map(t -> t.businessTermId().value().longValue()).toList());
         assertEquals(1, ofBranchWithRetail.size());
         assertEquals(0, ofBranchWithEu.size(), "the context is on a BIE of another branch: one BIE has to meet both");
+    }
+
+    @Test
+    void eachBranchCountsItsBiesAllOfThemOrOnlyThoseWithABusinessTerm() {
+        long release = one("select release_id from top_level_asbiep where top_level_asbiep_id = " + oldest);
+        long library = one("select library_id from `release` where release_id = " + release);
+        var releaseNum = dsl.fetchOne("select release_num from `release` where release_id = ?", release).get(0, String.class);
+        var libraryId = org.oagi.score.gateway.http.api.library_management.model.LibraryId.from(BigInteger.valueOf(library));
+        var requester = new ScoreUser(new UserId(BigInteger.valueOf(ownerB)), "tester", "Tester", "tester@example.com", true,
+                List.of(ScoreRole.END_USER));
+        var bies = new JooqBieQueryRepository(dsl, requester, new RepositoryFactory(dsl));
+        var branch = List.of(org.oagi.score.gateway.http.api.release_management.model.ReleaseId.from(BigInteger.valueOf(release)));
+        dsl.execute("update top_level_asbiep set release_id = ? where top_level_asbiep_id in (?, ?)", release, middle, newest);
+        // The BIE list shows only the BIEs that have a business context.
+        long context = insertBusinessContext("Counted");
+        assignContexts(oldest, context);
+        assignContexts(middle, context);
+        assignContexts(newest, context);
+        int withTermBefore = countIn(bies.getBieCountList(countCriteria(libraryId, null), true), releaseNum);
+
+        // Two assignments in one BIE, of two terms, and one in another BIE.
+        assignBbie(businessTerm, insertBbie(oldest, "ASCCP-1>ACC-1>BCC-1"), false, null);
+        assignAsbie(insertBusinessTerm("counted"), insertAsbie(oldest, "ASCCP-1>ACC-1>ASCC-1"), false, null);
+        assignAsbie(businessTerm, insertAsbie(middle, "ASCCP-1>ACC-1>ASCC-1"), false, null);
+
+        assertEquals(withTermBefore + 2, countIn(bies.getBieCountList(countCriteria(libraryId, null), true), releaseNum),
+                "a BIE counts once, however many terms and assignments it has; one without a term does not count");
+
+        // What a screen always applies counts as its list does: ownerB views not the WIP BIE of another user.
+        dsl.execute("update top_level_asbiep set state = 'WIP', owner_user_id = ? where top_level_asbiep_id = " + oldest, ownerB + 1000);
+        var pageOfOne = new org.oagi.score.gateway.http.common.model.PageRequest(0, 1, List.of());
+        var canView = org.oagi.score.gateway.http.common.model.AccessPrivilege.CanView;
+        for (var access : java.util.Arrays.asList(null, canView)) {
+            var listCriteria = org.oagi.score.gateway.http.api.bie_management.repository.criteria.BieListFilterCriteria
+                    .builder(libraryId, branch).access(access).build();
+            assertEquals(bies.getBieList(listCriteria, pageOfOne).count(),
+                    countIn(bies.getBieCountList(countCriteria(libraryId, access), false), releaseNum), "access " + access);
+        }
+    }
+
+    private static org.oagi.score.gateway.http.api.bie_management.repository.criteria.BieListFilterCriteria countCriteria(
+            org.oagi.score.gateway.http.api.library_management.model.LibraryId library,
+            org.oagi.score.gateway.http.common.model.AccessPrivilege access) {
+        return org.oagi.score.gateway.http.api.bie_management.repository.criteria.BieListFilterCriteria.builder(library, List.of())
+                .access(access).build();
+    }
+
+    private static int countIn(List<org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord> counts,
+                               String releaseNum) {
+        return counts.stream().filter(c -> c.releaseNum().equals(releaseNum)).mapToInt(c -> c.count()).sum();
     }
 
     @Test

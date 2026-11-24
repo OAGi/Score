@@ -23,6 +23,9 @@ const BIE_UPLIFT_TABLE = defineTable({
     ...BIE_URL_FILTERS],
 });
 
+/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. */
+const FIXED_LIST_PARAMS = {access: 'CanView'};
+
 @Component({
   standalone: false,
   selector: 'score-bie-uplift-profile-bie',
@@ -60,6 +63,11 @@ export class BieUpliftProfileBieComponent {
   targetReleaseListFilterCtrl: FormControl = new FormControl();
   targetReleaseFilteredList: ReplaySubject<ReleaseSummary[]> = new ReplaySubject<ReleaseSummary[]>(1);
 
+  /** The branches whose BIEs can be uplifted: those that have any. The target can be any newer branch. */
+  get sourceReleaseList(): ReleaseSummary[] {
+    return this.releases.filter(e => !!e.count);
+  }
+
   get targetReleaseList(): ReleaseSummary[] {
     const sourceRelease: ReleaseSummary = this.sourceRelease;
     if (!!sourceRelease) {
@@ -78,7 +86,7 @@ export class BieUpliftProfileBieComponent {
       this.libraryChoice.init(libraries);
       this.applyLibrary();
 
-      this.releaseService.getReleaseSummaryList(this.libraryChoice.library?.libraryId, ['Published']).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('bies', this.libraryChoice.library?.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS}).subscribe(releases => {
         this.initReleases(releases);
         this.ready.set(true);
       });
@@ -87,7 +95,7 @@ export class BieUpliftProfileBieComponent {
 
   /** Only what the user can view. */
   private applyLibrary() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, access: 'CanView'});
+    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, ...FIXED_LIST_PARAMS});
   }
 
   /** The BIEs of the source branch are listed. */
@@ -118,19 +126,19 @@ export class BieUpliftProfileBieComponent {
     this.sourceRelease = undefined;
     this.targetRelease = undefined;
     this.selection.clear();
-    if (this.releases.length > 0) {
+    if (this.sourceReleaseList.length > 0) {
       const savedReleaseId = loadBranch(this.auth.getUserToken(), 'BIE');
       if (savedReleaseId) {
-        this.sourceRelease = this.releases.filter(e => e.releaseId === savedReleaseId)[0];
+        this.sourceRelease = this.sourceReleaseList.filter(e => e.releaseId === savedReleaseId)[0];
         if (!this.sourceRelease) {
-          this.sourceRelease = this.releases[0];
+          this.sourceRelease = this.sourceReleaseList[0];
           saveBranch(this.auth.getUserToken(), 'BIE', this.sourceRelease.releaseId);
         }
       } else {
-        this.sourceRelease = this.releases[0];
+        this.sourceRelease = this.sourceReleaseList[0];
       }
 
-      initFilter(this.sourceReleaseListFilterCtrl, this.sourceReleaseFilteredList, this.releases, (e) => e.releaseNum);
+      initFilter(this.sourceReleaseListFilterCtrl, this.sourceReleaseFilteredList, this.sourceReleaseList, (e) => e.releaseNum);
       initFilter(this.targetReleaseListFilterCtrl, this.targetReleaseFilteredList, this.targetReleaseList, (e) => e.releaseNum);
 
       const targetReleaseList = this.targetReleaseList;
@@ -146,7 +154,7 @@ export class BieUpliftProfileBieComponent {
 
   onLibraryChange(library: LibrarySummary) {
     this.libraryChoice.choose(library);
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], {filter: FIXED_LIST_PARAMS}).subscribe(releases => {
       this.initReleases(releases);
       // A change of the library's parameter searches by itself.
       this.applyLibrary();
