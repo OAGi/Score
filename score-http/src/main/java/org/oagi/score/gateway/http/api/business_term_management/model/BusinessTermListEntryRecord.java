@@ -13,6 +13,10 @@ public record BusinessTermListEntryRecord(
         String externalReferenceUri,
         WhoAndWhen created,
         WhoAndWhen lastUpdated,
-        boolean used) {
+        boolean used,
+        int usedOnComponentCount,
+        // Of the BIEs that have it on the same component: how many have a business context of the BIE asked for, and how many exactly its contexts.
+        int sharedContextCount,
+        int sameContextCount) {
 
 }

@@ -44,6 +44,14 @@ export class BranchSelectorComponent<T extends ReleaseSummary | ReleaseSummary[]
     return text ? this.releases().filter(e => e.releaseNum.toLowerCase().includes(text)) : this.releases();
   });
 
+  /** The state of the select-all check box: checked when every branch is chosen, dashed when only some are. */
+  readonly allSelected = computed(() => this.releases().length > 0 && this.chosenCount() === this.releases().length);
+  readonly someSelected = computed(() => this.chosenCount() > 0 && !this.allSelected());
+  private readonly chosenCount = computed(() => {
+    const ids = new Set(this.releases().map(r => r.releaseId));
+    return this.selectedList().filter(r => ids.has(r.releaseId)).length;
+  });
+
   readonly compareRelease = (a?: ReleaseSummary, b?: ReleaseSummary) => a?.releaseId === b?.releaseId;
 
   toggleAll(selectAll: boolean) {

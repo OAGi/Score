@@ -1,0 +1,177 @@
+/* What the layout of a BIE follows is the width of the place it is in, not the one of the window. */
+score-business-term-usage-tree {
+  display: block;
+  container-type: inline-size;
+}
+
+/* The Business Term badge of the BIE editor, read-only; scoped under the tree so it wins over the rows' span rules. */
+.bt-usage-tree .mat-tree-node {
+  /* The text colour of the BIE editor; the dialog's own is a lighter one (it shows in the cardinality). */
+  color: rgba(0, 0, 0, 0.87);
+  /* Neither the row nor the text is a link: the icon beside the text is. */
+  cursor: default;
+}
+
+.bt-usage-tree .mat-tree-node .node-label {
+  cursor: default;
+}
+
+.bt-usage-tree .mat-tree-node .bt-usage-open {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  font-size: 18px;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.54);
+  cursor: pointer;
+}
+
+.bt-usage-tree .mat-tree-node .bt-usage-open:hover,
+.bt-usage-tree .mat-tree-node .bt-usage-open:focus-visible {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.bt-usage-tree {
+  /* One BIE: the border has the release in it, as a legend does. */
+  position: relative;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0 8px 4px;
+  border: 1px solid rgba(0, 0, 0, 0.38);
+  border-radius: 4px;
+}
+
+.bt-usage-tree legend {
+  float: none;
+  width: auto;
+  margin: 0 0 0 8px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+
+.bt-usage-tree legend {
+  /* The legend stays on one line in the border: the badges that fit are shown, and a guard cuts what still does not. */
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bt-usage-tree legend .bt-usage-context.highlighted {
+  border-color: #607d8b;
+  background: #607d8b;
+  color: #fff;
+}
+
+.bt-usage-tree legend .bt-usage-context {
+  display: inline-block;
+  max-width: 160px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  overflow: hidden;
+  border: 1px solid #74777f;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.bt-usage-tree .bt-usage-state {
+  margin-left: 12px;
+  flex: 0 0 auto;
+}
+
+.bt-usage-tree .mat-tree-node .bt-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 24px;
+  margin-left: 12px;
+  padding: 0 10px;
+  border: 1px solid #74777f;
+  border-radius: 16px;
+  color: #44474e;
+  font-size: 12px;
+  overflow: visible;
+}
+
+.bt-usage-tree .mat-tree-node .bt-badge .bt-badge-star {
+  width: 18px;
+  height: 18px;
+  margin: 0 2px 0 -4px;
+  font-size: 18px;
+  line-height: 18px;
+  color: #f9a825;
+}
+
+.bt-usage-tree .mat-tree-node .bt-badge .bt-badge-term {
+  max-width: 200px;
+}
+
+.bt-usage-tree .mat-tree-node .bt-badge .bt-badge-type {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  background: rgba(0, 0, 0, 0.1);
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.bt-usage-tree .bt-usage-header {
+  /* On the line of the root row of the tree (one row high), at the right end. */
+  position: absolute;
+  top: 0;
+  right: 8px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.bt-usage-tree .bt-usage-updated {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* A narrow dialog: the updated time is above the root row, at the left, on one line. */
+@container (max-width: 480px) {
+  .bt-usage-tree .bt-usage-header {
+    position: static;
+    height: auto;
+    justify-content: flex-start;
+    padding: 4px 0 0;
+  }
+
+  .bt-usage-tree .bt-usage-updated {
+    text-align: left;
+  }
+
+  .bt-usage-tree .bt-usage-updated div {
+    display: inline;
+  }
+
+  .bt-usage-tree .bt-usage-updated div + div::before {
+    content: ' ';
+  }
+}
+
+/* The badges that are measured: drawn, but not seen and not in the way. */
+.bt-usage-tree .bt-usage-context-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}

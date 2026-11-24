@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
+import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
 import org.oagi.score.gateway.http.api.business_term_management.model.*;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AsbieBbieListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AssignedBusinessTermListFilterCriteria;
@@ -65,6 +66,19 @@ public class BusinessTermQueryController {
             @RequestParam(name = "searchByCC", required = false) Boolean searchByCC,
             @RequestParam(name = "byAssignedAsbieIdList", required = false) String byAssignedAsbieIdList,
             @RequestParam(name = "byAssignedBbieIdList", required = false) String byAssignedBbieIdList,
+
+            @RequestParam(name = "usedOnAsbieId", required = false)
+            @Parameter(description = "Counts, for each term, the BIEs that have it on the same component as this ASBIE.")
+            AsbieId usedOnAsbieId,
+            @RequestParam(name = "usedOnBbieId", required = false)
+            @Parameter(description = "Counts, for each term, the BIEs that have it on the same component as this BBIE.")
+            BbieId usedOnBbieId,
+            @RequestParam(name = "businessContextIdList", required = false)
+            @Parameter(description = "Comma-separated business context ids: only the terms assigned in a BIE that has one of them.")
+            String businessContextIdList,
+            @RequestParam(name = "releaseIdList", required = false)
+            @Parameter(description = "Comma-separated release ids: only the terms assigned in a BIE of one of them.")
+            String releaseIdList,
 
             @RequestParam(name = "updaterLoginIdList", required = false)
             @Parameter(description = "Comma-separated list of login IDs of updaters to filter the results.")
@@ -129,7 +143,10 @@ public class BusinessTermQueryController {
                         (hasLength(updateStart) || hasLength(updateEnd)) ?
                                 DateRangeCriteria.create(
                                         hasLength(updateStart) ? Long.valueOf(updateStart) : null,
-                                        hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
+                                        hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null,
+                usedOnAsbieId, usedOnBbieId,
+                separate(businessContextIdList).map(e -> BusinessContextId.from(e)).collect(toSet()),
+                separate(releaseIdList).map(e -> ReleaseId.from(e)).collect(toSet())
         );
 
         PageRequest pageRequest =

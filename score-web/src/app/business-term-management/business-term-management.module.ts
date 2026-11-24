@@ -17,6 +17,9 @@ import {AssignBusinessTermBieComponent} from './assign-business-term/assign-busi
 import {AssignedBusinessTermDetailComponent} from './assigned-business-term-detail/assigned-business-term-detail.component';
 import {BusinessTermImportDialogComponent} from './business-term-import-dialog/business-term-import-dialog.component';
 import {BusinessTermWhereUsedDialogComponent} from './business-term-where-used-dialog/business-term-where-used-dialog.component';
+import {BusinessTermUsageTreeComponent} from './business-term-usage-tree/business-term-usage-tree.component';
+import {BranchSelectorComponent} from '../common/branch-selector/branch-selector.component';
+import {BusinessContextSelectorComponent} from '../common/business-context-selector/business-context-selector.component';
 import {TreeViewportComponent} from '../common/tree-viewport/tree-viewport.component';
 import {TreeNodeDecorationsComponent} from '../common/tree-viewport/tree-node-decorations.component';
 import {BieEditService} from '../bie-management/bie-edit/domain/bie-edit.service';
@@ -110,6 +113,9 @@ const routes: Routes = [
         ResponsiveButtonComponent,
         TreeViewportComponent,
         TreeNodeDecorationsComponent,
+        BusinessTermUsageTreeComponent,
+        BusinessContextSelectorComponent,
+        BranchSelectorComponent,
         ...SCORE_TABLE
     ],
   declarations: [

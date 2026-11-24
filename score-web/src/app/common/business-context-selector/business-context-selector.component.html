@@ -1,0 +1,30 @@
+<div class="business-context-selector d-flex" [style.width]="fittingWidth()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Business Context</mat-label>
+    <mat-select [ngModel]="selected()" (ngModelChange)="selectedChange.emit($event)" [compareWith]="compareContext"
+                [multiple]="true" placeholder="Business Context" panelClass="score-business-context-selector-panel">
+      <mat-select-trigger class="d-flex">
+        <span class="business-context-name">{{ selected().length > 0 ? selected()[0].name : '' }}</span>
+        @if (selected().length > 1) {
+          <span class="ms-2 additional-selection">
+            (+{{ selected().length - 1 }} {{ selected().length === 2 ? 'other' : 'others' }})
+          </span>
+        }
+      </mat-select-trigger>
+      <mat-option>
+        <ngx-mat-select-search [formControl]="filterCtrl" [placeholderLabel]="'Search...'"
+                               [showToggleAllCheckbox]="true" (toggleAll)="toggleAll($event)"
+                               [toggleAllCheckboxChecked]="allSelected()" [toggleAllCheckboxIndeterminate]="someSelected()"
+                               [toggleAllCheckboxTooltipMessage]="'Select All / Unselect All'"
+                               [noEntriesFoundLabel]="'No matching business context found.'"></ngx-mat-select-search>
+      </mat-option>
+      @for (businessContext of filtered(); track businessContext.businessContextId) {
+        <mat-option [value]="businessContext">
+          <div class="d-flex">
+            <span class="ps-2 business-context-option">{{ businessContext.name }}</span>
+          </div>
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>

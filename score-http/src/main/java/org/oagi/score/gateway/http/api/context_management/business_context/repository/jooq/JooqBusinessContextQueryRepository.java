@@ -53,6 +53,8 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
         return queryBuilder.select()
                 .join(BIZ_CTX_ASSIGNMENT).on(BIZ_CTX.BIZ_CTX_ID.eq(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID))
                 .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.eq(valueOf(topLevelAsbiepId)))
+                // In the order that they were assigned to the BIE, as the BIE editor and Where Used show them.
+                .orderBy(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ASSIGNMENT_ID)
                 .fetch(queryBuilder.mapper());
     }
 
@@ -62,16 +64,17 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
 
         var queryBuilder = new GetBusinessContextSummaryQueryBuilder();
         var select = queryBuilder.select();
-        SelectConditionStep<?> where;
         if (filterCriteria != null && filterCriteria.topLevelAsbiepId() != null) {
-            where = select
+            // In the order that they were assigned to the BIE, as the BIE editor and Where Used show them.
+            return select
                     .join(BIZ_CTX_ASSIGNMENT).on(BIZ_CTX.BIZ_CTX_ID.eq(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID))
-                    .where(queryBuilder.conditions(filterCriteria));
-        } else {
-            where = select
-                    .where(queryBuilder.conditions(filterCriteria));
+                    .where(queryBuilder.conditions(filterCriteria))
+                    .orderBy(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ASSIGNMENT_ID)
+                    .fetch(queryBuilder.mapper());
         }
-        return where.fetch(queryBuilder.mapper());
+        return select
+                .where(queryBuilder.conditions(filterCriteria))
+                .fetch(queryBuilder.mapper());
     }
 
     private class GetBusinessContextSummaryQueryBuilder {

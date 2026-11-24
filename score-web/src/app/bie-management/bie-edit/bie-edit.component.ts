@@ -1829,7 +1829,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       ? (this.selectedNode.displayName || this.selectedNode.name)
       : '';
     const dialogConfig = new MatDialogConfig();
-    dialogConfig.data = {bieId, bieType, den};
+    dialogConfig.data = {bieId, bieType, den, libraryId: this.rootNode.libraryId};
     dialogConfig.autoFocus = false;
     dialogConfig.width = '90vw';
     dialogConfig.maxWidth = '90vw';

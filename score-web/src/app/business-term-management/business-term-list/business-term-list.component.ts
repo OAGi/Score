@@ -47,7 +47,7 @@ export class BusinessTermListComponent {
 
   openWhereUsedDialog(term: BusinessTermListEntry) {
     this.dialog.open(BusinessTermWhereUsedDialogComponent, {
-      width: '720px',
+      width: '960px',
       maxWidth: '90vw',
       maxHeight: '90vh',
       panelClass: 'score-centered-dialog-panel',

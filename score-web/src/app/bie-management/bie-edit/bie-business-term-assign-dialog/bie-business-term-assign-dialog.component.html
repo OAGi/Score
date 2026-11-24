@@ -1,6 +1,6 @@
 <score-dialog-page [actionsShown]="selection.selected.length > 0" title="Assign Business Term">
   <div class="bt-assign-form">
-    <score-table-view emptyMessage="No Business Term" #tableView [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey" multiSort
+    <score-table-view emptyMessage="No Business Term" #tableView [table]="columns" [load]="load" [filterOptions]="filterOptions()" [selection]="selection" [rowKey]="rowKey" multiSort
       [syncUrl]="false" searchClearsSort rowHover [busy]="busy()">
 
       <ng-container scoreColumnDef="businessTerm">
@@ -10,6 +10,25 @@
             <span class="score-line-clamp-2 score-break-word">{{ element.businessTerm }}</span>
           </a>
           <div class="description ellipsis">{{ element.guid }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container scoreColumnDef="relevance">
+        <td score-cell *scoreCellDef="let element">
+          @if (element.usedOnComponentCount > 0) {
+            <div>Used in {{ element.usedOnComponentCount }} {{ element.usedOnComponentCount === 1 ? 'BIE' : 'BIEs' }}</div>
+            <div class="description">
+              @if (element.sameContextCount > 0) {
+                {{ element.sameContextCount }} in the same Business {{ element.sameContextCount === 1 ? 'Context' : 'Contexts' }}
+              } @else if (element.sharedContextCount > 0) {
+                {{ element.sharedContextCount }} sharing a Business Context
+              } @else {
+                No shared Business Context
+              }
+            </div>
+          } @else {
+            <div class="description">Not used here yet</div>
+          }
         </td>
       </ng-container>
 
@@ -44,11 +63,26 @@
           </div>
         </td>
       </ng-container>
+      <ng-container [scoreColumnDef]="columns.column('more')">
+        <td *scoreCellDef="let element" score-cell>
+          <button mat-icon-button type="button" aria-label="More actions"
+                  [matMenuTriggerFor]="contextMenu"
+                  (click)="contextMenuItem = element; $event.stopPropagation();">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </td>
+      </ng-container>
       <!-- A narrow screen: the record as one block, not the columns squeezed. -->
       <ng-container *scoreCompactDef="let element">
         <score-record-compact-row [record]="compactRecord(element)" external/>
       </ng-container>
     </score-table-view>
+
+    <mat-menu class="context-menu" #contextMenu="matMenu">
+      <button mat-menu-item type="button" (click)="openWhereUsedDialog(contextMenuItem)">
+        <span class="context-menu-item">Where Used</span>
+      </button>
+    </mat-menu>
 
     @if (view().dataSource.data.length === 0 && !view().loading()) {
       <div class="bt-assign-empty">No business terms found.</div>

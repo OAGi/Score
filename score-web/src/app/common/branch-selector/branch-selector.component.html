@@ -17,6 +17,7 @@
         <mat-option>
           <ngx-mat-select-search [formControl]="filterCtrl" [placeholderLabel]="'Search...'"
                                  [showToggleAllCheckbox]="true" (toggleAll)="toggleAll($event)"
+                                 [toggleAllCheckboxChecked]="allSelected()" [toggleAllCheckboxIndeterminate]="someSelected()"
                                  [toggleAllCheckboxTooltipMessage]="'Select All / Unselect All'"
                                  [noEntriesFoundLabel]="'No matching branch found.'"></ngx-mat-select-search>
         </mat-option>

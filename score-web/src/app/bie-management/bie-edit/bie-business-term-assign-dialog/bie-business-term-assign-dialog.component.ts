@@ -1,12 +1,15 @@
 import {ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import {SelectionModel} from '@angular/cdk/collections';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {forkJoin} from 'rxjs';
 import {finalize} from 'rxjs/operators';
+import {BusinessContextService} from '../../../context-management/business-context/domain/business-context.service';
+import {ReleaseService} from '../../../release-management/domain/release.service';
 import {BusinessTermService} from '../../../business-term-management/domain/business-term.service';
 import {BieToAssign, BusinessTermListEntry} from '../../../business-term-management/domain/business-term';
+import {BusinessTermWhereUsedDialogComponent} from '../../../business-term-management/business-term-where-used-dialog/business-term-where-used-dialog.component';
 import {BUSINESS_TERM_TABLE} from '../../../business-term-management/domain/business-term.table';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
@@ -18,11 +21,41 @@ export interface BieBusinessTermAssignDialogData {
   bieId: number;
   bieType: string;
   den: string;
+  // The library whose branches (releases) the BIEs can be of, to choose from in the search.
+  libraryId?: number;
 }
 
+const ASSIGN_COLUMN_WIDTHS: Record<string, number | string> = {
+  externalReferenceUri: '12%', externalReferenceId: '12%', definition: '28%', lastUpdateTimestamp: 160
+};
+
+/**
+ * The table of the business term list, with how many BIEs have each term on this component and how many of them have this BIE's business contexts, and a
+ * row menu. The terms of the BIEs with the same business contexts as this one come first, and among those that match as
+ * well, the most used.
+ */
 const BIE_BUSINESS_TERM_ASSIGN_TABLE = defineTable({
   ...BUSINESS_TERM_TABLE,
-  defaultSort: [{active: 'businessTerm', direction: 'asc'}],
+  storageKey: 'TableColumns-BieBusinessTermAssignDialog',
+  columns: [
+    BUSINESS_TERM_TABLE.columns[0],
+    {id: 'relevance', label: 'Prior Use', width: 200, sortable: true},
+    // The percentages of the list would leave the two narrow columns too little for their headers in a dialog.
+    ...BUSINESS_TERM_TABLE.columns.slice(1).map(column => ({...column, width: ASSIGN_COLUMN_WIDTHS[column.id] ?? column.width})),
+  ],
+  // The BIEs the terms are used in first (branch, business context), then the term itself, and on the next line who changed it and when.
+  filters: [
+    {type: 'select', key: 'releaseIdList', httpParam: 'releaseIdList', label: 'Branch'},
+    {type: 'select', key: 'businessContextIdList', httpParam: 'businessContextIdList', label: 'Business Context', searchable: true},
+    ...['externalReferenceUri', 'externalReferenceId', 'definition'].map(key => BUSINESS_TERM_TABLE.filters.find(f => f.key === key)!),
+    {...BUSINESS_TERM_TABLE.filters.find(f => f.key === 'updaterUsernameList')!, lineBreakBefore: true},
+    BUSINESS_TERM_TABLE.filters.find(f => f.key === 'updatedDate')!,
+  ],
+  fixed: [{id: 'more', position: 'end', width: 40}],
+  defaultSort: [
+    {active: 'relevance', direction: 'desc'},
+    {active: 'businessTerm', direction: 'asc'}
+  ],
 });
 
 /**
@@ -44,6 +77,9 @@ export class BieBusinessTermAssignDialogComponent {
   private businessTermService = inject(BusinessTermService);
   private confirmDialogService = inject(ConfirmDialogService);
   private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private businessContextService = inject(BusinessContextService);
+  private releaseService = inject(ReleaseService);
   dialogRef = inject(MatDialogRef<BieBusinessTermAssignDialogComponent>);
   data: BieBusinessTermAssignDialogData = inject(MAT_DIALOG_DATA);
 
@@ -61,7 +97,15 @@ export class BieBusinessTermAssignDialogComponent {
   typeCode = '';
   private readonly primaryIndicator = false;
 
-  readonly load = (params: HttpParams) => this.businessTermService.getBusinessTermListPage(params);
+  /** The business contexts to choose from in the search: all of them. */
+  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({releaseIdList: [], businessContextIdList: []});
+
+  /** The row whose menu is open. */
+  contextMenuItem: BusinessTermListEntry;
+
+  /** Asks for how many BIEs have each term on the component of this node. */
+  readonly load = (params: HttpParams) => this.businessTermService.getBusinessTermListPage(
+    params.set(this.data.bieType === 'ASBIE' ? 'usedOnAsbieId' : 'usedOnBbieId', '' + this.data.bieId));
   readonly rowKey = (row: BusinessTermListEntry) => row.businessTermId;
 
   private biesToAssignOf(): BieToAssign[] {
@@ -69,6 +113,43 @@ export class BieBusinessTermAssignDialogComponent {
     bie.bieId = this.data.bieId;
     bie.bieType = this.data.bieType;
     return [bie];
+  }
+
+  openWhereUsedDialog(term: BusinessTermListEntry): void {
+    this.dialog.open(BusinessTermWhereUsedDialogComponent, {
+      width: '960px',
+      maxWidth: '90vw',
+      maxHeight: '90vh',
+      panelClass: 'score-centered-dialog-panel',
+      autoFocus: false,
+      // What is chosen in the search here (branches and business contexts) is chosen there too.
+      data: {
+        businessTermId: term.businessTermId, businessTerm: term.businessTerm,
+        releaseIds: this.appliedIds('releaseIdList'), businessContextIds: this.appliedIds('businessContextIdList')
+      }
+    });
+  }
+
+  /** The ids chosen in a search field, as the fields show them now. */
+  private appliedIds(key: string): number[] {
+    const value = this.view().filterValue(key);
+    const values: unknown[] = Array.isArray(value) ? value : (typeof value === 'string' && value ? value.split(',') : []);
+    return values.map(v => Number(v));
+  }
+
+  constructor() {
+    if (this.data.libraryId) {
+      this.releaseService.getReleaseSummaryList(this.data.libraryId).subscribe(releases => this.filterOptions.update(options => ({
+        ...options,
+        releaseIdList: releases
+          .sort((a, b) => b.releaseNum.localeCompare(a.releaseNum, undefined, {numeric: true}))
+          .map(r => ({value: '' + r.releaseId, label: r.releaseNum}))
+      })));
+    }
+    this.businessContextService.getBusinessContextSummaries().subscribe(businessContexts => this.filterOptions.update(options => ({
+      ...options,
+      businessContextIdList: businessContexts.map(c => ({value: '' + c.businessContextId, label: c.name}))
+    })));
   }
 
   isCreateDisabled(): boolean {

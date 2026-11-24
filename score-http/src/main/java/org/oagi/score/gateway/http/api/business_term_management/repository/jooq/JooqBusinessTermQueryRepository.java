@@ -13,6 +13,8 @@ import org.oagi.score.gateway.http.api.business_term_management.repository.Busin
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AsbieBbieListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AssignedBusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.BusinessTermListFilterCriteria;
+import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextSummaryRecord;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.oagi.score.gateway.http.common.model.*;
@@ -59,6 +61,98 @@ public class JooqBusinessTermQueryRepository
         ).as("used");
     }
 
+    private static final String USED_ON_COMPONENT_COUNT = "used_on_component_count";
+    private static final String SHARED_CONTEXT_COUNT = "shared_context_count";
+    private static final String SAME_CONTEXT_COUNT = "same_context_count";
+    private static final String USED_ON_COMPONENT_TABLE = "used_on_component";
+    private static final String USED_ON_COMPONENT_TERM = "used_on_term_id";
+    private static final String USED_ON_COMPONENT_BIES = "used_on_bies";
+    private static final String USED_ON_COMPONENT_SHARED = "used_on_shared";
+    private static final String USED_ON_COMPONENT_SAME = "used_on_same";
+
+    /**
+     * For each term, on the same component as the given ASBIE or BBIE (found by its ASCC/BCC GUID, the same in every
+     * revision and release): how many BIEs have it, that BIE included, as Where Used lists them, how many of those have a
+     * business context of the given one, and how many have exactly the business contexts of the given one. Counted once for the component and joined to the terms, so that the cost follows the assignments on
+     * the component and not the number of terms. {@code null} when no node is given.
+     */
+    private Table<?> usedOnComponentTable(BusinessTermListFilterCriteria criteria) {
+        Field<ULong> term;
+        Field<ULong> topLevel;
+        ULong nodeTopLevel;
+        Table<?> pairs;
+        if (criteria.usedOnAsbieId() != null) {
+            nodeTopLevel = dslContext().select(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID).from(ASBIE)
+                    .where(ASBIE.ASBIE_ID.eq(valueOf(criteria.usedOnAsbieId()))).fetchOne(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID);
+            var guid = select(ASCC.GUID).from(ASBIE)
+                    .join(ASCC_MANIFEST).on(ASBIE.BASED_ASCC_MANIFEST_ID.eq(ASCC_MANIFEST.ASCC_MANIFEST_ID))
+                    .join(ASCC).on(ASCC_MANIFEST.ASCC_ID.eq(ASCC.ASCC_ID))
+                    .where(ASBIE.ASBIE_ID.eq(valueOf(criteria.usedOnAsbieId())));
+            term = ASCC_BIZTERM.BUSINESS_TERM_ID.as(USED_ON_COMPONENT_TERM);
+            topLevel = ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.as("used_on_top_level");
+            pairs = selectDistinct(term, topLevel)
+                    .from(ASCC)
+                    .join(ASCC_BIZTERM).on(ASCC_BIZTERM.ASCC_ID.eq(ASCC.ASCC_ID))
+                    .join(ASBIE_BIZTERM).on(ASBIE_BIZTERM.ASCC_BIZTERM_ID.eq(ASCC_BIZTERM.ASCC_BIZTERM_ID))
+                    .join(ASBIE).on(ASBIE.ASBIE_ID.eq(ASBIE_BIZTERM.ASBIE_ID))
+                    .where(ASCC.GUID.in(guid))
+                    .asTable("used_on_pairs");
+        } else if (criteria.usedOnBbieId() != null) {
+            nodeTopLevel = dslContext().select(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID).from(BBIE)
+                    .where(BBIE.BBIE_ID.eq(valueOf(criteria.usedOnBbieId()))).fetchOne(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID);
+            var guid = select(BCC.GUID).from(BBIE)
+                    .join(BCC_MANIFEST).on(BBIE.BASED_BCC_MANIFEST_ID.eq(BCC_MANIFEST.BCC_MANIFEST_ID))
+                    .join(BCC).on(BCC_MANIFEST.BCC_ID.eq(BCC.BCC_ID))
+                    .where(BBIE.BBIE_ID.eq(valueOf(criteria.usedOnBbieId())));
+            term = BCC_BIZTERM.BUSINESS_TERM_ID.as(USED_ON_COMPONENT_TERM);
+            topLevel = BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.as("used_on_top_level");
+            pairs = selectDistinct(term, topLevel)
+                    .from(BCC)
+                    .join(BCC_BIZTERM).on(BCC_BIZTERM.BCC_ID.eq(BCC.BCC_ID))
+                    .join(BBIE_BIZTERM).on(BBIE_BIZTERM.BCC_BIZTERM_ID.eq(BCC_BIZTERM.BCC_BIZTERM_ID))
+                    .join(BBIE).on(BBIE.BBIE_ID.eq(BBIE_BIZTERM.BBIE_ID))
+                    .where(BCC.GUID.in(guid))
+                    .asTable("used_on_pairs");
+        } else {
+            return null;
+        }
+
+        // The business contexts of the BIE that the terms are assigned to.
+        List<ULong> contexts = nodeTopLevel == null ? List.of()
+                : dslContext().select(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID).from(BIZ_CTX_ASSIGNMENT)
+                .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.eq(nodeTopLevel)).fetch(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID);
+        Field<ULong> pairTopLevel = pairs.field(topLevel);
+        Field<Integer> shared = field(selectCount().from(BIZ_CTX_ASSIGNMENT)
+                .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.eq(pairTopLevel))
+                .and(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.in(contexts)));
+        Field<Integer> theirs = field(selectCount().from(BIZ_CTX_ASSIGNMENT)
+                .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.eq(pairTopLevel)));
+        Condition sharesContext = shared.gt(0);
+        Condition sameContexts = shared.eq(theirs).and(shared.eq(inline(contexts.size())));
+
+        return select(pairs.field(term).as(USED_ON_COMPONENT_TERM),
+                count().as(USED_ON_COMPONENT_BIES),
+                count().filterWhere(sharesContext).as(USED_ON_COMPONENT_SHARED),
+                count().filterWhere(sameContexts).as(USED_ON_COMPONENT_SAME))
+                .from(pairs)
+                .groupBy(pairs.field(term))
+                .asTable(USED_ON_COMPONENT_TABLE);
+    }
+
+    private Field<Integer> usedOnComponentCountField(Table<?> usedOnComponent) {
+        return (usedOnComponent == null
+                ? inline(0)
+                : coalesce(usedOnComponent.field(USED_ON_COMPONENT_BIES, Integer.class), inline(0)))
+                .as(USED_ON_COMPONENT_COUNT);
+    }
+
+    private Field<Integer> contextCountField(Table<?> usedOnComponent, String column, String alias) {
+        return (usedOnComponent == null
+                ? inline(0)
+                : coalesce(usedOnComponent.field(column, Integer.class), inline(0)))
+                .as(alias);
+    }
+
     @Override
     public boolean isBusinessTermUsed(BusinessTermId businessTermId) {
         if (businessTermId == null) {
@@ -76,7 +170,7 @@ public class JooqBusinessTermQueryRepository
     public ResultAndCount<BusinessTermListEntryRecord> getBusinessTermList(
             BusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
-        var queryBuilder = new GetBusinessTermListQueryBuilder();
+        var queryBuilder = new GetBusinessTermListQueryBuilder(filterCriteria);
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
@@ -86,8 +180,15 @@ public class JooqBusinessTermQueryRepository
 
     private class GetBusinessTermListQueryBuilder {
 
+        private final BusinessTermListFilterCriteria criteria;
+
+        GetBusinessTermListQueryBuilder(BusinessTermListFilterCriteria criteria) {
+            this.criteria = criteria;
+        }
+
         SelectOnConditionStep<? extends org.jooq.Record> select() {
-            return dslContext().select(concat(fields(
+            Table<?> usedOnComponent = usedOnComponentTable(criteria);
+            var base = dslContext().select(concat(fields(
                             BUSINESS_TERM.BUSINESS_TERM_ID,
                             BUSINESS_TERM.GUID,
                             BUSINESS_TERM.BUSINESS_TERM_,
@@ -97,11 +198,33 @@ public class JooqBusinessTermQueryRepository
                             BUSINESS_TERM.EXTERNAL_REF_URI,
                             BUSINESS_TERM.CREATION_TIMESTAMP,
                             BUSINESS_TERM.LAST_UPDATE_TIMESTAMP,
-                            usedField()
+                            usedField(),
+                            usedOnComponentCountField(usedOnComponent),
+                            contextCountField(usedOnComponent, USED_ON_COMPONENT_SHARED, SHARED_CONTEXT_COUNT),
+                            contextCountField(usedOnComponent, USED_ON_COMPONENT_SAME, SAME_CONTEXT_COUNT)
                     ), creatorFields(), updaterFields()))
                     .from(BUSINESS_TERM)
                     .join(creatorTable()).on(BUSINESS_TERM.CREATED_BY.eq(creatorTablePk()))
                     .join(updaterTable()).on(BUSINESS_TERM.LAST_UPDATED_BY.eq(updaterTablePk()));
+            return usedOnComponent == null ? base
+                    : base.leftJoin(usedOnComponent)
+                    .on(usedOnComponent.field(USED_ON_COMPONENT_TERM, ULong.class).eq(BUSINESS_TERM.BUSINESS_TERM_ID));
+        }
+
+        /** The top-level BIE is of one of these releases and has one of these business contexts (a choice left out keeps all). */
+        private Condition ownedBy(Field<ULong> topLevelAsbiepId, Collection<ULong> contexts, Collection<ULong> releases) {
+            Condition condition = trueCondition();
+            if (contexts != null) {
+                condition = condition.and(exists(selectOne().from(BIZ_CTX_ASSIGNMENT)
+                        .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.eq(topLevelAsbiepId))
+                        .and(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.in(contexts))));
+            }
+            if (releases != null) {
+                condition = condition.and(exists(selectOne().from(TOP_LEVEL_ASBIEP)
+                        .where(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID.eq(topLevelAsbiepId))
+                        .and(TOP_LEVEL_ASBIEP.RELEASE_ID.in(releases))));
+            }
+            return condition;
         }
 
         public List<Condition> conditions(BusinessTermListFilterCriteria filterCriteria) {
@@ -121,6 +244,24 @@ public class JooqBusinessTermQueryRepository
             }
             if (StringUtils.hasLength(filterCriteria.comment())) {
                 conditions.addAll(contains(filterCriteria.comment(), BUSINESS_TERM.COMMENT));
+            }
+            boolean byContext = filterCriteria.businessContextIdList() != null && !filterCriteria.businessContextIdList().isEmpty();
+            boolean byRelease = filterCriteria.releaseIdList() != null && !filterCriteria.releaseIdList().isEmpty();
+            if (byContext || byRelease) {
+                // One BIE has to meet both choices (as in Where Used), not one BIE the branch and another the context.
+                var contexts = byContext ? valueOf(filterCriteria.businessContextIdList()) : null;
+                var releases = byRelease ? valueOf(filterCriteria.releaseIdList()) : null;
+                var bbieOwner = selectOne().from(BCC_BIZTERM)
+                        .join(BBIE_BIZTERM).on(BBIE_BIZTERM.BCC_BIZTERM_ID.eq(BCC_BIZTERM.BCC_BIZTERM_ID))
+                        .join(BBIE).on(BBIE.BBIE_ID.eq(BBIE_BIZTERM.BBIE_ID))
+                        .where(BCC_BIZTERM.BUSINESS_TERM_ID.eq(BUSINESS_TERM.BUSINESS_TERM_ID))
+                        .and(ownedBy(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID, contexts, releases));
+                var asbieOwner = selectOne().from(ASCC_BIZTERM)
+                        .join(ASBIE_BIZTERM).on(ASBIE_BIZTERM.ASCC_BIZTERM_ID.eq(ASCC_BIZTERM.ASCC_BIZTERM_ID))
+                        .join(ASBIE).on(ASBIE.ASBIE_ID.eq(ASBIE_BIZTERM.ASBIE_ID))
+                        .where(ASCC_BIZTERM.BUSINESS_TERM_ID.eq(BUSINESS_TERM.BUSINESS_TERM_ID))
+                        .and(ownedBy(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID, contexts, releases));
+                conditions.add(exists(bbieOwner).or(exists(asbieOwner)));
             }
             if (filterCriteria.updaterLoginIdList() != null && !filterCriteria.updaterLoginIdList().isEmpty()) {
                 conditions.add(updaterTable().LOGIN_ID.in(filterCriteria.updaterLoginIdList()));
@@ -144,6 +285,14 @@ public class JooqBusinessTermQueryRepository
 
             for (Sort sort : pageRequest.sorts()) {
                 Field field;
+                if ("relevance".equals(sort.field())) {
+                    // The most BIEs with exactly the business contexts of this one, then the most that share one, then the most BIEs.
+                    for (Field<?> part : List.of(field(name(SAME_CONTEXT_COUNT)), field(name(SHARED_CONTEXT_COUNT)),
+                            field(name(USED_ON_COMPONENT_COUNT)))) {
+                        sortFields.add(sort.direction() == DESC ? part.desc() : part.asc());
+                    }
+                    continue;
+                }
                 switch (sort.field()) {
                     case "businessTerm":
                         field = BUSINESS_TERM.BUSINESS_TERM_;
@@ -167,6 +316,10 @@ public class JooqBusinessTermQueryRepository
 
                     case "lastUpdateTimestamp":
                         field = BUSINESS_TERM.LAST_UPDATE_TIMESTAMP;
+                        break;
+
+                    case "usedOnComponentCount":
+                        field = field(name(USED_ON_COMPONENT_COUNT));
                         break;
 
                     default:
@@ -221,7 +374,11 @@ public class JooqBusinessTermQueryRepository
                             fetchUpdaterSummary(record),
                             toDate(record.get(BUSINESS_TERM.LAST_UPDATE_TIMESTAMP))
                     ),
-                    Boolean.TRUE.equals(record.get("used", Boolean.class))
+                    Boolean.TRUE.equals(record.get("used", Boolean.class)),
+                    record.get(USED_ON_COMPONENT_COUNT, Integer.class) != null
+                            ? record.get(USED_ON_COMPONENT_COUNT, Integer.class) : 0,
+                    record.get(SHARED_CONTEXT_COUNT, Integer.class) != null ? record.get(SHARED_CONTEXT_COUNT, Integer.class) : 0,
+                    record.get(SAME_CONTEXT_COUNT, Integer.class) != null ? record.get(SAME_CONTEXT_COUNT, Integer.class) : 0
             );
         }
     }
@@ -230,7 +387,7 @@ public class JooqBusinessTermQueryRepository
     public ResultAndCount<BusinessTermListEntryRecord> getBusinessTermListByAssignedBieList(
             BusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
-        var queryBuilder = new GetBusinessTermListQueryBuilder();
+        var queryBuilder = new GetBusinessTermListQueryBuilder(filterCriteria);
         SelectOrderByStep where = null;
         if (!filterCriteria.byAssignedAsbieIdList().isEmpty()) {
             List<Condition> conditions = queryBuilder.conditions(filterCriteria);
@@ -341,6 +498,16 @@ public class JooqBusinessTermQueryRepository
 
     @Override
     public List<BusinessTermUsageRecord> getBusinessTermUsageList(BusinessTermId businessTermId) {
+        return fetchUsages(
+                ASCC_BIZTERM.BUSINESS_TERM_ID.eq(valueOf(businessTermId)),
+                BCC_BIZTERM.BUSINESS_TERM_ID.eq(valueOf(businessTermId)));
+    }
+
+    /**
+     * The top-level BIEs with the nodes that the assignments of the conditions are on, the most recently updated first.
+     * The conditions may use the ASCC_BIZTERM and ASCC tables (asbieCondition) and the BCC_BIZTERM and BCC tables (bbieCondition).
+     */
+    private List<BusinessTermUsageRecord> fetchUsages(Condition asbieCondition, Condition bbieCondition) {
         var topAsbiep = ASBIEP.as("top_asbiep");
         var topAsccpManifest = ASCCP_MANIFEST.as("top_asccp_manifest");
         var topAsccp = ASCCP.as("top_asccp");
@@ -349,6 +516,7 @@ public class JooqBusinessTermQueryRepository
                 TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID,
                 TOP_LEVEL_ASBIEP.VERSION,
                 TOP_LEVEL_ASBIEP.STATE,
+                TOP_LEVEL_ASBIEP.RELEASE_ID,
                 RELEASE.RELEASE_NUM,
                 TOP_LEVEL_ASBIEP.LAST_UPDATE_TIMESTAMP.as("top_level_last_update_timestamp"),
                 topAsccp.PROPERTY_TERM.as("top_level_property_term"));
@@ -364,6 +532,7 @@ public class JooqBusinessTermQueryRepository
                 ), topLevelFields.stream(), ownerFields(), updaterFields()))
                 .from(ASBIE_BIZTERM)
                 .join(ASCC_BIZTERM).on(ASBIE_BIZTERM.ASCC_BIZTERM_ID.eq(ASCC_BIZTERM.ASCC_BIZTERM_ID))
+                .join(ASCC).on(ASCC_BIZTERM.ASCC_ID.eq(ASCC.ASCC_ID))
                 .join(ASBIE).on(ASBIE_BIZTERM.ASBIE_ID.eq(ASBIE.ASBIE_ID))
                 .join(TOP_LEVEL_ASBIEP).on(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID))
                 .join(RELEASE).on(TOP_LEVEL_ASBIEP.RELEASE_ID.eq(RELEASE.RELEASE_ID))
@@ -372,7 +541,7 @@ public class JooqBusinessTermQueryRepository
                 .join(topAsbiep).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(topAsbiep.ASBIEP_ID))
                 .join(topAsccpManifest).on(topAsbiep.BASED_ASCCP_MANIFEST_ID.eq(topAsccpManifest.ASCCP_MANIFEST_ID))
                 .join(topAsccp).on(topAsccpManifest.ASCCP_ID.eq(topAsccp.ASCCP_ID))
-                .where(ASCC_BIZTERM.BUSINESS_TERM_ID.eq(valueOf(businessTermId)));
+                .where(asbieCondition);
 
         var bbieSelect = dslContext().select(concat(fields(
                         inline("BBIE").as("bie_type"),
@@ -385,6 +554,7 @@ public class JooqBusinessTermQueryRepository
                 ), topLevelFields.stream(), ownerFields(), updaterFields()))
                 .from(BBIE_BIZTERM)
                 .join(BCC_BIZTERM).on(BBIE_BIZTERM.BCC_BIZTERM_ID.eq(BCC_BIZTERM.BCC_BIZTERM_ID))
+                .join(BCC).on(BCC_BIZTERM.BCC_ID.eq(BCC.BCC_ID))
                 .join(BBIE).on(BBIE_BIZTERM.BBIE_ID.eq(BBIE.BBIE_ID))
                 .join(TOP_LEVEL_ASBIEP).on(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID))
                 .join(RELEASE).on(TOP_LEVEL_ASBIEP.RELEASE_ID.eq(RELEASE.RELEASE_ID))
@@ -393,13 +563,29 @@ public class JooqBusinessTermQueryRepository
                 .join(topAsbiep).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(topAsbiep.ASBIEP_ID))
                 .join(topAsccpManifest).on(topAsbiep.BASED_ASCCP_MANIFEST_ID.eq(topAsccpManifest.ASCCP_MANIFEST_ID))
                 .join(topAsccp).on(topAsccpManifest.ASCCP_ID.eq(topAsccp.ASCCP_ID))
-                .where(BCC_BIZTERM.BUSINESS_TERM_ID.eq(valueOf(businessTermId)));
+                .where(bbieCondition);
 
         // The assigned nodes, grouped by the top-level BIE they belong to .
         Map<BigInteger, List<Record>> rowsByTopLevel = new LinkedHashMap<>();
         for (Record row : asbieSelect.unionAll(bbieSelect).fetch()) {
             rowsByTopLevel.computeIfAbsent(
                     row.get(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID).toBigInteger(), k -> new ArrayList<>()).add(row);
+        }
+
+        // The business contexts of those BIEs, in the order that they were assigned, as the BIE editor shows them.
+        Map<BigInteger, List<BusinessContextSummaryRecord>> businessContexts = new HashMap<>();
+        if (!rowsByTopLevel.isEmpty()) {
+            dslContext().select(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID, BIZ_CTX.BIZ_CTX_ID, BIZ_CTX.GUID, BIZ_CTX.NAME)
+                    .from(BIZ_CTX_ASSIGNMENT)
+                    .join(BIZ_CTX).on(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.eq(BIZ_CTX.BIZ_CTX_ID))
+                    .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.in(
+                            rowsByTopLevel.keySet().stream().map(ULong::valueOf).toList()))
+                    .orderBy(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ASSIGNMENT_ID)
+                    .forEach(row -> businessContexts
+                            .computeIfAbsent(row.get(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID).toBigInteger(), k -> new ArrayList<>())
+                            .add(new BusinessContextSummaryRecord(
+                                    new BusinessContextId(row.get(BIZ_CTX.BIZ_CTX_ID).toBigInteger()),
+                                    new Guid(row.get(BIZ_CTX.GUID)), row.get(BIZ_CTX.NAME))));
         }
 
         List<BusinessTermUsageRecord> result = new ArrayList<>();
@@ -424,11 +610,13 @@ public class JooqBusinessTermQueryRepository
                     first.get("top_level_property_term", String.class),
                     first.get(TOP_LEVEL_ASBIEP.VERSION),
                     BieState.valueOf(first.get(TOP_LEVEL_ASBIEP.STATE)),
+                    new ReleaseId(first.get(TOP_LEVEL_ASBIEP.RELEASE_ID).toBigInteger()),
                     first.get(RELEASE.RELEASE_NUM),
                     fetchOwnerSummary(first),
                     new WhoAndWhen(
                             fetchUpdaterSummary(first),
                             toDate(first.get("top_level_last_update_timestamp", LocalDateTime.class))),
+                    businessContexts.getOrDefault(entry.getKey(), List.of()),
                     new ArrayList<>(nodes.values())));
         }
         // The most recently updated top-level BIE first.

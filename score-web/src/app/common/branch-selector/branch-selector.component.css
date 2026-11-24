@@ -20,8 +20,15 @@ score-branch-selector .additional-selection {
   padding-right: 5px;
 }
 
+/* The check box is centred in the row by the row itself, and has nothing under it: the 8px that its form field has there moved it
+   up (and were there or not depending on which styles had arrived, the first time the panel is opened). */
 .score-branch-selector-panel .mat-select-search-inner .mat-select-search-toggle-all-checkbox {
   position: relative;
   left: 2px;
-  top: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.score-branch-selector-panel .mat-select-search-inner .mat-select-search-toggle-all-checkbox .mdc-form-field {
+  padding-bottom: 0;
 }

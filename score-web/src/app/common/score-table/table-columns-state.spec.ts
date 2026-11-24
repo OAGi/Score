@@ -42,6 +42,15 @@ describe('TableColumnsState', () => {
     expect(new TableColumnsState(TABLE, token).displayed()).toEqual(['name', 'lastUpdateTimestamp']);
   });
 
+  it('drops stored settings that have a column that is not in the definition, as after a column was renamed', () => {
+    saveProperty(token, TABLE.storageKey, JSON.stringify([
+      {name: 'Name', selected: true, width: 0},
+      {name: 'Last Updated', selected: true, width: 160},
+    ]));
+    const state = new TableColumnsState(TABLE, token);
+    expect(state.displayed()).toEqual(['name', 'lastUpdateTimestamp']);
+  });
+
   it('keeps widths when the selector changes order and visibility, and persists', () => {
     const state = new TableColumnsState(TABLE, token);
     state.resize('lastUpdateTimestamp', 220);

@@ -1,0 +1,55 @@
+score-business-context-selector {
+  display: block;
+}
+
+score-business-context-selector .business-context-selector {
+  max-width: 100%;
+}
+
+/* No border, as the branch selector has in the search box of a list: the label above the chosen names is all there is. */
+score-business-context-selector .mdc-notched-outline {
+  display: none;
+}
+
+score-business-context-selector .mat-mdc-form-field-infix {
+  padding-top: 10px !important;
+}
+
+/* The label is in the outline, which is not shown: the placeholder says what the selector is while none is chosen. */
+score-business-context-selector .mat-form-field-hide-placeholder .mat-mdc-select-placeholder {
+  color: var(--mat-select-placeholder-text-color);
+  -webkit-text-fill-color: var(--mat-select-placeholder-text-color);
+}
+
+score-business-context-selector .business-context-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+score-business-context-selector .additional-selection {
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* The search box of the panel lines up with the options below it, as the branch selector's does. */
+.score-business-context-selector-panel .mat-select-search-inner.mat-select-search-inner-toggle-all .mat-select-search-input.mat-select-search-input.mat-select-search-input {
+  padding-left: 17px;
+}
+
+.score-business-context-selector-panel .mat-select-search-inner .mat-select-search-input.mat-select-search-input.mat-select-search-input:placeholder-shown {
+  padding-right: 5px;
+}
+
+/* The check box is centred in the row by the row itself, and has nothing under it: the 8px that its form field has there moved it
+   up (and were there or not depending on which styles had arrived, the first time the panel is opened). */
+.score-business-context-selector-panel .mat-select-search-inner .mat-select-search-toggle-all-checkbox {
+  position: relative;
+  left: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.score-business-context-selector-panel .mat-select-search-inner .mat-select-search-toggle-all-checkbox .mdc-form-field {
+  padding-bottom: 0;
+}

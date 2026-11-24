@@ -14,6 +14,9 @@
             <ng-content select="[advancedFilters]"></ng-content>
             @for (f of def.filters; track f.key) {
               @if (!f.hidden) {
+                @if (f.lineBreakBefore) {
+                  <div class="w-100"></div>
+                }
                 @switch (f.type) {
                   @case ('text') {
                     <div class="col-md-2 col-sm-12">

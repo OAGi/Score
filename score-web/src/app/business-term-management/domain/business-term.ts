@@ -274,6 +274,11 @@ export class BusinessTermListEntry {
   lastUpdated: WhoAndWhen;
 
   used: boolean;
+  /** How many BIEs have the term on the same component as the BIE node it is assigned to; only when asked for one. */
+  usedOnComponentCount: number;
+  /** Of those BIEs: how many have a business context of this one, and how many have exactly its business contexts. */
+  sharedContextCount: number;
+  sameContextCount: number;
 }
 
 export class BusinessTermDetails {
@@ -366,8 +371,11 @@ export class BusinessTermUsage {
   propertyTerm: string;
   version: string;
   state: string;
+  releaseId: number;
   releaseNum: string;
   owner: ScoreUser;
   lastUpdated: WhoAndWhen;
+  /** The business contexts assigned to the BIE. */
+  businessContexts: BusinessContextSummary[];
   nodes: BusinessTermUsageNode[];
 }

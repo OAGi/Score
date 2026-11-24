@@ -33,6 +33,8 @@ interface FilterBase {
   readonly httpParam?: string;
   /** Not shown among the advanced search fields, but still part of the query (URL and HTTP): the screen sets its value (`setFilter`). */
   readonly hidden?: boolean;
+  /** Starts a new line of the advanced search fields with this one. */
+  readonly lineBreakBefore?: boolean;
 }
 
 /** A choice of a `select` filter. */

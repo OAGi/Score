@@ -101,8 +101,10 @@ export class TableColumnsState<D extends TableDef = TableDef> {
       return defaults;
     }
     const stored: StoredColumn[] = JSON.parse(loadProperty(this.userToken, this.def.storageKey, JSON.stringify(defaults)));
-    // The same rule as before: stored settings of a different column count are dropped.
-    return stored.length === defaults.length ? stored : defaults;
+    // Stored settings of a different column count, or of a column that is not (or no longer) in the table (one that was
+    // renamed), are dropped: its new column would be in neither list and never shown.
+    const labels = new Set(defaults.map(c => c.name));
+    return stored.length === defaults.length && stored.every(c => labels.has(c.name)) ? stored : defaults;
   }
 
   private persist(columns: StoredColumn[]) {

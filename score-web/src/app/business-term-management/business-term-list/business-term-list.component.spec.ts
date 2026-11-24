@@ -47,7 +47,7 @@ describe('BusinessTermListComponent', () => {
       list.openWhereUsedDialog({businessTermId: 1, businessTerm: 't'} as any);
 
       const config = open.mock.calls[0][1];
-      expect(config.width).toBe('720px');
+      expect(config.width).toBe('960px');
       expect(config.maxWidth).toBe('90vw');
       expect(config.maxHeight).toBe('90vh');
       expect(config.autoFocus).toBe(false);
