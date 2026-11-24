@@ -1,5 +1,5 @@
 import {vi} from 'vitest';
-import {of} from 'rxjs';
+import {of, throwError} from 'rxjs';
 import {BieEditComponent} from './bie-edit.component';
 import {OasDocChangeResult} from '../openapi-doc/domain/oas-doc-change';
 
@@ -115,6 +115,31 @@ describe('BieEditComponent OpenAPI bindings (#1519)', () => {
         expect(panel([binding(1, 11)], status).hasOasErrors()).toBe(true);
       }
       expect(panel([binding(1, 11, {operationId: ' '})], 'valid').hasOasErrors()).toBe(true);
+    });
+  });
+
+  describe('a save that fails for one of the documents', () => {
+    it('does not send the saved document again: its removed bindings are dropped and its bindings come from the server', () => {
+      const added = binding(1, 0, {isNew: true, clientKey: 'new-1'});
+      const removedOfA = binding(1, 12);
+      const failing = binding(2, 21);
+      const c = panel([added, failing]);
+      c.removedOasBindings = [removedOfA];
+      c.topLevelAsbiepId = 5;
+      c.loading = false;
+      c.snackBar = {open: vi.fn()};
+      c.hasOasChanges = () => true;
+      c.hasOasErrors = () => false;
+      c.seedOasCommittedErrorTypes = vi.fn();
+      c.openAPIService.saveChanges = vi.fn((oasDocId: number) => oasDocId === 1 ? of({}) : throwError(() => ({error: {message: 'no'}})));
+      c.service = {getRootNode: vi.fn(() => of({type: 'ABIE', bieForOasDocList: [{oasDocId: 1, oasOperationId: 99}]}))};
+
+      c.updateOasDocInformation();
+
+      expect(c.removedOasBindings).toEqual([]);
+      expect(c.oasBindings.map((b: any) => [b.oasDocId, b.oasOperationId, b.isNew])).toEqual([[2, 21, false], [1, 99, false]]);
+      expect(c.oasChangeSetOf(1)).toMatchObject({added: [], removed: [], operations: []});
+      expect(c.oasChangeSetOf(2).operations).toEqual([failing]);
     });
   });
 });

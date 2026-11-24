@@ -3458,7 +3458,6 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     if (!this.hasOasChanges() || this.hasOasErrors()) {
       return;
     }
-    const bindings = this.oasBindings;
     const changedDocIds = this.oasDocIds().filter(oasDocId => {
       const changeSet = this.oasChangeSetOf(oasDocId);
       return changeSet.operations.length + changeSet.added.length + changeSet.removed.length > 0;
@@ -3486,10 +3485,16 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         this.reloadOasBindings();
         return;
       }
-      // Mark the documents that did persist as clean (their in-memory state equals what was saved) and leave
-      // the failed documents' rows dirty so only those remain editable/resubmittable.
-      resultsByDoc.filter(r => r.ok).forEach(r =>
-        bindings.filter(b => b.oasDocId === r.oasDocId).forEach(b => b.reset()));
+      // The documents that did persist are not sent again: their removed bindings are dropped and their bindings are the
+      // server's (a binding that was added has its id and no `clientKey` then). The failed documents keep their rows dirty,
+      // so only those remain editable/resubmittable.
+      const savedDocIds = new Set(resultsByDoc.filter(r => r.ok).map(r => r.oasDocId));
+      this.removedOasBindings = this.removedOasBindings.filter(b => !savedDocIds.has(b.oasDocId));
+      this.service.getRootNode(this.topLevelAsbiepId).subscribe(rootNode => {
+        const saved = new BieEditAbieNode(rootNode).bieForOasDocList.filter(b => savedDocIds.has(b.oasDocId));
+        this.rootNode.bieForOasDocList = [...this.oasBindings.filter(b => !savedDocIds.has(b.oasDocId)), ...saved];
+        this.seedOasCommittedErrorTypes();
+      });
       const firstError = failures[0].error;
       const message = (firstError && firstError.error && (firstError.error.violations?.[0]?.message || firstError.error.message))
         ? (firstError.error.violations?.[0]?.message || firstError.error.message) : 'Failed to update OpenAPI Document information.';
