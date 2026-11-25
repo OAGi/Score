@@ -1492,6 +1492,21 @@ public class BieEditService implements InitializingBean {
     }
 
     @Transactional
+    /*
+     * An inherited BIE may only restrict its base BIE, so the cardinality of the Core Component is kept within
+     * the cardinality of the same node of the base BIE. A maximum of -1 means unbounded.
+     */
+    private static int minWithinBase(int min, int baseMin) {
+        return Math.max(min, baseMin);
+    }
+
+    private static int maxWithinBase(int max, int baseMax) {
+        if (baseMax < 0) {
+            return max;
+        }
+        return (max < 0) ? baseMax : Math.min(max, baseMax);
+    }
+
     public void resetDetailBIE(ScoreUser requester, ResetDetailBIERequest request) {
 
         var topLevelAsbiepQuery = repositoryFactory.topLevelAsbiepQueryRepository(requester);
@@ -1576,6 +1591,17 @@ public class BieEditService implements InitializingBean {
 
                 asbieRecord.setDefinition(null);
                 asbieRecord.setIsNillable((byte) 0);
+                if (topLevelAsbiep.basedTopLevelAsbiepId() != null) {
+                    AsbieRecord baseAsbie = dslContext.selectFrom(ASBIE).where(
+                            and(ASBIE.HASH_PATH.eq(asbieRecord.getHashPath()),
+                                    ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(topLevelAsbiep.basedTopLevelAsbiepId().value())))).fetchOne();
+                    if (baseAsbie != null) {
+                        asbieRecord.setCardinalityMin(
+                                minWithinBase(asbieRecord.getCardinalityMin(), baseAsbie.getCardinalityMin()));
+                        asbieRecord.setCardinalityMax(
+                                maxWithinBase(asbieRecord.getCardinalityMax(), baseAsbie.getCardinalityMax()));
+                    }
+                }
                 asbieRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
                 asbieRecord.setLastUpdateTimestamp(LocalDateTime.now());
 
@@ -1639,6 +1665,17 @@ public class BieEditService implements InitializingBean {
                     bbieRecord.setXbtManifestId(ULong.valueOf(defaultDtAwdPri.xbtManifestId().value()));
                     bbieRecord.setCodeListManifestId(null);
                     bbieRecord.setAgencyIdListManifestId(null);
+                }
+                if (topLevelAsbiep.basedTopLevelAsbiepId() != null) {
+                    BbieRecord baseBbie = dslContext.selectFrom(BBIE).where(
+                            and(BBIE.HASH_PATH.eq(bbieRecord.getHashPath()),
+                                    BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(topLevelAsbiep.basedTopLevelAsbiepId().value())))).fetchOne();
+                    if (baseBbie != null) {
+                        bbieRecord.setCardinalityMin(
+                                minWithinBase(bbieRecord.getCardinalityMin(), baseBbie.getCardinalityMin()));
+                        bbieRecord.setCardinalityMax(
+                                maxWithinBase(bbieRecord.getCardinalityMax(), baseBbie.getCardinalityMax()));
+                    }
                 }
                 bbieRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
                 bbieRecord.setLastUpdateTimestamp(LocalDateTime.now());
@@ -1704,6 +1741,17 @@ public class BieEditService implements InitializingBean {
                 bbieScRecord.setFacetMinLength(null);
                 bbieScRecord.setFacetMaxLength(null);
                 bbieScRecord.setFacetPattern(null);
+                if (topLevelAsbiep.basedTopLevelAsbiepId() != null) {
+                    BbieScRecord baseBbieSc = dslContext.selectFrom(BBIE_SC).where(
+                            and(BBIE_SC.HASH_PATH.eq(bbieScRecord.getHashPath()),
+                                    BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(topLevelAsbiep.basedTopLevelAsbiepId().value())))).fetchOne();
+                    if (baseBbieSc != null) {
+                        bbieScRecord.setCardinalityMin(
+                                minWithinBase(bbieScRecord.getCardinalityMin(), baseBbieSc.getCardinalityMin()));
+                        bbieScRecord.setCardinalityMax(
+                                maxWithinBase(bbieScRecord.getCardinalityMax(), baseBbieSc.getCardinalityMax()));
+                    }
+                }
                 bbieScRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
                 bbieScRecord.setLastUpdateTimestamp(LocalDateTime.now());
 
