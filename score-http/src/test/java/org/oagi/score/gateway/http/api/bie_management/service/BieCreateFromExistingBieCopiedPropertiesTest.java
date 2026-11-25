@@ -13,6 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.repository.AsbiepCommandRepository;
+import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.objenesis.ObjenesisStd;
 
@@ -20,11 +23,14 @@ import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 /**
  * "Create Inherited BIE" and "Create BIE from existing BIE" carry the Facets, the Display Names and
@@ -117,6 +123,22 @@ class BieCreateFromExistingBieCopiedPropertiesTest {
         insert(context, "insertBbieSc", bbieSc);
         assertLastSqlMentions("`facet_min_length`", "`facet_max_length`", "`facet_pattern`",
                 "`biz_term`", "`display_name`");
+    }
+
+    @Test
+    void copiesTheSupportingDocumentationOfEveryCopiedAsbiep() throws Exception {
+        RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
+        AsbiepCommandRepository asbiepCommand = mock(AsbiepCommandRepository.class);
+        when(repositoryFactory.asbiepCommandRepository(any())).thenReturn(asbiepCommand);
+        ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        Object context = newContext();
+        ReflectionTestUtils.setField(context, "toAsbiepToAsbieMap", new HashMap<>());
+
+        AsbiepId previous = new AsbiepId(BigInteger.ONE);
+        AsbiepId next = new AsbiepId(BigInteger.TWO);
+        ReflectionTestUtils.invokeMethod(context, "fireChangeEvent", previous, next);
+
+        verify(asbiepCommand).copyAsbiepSupportingDocumentation(previous, next);
     }
 
     @Test

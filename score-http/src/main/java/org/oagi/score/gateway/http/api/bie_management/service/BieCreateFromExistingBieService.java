@@ -449,6 +449,7 @@ public class BieCreateFromExistingBieService implements InitializingBean {
 
     private class BieCreateFromExistingBieContext {
 
+        private final ScoreUser requester;
         private final TopLevelAsbiepSummaryRecord sourceTopLevelAsbiep;
         private TopLevelAsbiepId targetTopLevelAsbiepId;
         private AsbiepId targetAsbiepId;
@@ -478,6 +479,8 @@ public class BieCreateFromExistingBieService implements InitializingBean {
         private final Map<BbieId, List<BieCreateFromExistingBieBbieSc>> bbieToBbieScMap;
 
         public BieCreateFromExistingBieContext(ScoreUser requester, BieCreateFromExistingBieRequestEvent event) {
+
+            this.requester = requester;
 
             var query = query(requester);
 
@@ -660,6 +663,9 @@ public class BieCreateFromExistingBieService implements InitializingBean {
             toAsbiepToAsbieMap.getOrDefault(previousVal, Collections.emptyList()).stream().forEach(asbie -> {
                 asbie.setToAsbiepId(nextVal);
             });
+
+            repositoryFactory.asbiepCommandRepository(requester)
+                    .copyAsbiepSupportingDocumentation(previousVal, nextVal);
         }
 
         private void fireChangeEvent(BbiepId previousVal, BbiepId nextVal) {
