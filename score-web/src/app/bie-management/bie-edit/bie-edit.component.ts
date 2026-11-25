@@ -2365,7 +2365,8 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
           // tslint:disable-next-line:max-line-length
           controlValue = (controlValue === 'unbounded') ? -1 : (typeof controlValue === 'number' ? controlValue : Number.parseInt(controlValue, 10));
 
-          if (!controlValue || controlValue === -1) {
+          // 0 is a real maximum: it must still be compared with the minimum.
+          if (Number.isNaN(controlValue) || controlValue === -1) {
             return null;
           }
           if (controlValue < bieCardinalityMin) {

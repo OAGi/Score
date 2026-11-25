@@ -518,3 +518,36 @@ describe('BieEditComponent keeps the state buttons disabled while a state change
     expect(ctx.isUpdating).toBe(false);
   });
 });
+
+describe('BieEditComponent Cardinality Max validator', () => {
+  function maxControl(cardinalityMin: number): any {
+    const bbie = {cardinalityMin, cardinalityMax: 1};
+    const node: any = {used: true, locked: false, inherited: false};
+    const ctx: any = {
+      selectedNode: node,
+      isEditable: () => true,
+      nonWhitespaceValidator: (BieEditComponent.prototype as any).nonWhitespaceValidator,
+      isAsbiepDetail: () => false,
+      isBbiepDetail: () => true,
+      isBbieScDetail: () => false,
+      asBbiepDetail: () => ({bbie, bcc: {cardinality: {max: 1}}}),
+      _setCardinalityMinFormControl: () => {}
+    };
+    (BieEditComponent.prototype as any)._setCardinalityMaxFormControl.call(ctx, node);
+    return {control: ctx.bieCardinalityMax, bbie};
+  }
+
+  it('rejects 0 while the minimum is 1 and keeps it out of the node', () => {
+    const {control, bbie} = maxControl(1);
+    control.setValue('0');
+    expect(control.valid).toBe(false);
+    expect(bbie.cardinalityMax).toBe(1);
+  });
+
+  it('accepts 0 when the minimum is 0', () => {
+    const {control, bbie} = maxControl(0);
+    control.setValue('0');
+    expect(control.valid).toBe(true);
+    expect(bbie.cardinalityMax).toBe(0);
+  });
+});

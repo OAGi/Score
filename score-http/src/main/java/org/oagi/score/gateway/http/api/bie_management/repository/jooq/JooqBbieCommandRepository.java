@@ -112,7 +112,7 @@ public class JooqBbieCommandRepository extends JooqBaseRepository implements Bbi
             } else {
                 bbieRecord.setCardinalityMax(bbie.getCardinalityMax());
             }
-            if (bbieRecord.getCardinalityMax() > 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
+            if (bbieRecord.getCardinalityMax() >= 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
                 throw new IllegalArgumentException("Cardinality is not valid.");
             }
 
@@ -226,7 +226,7 @@ public class JooqBbieCommandRepository extends JooqBaseRepository implements Bbi
                 bbieRecord.setCardinalityMax(bbie.getCardinalityMax());
             }
 
-            if (bbieRecord.getCardinalityMax() > 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
+            if (bbieRecord.getCardinalityMax() >= 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
                 throw new IllegalArgumentException("Cardinality is not valid.");
             }
 
