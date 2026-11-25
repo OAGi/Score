@@ -1,0 +1,9 @@
+:host { display: inline-block; }
+.donut { font-family: inherit; width: 132px; height: 132px; display: block; }
+circle { fill: none; stroke-width: 23; }
+.track { stroke: #cfd8dc; }
+/* A segment opens the list of its state, as the chip of the state does. */
+.segment.link { cursor: pointer; }
+.segment.link:hover { opacity: .85; }
+/* The number as in Angular Material Blocks' donut charts (16px). */
+.total { font-size: 14.5px; font-weight: 400; fill: #24292e; }

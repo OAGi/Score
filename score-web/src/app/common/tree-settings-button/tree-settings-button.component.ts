@@ -10,10 +10,7 @@ import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
  */
 @Component({
   selector: 'score-tree-settings-button',
-  template: `
-    <button mat-icon-button mat-small-icon-button [id]="buttonId" [matMenuTriggerFor]="menu">
-      <mat-icon>settings</mat-icon>
-    </button>`,
+  templateUrl: './tree-settings-button.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {style: 'display: contents'},
   imports: [MatButtonModule, MatIconButtonSizesModule, MatIconModule, MatMenuModule]

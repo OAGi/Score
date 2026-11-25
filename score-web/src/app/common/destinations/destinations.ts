@@ -16,15 +16,8 @@ export interface Destination {
   standalone: true,
   imports: [MatMenuModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `
-    <span class="anchor" [style.left.px]="x" [style.top.px]="y" [matMenuTriggerFor]="menu"></span>
-    <mat-menu #menu="matMenu" (closed)="closed.emit()">
-      @for (destination of destinations; track destination.label) {
-        <a mat-menu-item [routerLink]="destination.route" [queryParams]="destination.queryParams">{{ destination.label }}</a>
-      }
-    </mat-menu>
-  `,
-  styles: [`.anchor { position: fixed; width: 0; height: 0; }`]
+  templateUrl: './destinations.html',
+  styleUrl: './destinations.css'
 })
 export class DestinationMenuComponent {
   @Input() destinations: Destination[] = [];

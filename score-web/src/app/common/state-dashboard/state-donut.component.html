@@ -1,0 +1,17 @@
+<svg class="donut" viewBox="0 0 120 120" role="img" [attr.aria-label]="label + ' ' + total">
+  <circle class="track" cx="60" cy="60" [attr.r]="radius"/>
+  @for (segment of segments; track segment.name) {
+    <circle class="segment" cx="60" cy="60" [attr.r]="radius"
+            [attr.stroke]="segment.item.style.bg_color"
+            [attr.stroke-dasharray]="segment.dash"
+            [attr.stroke-dashoffset]="segment.offset"
+            [class.link]="!segment.item.disabled"
+            [attr.role]="segment.item.disabled ? null : 'link'"
+            [attr.tabindex]="segment.item.disabled ? null : 0"
+            [scoreDestinations]="destinationsOf(segment.item)" (keydown.enter)="openOnly(segment.item)"
+            transform="rotate(-90 60 60)">
+      <title>{{ segment.name }}</title>
+    </circle>
+  }
+  <text class="total" x="60" y="60" text-anchor="middle" dominant-baseline="central">{{ total }}</text>
+</svg>

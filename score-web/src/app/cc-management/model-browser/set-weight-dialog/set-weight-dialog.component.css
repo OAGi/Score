@@ -1,0 +1,37 @@
+.ow-dialog { font-size: 13px; color: rgba(0, 0, 0, 0.87); min-width: 340px; }
+.ow-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.ow-title { font-size: 15px; font-weight: 600; }
+.ow-close {
+  border: none; background: none; cursor: pointer; padding: 0;
+  display: inline-flex; align-items: center; color: rgba(0, 0, 0, 0.5);
+}
+.ow-close:hover { color: rgba(0, 0, 0, 0.87); }
+.ow-close .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.ow-body { padding: 16px; }
+.ow-target { margin: 0 0 12px 0; color: rgba(0, 0, 0, 0.87); }
+.ow-target-name {
+  font-weight: 600; color: rgba(0, 0, 0, 0.87);
+  background: rgba(0, 0, 0, 0.07); padding: 2px 8px; border-radius: 4px;
+}
+.ow-desc { margin: 0 0 16px 0; color: rgba(0, 0, 0, 0.6); line-height: 1.5; }
+.ow-field { display: flex; flex-direction: column; gap: 6px; }
+.ow-label { font-weight: 600; color: rgba(0, 0, 0, 0.75); }
+.ow-input {
+  height: 34px; width: 100%; box-sizing: border-box; padding: 0 10px;
+  font-size: 13px; border: 1px solid rgba(0, 0, 0, 0.24); border-radius: 6px; outline: none;
+}
+.ow-input:focus { border-color: rgba(0, 0, 0, 0.7); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.ow-hint { margin: 8px 0 0 0; color: rgba(0, 0, 0, 0.5); font-size: 12px; }
+.ow-actions {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px 12px 16px; border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.ow-spacer { flex: 1 1 auto; }
+.ow-text-btn {
+  background: none; border: none; padding: 0; cursor: pointer;
+  color: rgba(0, 0, 0, 0.6); font-size: 12px; text-decoration: underline;
+}
+.ow-text-btn:hover { color: rgba(0, 0, 0, 0.87); }
