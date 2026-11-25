@@ -319,7 +319,9 @@ public class JSONExportSchemaModuleVisitor implements ExportSchemaModuleVisitor 
             schema.putAll(builder.toRootSchema());
         }
 
-        if (!builder.additionalProperties && !extendable) {
+        // A group is combined into other types through 'allOf', where its 'unevaluatedProperties' would not see
+        // the properties of the other members. The combining type closes the object instead.
+        if (!builder.additionalProperties && !extendable && !acc.isGroup()) {
             schema.put("unevaluatedProperties", false);
         }
         applyMetadata(schema, acc.getDefinition(), acc.getTypeName());
