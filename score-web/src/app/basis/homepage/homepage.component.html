@@ -8,7 +8,7 @@
     <h2 class="my-work-title">My work</h2>
     <mat-tab-group animationDuration="0ms">
       @if (isDeveloper) {
-        <mat-tab [label]="'Core Components (' + myCcCards.length + ')'">
+        <mat-tab [label]="'Core Components (' + workCount(myCcCards, 'cc') + ')'">
           <ng-template matTabContent>
             @if (myCcCards.length) {
               <score-carousel [perView]="3" [perViewNarrow]="2">
@@ -22,7 +22,7 @@
           </ng-template>
         </mat-tab>
       }
-      <mat-tab [label]="'BIEs (' + myBieCards.length + ')'">
+      <mat-tab [label]="'BIEs (' + workCount(myBieCards, 'bie') + ')'">
         <ng-template matTabContent>
           @if (myBieCards.length) {
             <score-carousel [perView]="3" [perViewNarrow]="2">
@@ -36,7 +36,7 @@
         </ng-template>
       </mat-tab>
       @if (!isTenantEnabled && !isDeveloper) {
-        <mat-tab [label]="'User Extensions (' + myExtCards.length + ')'">
+        <mat-tab [label]="'User Extensions (' + workCount(myExtCards, 'ext') + ')'">
           <ng-template matTabContent>
             @if (myExtCards.length) {
               <score-carousel [perView]="3" [perViewNarrow]="2">
@@ -93,34 +93,34 @@
       <div class="box merged">
         <div class="pane users-pane">
           <div class="header panel-head">
-            <p>{{ ccUsersView === 'chart' ? 'Core components by users' : 'Core components by users and states' }}</p>
+            <p>Core components by users</p>
             <score-view-toggle [(value)]="ccUsersView"></score-view-toggle>
           </div>
+          @if (numberOfCCsByUsers_usernameList.length > 0) {
+            <div class="users-filter">
+              <mat-form-field>
+                <mat-label>User</mat-label>
+                <mat-select [(ngModel)]="numberOfCCsByUsers_usernameModel" multiple
+                  (ngModelChange)="applyFilter(numberOfCCsByUsersAndStates, numberOfCCsByUsers_usernameModel)">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="numberOfCCsByUsers_usernameListFilterCtrl"
+                      [placeholderLabel]="'Search...'"
+                      [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
+                  </mat-option>
+                  @for (loginId of numberOfCCsByUsers_usernameFilteredList | async; track loginId) {
+                    <mat-option
+                      [value]="loginId">{{ loginId }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          }
           <div class="content panel-body" [hidden]="ccUsersView !== 'chart'">
             <score-user-state-ranking route="/core_component" [baseParams]="ccBaseParams" [destinationsOf]="ccDestinationsOf" emptyText="No core components yet"
-              [states]="rankingStates" [rows]="numberOfCCsByUsersAndStates.data"></score-user-state-ranking>
+              [states]="rankingStates" [rows]="numberOfCCsByUsersAndStates.filteredData"></score-user-state-ranking>
           </div>
           <div [hidden]="ccUsersView !== 'table'">
             <div class="content table-pane">
-              @if (numberOfCCsByUsers_usernameList.length > 0) {
-                <div class="users-filter">
-                  <mat-form-field>
-                    <mat-label>User</mat-label>
-                    <mat-select [(ngModel)]="numberOfCCsByUsers_usernameModel" multiple
-                      (ngModelChange)="applyFilter(numberOfCCsByUsersAndStates, numberOfCCsByUsers_usernameModel)">
-                      <mat-option>
-                        <ngx-mat-select-search [formControl]="numberOfCCsByUsers_usernameListFilterCtrl"
-                          [placeholderLabel]="'Search...'"
-                          [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
-                      </mat-option>
-                      @for (loginId of numberOfCCsByUsers_usernameFilteredList | async; track loginId) {
-                        <mat-option
-                          [value]="loginId">{{ loginId }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-              }
               <table mat-table matSort #numberOfCCsByUsersAndStatesSort="matSort"
                 matSortActive="username"
                 matSortDirection="asc"
@@ -184,34 +184,34 @@
       <div class="box merged">
         <div class="pane users-pane">
           <div class="header panel-head">
-            <p>{{ bieUsersView === 'chart' ? 'BIEs by users' : 'BIEs by users and states' }}</p>
+            <p>BIEs by users</p>
             <score-view-toggle [(value)]="bieUsersView"></score-view-toggle>
           </div>
+          @if (numberOfBiesByUsers_usernameList.length > 0) {
+            <div class="users-filter">
+              <mat-form-field>
+                <mat-label>User</mat-label>
+                <mat-select [(ngModel)]="numberOfBiesByUsers_usernameModel" multiple
+                  (ngModelChange)="applyFilter(numberOfBiesByUsersAndStates, numberOfBiesByUsers_usernameModel)">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="numberOfBiesByUsers_usernameListFilterCtrl"
+                      [placeholderLabel]="'Search...'"
+                      [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
+                  </mat-option>
+                  @for (loginId of numberOfBiesByUsers_usernameFilteredList | async; track loginId) {
+                    <mat-option
+                      [value]="loginId">{{ loginId }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          }
           <div class="content panel-body" [hidden]="bieUsersView !== 'chart'">
             <score-user-state-ranking route="/profile_bie" emptyText="No BIEs yet" [baseParams]="bieBaseParams"
-              [states]="rankingStates" [rows]="numberOfBiesByUsersAndStates.data"></score-user-state-ranking>
+              [states]="rankingStates" [rows]="numberOfBiesByUsersAndStates.filteredData"></score-user-state-ranking>
           </div>
           <div [hidden]="bieUsersView !== 'table'">
             <div class="content table-pane">
-              @if (numberOfBiesByUsers_usernameList.length > 0) {
-                <div class="users-filter">
-                  <mat-form-field>
-                    <mat-label>User</mat-label>
-                    <mat-select [(ngModel)]="numberOfBiesByUsers_usernameModel" multiple
-                      (ngModelChange)="applyFilter(numberOfBiesByUsersAndStates, numberOfBiesByUsers_usernameModel)">
-                      <mat-option>
-                        <ngx-mat-select-search [formControl]="numberOfBiesByUsers_usernameListFilterCtrl"
-                          [placeholderLabel]="'Search...'"
-                          [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
-                      </mat-option>
-                      @for (loginId of numberOfBiesByUsers_usernameFilteredList | async; track loginId) {
-                        <mat-option
-                          [value]="loginId">{{ loginId }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-              }
               <table mat-table matSort #numberOfBiesByUsersAndStatesSort="matSort"
                 matSortActive="username"
                 matSortDirection="asc"
@@ -288,35 +288,35 @@
       <div class="box merged">
         <div class="pane users-pane">
           <div class="header panel-head">
-            <p>{{ ccExtUsersView === 'chart' ? 'User Extensions by users' : 'User Extensions by users and states' }}</p>
+            <p>User Extensions by users</p>
             <score-view-toggle [(value)]="ccExtUsersView"></score-view-toggle>
           </div>
+          @if (numberOfCcExtsByUsers_usernameList.length > 0) {
+            <div class="users-filter">
+              <mat-form-field>
+                <mat-label>User</mat-label>
+                <mat-select [(ngModel)]="numberOfCcExtsByUsers_usernameModel" multiple
+                  (ngModelChange)="applyFilter(numberOfCcExtsByUsersAndStates, numberOfCcExtsByUsers_usernameModel)">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="numberOfCcExtsByUsers_usernameListFilterCtrl"
+                      [placeholderLabel]="'Search...'"
+                      [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
+                  </mat-option>
+                  @for (loginId of numberOfCcExtsByUsers_usernameFilteredList | async; track loginId) {
+                    <mat-option [value]="loginId">
+                      {{ loginId }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          }
           <div class="content panel-body" [hidden]="ccExtUsersView !== 'chart'">
             <score-user-state-ranking route="/core_component" [destinationsOf]="ccExtDestinationsOf" emptyText="No User Extensions yet"
-              [states]="rankingStates" [rows]="numberOfCcExtsByUsersAndStates.data"></score-user-state-ranking>
+              [states]="rankingStates" [rows]="numberOfCcExtsByUsersAndStates.filteredData"></score-user-state-ranking>
           </div>
           <div [hidden]="ccExtUsersView !== 'table'">
             <div class="content table-pane">
-              @if (numberOfCcExtsByUsers_usernameList.length > 0) {
-                <div class="users-filter">
-                  <mat-form-field>
-                    <mat-label>User</mat-label>
-                    <mat-select [(ngModel)]="numberOfCcExtsByUsers_usernameModel" multiple
-                      (ngModelChange)="applyFilter(numberOfCcExtsByUsersAndStates, numberOfCcExtsByUsers_usernameModel)">
-                      <mat-option>
-                        <ngx-mat-select-search [formControl]="numberOfCcExtsByUsers_usernameListFilterCtrl"
-                          [placeholderLabel]="'Search...'"
-                          [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
-                      </mat-option>
-                      @for (loginId of numberOfCcExtsByUsers_usernameFilteredList | async; track loginId) {
-                        <mat-option [value]="loginId">
-                          {{ loginId }}
-                        </mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-              }
               <table mat-table matSort #numberOfCcExtsByUsersAndStatesSort="matSort"
                 matSortActive="username"
                 matSortDirection="asc"

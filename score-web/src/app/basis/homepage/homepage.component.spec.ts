@@ -61,7 +61,7 @@ describe('HomepageComponent', () => {
     expect(predicate({username: 'c'}, 'a,b')).toBe(false);
   });
 
-  it('lists the Core Components, Code Lists and Agency ID Lists the user worked on together, the latest first, five at most', () => {
+  it('lists the Core Components, Code Lists and Agency ID Lists the user worked on together, the latest first', () => {
     const cc = (n: number) => ({type: 'ACC', den: 'cc' + n, manifestId: n, state: 'WIP', namespaceId: 1, lastUpdated: {when: new Date(2026, 0, n)}});
     const listCard = (title: string, day: number) => ({type: 'Code List', title, link: '/x/' + title, state: 'WIP', stateClass: 'cc-state', meta: [], details: [], updatedWhen: new Date(2026, 0, day)});
     const self: any = {
@@ -69,9 +69,11 @@ describe('HomepageComponent', () => {
       myRecentListCards: [listCard('codeList', 4), listCard('agencyIdList', 2), listCard('old', 0)],
       namespaceUris: new Map([[1, 'http://ns']]),
       ccLink: HomepageComponent.prototype.ccLink,
+      capWork: HomepageComponent.prototype['capWork'],
+      myWorkHasMore: {cc: false, bie: false, ext: false},
     };
     HomepageComponent.prototype['rebuildCcCards'].call(self);
-    expect(self.myCcCards.map((c: any) => c.title)).toEqual(['cc5', 'codeList', 'cc3', 'agencyIdList', 'cc1']);
+    expect(self.myCcCards.map((c: any) => c.title)).toEqual(['cc5', 'codeList', 'cc3', 'agencyIdList', 'cc1', 'old']);
     self.myRecentCCEntries = [{...cc(1), type: 'DT', dtType: 'BDT'}];
     self.myRecentListCards = [];
     HomepageComponent.prototype['rebuildCcCards'].call(self);
@@ -81,5 +83,24 @@ describe('HomepageComponent', () => {
     expect(self.myCcCards[0].details).toEqual([
       {label: 'Namespace', value: 'http://ns', placeholder: 'No namespace'},
       {label: 'Definition', value: undefined, placeholder: 'No definition'}]);
+  });
+
+  it('shows 100 of the work at most, and tells with a plus that there is more only when there is', () => {
+    const cards = (n: number) => Array.from({length: n}, (_, i) => ({title: 'c' + i}) as any);
+    const self: any = {myWorkHasMore: {cc: false, bie: false, ext: false}};
+    const capWork = HomepageComponent.prototype['capWork'];
+    const workCount = HomepageComponent.prototype.workCount;
+
+    let shown = capWork.call(self, cards(100), 'cc');
+    expect(shown.length).toBe(100);
+    expect(workCount.call(self, shown, 'cc')).toBe('100');
+
+    shown = capWork.call(self, cards(101), 'cc');
+    expect(shown.length).toBe(100);
+    expect(workCount.call(self, shown, 'cc')).toBe('100+');
+
+    shown = capWork.call(self, cards(3), 'bie');
+    expect(workCount.call(self, shown, 'bie')).toBe('3');
+    expect(self.myWorkHasMore).toEqual({cc: true, bie: false, ext: false});
   });
 });

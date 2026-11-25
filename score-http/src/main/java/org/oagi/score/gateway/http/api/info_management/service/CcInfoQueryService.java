@@ -34,6 +34,12 @@ import static org.oagi.score.gateway.http.common.util.ControllerUtils.pageReques
 @Transactional(readOnly = true)
 public class CcInfoQueryService {
 
+    /** How many of the requester's recent work the Home page lists. */
+    private static final int MY_WORK_SIZE = 100;
+
+    /** One more than that is asked for, to tell whether the requester has more than the Home page lists. */
+    private static final int MY_WORK_FETCH_SIZE = MY_WORK_SIZE + 1;
+
     private static final Set<String> LIST_TYPES = Set.of("CODE_LIST", "AGENCY_ID_LIST");
 
     @Autowired
@@ -82,7 +88,7 @@ public class CcInfoQueryService {
                         .types(CcListTypes.fromString("ACC,ASCCP,BCCP,DT"))
                         .states(Arrays.asList(CcState.WIP, CcState.Draft, CcState.Candidate))
                         .ownerLoginIdList(Arrays.asList(String.valueOf(requester.username())))
-                        .build(), pageRequest(0, 5, "-lastUpdateTimestamp")).result();
+                        .build(), pageRequest(0, MY_WORK_FETCH_SIZE, "-lastUpdateTimestamp")).result();
 
         return new SummaryCcInfoRecord(
                 numberOfTotalCcByStates, numberOfMyCcByStates, ccByUsersAndStates, myRecentCCs,

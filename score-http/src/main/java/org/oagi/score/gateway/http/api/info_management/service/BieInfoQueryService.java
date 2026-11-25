@@ -30,6 +30,12 @@ import static org.oagi.score.gateway.http.common.util.ControllerUtils.pageReques
 @Transactional(readOnly = true)
 public class BieInfoQueryService {
 
+    /** How many of the requester's recent work the Home page lists. */
+    private static final int MY_WORK_SIZE = 100;
+
+    /** One more than that is asked for, to tell whether the requester has more than the Home page lists. */
+    private static final int MY_WORK_FETCH_SIZE = MY_WORK_SIZE + 1;
+
     @Autowired
     private RepositoryFactory repositoryFactory;
 
@@ -69,7 +75,7 @@ public class BieInfoQueryService {
         List<BieListEntryRecord> myRecentBIEs = bieQueryService.getBieList(requester, BieListFilterCriteria
                 .builder(libraryId, (releaseId != null) ? Arrays.asList(releaseId) : Collections.emptyList())
                 .ownerLoginIdList(Arrays.asList(String.valueOf(requester.username())))
-                .build(), pageRequest(0, 5, "-lastUpdateTimestamp")).result();
+                .build(), pageRequest(0, MY_WORK_FETCH_SIZE, "-lastUpdateTimestamp")).result();
 
         return new SummaryBieInfoRecord(
                 numberOfTotalBieByStates, numberOfMyBieByStates, bieByUsersAndStates, myRecentBIEs);

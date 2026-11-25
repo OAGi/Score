@@ -32,7 +32,9 @@ import {WorkItemCard} from '../../common/state-dashboard/work-item-card.componen
 import {UserToken} from '../../authentication/domain/auth';
 
 /** How many of the user's recent work each of the lists on top of the Home page shows. */
-const MY_WORK_SIZE = 5;
+const MY_WORK_SIZE = 100;
+/** One more than that is asked for, to know whether there is more than the lists show. */
+const MY_WORK_FETCH_SIZE = MY_WORK_SIZE + 1;
 
 export interface UserStatesItem {
   username: string;
@@ -98,6 +100,8 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   numberOfCCsByUsers_usernameModel: string[] = [];
 
   myCcCards: WorkItemCard[] = [];
+  /** Whether a list of My work has more than the MY_WORK_SIZE that it shows (by its key). */
+  private myWorkHasMore = {cc: false, bie: false, ext: false};
   private myRecentCCEntries: CcListEntry[] = [];
   /** The Code Lists and Agency ID Lists that the user worked on lately, as cards: they are listed with the Core Components. */
   private myRecentListCards: WorkItemCard[] = [];
@@ -147,6 +151,17 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   /** The sections of the cards, in the order of the cards. */
   get kpiSections(): ('cc' | 'bie' | 'ext')[] {
     return [...(this.isDeveloper ? ['cc' as const] : []), 'bie', ...(this.isTenantEnabled || this.isDeveloper ? [] : ['ext' as const])];
+  }
+
+  /** The number on a tab of My work: `100+` when the list has more than it shows. */
+  workCount(cards: WorkItemCard[], list: 'cc' | 'bie' | 'ext'): string {
+    return this.myWorkHasMore[list] ? `${cards.length}+` : String(cards.length);
+  }
+
+  /** The first MY_WORK_SIZE of the cards, noting whether there were more of them. */
+  private capWork(cards: WorkItemCard[], list: 'cc' | 'bie' | 'ext'): WorkItemCard[] {
+    this.myWorkHasMore[list] = cards.length > MY_WORK_SIZE;
+    return cards.slice(0, MY_WORK_SIZE);
   }
 
   /** The section below the cards follows the card that the carousel shows. */
@@ -358,7 +373,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     }));
     const updated = (card: WorkItemCard) => card.updatedWhen ? new Date(card.updatedWhen).getTime() : 0;
     // The latest of them all, as many as the Core Components alone were.
-    this.myCcCards = [...ccCards, ...this.myRecentListCards].sort((a, b) => updated(b) - updated(a)).slice(0, MY_WORK_SIZE);
+    this.myCcCards = this.capWork([...ccCards, ...this.myRecentListCards].sort((a, b) => updated(b) - updated(a)), 'cc');
   }
 
   /** The Code Lists and the Agency ID Lists that the user owns and is working on, the latest of each. */
@@ -370,7 +385,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       .set('ownerLoginIdList', userToken.username)
       .set('orderBy', '-lastUpdateTimestamp')
       .set('pageIndex', 0)
-      .set('pageSize', MY_WORK_SIZE);
+      .set('pageSize', MY_WORK_FETCH_SIZE);
     forkJoin([
       this.codeListService.getCodeListListPage(params).pipe(catchError(() => of({list: []}))),
       this.agencyIdListService.getAgencyIdListListPage(params).pipe(catchError(() => of({list: []})))
@@ -450,7 +465,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
         this.numberOfBiesByUsers_usernameList
       );
 
-      this.myBieCards = summaryBieInfo.myRecentBIEs.map(element => ({
+      this.myBieCards = this.capWork(summaryBieInfo.myRecentBIEs.map(element => ({
         type: 'BIE',
         title: element.den,
         link: '/profile_bie/' + element.topLevelAsbiepId,
@@ -464,7 +479,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
           {label: 'Remark', value: element.remark}
         ],
         updatedWhen: element.lastUpdated?.when
-      }));
+      })), 'bie');
     });
   }
 
@@ -528,6 +543,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     }
     if (!releases.size) {
       this.myExtCards = [];
+      this.myWorkHasMore.ext = false;
       return;
     }
     forkJoin([...releases.keys()].map(releaseId => this.ccService.getCcListPage(new HttpParams()
@@ -538,10 +554,10 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       .set('ownerLoginIdList', userToken.username)
       .set('orderBy', '-lastUpdateTimestamp')
       .set('pageIndex', 0)
-      .set('pageSize', MY_WORK_SIZE)).pipe(catchError(() => of({list: [] as CcListEntry[]}))))
+      .set('pageSize', MY_WORK_FETCH_SIZE)).pipe(catchError(() => of({list: [] as CcListEntry[]}))))
     ).subscribe(pages => {
       const updated = (card: WorkItemCard) => card.updatedWhen ? new Date(card.updatedWhen).getTime() : 0;
-      this.myExtCards = pages.flatMap(page => page.list).map(element => ({
+      this.myExtCards = this.capWork(pages.flatMap(page => page.list).map(element => ({
         type: 'User Extension',
         title: element.den,
         link: '/core_component/extension/' + element.manifestId,
@@ -552,7 +568,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
           {label: 'Definition', value: element.definition?.content, placeholder: 'No definition'}
         ],
         updatedWhen: element.lastUpdated?.when
-      })).sort((a, b) => updated(b) - updated(a)).slice(0, MY_WORK_SIZE);
+      })).sort((a, b) => updated(b) - updated(a)), 'ext');
     });
   }
 
