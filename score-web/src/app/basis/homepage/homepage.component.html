@@ -58,10 +58,10 @@
     @if (isDeveloper) {
       <div class="box">
         <div class="header">
-          <p>Core Components</p>
+          <p>Core Components in Progress</p>
         </div>
         <div class="content panel-body">
-          <score-state-summary totalTitle="Total core components by states" [total]="numberOfTotalCCByStates"
+          <score-state-summary totalTitle="Total Core Components in Progress by states" [total]="numberOfTotalCCByStates"
             ></score-state-summary>
         </div>
       </div>
@@ -93,7 +93,7 @@
       <div class="box merged">
         <div class="pane users-pane">
           <div class="header panel-head">
-            <p>Core components by users</p>
+            <p>Core Components by users</p>
             <score-view-toggle [(value)]="ccUsersView"></score-view-toggle>
           </div>
           @if (numberOfCCsByUsers_usernameList.length > 0) {

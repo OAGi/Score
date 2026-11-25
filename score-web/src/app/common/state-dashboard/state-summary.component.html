@@ -1,7 +1,9 @@
 <div class="summary">
   @for (figure of figures; track figure.title) {
     <div class="figure">
-      <div class="caption">{{ figure.title }}</div>
+      @if (figures.length > 1) {
+        <div class="caption">{{ figure.title }}</div>
+      }
       <score-state-donut [data]="figure.items" [label]="figure.title"></score-state-donut>
       <mat-chip-set class="states" [attr.aria-label]="figure.title">
         @for (item of figure.items; track item.name) {

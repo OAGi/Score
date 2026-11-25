@@ -43,7 +43,7 @@ const EXPECTED_ROWS: {[username: string]: {WIP: number, Draft: number, Candidate
   carol: {WIP: 0, Draft: 5, Candidate: 0, total: 5},
 };
 
-describe('Home "Core components by users" links', () => {
+describe('Home "Core Components by users" links', () => {
   let fixture: ComponentFixture<HomepageComponent>;
   let router: Router;
 
