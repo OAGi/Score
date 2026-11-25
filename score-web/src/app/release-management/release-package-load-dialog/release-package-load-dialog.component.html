@@ -8,6 +8,16 @@
           <div class="problems">
             <b>Updating from a release package cannot be done here.</b>
             <div>The database account of the application is not allowed to create databases. Please contact your administrator.</div>
+            @if (settings()?.grantStatements?.length) {
+              <div class="mt-2">The administrator of the database can allow it by running the following as the root user of the database:</div>
+              <div class="grant-statements">
+                <button mat-icon-button type="button" class="copy-button" matTooltip="Copy" aria-label="Copy"
+                        (click)="copyGrantStatements()">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+                <pre>{{ settings()?.grantStatements?.join('\n\n') }}</pre>
+              </div>
+            }
           </div>
         } @else {
         <div class="notice warning mt-0" role="alert">

@@ -71,6 +71,8 @@ export interface PackageLoadSettings {
   available: boolean;
   /** Why loads are not available. */
   problem: string | null;
+  /** What the administrator of the database runs as its root user to let the application make the schemas. */
+  grantStatements: string[];
 }
 
 /** The steps of a load that goes on, in the order it goes through them. */

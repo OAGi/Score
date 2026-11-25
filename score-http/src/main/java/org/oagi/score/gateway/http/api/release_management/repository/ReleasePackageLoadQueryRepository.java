@@ -14,6 +14,17 @@ public interface ReleasePackageLoadQueryRepository {
     /** The schema the application serves, which is the one the connection is of. */
     String currentSchema();
 
+    /** A kind of schema a load makes: the start of their names, and what they are for, which is told to whoever allows them. */
+    record SchemaGrant(String namePrefix, String purpose) {
+    }
+
+    /**
+     * The statements, in the language of the database the application uses, that let the account it is let in as make, use and drop
+     * every schema whose name starts as one of the grants tells, and no other; they are for an administrator of the database to run
+     * as its own administrator, each after a comment of what it is for. Nothing is returned for a database whose statements are not known.
+     */
+    List<String> grantStatements(List<SchemaGrant> grants);
+
     boolean schemaExists(String schema);
 
     /**

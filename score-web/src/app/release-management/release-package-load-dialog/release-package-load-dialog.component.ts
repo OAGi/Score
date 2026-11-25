@@ -94,6 +94,14 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
   /** The dots after the message of a load that goes on, which come and go (none, ., .., ...) to show that it does. */
   readonly dots = signal('');
 
+  /** Puts the statements for the administrator of the database on the clipboard. */
+  copyGrantStatements(): void {
+    const text = (this.settings()?.grantStatements ?? []).join('\n\n');
+    navigator.clipboard.writeText(text).then(
+      () => this.snackBar.open('Copied.', '', {duration: 2000}),
+      () => this.snackBar.open('Could not copy. Please select the text and copy it.', '', {duration: 3000}));
+  }
+
   ngOnInit() {
     interval(DOTS_MS).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(tick => this.dots.set('.'.repeat((tick + 1) % 4)));
     this.service.settings().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

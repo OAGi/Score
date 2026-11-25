@@ -71,7 +71,7 @@ public class ReleasePackageLoadController {
     public record StartRequest(String uploadId) {
     }
 
-    public record SettingsResponse(long maxPackageSize, boolean available, String problem) {
+    public record SettingsResponse(long maxPackageSize, boolean available, String problem, List<String> grantStatements) {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -111,7 +111,8 @@ public class ReleasePackageLoadController {
     public SettingsResponse settings(ScoreUser requester) {
         List<String> problems = service.unavailable(requester);
         return new SettingsResponse(properties.getMaxPackageSize(), problems.isEmpty(),
-                problems.isEmpty() ? null : String.join("; ", problems));
+                problems.isEmpty() ? null : String.join("; ", problems),
+                problems.isEmpty() ? List.of() : service.grantStatements(requester));
     }
 
     // ---------------------------------------------------------------------------------------------------------------

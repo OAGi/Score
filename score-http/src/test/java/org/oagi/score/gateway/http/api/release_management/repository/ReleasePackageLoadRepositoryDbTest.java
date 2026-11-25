@@ -213,6 +213,17 @@ class ReleasePackageLoadRepositoryDbTest {
     // ---------------------------------------------------------------------------------------------------------------
 
     @Test
+    void theStatementsThatLetTheApplicationMakeTheSchemasNameTheAccountTheServerLetItInAs() throws Exception {
+        Served served = new Served(false);
+
+        List<String> statements = served.query.grantStatements(List.of(
+                new ReleasePackageLoadQueryRepository.SchemaGrant(served.schema + "_load_", "for staging")));
+
+        assertEquals(1, statements.size());
+        assertTrue(statements.get(0).matches("(?s)-- for staging\\nGRANT ALL PRIVILEGES ON `[^`]+\\\\_load\\\\_%`\\.\\* TO 'root'@'[^']+';"), statements.get(0));
+    }
+
+    @Test
     void aSchemaOfAnotherNameIsMadeByTheMigrationsAndIsTheSameAsTheOneTheApplicationServes() throws Exception {
         Served served = new Served(true);
         String staging = name("stg");

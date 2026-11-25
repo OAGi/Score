@@ -3,6 +3,7 @@ package org.oagi.score.gateway.http.api.release_management.repository.jooq;
 import org.oagi.score.gateway.http.api.release_management.repository.Account;
 import org.oagi.score.gateway.http.api.release_management.repository.Namespace;
 import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.script.SqlText;
 import org.oagi.score.gateway.http.api.release_management.repository.ColumnReference;
 import org.oagi.score.gateway.http.api.release_management.repository.ForeignKeyViolation;
@@ -60,6 +61,33 @@ public class JooqReleasePackageLoadQueryRepository extends JooqBaseRepository im
     @Override
     public String currentSchema() {
         return dslContext().resultQuery("SELECT DATABASE()").fetchOne(0, String.class);
+    }
+
+    @Override
+    public List<String> grantStatements(List<SchemaGrant> grants) {
+        SQLDialect family = dslContext().dialect().family();
+        if (family != SQLDialect.MARIADB && family != SQLDialect.MYSQL) {
+            return List.of();
+        }
+        // The account the server let the application in as, which is the one a GRANT names (not the one it asked to be).
+        return mariaDbGrantStatements(dslContext().resultQuery("SELECT CURRENT_USER()").fetchOne(0, String.class), grants);
+    }
+
+    /** @param currentUser what {@code CURRENT_USER()} tells: {@code user@host} */
+    static List<String> mariaDbGrantStatements(String currentUser, List<SchemaGrant> grants) {
+        int at = currentUser.lastIndexOf('@');
+        String account = quote(currentUser.substring(0, at)) + "@" + quote(currentUser.substring(at + 1));
+        List<String> statements = new ArrayList<>();
+        for (SchemaGrant grant : grants) {
+            // '_' is escaped, so that only the schemas of this name are named and not those that merely look like it.
+            String pattern = grant.namePrefix().replace("\\", "\\\\").replace("`", "``").replace("_", "\\_") + "%";
+            statements.add("-- " + grant.purpose() + "\nGRANT ALL PRIVILEGES ON `" + pattern + "`.* TO " + account + ";");
+        }
+        return statements;
+    }
+
+    private static String quote(String value) {
+        return "'" + value.replace("\\", "\\\\").replace("'", "''") + "'";
     }
 
     @Override

@@ -29,7 +29,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   function create(recent: PackageLoadJob[] = []): ReleasePackageLoadDialogComponent {
     service = {
-      settings: vi.fn(() => of({maxPackageSize: 1000, available: true, problem: null})),
+      settings: vi.fn(() => of({maxPackageSize: 1000, available: true, problem: null, grantStatements: []})),
       upload: vi.fn(),
       discardUpload: vi.fn(() => of(undefined)),
       preflight: vi.fn(() => of(OK)),
@@ -69,7 +69,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   it('is told that loads are not available when the database user may not make the schemas they need', () => {
     const dialog = create();
-    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: 'the database user cannot make a schema'}));
+    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: 'the database user cannot make a schema', grantStatements: ['GRANT ALL PRIVILEGES ON `oagi\\_load\\_%`.* TO \'oagi\'@\'%\';']}));
     dialog.ngOnInit();
 
     expect(dialog.settings()?.available).toBe(false);

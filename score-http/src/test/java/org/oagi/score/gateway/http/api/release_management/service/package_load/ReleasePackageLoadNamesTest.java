@@ -14,7 +14,7 @@ class ReleasePackageLoadNamesTest {
     @Test
     void everySchemaOfALoadStartsWithTheNameOfTheServedOneSoThatOnePatternCoversThem() {
         for (String name : new String[]{ReleasePackageLoadNames.staging("oagi", JOB), ReleasePackageLoadNames.backup("oagi", JOB),
-                ReleasePackageLoadNames.discarded("oagi", JOB), ReleasePackageLoadNames.probe("oagi", JOB)}) {
+                ReleasePackageLoadNames.discarded("oagi", JOB)}) {
             assertTrue(name.startsWith("oagi"), name);
             assertTrue(name.endsWith("42"), name);
         }
@@ -24,11 +24,11 @@ class ReleasePackageLoadNamesTest {
     }
 
     @Test
-    void theFourNamesOfALoadAreDifferentAndAreOfAnotherLoadWhenTheLoadIsAnother() {
+    void theThreeNamesOfALoadAreDifferentAndAreOfAnotherLoadWhenTheLoadIsAnother() {
         ReleasePackageLoadJobId other = new ReleasePackageLoadJobId(BigInteger.valueOf(43));
 
-        assertEquals(4, java.util.stream.Stream.of(ReleasePackageLoadNames.staging("oagi", JOB), ReleasePackageLoadNames.backup("oagi", JOB),
-                ReleasePackageLoadNames.discarded("oagi", JOB), ReleasePackageLoadNames.probe("oagi", JOB)).distinct().count());
+        assertEquals(3, java.util.stream.Stream.of(ReleasePackageLoadNames.staging("oagi", JOB), ReleasePackageLoadNames.backup("oagi", JOB),
+                ReleasePackageLoadNames.discarded("oagi", JOB)).distinct().count());
         assertNotEquals(ReleasePackageLoadNames.staging("oagi", JOB), ReleasePackageLoadNames.staging("oagi", other));
     }
 

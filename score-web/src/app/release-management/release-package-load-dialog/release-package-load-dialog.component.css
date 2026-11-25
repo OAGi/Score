@@ -42,7 +42,6 @@
 .problems {
   color: var(--mat-sys-error, #b3261e);
   margin: 8px 0 0;
-  padding-left: 20px;
 }
 
 .ok-line {
@@ -247,4 +246,27 @@
 .log-line.error .log-level,
 .log-line.error .log-message {
   color: var(--mat-sys-error, #b3261e);
+}
+
+.grant-statements {
+  position: relative;
+  margin: 8px 0;
+  background: var(--mat-sys-surface-container, #f3f3f3);
+  color: var(--mat-sys-on-surface, #1b1b1b);
+}
+
+.grant-statements pre {
+  margin: 0;
+  padding: 8px 32px 8px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.grant-statements .copy-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: scale(0.65);
+  transform-origin: top right;
 }

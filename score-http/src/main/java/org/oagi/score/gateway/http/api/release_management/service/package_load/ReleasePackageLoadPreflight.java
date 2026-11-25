@@ -196,8 +196,9 @@ public class ReleasePackageLoadPreflight {
     }
 
     /**
-     * Whether the database user of the application may make and drop schemas named after the one it serves, which a load needs;
-     * what is in the way is told, and nothing is in the way when it is empty. A schema is made and dropped to find out.
+     * Whether the database user of the application may make and drop the schemas a load goes through (the staging, backup and
+     * discarded ones, named after the one it serves); what is in the way is told, and nothing is in the way when it is empty.
+     * Each of them is made and dropped to find out.
      */
     public List<String> problemsOfThePrivileges(ReleasePackageLoadJobId job) {
         return problemsOfThePrivileges(repositories.query().currentSchema(), job);
@@ -205,20 +206,23 @@ public class ReleasePackageLoadPreflight {
 
     private List<String> problemsOfThePrivileges(String served, ReleasePackageLoadJobId job) {
         ReleasePackageLoadCommandRepository command = repositories.command();
-        String probe = ReleasePackageLoadNames.probe(served, job);
-        try {
-            command.createSchema(probe);
-        } catch (RuntimeException e) {
-            logger.warn("The database user of the application cannot make the schema '" + probe + "' (" + e.getMessage()
-                    + "); it needs all privileges on the schemas whose name starts with '" + served + "_' (deploy/grant-load-privileges.sh gives them)");
-            return List.of(ReleasePackageLoadMessages.NOT_ALLOWED_TO_CREATE_DATABASES);
+        for (String schema : List.of(ReleasePackageLoadNames.staging(served, job), ReleasePackageLoadNames.backup(served, job),
+                ReleasePackageLoadNames.discarded(served, job))) {
+            try {
+                command.createSchema(schema);
+            } catch (RuntimeException e) {
+                logger.warn("The database user of the application cannot make the schema '" + schema + "' (" + e.getMessage()
+                        + "); it needs all privileges on the schemas whose name starts with '" + served + "_load_', '" + served
+                        + "_backup_' and '" + served + "_discarded_'");
+                return List.of(ReleasePackageLoadMessages.NOT_ALLOWED_TO_CREATE_DATABASES);
+            }
+            try {
+                command.dropSchema(schema);
+            } catch (RuntimeException e) {
+                logger.warn("The database user of the application made the schema '" + schema + "' but cannot drop it: " + e.getMessage());
+                return List.of(ReleasePackageLoadMessages.NOT_ALLOWED_TO_CREATE_DATABASES);
+            }
         }
-        try {
-            command.dropSchema(probe);
-            return List.of();
-        } catch (RuntimeException e) {
-            logger.warn("The database user of the application made the schema '" + probe + "' but cannot drop it: " + e.getMessage());
-            return List.of(ReleasePackageLoadMessages.NOT_ALLOWED_TO_CREATE_DATABASES);
-        }
+        return List.of();
     }
 }

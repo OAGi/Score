@@ -15,6 +15,7 @@ import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadRepositories;
+import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadQueryRepository;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -196,6 +197,25 @@ public class ReleasePackageLoadCommandService {
     @AccessControl(requiredAnyRole = {ADMINISTRATOR}, errorMessage = ReleasePackageLoadMessages.ONLY_ADMINISTRATOR)
     public List<String> unavailable(ScoreUser requester) {
         return problemsOfAvailability();
+    }
+
+    /**
+     * The statements that let the database user of the application make, use and drop the schemas a load goes through, for
+     * an administrator of the database to run as its root user; the name of the schema the application serves is the one they are for.
+     * They are in the language of the database in use, and none are given for a database whose language is not known.
+     */
+    @AccessControl(requiredAnyRole = {ADMINISTRATOR}, errorMessage = ReleasePackageLoadMessages.ONLY_ADMINISTRATOR)
+    public List<String> grantStatements(ScoreUser requester) {
+        ReleasePackageLoadQueryRepository query = repositories.query();
+        String served = query.currentSchema();
+        // What each kind of schema is for, which an administrator reads before allowing it.
+        return query.grantStatements(List.of(
+                new ReleasePackageLoadQueryRepository.SchemaGrant(ReleasePackageLoadNames.stagingPrefix(served),
+                        "Staging: a new schema is made for each update, the release package is loaded and checked there, and it replaces the schema '" + served + "' only when everything is right. The application keeps serving '" + served + "' meanwhile."),
+                new ReleasePackageLoadQueryRepository.SchemaGrant(ReleasePackageLoadNames.backupPrefix(served),
+                        "Backup: the previous '" + served + "' is renamed to this when an update is applied, and is kept so that the update can be undone. It is dropped when the update is discarded."),
+                new ReleasePackageLoadQueryRepository.SchemaGrant(ReleasePackageLoadNames.discardedPrefix(served),
+                        "Undo: when an update is undone, what was loaded is moved to this schema and dropped with it.")));
     }
 
     /** @throws ReleasePackageLoadRefusedException when {@link #unavailable} tells anything */
