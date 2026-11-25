@@ -620,7 +620,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
   }
 
   get isChanged() {
-    return this.dataSource.getChanged().length > 0;
+    return !!this.dataSource && this.dataSource.getChanged().length > 0;
   }
 
   get isValid(): boolean {

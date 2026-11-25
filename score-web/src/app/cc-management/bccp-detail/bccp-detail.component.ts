@@ -524,7 +524,7 @@ export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationH
   }
 
   get isChanged() {
-    return this.dataSource.getChanged().length > 0;
+    return !!this.dataSource && this.dataSource.getChanged().length > 0;
   }
 
   openInNewTab(url: string) {

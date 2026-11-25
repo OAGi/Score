@@ -658,7 +658,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
   }
 
   get isChanged() {
-    return this.dataSource.getChanged().length > 0;
+    return !!this.dataSource && this.dataSource.getChanged().length > 0;
   }
 
   openInNewTab(url: string) {

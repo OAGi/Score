@@ -550,7 +550,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
   }
 
   get isChanged() {
-    return this.dataSource.getChanged().length > 0;
+    return !!this.dataSource && this.dataSource.getChanged().length > 0;
   }
 
   openInNewTab(url: string) {

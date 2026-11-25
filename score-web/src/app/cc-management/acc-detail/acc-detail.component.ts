@@ -667,7 +667,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
   }
 
   get isChanged() {
-    return this.dataSource.getChanged().length > 0;
+    return !!this.dataSource && this.dataSource.getChanged().length > 0;
   }
 
   get isValid(): boolean {
