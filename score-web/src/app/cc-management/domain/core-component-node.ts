@@ -2264,14 +2264,15 @@ export class CcDtScNodeInfo extends CcNodeInfo {
 
     this.isCardinalityEditable = true;
 
-    if (!this.prevCardinalityMin && !this.baseCardinalityMin) {
+    // A minimum of 0 is a real value; only a missing previous revision and base SC disables 'Prohibited'.
+    if (this.prevCardinalityMin == null && this.baseCardinalityMin == null) {
       this.allowedCardinalities = [
         {value: 'Prohibited', disabled: true},
         {value: 'Optional', disabled: false},
         {value: 'Required', disabled: false}
       ];
     } else {
-      if (this.prevCardinalityMin === 0 && this.prevCardinalityMax === 1) {
+      if (this.prevCardinalityMin === 0 && (this.prevCardinalityMax === 1 || this.baseCardinalityMin == null)) {
         this.isCardinalityEditable = true;
       } else {
         this.isCardinalityEditable = this.baseCardinalityMin !== this.baseCardinalityMax;
