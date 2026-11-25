@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.openapi;
 
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.PrimitiveValues;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
@@ -476,6 +477,10 @@ public class BieOpenApiSchemaBuilder {
 
         // Issue #564
         String ref = getReference(bbie, bdt);
+        if (ref == null) {
+            // A code list or an agency ID list value stays a string.
+            PrimitiveValues.adaptValueConstraint(properties, toProperties(xbt).get("type"));
+        }
         List<BbieScSummaryRecord> bbieScList = generationContext.queryBBIESCs(bbie)
                 .stream().filter(e -> e.cardinality().max() != 0).collect(Collectors.toList());
         if (bbieScList.isEmpty()) {
@@ -762,6 +767,7 @@ public class BieOpenApiSchemaBuilder {
         }
 
         if (ref == null) {
+            PrimitiveValues.adaptValueConstraint(properties, toProperties(xbt).get("type"));
             Map<String, Object> content = applyFacet(toProperties(xbt), bbieSc.facet());
             properties.putAll(content);
         } else {

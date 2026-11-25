@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.json;
 
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.PrimitiveValues;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
 import java.util.Arrays;
@@ -68,6 +69,12 @@ public class JsonDraft04Dialect implements BieJsonSchemaDialect {
     @Override
     public Map<String, Object> bbieSc(Map<String, Object> schema, String ref, BbieScSummaryRecord bbieSc) {
         return allOf(withReference(schema, ref));
+    }
+
+    /** Draft-04 has no {@code examples} keyword to adapt, but its {@code enum} and {@code default} must be typed. */
+    @Override
+    public void adaptToReference(Map<String, Object> schema, String ref, Map<String, Object> definitions) {
+        PrimitiveValues.adaptValueConstraint(schema, referencedType(ref, definitions));
     }
 
     @Override
