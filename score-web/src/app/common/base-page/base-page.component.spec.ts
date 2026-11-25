@@ -84,6 +84,14 @@ describe('BasePageComponent', () => {
     expect(toolbar.classList.contains('flex-column')).toBe(true);
   });
 
+  it('stacks the subtitle under the title, and leaves the toolbar as it is without one', () => {
+    detect();
+    expect(el('mat-toolbar')!.classList.contains('flex-column')).toBe(false);
+    host.subtitle = 'Step 1';
+    detect();
+    expect(el('mat-toolbar')!.classList.contains('flex-column')).toBe(true);
+  });
+
   it('hides the toolbar when showToolbar is off', () => {
     host.showToolbar = false;
     detect();

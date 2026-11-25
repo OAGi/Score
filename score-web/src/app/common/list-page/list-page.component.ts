@@ -30,8 +30,4 @@ export class ListPageComponent {
   @Input() toolbarClass = 'bg-white';
   /** Pushes `[listActions]` to the right of the title. */
   @Input() spacer = true;
-
-  get effectiveToolbarClass(): string {
-    return this.subtitle ? `${this.toolbarClass} d-flex flex-column align-items-start` : this.toolbarClass;
-  }
 }
