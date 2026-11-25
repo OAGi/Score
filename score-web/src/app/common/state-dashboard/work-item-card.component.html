@@ -1,0 +1,28 @@
+<mat-card class="work-item">
+  <div class="component-card-header">
+    @if (item.type) {
+      <span class="type">{{ item.type }}</span>
+    }
+    <a class="card-name" [routerLink]="item.link">{{ item.title }}</a>
+    <div class="line">
+      <span class="{{ item.stateClass }} {{ item.state }}" [ngStyle]="stateStyle">{{ item.state | separate }}</span>
+      <div class="meta">
+        @for (pair of shown(item.meta); track pair.label) {
+          <div>{{ pair.label }} <b>{{ pair.value }}</b></div>
+        }
+        @if (item.updatedWhen) {
+          <div [attr.title]="item.updatedWhen | date: 'yyyy-MM-dd HH:mm'">Updated {{ item.updatedWhen | dateAgo }}</div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="component-card-body">
+    @if (shown(item.details).length) {
+      <dl class="details">
+        @for (pair of shown(item.details); track pair.label) {
+          <div class="pair"><dt>{{ pair.label }}</dt>@if (hasValue(pair)) {<dd>{{ pair.value }}</dd>} @else {<dd class="empty">{{ pair.placeholder }}</dd>}</div>
+        }
+      </dl>
+    }
+  </div>
+</mat-card>
