@@ -288,7 +288,7 @@ public class BieRepository {
                 ASCCP.as("reusing_asccp").PROPERTY_TERM.as("reusingPropertyTerm"),
                 ASBIEP.as("reusing_asbiep").DISPLAY_NAME.as("reusingDisplayName"),
                 ASCCP_MANIFEST.as("reusing_asccp_manifest").DEN.as("reusingDen"),
-                ABIE.as("reusing_abie").GUID.as("reusingGuid"),
+                ASBIEP.as("reusing_asbiep").GUID.as("reusingGuid"),
                 APP_USER.as("reusing_app_user").LOGIN_ID.as("reusingOwner"),
                 TOP_LEVEL_ASBIEP.VERSION.as("reusingVersion"),
                 TOP_LEVEL_ASBIEP.STATUS.as("reusingStatus"),
@@ -303,7 +303,7 @@ public class BieRepository {
                 ASCCP.as("reused_asccp").PROPERTY_TERM.as("reusedPropertyTerm"),
                 ASBIEP.DISPLAY_NAME.as("reusedDisplayName"),
                 ASCCP_MANIFEST.as("reused_asccp_manifest").DEN.as("reusedDen"),
-                ABIE.as("reused_abie").GUID.as("reusedGuid"),
+                ASBIEP.GUID.as("reusedGuid"),
                 APP_USER.as("reused_app_user").LOGIN_ID.as("reusedOwner"),
                 TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").VERSION.as("reusedVersion"),
                 TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").STATUS.as("reusedStatus"),
@@ -317,12 +317,10 @@ public class BieRepository {
                 .join(TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep")).on(TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").TOP_LEVEL_ASBIEP_ID.eq(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID))
 
                 .join(ASBIEP.as("reusing_asbiep")).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(ASBIEP.as("reusing_asbiep").ASBIEP_ID))
-                .join(ABIE.as("reusing_abie")).on(ASBIEP.as("reusing_asbiep").ROLE_OF_ABIE_ID.eq(ABIE.as("reusing_abie").ABIE_ID))
                 .join(ASCCP_MANIFEST.as("reusing_asccp_manifest")).on(ASBIEP.as("reusing_asbiep").BASED_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.as("reusing_asccp_manifest").ASCCP_MANIFEST_ID))
                 .join(ASCCP.as("reusing_asccp")).on(ASCCP_MANIFEST.as("reusing_asccp_manifest").ASCCP_ID.eq(ASCCP.as("reusing_asccp").ASCCP_ID))
                 .join(APP_USER.as("reusing_app_user")).on(TOP_LEVEL_ASBIEP.OWNER_USER_ID.eq(APP_USER.as("reusing_app_user").APP_USER_ID))
 
-                .join(ABIE.as("reused_abie")).on(ASBIEP.ROLE_OF_ABIE_ID.eq(ABIE.as("reused_abie").ABIE_ID))
                 .join(ASCCP_MANIFEST.as("reused_asccp_manifest")).on(ASBIEP.BASED_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.as("reused_asccp_manifest").ASCCP_MANIFEST_ID))
                 .join(ASCCP.as("reused_asccp")).on(ASCCP_MANIFEST.as("reused_asccp_manifest").ASCCP_ID.eq(ASCCP.as("reused_asccp").ASCCP_ID))
                 .join(APP_USER.as("reused_app_user")).on(TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").OWNER_USER_ID.eq(APP_USER.as("reused_app_user").APP_USER_ID))
