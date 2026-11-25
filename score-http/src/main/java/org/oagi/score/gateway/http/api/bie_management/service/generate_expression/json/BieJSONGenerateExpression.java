@@ -74,6 +74,8 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
     private ObjectMapper mapper;
 
     private Map<String, Object> root;
+    /** The number of selected BIEs written into the file; the Meta Header and Pagination Response do not count. */
+    private int targetBieCount;
     private Map<TopLevelAsbiepId, String> reusedTopLevelAsbiepNameMap;
     private GenerateExpressionOption option;
     private ScoreUser requester;
@@ -95,6 +97,7 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
         mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
         root = null;
+        targetBieCount = 0;
         reusedTopLevelAsbiepNameMap = null;
     }
 
@@ -144,6 +147,7 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
         this.requester = requester;
 
         generateTopLevelAsbiep(topLevelAsbiep);
+        targetBieCount++;
     }
 
     private void generateTopLevelAsbiep(TopLevelAsbiepSummaryRecord topLevelAsbiep) {
@@ -1002,10 +1006,16 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             throw new IllegalStateException();
         }
 
-        // The "required" property for the root element of schema should has only one child.
+        // Several selected BIEs in one file are alternative roots, so none of them can be required.
+        // The wrappers of a single BIE are required together with it.
         List<String> required = (List<String>) root.get("required");
-        if (required != null && required.size() > 1) {
-            root.remove("required");
+        if (required != null) {
+            if (targetBieCount > 1) {
+                root.remove("required");
+            } else {
+                // "required" must not name a property twice, e.g. when the selected BIE is also a wrapper.
+                root.put("required", required.stream().distinct().collect(Collectors.toList()));
+            }
         }
 
         Map<String, Object> properties = (Map<String, Object>) root.get("properties");
