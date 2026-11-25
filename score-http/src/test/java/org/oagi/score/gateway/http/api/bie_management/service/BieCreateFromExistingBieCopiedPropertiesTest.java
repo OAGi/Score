@@ -34,13 +34,15 @@ import static org.mockito.Mockito.*;
 
 /**
  * "Create Inherited BIE" and "Create BIE from existing BIE" carry the Facets, the Display Names and
- * the Business Term of the source BIE over to the new BIE, as the BIE copy does.
+ * the Business Term of the source BIE over to the new BIE, as the BIE copy does. They also keep the Deprecated
+ * flag of its properties.
  */
 class BieCreateFromExistingBieCopiedPropertiesTest {
 
     private static final TopLevelAsbiepId SOURCE = new TopLevelAsbiepId(BigInteger.TEN);
 
     private final List<String> sql = new ArrayList<>();
+    private final List<Object[]> bindings = new ArrayList<>();
     private BieCreateFromExistingBieService service;
     private DSLContext dslContext;
 
@@ -48,6 +50,7 @@ class BieCreateFromExistingBieCopiedPropertiesTest {
     void setUp() {
         MockDataProvider provider = (MockExecuteContext ctx) -> {
             sql.add(ctx.sql().toLowerCase(Locale.ROOT));
+            bindings.add(ctx.bindings());
             return new MockResult[]{new MockResult(1, DSL.using(SQLDialect.MYSQL).newResult())};
         };
         dslContext = DSL.using(new MockConnection(provider), SQLDialect.MYSQL);
@@ -123,6 +126,62 @@ class BieCreateFromExistingBieCopiedPropertiesTest {
         insert(context, "insertBbieSc", bbieSc);
         assertLastSqlMentions("`facet_min_length`", "`facet_max_length`", "`facet_pattern`",
                 "`biz_term`", "`display_name`");
+    }
+
+    @Test
+    void selectsTheDeprecatedFlagOfTheSourceBie() throws Exception {
+        for (String name : List.of("getAsbieByOwnerTopLevelAsbiepId", "getBbieByOwnerTopLevelAsbiepId",
+                "getBbieScByOwnerTopLevelAsbiepId")) {
+            invokeSelect(name);
+            assertLastSqlMentions("`is_deprecated` as `deprecated`");
+        }
+    }
+
+    @Test
+    void insertsTheDeprecatedFlagIntoTheNewBie() throws Exception {
+        Object context = newContext();
+
+        var asbie = new BieCreateFromExistingBieService.BieCreateFromExistingBieAsbie();
+        asbie.setPath("p");
+        asbie.setFromAbieId(new org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId(BigInteger.ONE));
+        asbie.setToAsbiepId(new org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepId(BigInteger.ONE));
+        asbie.setBasedAsccManifestId(new org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId(BigInteger.ONE));
+        asbie.setDeprecated(true);
+        insert(context, "insertAsbie", asbie);
+        assertLastSqlMentions("`is_deprecated`");
+        assertDeprecatedIsBound();
+
+        var bbie = new BieCreateFromExistingBieService.BieCreateFromExistingBieBbie();
+        bbie.setPath("p");
+        bbie.setFromAbieId(new org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId(BigInteger.ONE));
+        bbie.setToBbiepId(new org.oagi.score.gateway.http.api.bie_management.model.bbiep.BbiepId(BigInteger.ONE));
+        bbie.setBasedBccManifestId(new org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId(BigInteger.ONE));
+        bbie.setDeprecated(true);
+        insert(context, "insertBbie", bbie);
+        assertLastSqlMentions("`is_deprecated`");
+        assertDeprecatedIsBound();
+
+        var bbieSc = new BieCreateFromExistingBieService.BieCreateFromExistingBieBbieSc();
+        bbieSc.setPath("p");
+        bbieSc.setBbieId(new org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId(BigInteger.ONE));
+        bbieSc.setBasedDtScManifestId(new org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId(BigInteger.ONE));
+        bbieSc.setDeprecated(true);
+        insert(context, "insertBbieSc", bbieSc);
+        assertLastSqlMentions("`is_deprecated`");
+        assertDeprecatedIsBound();
+    }
+
+    /** The value bound to {@code is_deprecated} in the last insert. */
+    private void assertDeprecatedIsBound() {
+        String insert = sql.get(sql.size() - 1);
+        String[] columns = insert.substring(insert.indexOf('(') + 1, insert.indexOf(") values")).split(",");
+        for (int i = 0; i < columns.length; i++) {
+            if (columns[i].contains("`is_deprecated`")) {
+                assertEquals((byte) 1, ((Number) bindings.get(bindings.size() - 1)[i]).byteValue());
+                return;
+            }
+        }
+        throw new AssertionError("is_deprecated is missing in: " + insert);
     }
 
     @Test
