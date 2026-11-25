@@ -1147,8 +1147,20 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     const dialogRef = this.dialog.open(BieListDialogComponent, dialogConfig);
   }
 
+  /** updateDetails() does not save invalid changes, so an action that reloads the tree must not go on with them. */
+  private refuseToDropInvalidChanges(): boolean {
+    if (!this.isChanged || this.isValid) {
+      return false;
+    }
+    this.snackBar.open('It cannot be saved as it is. Fix what is marked, then try again.', '', {duration: 5000});
+    return true;
+  }
+
   removeReusedBIE(node: BieFlatNode) {
     if (!this.canRemoveReusedBIE(node)) {
+      return;
+    }
+    if (this.refuseToDropInvalidChanges()) {
       return;
     }
 
@@ -1157,24 +1169,22 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     dialogConfig.data.content = ['Are you sure you want to remove the reused BIE?'];
     dialogConfig.data.action = 'Remove';
 
-    this.confirmDialogService.open(dialogConfig).afterClosed()
-      .pipe(
-        finalize(() => {
-          this.isUpdating = false;
-        })
-      ).subscribe(result => {
+    this.confirmDialogService.open(dialogConfig).afterClosed().subscribe(result => {
       if (!result) {
         return;
       }
 
       const asbiepNode = (node as AsbiepFlatNode);
 
-      this.isUpdating = true;
-      this.service.removeReusedBIE(this.topLevelAsbiepId, asbiepNode.asbieHashPath)
-        .pipe(finalize(() => {
-          this.isUpdating = false;
-        })).subscribe(_ => {
-        this.reloadTree(node);
+      // The tree is reloaded afterwards, so the pending changes are saved first.
+      this.updateDetails(asbiepNode.parents, () => {
+        this.isUpdating = true;
+        this.service.removeReusedBIE(this.topLevelAsbiepId, asbiepNode.asbieHashPath)
+          .pipe(finalize(() => {
+            this.isUpdating = false;
+          })).subscribe(_ => {
+          this.reloadTree(node);
+        });
       });
     });
   }
@@ -1263,30 +1273,31 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     if (!this.canRemoveReusedBIE(node)) {
       return;
     }
+    if (this.refuseToDropInvalidChanges()) {
+      return;
+    }
 
     const dialogConfig = this.confirmDialogService.newConfig();
     dialogConfig.data.header = 'Retain reused BIE?';
     dialogConfig.data.content = ['Are you sure you want to retain the reused BIE?'];
     dialogConfig.data.action = 'Retain';
 
-    this.confirmDialogService.open(dialogConfig).afterClosed()
-      .pipe(
-        finalize(() => {
-          this.isUpdating = false;
-        })
-      ).subscribe(result => {
+    this.confirmDialogService.open(dialogConfig).afterClosed().subscribe(result => {
       if (!result) {
         return;
       }
 
       const asbiepNode = (node as AsbiepFlatNode);
 
-      this.isUpdating = true;
-      this.service.retainReusedBIE(this.topLevelAsbiepId, asbiepNode.asbieHashPath)
-        .pipe(finalize(() => {
-          this.isUpdating = false;
-        })).subscribe(_ => {
-        this.reloadTree(node);
+      // The tree is reloaded afterwards, so the pending changes are saved first.
+      this.updateDetails(asbiepNode.parents, () => {
+        this.isUpdating = true;
+        this.service.retainReusedBIE(this.topLevelAsbiepId, asbiepNode.asbieHashPath)
+          .pipe(finalize(() => {
+            this.isUpdating = false;
+          })).subscribe(_ => {
+          this.reloadTree(node);
+        });
       });
     });
   }

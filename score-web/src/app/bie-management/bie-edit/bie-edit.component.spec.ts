@@ -8,6 +8,51 @@ describe('BieEditComponent', () => {
     expect(BieEditComponent).toBeTruthy();
   });
 
+  describe.each(['removeReusedBIE', 'retainReusedBIE'] as const)('%s with pending changes', action => {
+    function setUp(isChanged: boolean, isValid: boolean) {
+      const calls: string[] = [];
+      const component = Object.create(BieEditComponent.prototype);
+      Object.defineProperty(component, 'isChanged', {value: isChanged});
+      Object.defineProperty(component, 'isValid', {value: isValid});
+      const confirm = {
+        newConfig: () => ({data: {}}),
+        open: vi.fn(() => ({afterClosed: () => of(true)}))
+      };
+      const snackBar = {open: vi.fn()};
+      Object.assign(component, {
+        canRemoveReusedBIE: () => true,
+        confirmDialogService: confirm,
+        snackBar,
+        topLevelAsbiepId: 1,
+        updateDetails: (_include: any, callback: () => void) => {
+          calls.push('save');
+          callback();
+        },
+        service: {
+          [action]: () => {
+            calls.push(action);
+            return of(undefined);
+          }
+        },
+        reloadTree: () => calls.push('reload')
+      });
+      component[action]({parents: [], asbieHashPath: 'hash'});
+      return {calls, confirm, snackBar};
+    }
+
+    it('saves them before the tree is reloaded', () => {
+      expect(setUp(true, true).calls).toEqual(['save', action, 'reload']);
+    });
+
+    it('does not go on when they are invalid', () => {
+      const {calls, confirm, snackBar} = setUp(true, false);
+
+      expect(calls).toEqual([]);
+      expect(confirm.open).not.toHaveBeenCalled();
+      expect(snackBar.open).toHaveBeenCalled();
+    });
+  });
+
   it('checks nillable only on the children whose Nillable checkbox could be changed', () => {
     function child(bccpNillable: boolean, baseNillable?: boolean): any {
       return {
