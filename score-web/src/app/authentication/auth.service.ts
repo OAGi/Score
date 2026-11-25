@@ -83,7 +83,7 @@ export class AuthService implements OnInit, CanActivate {
         if (roles.includes('pending')) {
           return this.router.parseUrl('/pending');
         } else if (roles.includes('reject')) {
-          this.logout(getResolvedUrl(route));
+          this.logout(state.url);
           return false;
         }
         if (!res.enabled) {
@@ -93,7 +93,7 @@ export class AuthService implements OnInit, CanActivate {
         this.injector.get(RxStompService).activate();
         return true;
       } else {
-        this.logout(getResolvedUrl(route));
+        this.logout(state.url);
         return false;
       }
     }), catchError(err => {
@@ -102,7 +102,7 @@ export class AuthService implements OnInit, CanActivate {
           queryParams: this.serviceUnavailableQueryParams(err)
         }));
       }
-      this.logout(getResolvedUrl(route));
+      this.logout(state.url);
       return of(false);
     }));
   }
@@ -292,8 +292,10 @@ export class AuthService implements OnInit, CanActivate {
     if (!next || next.length === 0 || next === '/') {
       return undefined;
     }
+    // Only the path names a page: a token or a filter in the query string may contain these words by chance.
+    const path = next.split(/[?#]/)[0];
     for (const param of this.RESTRICTED_NEXT_PARAMS) {
-      if (next.indexOf(param) !== -1) {
+      if (path.indexOf(param) !== -1) {
         return undefined;
       }
     }
@@ -394,7 +396,7 @@ export class ErrorAlertInterceptor implements HttpInterceptor {
                   duration: 3000,
                 });
 
-                this.auth.logout(window.location.pathname);
+                this.auth.logout(this.router.url);
               }
 
               break;
@@ -415,10 +417,4 @@ export class ErrorAlertInterceptor implements HttpInterceptor {
         return throwError(error);
       }));
   }
-}
-
-export function getResolvedUrl(route: ActivatedRouteSnapshot): string {
-  return route.pathFromRoot
-    .map(v => v.url.map(segment => segment.toString()).join('/'))
-    .join('/');
 }

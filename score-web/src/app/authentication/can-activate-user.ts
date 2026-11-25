@@ -3,7 +3,7 @@ import {ActivatedRouteSnapshot, CanActivateFn, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {catchError, map} from 'rxjs/operators';
 import {of} from 'rxjs';
-import {AuthService, getResolvedUrl} from './auth.service';
+import {AuthService} from './auth.service';
 import {UserToken} from './domain/auth';
 import {ROLE} from './domain/role';
 
@@ -57,7 +57,7 @@ function pageTitle(route: ActivatedRouteSnapshot): string | undefined {
  * setting may have changed since), so a refusal is checked once more against a token read from the session.
  */
 export function canActivateUser(rule: AccessRule = () => undefined, redirectTo = '/'): CanActivateFn {
-  return route => {
+  return (route, state) => {
     const auth = inject(AuthService);
     const router = inject(Router);
     const snackBar = inject(MatSnackBar);
@@ -75,7 +75,7 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
       map(() => {
         const fresh = verdict();
         if (!fresh.signedIn) {
-          auth.logout(getResolvedUrl(route));
+          auth.logout(state.url);
           return false;
         }
         if (!fresh.reason) {
@@ -85,7 +85,7 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
         return router.parseUrl(redirectTo);
       }),
       catchError(() => {
-        auth.logout(getResolvedUrl(route));
+        auth.logout(state.url);
         return of(false);
       }));
   };

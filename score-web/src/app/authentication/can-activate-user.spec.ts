@@ -76,7 +76,7 @@ describe('canActivateUser', () => {
   }
 
   function run(guard: CanActivateFn): any {
-    return TestBed.runInInjectionContext(() => guard(route, {} as RouterStateSnapshot));
+    return TestBed.runInInjectionContext(() => guard(route, {url: '/release/create?q=a%3D'} as RouterStateSnapshot));
   }
 
   const result = (guard: CanActivateFn): Promise<any> => firstValueFrom(run(guard) as Observable<any>);
@@ -143,7 +143,7 @@ describe('canActivateUser', () => {
     reload.mockImplementation(() => of({}));
     signedInStored = false;
     expect(await result(canActivateUser(ONLY_DEVELOPERS))).toBe(false);
-    expect(logout).toHaveBeenCalledWith('/release/create');
+    expect(logout).toHaveBeenCalledWith('/release/create?q=a%3D');
     expect(snackBar.open).not.toHaveBeenCalled();
   });
 
@@ -151,6 +151,6 @@ describe('canActivateUser', () => {
     setup({roles: [], signedIn: false});
     reload.mockReturnValue(throwError(() => new Error('401')));
     expect(await result(canActivateUser())).toBe(false);
-    expect(logout).toHaveBeenCalledWith('/release/create');
+    expect(logout).toHaveBeenCalledWith('/release/create?q=a%3D');
   });
 });

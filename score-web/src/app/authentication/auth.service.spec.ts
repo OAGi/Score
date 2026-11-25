@@ -71,3 +71,24 @@ describe('AuthService user token storage', () => {
     expect(service.getUserToken().username).toBe('alice');
   });
 });
+
+describe('AuthService.nextParam', () => {
+  let service: AuthService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [AuthService, provideHttpClient(), provideHttpClientTesting(), {provide: Router, useValue: {}}]
+    });
+    service = TestBed.inject(AuthService);
+  });
+
+  it('keeps a query string, even one that contains a restricted word by chance', () => {
+    const url = '/settings/email_validation?q=abclogin%2Bpending%3D';
+    expect(service.nextParam(url)).toBe(url);
+  });
+
+  it('still drops a restricted page', () => {
+    expect(service.nextParam('/login?next=%2Frelease')).toBeUndefined();
+    expect(service.nextParam('/pending')).toBeUndefined();
+  });
+});
