@@ -352,8 +352,13 @@ export class ErrorAlertInterceptor implements HttpInterceptor {
           }
 
           switch (error.status) {
-            case 400:
             case 403:
+              // A refused password sign-in (a disabled account) is reported by the sign-in page itself.
+              if (req.url === '/api/' + environment.loginPath) {
+                break;
+              }
+            // falls through
+            case 400:
             case 409:
             case 500:
               const errorMessageId = error.headers.get('x-error-message-id');

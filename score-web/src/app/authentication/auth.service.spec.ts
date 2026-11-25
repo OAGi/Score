@@ -1,8 +1,12 @@
 import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
+import {HttpContext, HttpErrorResponse, HttpHandler, HttpRequest, provideHttpClient} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {Router} from '@angular/router';
-import {AuthService} from './auth.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {Clipboard} from '@angular/cdk/clipboard';
+import {throwError} from 'rxjs';
+import {vi} from 'vitest';
+import {AuthService, ErrorAlertInterceptor} from './auth.service';
 
 describe('AuthService.canUsePasskeys', () => {
   let service: AuthService;
@@ -69,6 +73,39 @@ describe('AuthService user token storage', () => {
     localStorage.setItem(service.USER_INFO_KEY,
       btoa(JSON.stringify({username: 'alice', roles: ['end-user'], authentication: 'basic', enabled: true})));
     expect(service.getUserToken().username).toBe('alice');
+  });
+});
+
+describe('ErrorAlertInterceptor on a 403', () => {
+  const snackBar = {open: vi.fn(), openFromComponent: vi.fn()};
+  let interceptor: ErrorAlertInterceptor;
+
+  beforeEach(() => {
+    snackBar.openFromComponent.mockClear();
+    TestBed.configureTestingModule({
+      providers: [ErrorAlertInterceptor, {provide: AuthService, useValue: {isServiceUnavailableFailure: () => false}},
+        {provide: Router, useValue: {}}, {provide: MatSnackBar, useValue: snackBar}, {provide: Clipboard, useValue: {}}]
+    });
+    interceptor = TestBed.inject(ErrorAlertInterceptor);
+  });
+
+  /** Sends a request that the server answers with a 403, and returns the error that reaches the caller. */
+  function refuse(url: string): HttpErrorResponse {
+    const handler: HttpHandler = {handle: () => throwError(() => new HttpErrorResponse({status: 403, url}))};
+    let received: HttpErrorResponse;
+    interceptor.intercept(new HttpRequest('POST', url, null, {context: new HttpContext()}), handler)
+      .subscribe({error: err => received = err});
+    return received;
+  }
+
+  it('leaves a refused password sign-in to the sign-in page', () => {
+    expect(refuse('/api/login').status).toBe(403);
+    expect(snackBar.openFromComponent).not.toHaveBeenCalled();
+  });
+
+  it('still reports a 403 of any other request', () => {
+    expect(refuse('/api/accounts').status).toBe(403);
+    expect(snackBar.openFromComponent).toHaveBeenCalledTimes(1);
   });
 });
 
