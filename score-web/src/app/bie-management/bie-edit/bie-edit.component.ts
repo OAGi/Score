@@ -56,7 +56,7 @@ import {AssignedBtListRequest, AssignedBusinessTermDetails, AssignedBusinessTerm
 import {BieBusinessTermAssignDialogComponent} from './bie-business-term-assign-dialog/bie-business-term-assign-dialog.component';
 import {CdkOverlayOrigin, ConnectedPosition} from '@angular/cdk/overlay';
 import {AuthService} from '../../authentication/auth.service';
-import {hashCode, loadBooleanProperty, saveBooleanProperty, UnboundedPipe} from '../../common/utility';
+import {base64Decode, hashCode, loadBooleanProperty, saveBooleanProperty, UnboundedPipe} from '../../common/utility';
 import {PageRequest} from '../../basis/basis';
 import {MatAutocomplete, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {ReuseBieDialogComponent} from '../bie-edit/reuse-bie-dialog/reuse-bie-dialog.component';
@@ -362,11 +362,14 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
 
         // Issue #1254
         // Initial expanding by the query path
+        const reusePath = this.decodeReusePath(this.route.snapshot.queryParamMap.get('q'));
         const url = this.router.url;
         const topLevelAsbiepId = this.topLevelAsbiepId.toString();
         const queryPath = url.substring(url.indexOf(topLevelAsbiepId) + topLevelAsbiepId.length + 1);
 
-        if (!!queryPath) {
+        if (!!reusePath) {
+          this.goToPath(reusePath, '/');
+        } else if (!!queryPath) {
           this.goToPath(queryPath);
         } else {
           this.onClick(this.dataSource.data[0]);
@@ -418,10 +421,25 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     return delimiterMatch ? delimiterMatch[0] : '/';
   }
 
-  goToPath(path: string) {
+  /**
+   * The path of the `q` parameter that the Reuse Report and the Find Reuses dialog link with: the base64 of a
+   * display path such as `/Acknowledge Expense Report/Data Area`.
+   */
+  decodeReusePath(q: string | null): string {
+    if (!q) {
+      return '';
+    }
+    try {
+      // The router reads a '+' that the link did not escape as a space.
+      return base64Decode(q.replace(/ /g, '+')).replace(/^\//, '');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  goToPath(path: string, delimiter: string = this.extractDelimiter(path)) {
     let curNode = this.dataSource.data[0];
     let idx = 0;
-    let delimiter = this.extractDelimiter(path);
     path.split(delimiter)
       .map(e => decodeURI(e))
       .map(e => e.replace(new RegExp('\\s', 'g'), '')).forEach(nodeName => {

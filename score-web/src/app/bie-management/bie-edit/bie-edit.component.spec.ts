@@ -2,6 +2,7 @@ import {vi} from 'vitest';
 import {of, Subject} from 'rxjs';
 import {BieEditComponent} from './bie-edit.component';
 import {BusinessContext} from '../../context-management/business-context/domain/business-context';
+import {BieReportComponent} from '../bie-report/bie-report.component';
 
 describe('BieEditComponent', () => {
   it('should be defined', () => {
@@ -620,6 +621,49 @@ describe('BieEditComponent keeps the state buttons disabled while a state change
     BieEditComponent.prototype.updateState.call(ctx, 'QA');
     expect(ctx.service.setState).not.toHaveBeenCalled();
     expect(ctx.isUpdating).toBe(false);
+  });
+});
+
+describe('BieEditComponent reuse location link', () => {
+  const proto = BieEditComponent.prototype;
+
+  /** Opens the link of the Reuse Report as the editor does, and returns the node that gets selected. */
+  function follow(displayPath: string, escapePlus = true): string {
+    const link = BieReportComponent.prototype.getRouteLink.call({},
+      {reusingTopLevelAsbiepId: 12, displayPath} as any);
+    const raw = link.substring(link.indexOf('?q=') + 3);
+    // The router turns an unescaped '+' of a query string into a space.
+    const q = escapePlus ? raw : raw.replace(/\+/g, ' ');
+    let selected: any;
+    const ctx: any = {
+      dataSource: {
+        data: ['Acknowledge Expense Report', 'Application Area', 'Data Area', 'Expense Report']
+          .map(name => ({name})),
+        expand: () => {
+        }
+      },
+      treeViewport: {scrollToNode: () => {
+        }},
+      onClick: (node: any) => selected = node
+    };
+    proto.goToPath.call(ctx, proto.decodeReusePath.call(ctx, q), '/');
+    return selected.name;
+  }
+
+  it('selects the node where the other BIE is reused', () => {
+    expect(follow('/Acknowledge Expense Report/Data Area')).toBe('Data Area');
+  });
+
+  it('reads a base64 value whose plus sign the router turned into a space', () => {
+    // The base64 of this path holds a '+'.
+    const displayPath = '/Acknowledge Expense Report/Data Area/>>>';
+    expect(btoa(displayPath)).toContain('+');
+    expect(follow(displayPath, false)).toBe('Data Area');
+  });
+
+  it('ignores a missing or unreadable q parameter', () => {
+    expect(proto.decodeReusePath.call({}, null)).toBe('');
+    expect(proto.decodeReusePath.call({}, '////')).toBe('');
   });
 });
 
