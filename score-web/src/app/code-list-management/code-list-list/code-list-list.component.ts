@@ -123,6 +123,9 @@ export class CodeListListComponent {
     this.view().setFilter('releaseId', '' + (this.releaseChoice.release?.releaseId || 0));
     this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId});
     const states = this.releaseChoice.release?.workingRelease ? WORKING_STATE_LIST : RELEASE_STATE_LIST;
+    // A state that the branch does not offer does not stay in the query, where no field would show it.
+    const selected = (this.view().filterValue('states') || []) as string[];
+    this.view().setFilter('states', selected.filter(e => states.includes(e)));
     this.filterOptions.update(options => ({...options, states: states.map(e => ({value: e, label: e}))}));
   }
 

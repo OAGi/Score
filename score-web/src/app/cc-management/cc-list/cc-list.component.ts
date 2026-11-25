@@ -282,7 +282,11 @@ export class CcListComponent {
   /** The library and the branch go to the query. Returns whether the query for the endpoint changed. */
   private applyChoices(): boolean {
     this.view().setFilter('releaseId', '' + (this.releaseChoice.release?.releaseId || 0));
-    const states = ccStateOptions(ccStateList(!!this.releaseChoice.release?.workingRelease));
+    const offered = ccStateList(!!this.releaseChoice.release?.workingRelease);
+    const states = ccStateOptions(offered);
+    // A state that the branch does not offer does not stay in the query, where no field would show it.
+    const selected = (this.view().filterValue('states') || []) as string[];
+    this.view().setFilter('states', selected.filter(e => offered.includes(e)));
     this.filterOptions.update(options => ({...options, states}));
     return this.updateParams();
   }
