@@ -53,8 +53,10 @@ export class BieListService {
   }
 
   getBieListWithRequest(request: BieListRequest): Observable<PageResponse<BieListEntry>> {
-    let params = new HttpParams()
-      .set('libraryId', '' + request.library.libraryId);
+    let params = new HttpParams();
+    if (!!request.library) {
+      params = params.set('libraryId', '' + request.library.libraryId);
+    }
 
     if (!!request.page.sortActive && !!request.page.sortDirection) {
       params = params.set('orderBy', ((request.page.sortDirection === 'desc') ? '-' : '+') + request.page.sortActive);
@@ -158,6 +160,9 @@ export class BieListService {
     const request = new BieListRequest();
     request.page.pageSize = 1;
     request.topLevelAsbiepIds = [topLevelAsbiepId,];
+    // The BIE is looked up by its ID alone, whichever library it is in and whether or not it is deprecated.
+    request.library = undefined;
+    request.deprecated = [];
     return this.getBieListWithRequest(request)
       .pipe(map(resp => (resp.length !== 0) ? resp.list[0] : undefined));
   }

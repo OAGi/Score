@@ -52,7 +52,9 @@ public class BieQueryController {
     @GetMapping()
     public PageResponse<BieListEntryRecord> getBieList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
-            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "libraryId", required = false)
+            @Parameter(description = "Required unless 'topLevelAsbiepIds' is given.")
+            LibraryId libraryId,
             @RequestParam(name = "releaseIds", required = false) String releaseIds,
             @RequestParam(name = "den", required = false) String den,
             @RequestParam(name = "propertyTerm", required = false) String propertyTerm,
@@ -121,6 +123,10 @@ public class BieQueryController {
             @Parameter(description = "Number of records per page. " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
             Integer pageSize) {
+
+        if (libraryId == null && separate(topLevelAsbiepIds).findAny().isEmpty()) {
+            throw new IllegalArgumentException("'libraryId' is required unless 'topLevelAsbiepIds' is given.");
+        }
 
         ScoreUser requester = sessionService.asScoreUser(user);
         boolean tenantEnabled = configService.isTenantEnabled(requester);

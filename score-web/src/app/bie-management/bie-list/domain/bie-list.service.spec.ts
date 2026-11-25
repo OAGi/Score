@@ -45,4 +45,14 @@ describe('BieListService inherited-base filter', () => {
     expect(httpRequest.request.params.get('basedTopLevelAsbiepIds')).toBe('27');
     httpRequest.flush({length: 0, list: []});
   });
+
+  it('looks a BIE up by its id without a library or a deprecation filter', () => {
+    service.getBieListByTopLevelAsbiepId(27).subscribe();
+
+    const httpRequest = httpTesting.expectOne(request => request.url === '/api/bies');
+    expect(httpRequest.request.params.get('topLevelAsbiepIds')).toBe('27');
+    expect(httpRequest.request.params.has('libraryId')).toBe(false);
+    expect(httpRequest.request.params.has('deprecated')).toBe(false);
+    httpRequest.flush({length: 0, list: []});
+  });
 });
