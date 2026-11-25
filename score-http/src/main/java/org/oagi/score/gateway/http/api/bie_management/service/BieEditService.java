@@ -31,6 +31,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.bie_edit.tree.BieEdi
 import org.oagi.score.gateway.http.api.bie_management.service.edit_tree.BieEditTreeController;
 import org.oagi.score.gateway.http.api.bie_management.service.edit_tree.DefaultBieEditTreeController;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
+import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -1491,7 +1492,16 @@ public class BieEditService implements InitializingBean {
                 .execute();
     }
 
-    @Transactional
+    /**
+     * The value constraint a new BBIE starts with: the one of the BCC, or of its BCCP when the BCC has none.
+     */
+    private static ValueConstraint initialValueConstraint(ValueConstraint bcc, ValueConstraint bccp) {
+        if (bcc != null && (bcc.hasDefaultValue() || bcc.hasFixedValue())) {
+            return bcc;
+        }
+        return bccp;
+    }
+
     /*
      * An inherited BIE may only restrict its base BIE, so the cardinality of the Core Component is kept within
      * the cardinality of the same node of the base BIE. A maximum of -1 means unbounded.
@@ -1507,6 +1517,7 @@ public class BieEditService implements InitializingBean {
         return (max < 0) ? baseMax : Math.min(max, baseMax);
     }
 
+    @Transactional
     public void resetDetailBIE(ScoreUser requester, ResetDetailBIERequest request) {
 
         var topLevelAsbiepQuery = repositoryFactory.topLevelAsbiepQueryRepository(requester);
@@ -1639,8 +1650,6 @@ public class BieEditService implements InitializingBean {
 
                 bbieRecord.setCardinalityMin(bccRecord.cardinality().min());
                 bbieRecord.setCardinalityMax(bccRecord.cardinality().max());
-                bbieRecord.setDefaultValue(null);
-                bbieRecord.setFixedValue(null);
                 bbieRecord.setIsNull((byte) 0);
                 bbieRecord.setIsNillable((byte) (bccRecord.nillable() ? 1 : 0));
                 bbieRecord.setDefinition(null);
@@ -1651,6 +1660,11 @@ public class BieEditService implements InitializingBean {
 
                 var bccpQuery = repositoryFactory.bccpQueryRepository(requester);
                 BccpSummaryRecord bccpRecord = bccpQuery.getBccpSummary(bccRecord.toBccpManifestId());
+
+                ValueConstraint bbieValueConstraint =
+                        initialValueConstraint(bccRecord.valueConstraint(), bccpRecord.valueConstraint());
+                bbieRecord.setDefaultValue((bbieValueConstraint != null) ? bbieValueConstraint.defaultValue() : null);
+                bbieRecord.setFixedValue((bbieValueConstraint != null) ? bbieValueConstraint.fixedValue() : null);
 
                 DtAwdPriSummaryRecord defaultDtAwdPri = dtQuery.getDefaultDtAwdPriSummary(bccpRecord.dtManifestId());
                 if (defaultDtAwdPri.codeListManifestId() != null) {
@@ -1732,8 +1746,9 @@ public class BieEditService implements InitializingBean {
                     bbieScRecord.setAgencyIdListManifestId(null);
                 }
 
-                bbieScRecord.setDefaultValue(null);
-                bbieScRecord.setFixedValue(null);
+                ValueConstraint bbieScValueConstraint = dtScRecord.valueConstraint();
+                bbieScRecord.setDefaultValue((bbieScValueConstraint != null) ? bbieScValueConstraint.defaultValue() : null);
+                bbieScRecord.setFixedValue((bbieScValueConstraint != null) ? bbieScValueConstraint.fixedValue() : null);
                 bbieScRecord.setExample(null);
                 bbieScRecord.setDefinition(null);
                 bbieScRecord.setRemark(null);
