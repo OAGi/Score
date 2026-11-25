@@ -1444,27 +1444,44 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   }
 
   setMaxCardinality(node: BieFlatNode) {
+    const skipped: string[] = [];
+    this.setChildrenMaxCardinalityToOne(node, skipped);
 
+    // The selected node may be one of those that changed.
     this.resetCardinalities(this.selectedNode);
 
+    if (skipped.length > 0) {
+      const names = skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? ' and ' + (skipped.length - 3) + ' more' : '');
+      this.snackBar.open('Not changed, as Cardinality Min is greater than 1: ' + names, '', {
+        duration: 5000
+      });
+    }
+  }
+
+  /** A child whose minimum is greater than 1 keeps its maximum, and its name goes to {@code skipped}. */
+  private setChildrenMaxCardinalityToOne(node: BieFlatNode, skipped: string[]) {
     node.children.forEach(e => {
       const child = e as BieFlatNode;
       if (child.isGroup) {
-        this.setMaxCardinality(child);
+        this.setChildrenMaxCardinalityToOne(child, skipped);
       } else {
         if (child.used) {
-          switch (child.bieType) {
-            case 'ASBIEP':
-              (child.detail as BieEditAsbiepNodeDetail).asbie.cardinalityMax = 1;
-              break;
-            case 'BBIEP':
-              (child.detail as BieEditBbiepNodeDetail).bbie.cardinalityMax = 1;
-              break;
-            case 'BBIE_SC':
-              (child.detail as BieEditBbieScNodeDetail).bbieSc.cardinalityMax = 1;
-              break;
+          if (child.cardinalityMin > 1) {
+            skipped.push(child.name);
+          } else {
+            switch (child.bieType) {
+              case 'ASBIEP':
+                (child.detail as BieEditAsbiepNodeDetail).asbie.cardinalityMax = 1;
+                break;
+              case 'BBIEP':
+                (child.detail as BieEditBbiepNodeDetail).bbie.cardinalityMax = 1;
+                break;
+              case 'BBIE_SC':
+                (child.detail as BieEditBbieScNodeDetail).bbieSc.cardinalityMax = 1;
+                break;
+            }
           }
-          this.setMaxCardinality(child);
+          this.setChildrenMaxCardinalityToOne(child, skipped);
         }
       }
     });

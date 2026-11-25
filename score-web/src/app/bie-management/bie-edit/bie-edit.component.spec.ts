@@ -8,6 +8,45 @@ describe('BieEditComponent', () => {
     expect(BieEditComponent).toBeTruthy();
   });
 
+  describe('Set Children Max Cardinality to 1', () => {
+    function child(name: string, cardinalityMin: number, children: any[] = []): any {
+      const bbie: any = {cardinalityMax: -1};
+      return {name, cardinalityMin, used: true, bieType: 'BBIEP', children, detail: {bbie}};
+    }
+
+    function apply(node: any) {
+      const component = Object.create(BieEditComponent.prototype);
+      const snackBar = {open: vi.fn()};
+      const resetCardinalities = vi.fn();
+      Object.assign(component, {snackBar, resetCardinalities, selectedNode: node});
+      component.setMaxCardinality(node);
+      return {snackBar, resetCardinalities};
+    }
+
+    it('keeps the maximum of a child whose minimum is greater than 1 and names it', () => {
+      const nested = child('Line', 1);
+      const required = child('Expense Report', 2, [nested]);
+      const optional = child('Note', 0);
+
+      const {snackBar} = apply({children: [required, optional]});
+
+      expect(required.detail.bbie.cardinalityMax).toBe(-1);
+      expect(optional.detail.bbie.cardinalityMax).toBe(1);
+      expect(nested.detail.bbie.cardinalityMax).toBe(1);
+      expect(snackBar.open.mock.calls[0][0]).toContain('Expense Report');
+    });
+
+    it('refreshes the cardinality fields after the changes and reports nothing when no child is skipped', () => {
+      const only = child('Note', 1);
+
+      const {snackBar, resetCardinalities} = apply({children: [only]});
+
+      expect(only.detail.bbie.cardinalityMax).toBe(1);
+      expect(resetCardinalities).toHaveBeenCalledTimes(1);
+      expect(snackBar.open).not.toHaveBeenCalled();
+    });
+  });
+
   describe.each(['removeReusedBIE', 'retainReusedBIE'] as const)('%s with pending changes', action => {
     function setUp(isChanged: boolean, isValid: boolean) {
       const calls: string[] = [];
