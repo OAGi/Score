@@ -27,9 +27,7 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 import org.springframework.data.util.Pair;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -124,13 +122,34 @@ public class StandaloneExportContextBuilder implements SchemaModuleTraversal {
 
         String path = getPath(asccpManifestId);
         DefaultExportContext context = new DefaultExportContext();
-        this.schemaModuleMap.values().forEach(module -> {
-            String prefix = module.getNamespace().getNamespacePrefix();
-            module.setPath((StringUtils.hasLength(prefix)) ? path + "_" + prefix : path);
-            context.addSchemaModule(module);
-        });
+        String rootNamespaceUri = (asccp != null) ? requireNamespace(asccp).uri() : null;
+        Set<String> usedPaths = new HashSet<>();
+        // The root namespace is named first so that it keeps the plain file name; the rest follow in URI order.
+        this.schemaModuleMap.entrySet().stream()
+                .sorted(Comparator.<Map.Entry<String, SchemaModule>, Boolean>comparing(
+                                e -> !Objects.equals(e.getKey(), rootNamespaceUri))
+                        .thenComparing(Map.Entry::getKey))
+                .map(Map.Entry::getValue)
+                .forEach(module -> {
+                    String prefix = module.getNamespace().getNamespacePrefix();
+                    module.setPath(uniquePath(
+                            (StringUtils.hasLength(prefix)) ? path + "_" + prefix : path, usedPaths));
+                    context.addSchemaModule(module);
+                });
 
         return context;
+    }
+
+    /**
+     * Namespaces without a prefix, or sharing one, would otherwise be written to the same file.
+     */
+    private static String uniquePath(String basePath, Set<String> usedPaths) {
+        String path = basePath;
+        // File names are compared without regard to letter case, as some file systems do.
+        for (int n = 2; !usedPaths.add(path.toLowerCase(Locale.ROOT)); n++) {
+            path = basePath + "_ns" + n;
+        }
+        return path;
     }
 
     private String getPath(AsccpManifestId asccpManifestId) {
