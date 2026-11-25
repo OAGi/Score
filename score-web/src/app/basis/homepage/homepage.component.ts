@@ -39,6 +39,7 @@ import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/autocomplete';
 import {MatSelectSearchComponent} from 'ngx-mat-select-search';
 import { AsyncPipe } from '@angular/common';
+import {GithubIssuesComponent} from './github-issues/github-issues.component';
 
 /** How many of the user's recent work each of the lists on top of the Home page shows. */
 const MY_WORK_SIZE = 100;
@@ -62,7 +63,7 @@ export interface UserStatesItem {
     templateUrl: './homepage.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./homepage.component.css'],
-    imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemCardComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe]
+    imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemCardComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe, GithubIssuesComponent]
 })
 export class HomepageComponent implements OnInit, AfterViewInit {
   private bieService = inject(BieListService);
@@ -194,6 +195,9 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     const fallback = this.stateColorList.find(e => e.state === state)?.color;
     return {bg_color: colors?.background || fallback, text_color: colors?.font || '#ffffff'};
   }
+
+  /** {@link stateStyle}, to hand to a child component. */
+  stateStyleOf = (state: string) => this.stateStyle(state);
 
   /** The states that the users rankings split their bars by, with their colors. */
   get rankingStates(): RankingState[] {

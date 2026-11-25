@@ -1,5 +1,9 @@
 package org.oagi.score.gateway.http.api.integration_management.github.controller;
 
+import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueMilestoneRecord;
+import org.oagi.score.gateway.http.common.model.PageRequest;
+import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import tools.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,6 +19,7 @@ import org.oagi.score.gateway.http.api.integration_management.github.handler.Git
 import org.oagi.score.gateway.http.api.integration_management.github.model.ProjectFieldOptions;
 import org.oagi.score.gateway.http.api.integration_management.github.service.GitHubIntegrationService;
 import org.oagi.score.gateway.http.api.integration_management.github.service.GitHubIssueLinkService;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +29,7 @@ import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import static org.oagi.score.gateway.http.common.util.ControllerUtils.pageRequest;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -171,6 +177,33 @@ public class GitHubIntegrationController {
                 .map(o -> new ProjectFieldOption(o.name(), o.color()))
                 .toList();
         return new ProjectFieldResponse(field.projectTitle(), field.name(), options);
+    }
+
+    /** The milestones of the GitHub issues linked to the components of a library, for the Home page. */
+    @GetMapping("/library-issues/milestones")
+    public List<GitHubIssueMilestoneRecord> libraryMilestones(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId) {
+        return issueLinkService.getLibraryMilestones(sessionService.asScoreUser(user), libraryId);
+    }
+
+    /** One page of the GitHub issues of a milestone that are linked to the components of a library. */
+    @GetMapping("/library-issues")
+    public PageResponse<GitHubIssueLinkService.LibraryIssue> libraryIssues(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "milestone") String milestone,
+            @RequestParam(name = "state", defaultValue = "open") String state,
+            @RequestParam(name = "mine", defaultValue = "false") boolean mine,
+            @RequestParam(name = "sortActive", defaultValue = "linkedAt") String sortActive,
+            @RequestParam(name = "sortDirection", defaultValue = "desc") String sortDirection,
+            @RequestParam(name = "pageIndex", defaultValue = "0") Integer pageIndex,
+            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        PageRequest pageRequest = pageRequest(pageIndex, pageSize, sortActive, sortDirection);
+        ResultAndCount<GitHubIssueLinkService.LibraryIssue> issues = issueLinkService.getLibraryIssues(
+                sessionService.asScoreUser(user), libraryId, milestone, "closed".equalsIgnoreCase(state), mine,
+                pageRequest);
+        return new PageResponse<>(issues.result(), pageRequest.pageIndex(), pageRequest.pageSize(), issues.count());
     }
 
     /** Starts the OAuth authorization-code flow (full-page redirect to GitHub). */

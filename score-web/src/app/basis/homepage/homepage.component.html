@@ -53,6 +53,11 @@
     </mat-tab-group>
   </section>
 
+  @if (library?.libraryId) {
+    <score-github-issues [libraryId]="library.libraryId" [username]="userToken.username"
+      [stateStyle]="stateStyleOf"/>
+  }
+
   <h2 class="my-work-title">Overview</h2>
   <score-carousel (indexChange)="onKpiIndex($event)">
     @if (isDeveloper) {

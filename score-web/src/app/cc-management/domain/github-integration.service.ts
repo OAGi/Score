@@ -1,6 +1,7 @@
 import {Injectable, inject} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable, shareReplay, tap, map} from 'rxjs';
+import {PageResponse} from '../../basis/basis';
 
 export interface GithubStatus {
   enabled: boolean;
@@ -109,6 +110,26 @@ export interface LinkIssueRequest {
   repoName?: string;
 }
 
+/** A component that an issue is linked to, in one of the library's releases. */
+export interface LinkedComponent {
+  ccType: string;
+  manifestId: number;
+  name: string;
+  state: string;
+  ownerLoginId: string;
+  releaseNum: string;
+}
+
+/** A GitHub issue and the components of a library that it is linked to. */
+export interface LibraryIssue {
+  issue: LinkedIssue;
+  components: LinkedComponent[];
+  /** When the issue was linked last, to any of the components: an ISO date and time with its offset. */
+  linkedAt: string;
+  /** Whether the issue is of the default repository. */
+  defaultRepository: boolean;
+}
+
 /** One component to look up linked issues for. {@code ccType} is lowercase (acc, asccp, bccp, dt, code_list, agency_id_list). */
 export interface IssueLookupTarget {
   ccType: string;
@@ -119,6 +140,26 @@ export interface IssueLookupResult {
   ccType: string;
   manifestId: number;
   issues: LinkedIssue[];
+}
+
+/** A milestone of the issues linked to the components of a library; the `my` counts are of the user's own. */
+export interface LibraryMilestone {
+  title: string;
+  openCount: number;
+  closedCount: number;
+  myOpenCount: number;
+  myClosedCount: number;
+}
+
+export interface LibraryIssuesRequest {
+  libraryId: number;
+  milestone: string;
+  state: 'open' | 'closed';
+  mine: boolean;
+  sortActive: string;
+  sortDirection: string;
+  pageIndex: number;
+  pageSize: number;
 }
 
 /**
@@ -208,6 +249,18 @@ export class GithubIntegrationService {
   lookupIssues(targets: IssueLookupTarget[]): Observable<IssueLookupResult[]> {
     return this.http.post<IssueLookupResult[]>('/api/integration/github/issues/lookup',
       targets.map(t => ({ccType: t.ccType, manifestId: t.manifestId})));
+  }
+
+  /** The milestones of the issues linked to the components of a library, in no particular order. */
+  getLibraryMilestones(libraryId: number): Observable<LibraryMilestone[]> {
+    return this.http.get<LibraryMilestone[]>('/api/integration/github/library-issues/milestones?libraryId=' + libraryId);
+  }
+
+  /** One page of the issues of a milestone that are linked to the components of a library. */
+  getLibraryIssues(request: LibraryIssuesRequest): Observable<PageResponse<LibraryIssue>> {
+    let params = new HttpParams();
+    Object.entries(request).forEach(([name, value]) => params = params.set(name, value));
+    return this.http.get<PageResponse<LibraryIssue>>('/api/integration/github/library-issues', {params});
   }
 
   linkIssue(request: LinkIssueRequest): Observable<LinkedIssue[]> {
