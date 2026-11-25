@@ -1894,6 +1894,14 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
       return;
     }
 
+    // The page is reloaded after a reorder, which would drop the unsaved edits.
+    if (this.isChanged) {
+      this.snackBar.open('You need to update the ACC before reordering associations.', '', {
+        duration: 3000,
+      });
+      return;
+    }
+
     const nodes = this.dataSource.data;
 
     const eventItem = event.item.data as unknown as CcFlatNode;

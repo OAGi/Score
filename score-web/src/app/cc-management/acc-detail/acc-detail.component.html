@@ -150,12 +150,18 @@
           <mat-divider></mat-divider>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable() && hasBasedAcc === false) {
-          <button mat-menu-item (click)="setBaseAcc(contextMenuItem)">
+          <button mat-menu-item (click)="setBaseAcc(contextMenuItem)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Set Base ACC</span>
           </button>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 1 && contextMenuItem.type.toUpperCase() === 'ACC' && isEditable()) {
-          <button mat-menu-item (click)="discardBaseAcc(contextMenuItem)">
+          <button mat-menu-item (click)="discardBaseAcc(contextMenuItem)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Delete</span>
           </button>
         }
@@ -169,29 +175,41 @@
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable() && isExtendable() && userRoles.includes('developer')) {
           <button mat-menu-item (click)="createExtensionComponent()"
-            [disabled]="!updateDisabled"
+            [disabled]="isChanged"
             [matTooltip]="'You need to update the ACC.'"
-            [matTooltipDisabled]="updateDisabled">
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item"><fa-icon [icon]="faFlask" style="padding-right: 10px;"></fa-icon> Create OAGi Extension Component</span>
           </button>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable()) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, 0)">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, 0)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Insert Property at First</span>
           </button>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable()) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, -1)">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, -1)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Append Property at Last</span>
           </button>
         }
         @if (isEditable() && isDraggable(contextMenuItem)) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem))">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem))"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Insert Property Before</span>
           </button>
         }
         @if (isEditable() && isDraggable(contextMenuItem)) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem) + 1)">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem) + 1)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Insert Property After</span>
           </button>
         }
@@ -208,7 +226,10 @@
         @if (!!contextMenuItem && contextMenuItem.level !== 0 && isEditable() &&
         isDraggable(contextMenuItem) && doesRefactorAllow(contextMenuItem) &&
         discardAble(contextMenuItem)) {
-          <button mat-menu-item (click)="onClickDiscard(contextMenuItem)">
+          <button mat-menu-item (click)="onClickDiscard(contextMenuItem)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Remove</span>
           </button>
         }
@@ -233,12 +254,16 @@
 
       <mat-menu #refactorSubMenu="matMenu">
         <button mat-menu-item (click)="refactor(contextMenuItem)"
-          [disabled]="!isEditable() || !doesRefactorAllow(contextMenuItem)">
+          [disabled]="!isEditable() || !doesRefactorAllow(contextMenuItem) || isChanged"
+          matTooltip="You need to update the ACC."
+          [matTooltipDisabled]="!isChanged">
           <span class="context-menu-item">Refactor to Base</span>
         </button>
         @if (visibleUngroup(contextMenuItem)) {
           <button mat-menu-item (click)="ungroup(contextMenuItem, pos(contextMenuItem) + 1)"
-            [disabled]="!isEditable() || !doesRefactorAllow(contextMenuItem)">
+            [disabled]="!isEditable() || !doesRefactorAllow(contextMenuItem) || isChanged"
+            matTooltip="You need to update the ACC."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Ungroup</span>
           </button>
         }
