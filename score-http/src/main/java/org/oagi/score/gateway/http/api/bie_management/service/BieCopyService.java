@@ -598,17 +598,23 @@ public class BieCopyService implements InitializingBean {
                             .fetchInto(ULong.class)))
                     .execute();
 
+            List<ULong> bbieIdList = dslContext.select(BBIE.BBIE_ID)
+                    .from(BBIE)
+                    .join(BCC_MANIFEST).on(BBIE.BASED_BCC_MANIFEST_ID.eq(BCC_MANIFEST.BCC_MANIFEST_ID))
+                    .join(ACC_MANIFEST).on(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
+                    .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
+                    .where(and(
+                            BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(copiedTopLevelAsbiepId.value())),
+                            ACC.OAGIS_COMPONENT_TYPE.eq(OagisComponentType.UserExtensionGroup.getValue())
+                    ))
+                    .fetchInto(ULong.class);
+
+            // The supplementary components refer to their BBIE, so they go first.
+            dslContext.deleteFrom(BBIE_SC)
+                    .where(BBIE_SC.BBIE_ID.in(bbieIdList))
+                    .execute();
             dslContext.deleteFrom(BBIE)
-                    .where(BBIE.BBIE_ID.in(dslContext.select(BBIE.BBIE_ID)
-                            .from(BBIE)
-                            .join(BCC_MANIFEST).on(BBIE.BASED_BCC_MANIFEST_ID.eq(BCC_MANIFEST.BCC_MANIFEST_ID))
-                            .join(ACC_MANIFEST).on(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
-                            .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
-                            .where(and(
-                                    BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(copiedTopLevelAsbiepId.value())),
-                                    ACC.OAGIS_COMPONENT_TYPE.eq(OagisComponentType.UserExtensionGroup.getValue())
-                            ))
-                            .fetchInto(ULong.class)))
+                    .where(BBIE.BBIE_ID.in(bbieIdList))
                     .execute();
         }
 
