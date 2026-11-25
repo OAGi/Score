@@ -4,12 +4,12 @@ import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faChevronLeft, faChevronRight} from '@fortawesome/free-solid-svg-icons';
 
 /**
- * What is put inside is a row of slides, `perView` of them at a time (`perViewNarrow` on a narrow screen), swiped sideways, dragged with
+ * What is put inside is a row of slides, `perView` of them at a time (`perViewMedium` on a tablet, `perViewNarrow` on a narrow screen), swiped sideways, dragged with
  * the mouse or stepped with the buttons and the dots, a dot for each page. A page is the slides in view; the last one is the last slides, so
  * that it is as full as the others.
  *
  * ```html
- * <score-carousel [perView]="3" [perViewNarrow]="2" (indexChange)="onPage($event)">
+ * <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2" (indexChange)="onPage($event)">
  *   <div>...</div> <div>...</div> <div>...</div> <div>...</div>
  * </score-carousel>
  * ```
@@ -30,6 +30,8 @@ export class CarouselComponent implements OnInit {
   @Input() perView = 1;
   /** How many slides are in view below 768px, when it is not `perView`. */
   @Input() perViewNarrow: number | undefined;
+  /** How many slides are in view from 768px to below 992px (a tablet), when it is not `perView`. */
+  @Input() perViewMedium: number | undefined;
   /** The page that is in view changed. */
   @Output() indexChange = new EventEmitter<number>();
 
@@ -46,6 +48,7 @@ export class CarouselComponent implements OnInit {
   dragging = false;
 
   private narrow = false;
+  private medium = false;
   private scrollTimer: ReturnType<typeof setTimeout> | undefined;
   private navigatingTimer: ReturnType<typeof setTimeout> | undefined;
   /** The page that a dot or an arrow is taking the track to: the scroll on the way does not choose a page. */
@@ -53,10 +56,15 @@ export class CarouselComponent implements OnInit {
   private drag: {startX: number, startLeft: number, from: number, moved: boolean} | undefined;
 
   constructor() {
-    const query = typeof window !== 'undefined' ? window.matchMedia?.('(max-width: 767.98px)') : undefined;
+    this.watch('(max-width: 767.98px)', matches => this.narrow = matches);
+    this.watch('(min-width: 768px) and (max-width: 991.98px)', matches => this.medium = matches);
+  }
+
+  private watch(media: string, set: (matches: boolean) => void) {
+    const query = typeof window !== 'undefined' ? window.matchMedia?.(media) : undefined;
     if (query) {
-      this.narrow = query.matches;
-      const onChange = (event: MediaQueryListEvent) => this.narrow = event.matches;
+      set(query.matches);
+      const onChange = (event: MediaQueryListEvent) => set(event.matches);
       query.addEventListener('change', onChange);
       this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
     }
@@ -80,7 +88,8 @@ export class CarouselComponent implements OnInit {
   }
 
   get pageSize(): number {
-    return Math.max(1, (this.narrow && this.perViewNarrow) ? this.perViewNarrow : this.perView);
+    const size = (this.narrow && this.perViewNarrow) || (this.medium && this.perViewMedium) || this.perView;
+    return Math.max(1, size);
   }
 
   private get track(): HTMLElement {

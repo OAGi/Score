@@ -11,7 +11,7 @@
         <mat-tab [label]="'Core Components (' + workCount(myCcCards, 'cc') + ')'">
           <ng-template matTabContent>
             @if (myCcCards.length) {
-              <score-carousel [perView]="3" [perViewNarrow]="2">
+              <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2">
                 @for (card of myCcCards; track card.link) {
                   <score-work-item-card [item]="card"/>
                 }
@@ -25,7 +25,7 @@
       <mat-tab [label]="'BIEs (' + workCount(myBieCards, 'bie') + ')'">
         <ng-template matTabContent>
           @if (myBieCards.length) {
-            <score-carousel [perView]="3" [perViewNarrow]="2">
+            <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2">
               @for (card of myBieCards; track card.link) {
                 <score-work-item-card [item]="card"/>
               }
@@ -39,7 +39,7 @@
         <mat-tab [label]="'User Extensions (' + workCount(myExtCards, 'ext') + ')'">
           <ng-template matTabContent>
             @if (myExtCards.length) {
-              <score-carousel [perView]="3" [perViewNarrow]="2">
+              <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2">
                 @for (card of myExtCards; track card.link) {
                   <score-work-item-card [item]="card"/>
                 }
