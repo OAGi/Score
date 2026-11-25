@@ -50,6 +50,21 @@ export class ValueDomainComponent {
     return this.kind === 'dt' ? (this.detail as CcDtNodeInfo).dtAwdPriListByGroup : (this.detail as CcDtScNodeInfo).dtScAwdPriListByGroup;
   }
 
+  /**
+   * A row holds one list only, so the list of the previous type is cleared. The new one stays empty until it is picked.
+   */
+  onTypeChange(element: any) {
+    const value = element[this.awdPri];
+    if (element.type === 'Code List') {
+      value.agencyIdList = undefined;
+      value.codeList = new CodeListSummary();
+    } else {
+      value.codeList = undefined;
+      value.agencyIdList = new AgencyIdListSummary();
+    }
+    this.valueDomainChange.emit();
+  }
+
   compareCodeList(a: CodeListSummary, b: CodeListSummary): boolean {
     return !!a && !!b && a.codeListManifestId === b.codeListManifestId;
   }

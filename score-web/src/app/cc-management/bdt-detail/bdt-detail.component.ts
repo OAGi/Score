@@ -709,8 +709,12 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     let emptyNamespace = false;
     let emptyQualifier = false;
     let emptyPropertyTerm = false;
+    let emptyValueDomain = false;
     for (const detail of details) {
       if (detail.type.toUpperCase() === 'DT') {
+        if (this.hasUnselectedValueDomain(this.asBdtDetail(detail).dtAwdPriList)) {
+          emptyValueDomain = true;
+        }
         if (!this.asBdtDetail(detail).definition || this.asBdtDetail(detail).definition.length === 0) {
           emptyDefinition = true;
         }
@@ -723,6 +727,9 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
         }
       }
       if (detail.type.toUpperCase() === 'DT_SC') {
+        if (this.hasUnselectedValueDomain(this.asDtScDetail(detail).dtScAwdPriList)) {
+          emptyValueDomain = true;
+        }
         if (!this.asDtScDetail(detail).definition || this.asDtScDetail(detail).definition.length === 0) {
           emptyDefinition = true;
         }
@@ -753,6 +760,13 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
       return;
     }
 
+    if (emptyValueDomain) {
+      this.snackBar.open('Select a Code List or Agency ID List for every Value Domain', '', {
+        duration: 3000,
+      });
+      return;
+    }
+
     if (emptyDefinition) {
       const dialogConfig = this.confirmDialogService.newConfig();
       dialogConfig.data.header = 'Update without definitions.';
@@ -768,6 +782,12 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     } else {
       this._updateDetails(details);
     }
+  }
+
+  /** Whether a value domain row has neither a primitive nor a picked code list or agency ID list. */
+  private hasUnselectedValueDomain(awdPriList: (DtAwdPriDetails | DtScAwdPriDetails)[]): boolean {
+    return (awdPriList || []).some(e =>
+        !e.xbt && !e.codeList?.codeListManifestId && !e.agencyIdList?.agencyIdListManifestId);
   }
 
   openSearchOptions() {
@@ -1323,9 +1343,9 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
   /** An arrow function: the value domain calls it without the screen as `this`. */
   filteredCodeLists = (element: any): CodeListSummary[] => {
     let selfCodeListManifestId;
-    if (!!element.dtAwdPri) {
+    if (!!element.dtAwdPri && !!element.dtAwdPri.codeList) {
       selfCodeListManifestId = element.dtAwdPri.codeList.codeListManifestId;
-    } else if (!!element.dtScAwdPri) {
+    } else if (!!element.dtScAwdPri && !!element.dtScAwdPri.codeList) {
       selfCodeListManifestId = element.dtScAwdPri.codeList.codeListManifestId;
     }
 

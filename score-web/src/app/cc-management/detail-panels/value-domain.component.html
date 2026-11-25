@@ -47,7 +47,7 @@
         @if (element.type !== 'Primitive') {
           <mat-form-field>
             <mat-select [(ngModel)]="element.type"
-              (ngModelChange)="valueDomainChange.emit()">
+              (ngModelChange)="onTypeChange(element)">
               @for (type of ['Code List', 'Agency ID List']; track type) {
                 <mat-option [value]="type"
                   [disabled]="!editable || element[awdPri].inherited">
