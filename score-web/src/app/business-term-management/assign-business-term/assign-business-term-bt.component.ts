@@ -36,7 +36,8 @@ export class AssignBusinessTermBtComponent {
 
   readonly columns = createTableColumns(BUSINESS_TERM_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<BusinessTermListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<number>(true, []);
+  /** One term at a time: the assign endpoint takes one business term. */
+  selection = new SelectionModel<number>(false, []);
 
   postAssignBtObj = new PostAssignBusinessTerm();
 
