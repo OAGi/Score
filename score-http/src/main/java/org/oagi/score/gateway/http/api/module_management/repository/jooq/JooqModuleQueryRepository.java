@@ -127,6 +127,17 @@ public class JooqModuleQueryRepository extends JooqBaseRepository implements Mod
     }
 
     @Override
+    public boolean hasDuplicateNameExcludingCurrent(ModuleId moduleId, ModuleId parentModuleId, String name) {
+        return dslContext().selectCount()
+                .from(MODULE)
+                .where(and(
+                        MODULE.PARENT_MODULE_ID.eq(valueOf(parentModuleId)),
+                        MODULE.MODULE_ID.ne(valueOf(moduleId)),
+                        MODULE.NAME.eq(name)
+                )).fetchOptionalInto(Integer.class).orElse(0) > 0;
+    }
+
+    @Override
     public List<ScoreModule> getScoreModules(ModuleSetReleaseId moduleSetReleaseId) {
         return dslContext().select(
                         MODULE_SET_RELEASE.MODULE_SET_RELEASE_ID,

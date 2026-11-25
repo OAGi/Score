@@ -24,6 +24,8 @@ public interface ModuleQueryRepository {
 
     boolean hasDuplicateName(ModuleId parentModuleId, String name);
 
+    boolean hasDuplicateNameExcludingCurrent(ModuleId moduleId, ModuleId parentModuleId, String name);
+
     List<ScoreModule> getScoreModules(ModuleSetReleaseId moduleSetReleaseId);
 
 }

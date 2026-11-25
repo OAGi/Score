@@ -88,7 +88,8 @@ public class ModuleSetModuleCommandService {
         boolean nameChanged = false;
         List<String> tokens = Collections.emptyList();
         if (hasLength(request.name()) && !Objects.equals(request.name(), module.name())) {
-            if (query.hasDuplicateName(module.parentModuleId(), request.name())) {
+            // A change of letter case only must not match the module being renamed.
+            if (query.hasDuplicateNameExcludingCurrent(module.moduleId(), module.parentModuleId(), request.name())) {
                 throw new IllegalArgumentException("Duplicate module name exist.");
             }
 
