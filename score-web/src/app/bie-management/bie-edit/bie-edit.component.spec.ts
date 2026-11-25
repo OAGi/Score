@@ -8,6 +8,26 @@ describe('BieEditComponent', () => {
     expect(BieEditComponent).toBeTruthy();
   });
 
+  it('checks nillable only on the children whose Nillable checkbox could be changed', () => {
+    function child(bccpNillable: boolean, baseNillable?: boolean): any {
+      return {
+        bieType: 'BBIEP', used: true, inherited: baseNillable !== undefined,
+        detail: {bccp: {nillable: bccpNillable}, bbie: {nillable: false}, base: {bbie: {nillable: baseNillable}}}
+      };
+    }
+
+    const children = [child(true), child(false), child(true, true), child(true, false)];
+    const component = Object.create(BieEditComponent.prototype);
+    Object.assign(component, {
+      dataSource: {loadDetails: (node: any, callback: (n: any) => void) => callback(node)},
+      asBbiepDetail: (node: any) => node.detail
+    });
+
+    component.checkNillableOnChildBCCs({children});
+
+    expect(children.map(e => e.detail.bbie.nillable)).toEqual([true, false, false, true]);
+  });
+
   it('does not allow a max-zero component to be selected, including in Inverse Mode', () => {
     const isUsable = BieEditComponent.prototype.isUsable;
     const node: any = {

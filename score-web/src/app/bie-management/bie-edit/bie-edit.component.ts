@@ -1473,7 +1473,12 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         }
 
         this.dataSource.loadDetails(child, (detailNode: BieFlatNode) => {
-          this.asBbiepDetail(detailNode).bbie.nillable = true;
+          const detail = this.asBbiepDetail(detailNode);
+          // The same conditions as the Nillable checkbox of a single node.
+          if (!detail.bccp.nillable || (detailNode.inherited && detail.base.bbie.nillable)) {
+            return;
+          }
+          detail.bbie.nillable = true;
         });
       }
     });
