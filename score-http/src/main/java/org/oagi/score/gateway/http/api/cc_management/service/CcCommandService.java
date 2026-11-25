@@ -25,6 +25,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRec
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpType;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpSummaryRecord;
@@ -3058,13 +3059,25 @@ public class CcCommandService {
                 if (child.getType() == Node.NodeType.ASCC) {
                     AsccSummaryRecord asccChild = accQuery.getAsccSummary((AsccManifestId) child.getManifestId());
 
-                    createAscc(requester, AsccCreateRequest.builder(accManifestId, asccChild.toAsccpManifestId())
-                            .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    AsccManifestId movedAsccManifestId = createAscc(requester,
+                            AsccCreateRequest.builder(accManifestId, asccChild.toAsccpManifestId())
+                                    .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    accCommand.update(movedAsccManifestId,
+                            asccChild.cardinality(), asccChild.deprecated(), asccChild.definition());
                 } else if (child.getType() == Node.NodeType.BCC) {
                     BccSummaryRecord bccChild = accQuery.getBccSummary((BccManifestId) child.getManifestId());
 
-                    createBcc(requester, BccCreateRequest.builder(accManifestId, bccChild.toBccpManifestId())
-                            .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    BccManifestId movedBccManifestId = createBcc(requester,
+                            BccCreateRequest.builder(accManifestId, bccChild.toBccpManifestId())
+                                    .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    if (bccChild.entityType() == EntityType.Attribute) {
+                        // This resets the cardinality, so it comes before the other settings.
+                        accCommand.update(movedBccManifestId,
+                                EntityType.Attribute, null, null, null, null, null);
+                    }
+                    accCommand.update(movedBccManifestId, null,
+                            bccChild.cardinality(), bccChild.deprecated(), bccChild.nillable(),
+                            bccChild.valueConstraint(), bccChild.definition());
                 }
 
                 pos++;
