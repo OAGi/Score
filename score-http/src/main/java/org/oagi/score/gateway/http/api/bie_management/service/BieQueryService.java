@@ -63,12 +63,12 @@ public class BieQueryService {
 
         for (Map.Entry<TopLevelAsbiepSummaryRecord, Set<TopLevelAsbiepSummaryRecord>> reuses : reusesMap.entrySet()) {
             for (TopLevelAsbiepSummaryRecord reuse : reuses.getValue()) {
-                sb.append("\"" + toName(reuses.getKey()) + "\" --> \"" + toName(reuse) + "\"\n");
+                sb.append(toAlias(reuses.getKey()) + " --> " + toAlias(reuse) + "\n");
             }
         }
 
         for (Map.Entry<TopLevelAsbiepSummaryRecord, TopLevelAsbiepSummaryRecord> inherits : inheritsMap.entrySet()) {
-            sb.append("\"" + toName(inherits.getValue()) + "\" <|-- \"" + toName(inherits.getKey()) + "\"\n");
+            sb.append(toAlias(inherits.getValue()) + " <|-- " + toAlias(inherits.getKey()) + "\n");
         }
 
         sb.append("\n");
@@ -134,12 +134,17 @@ public class BieQueryService {
                 topLevelAsbiep.propertyTerm();
     }
 
+    // Names are not unique (an inherited BIE usually has the name of its base), so classes are referred to by alias.
+    private String toAlias(TopLevelAsbiepSummaryRecord topLevelAsbiep) {
+        return "bie" + topLevelAsbiep.topLevelAsbiepId();
+    }
+
     private String toClassDiagram(TopLevelAsbiepSummaryRecord topLevelAsbiep,
                                   String styleName, String topLevelAsbiepLinkTemplate,
                                   Map<TopLevelAsbiepSummaryRecord, Set<TopLevelAsbiepSummaryRecord>> reusesMap) {
         StringBuilder sb = new StringBuilder();
 
-        sb.append("class \"" + toName(topLevelAsbiep) + "\" ")
+        sb.append("class \"" + toName(topLevelAsbiep) + "\" as " + toAlias(topLevelAsbiep) + " ")
                 .append("<<").append(styleName).append(">> [[")
                 .append(topLevelAsbiepLinkTemplate.replaceAll("\\{topLevelAsbiepId\\}", topLevelAsbiep.topLevelAsbiepId().toString()))
                 .append("]] {\n");
