@@ -1113,12 +1113,10 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     .from(ASCCP);
             step = step
                     .join(ASCCP_MANIFEST).on(ASCCP.ASCCP_ID.eq(ASCCP_MANIFEST.ASCCP_ID));
+            // The role ACC may belong to a release of a dependency library, so the releases are not compared.
             step = step
                     .join(ACC_MANIFEST)
-                    .on(and(
-                            ASCCP_MANIFEST.RELEASE_ID.eq(ACC_MANIFEST.RELEASE_ID),
-                            ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID)
-                    ));
+                    .on(ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID));
             step = step
                     .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID));
             step = step
