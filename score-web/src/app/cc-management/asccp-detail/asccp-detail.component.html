@@ -148,7 +148,10 @@
           <mat-divider></mat-divider>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable() && isAccChangeable()) {
-          <button mat-menu-item (click)="changeAcc(contextMenuItem)">
+          <button mat-menu-item (click)="changeAcc(contextMenuItem)"
+            [disabled]="!updateDisabled"
+            matTooltip="You need to update the ASCCP."
+            [matTooltipDisabled]="updateDisabled">
             <span class="context-menu-item">Change ACC</span>
           </button>
         }
