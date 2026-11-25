@@ -34,7 +34,7 @@ const OAS_DOC_ASSIGN_TABLE = defineTable({
     {type: 'text', key: 'releaseId', label: 'Branch', hidden: true}],
 });
 
-/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. */
+/** What the list always applies, and so what decides which branches are offered; not what the user searches by. */
 const FIXED_LIST_PARAMS = {access: 'CanView'};
 
 @Component({

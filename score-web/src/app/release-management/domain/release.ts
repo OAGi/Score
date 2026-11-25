@@ -5,7 +5,7 @@ export class ReleaseSummary {
   releaseNum: string;
   state: string;
   workingRelease: boolean;
-  /** How many entries of the screen's list the branch has, when the screen asked for it; the selector shows it. */
+  /** How many entries of the screen's list the branch has, when the screen asked for it; it is not shown. */
   count?: number;
 }
 

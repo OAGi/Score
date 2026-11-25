@@ -143,7 +143,7 @@ export class BieBusinessTermAssignDialogComponent {
         ...options,
         releaseIdList: releases
           .sort((a, b) => b.releaseNum.localeCompare(a.releaseNum, undefined, {numeric: true}))
-          .map(r => ({value: '' + r.releaseId, label: r.releaseNum + ' (' + r.count + ')'}))
+          .map(r => ({value: '' + r.releaseId, label: r.releaseNum}))
       })));
     }
     this.businessContextService.getBusinessContextSummaries().subscribe(businessContexts => this.filterOptions.update(options => ({

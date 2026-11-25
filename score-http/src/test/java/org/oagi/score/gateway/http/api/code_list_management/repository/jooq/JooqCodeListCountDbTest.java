@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * How many code lists each release has ({@code getCodeListCountList}, the numbers beside the branches): all of them, or only
+ * How many code lists each release has ({@code getCodeListCountList}, which decides the branches that Uplift Code List offers): all of them, or only
  * those that a screen's list always keeps (what the requester can view, of end users).
  * Against the development database, inside a transaction that is rolled back:
  * <pre>

@@ -24,7 +24,7 @@
         @for (r of filtered(); track r.releaseId) {
           <mat-option [value]="r">
             <div class="d-flex">
-              <span class="ps-2 release-num">{{ r.releaseNum }}@if (r.count !== undefined) { <span class="release-count">({{ r.count }})</span> }</span>
+              <span class="ps-2 release-num">{{ r.releaseNum }}</span>
             </div>
           </mat-option>
         }
@@ -44,7 +44,7 @@
         @for (r of filtered(); track r.releaseId) {
           <mat-option [value]="r">
             <div class="d-flex">
-              <span class="release-num">{{ r.releaseNum }}@if (r.count !== undefined) { <span class="release-count">({{ r.count }})</span> }</span>
+              <span class="release-num">{{ r.releaseNum }}</span>
             </div>
           </mat-option>
         }

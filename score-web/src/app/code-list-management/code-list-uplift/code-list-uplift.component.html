@@ -23,7 +23,7 @@
           @for (release of sourceReleaseFilteredList | async; track release) {
             <mat-option [value]="release">
               <div class="d-flex">
-                <span class="release-num">{{ release.releaseNum }}</span>@if (release.count) { <span class="ms-1" style="opacity: 0.7">({{ release.count }})</span> }
+                <span class="release-num">{{ release.releaseNum }}</span>
               </div>
             </mat-option>
           }

@@ -28,7 +28,7 @@ const BIE_EXPRESS_TABLE = defineTable({
     {type: 'text', key: 'releaseIds', label: 'Branch', hidden: true}],
 });
 
-/** What the list always applies, and so what the numbers beside the branches are of; not what the user searches by. The Meta Header and the Pagination Response are left out: they are included in another BIE. */
+/** What the list always applies, and so what decides which branches are offered; not what the user searches by. The Meta Header and the Pagination Response are left out: they are included in another BIE. */
 const FIXED_LIST_PARAMS = {access: 'CanView', excludePropertyTerms: ['Meta Header', 'Pagination Response'].join(',')};
 
 @Component({
