@@ -2,7 +2,7 @@ import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, vie
 import {HttpParams} from '@angular/common/http';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {AccountListService} from '../../../account-management/domain/account-list.service';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
@@ -20,6 +20,19 @@ import {LibraryService} from '../../../library-management/domain/library.service
 import {LibrarySummary} from '../../../library-management/domain/library';
 import {LibraryChoice} from '../../../library-management/domain/library-choice';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ListPageComponent } from '../../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { HighlightSearch, JoinPipe } from '../../../common/utility';
 
 const BIE_PACKAGE_TABLE = defineTable({
   storageKey: 'TableColumns-BiePackagePage',
@@ -54,11 +67,11 @@ const BIE_PACKAGE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-package-list',
-  templateUrl: './bie-package-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-package-list.component.css']
+    selector: 'score-bie-package-list',
+    templateUrl: './bie-package-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-package-list.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatTooltip, MatIcon, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch, JoinPipe]
 })
 export class BiePackageListComponent {
   private biePackageService = inject(BiePackageService);

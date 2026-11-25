@@ -17,6 +17,24 @@ import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
 import {memoizeRow} from '../../common/record-compact-row';
 import {codeListCompactRecord} from '../domain/code-list-compact';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import {MatMiniFabButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { HighlightSearch, SeparatePipe } from '../../common/utility';
 
 const WORKING_STATE_LIST = ['WIP', 'Draft', 'Candidate', 'ReleaseDraft', 'Published', 'Deleted'];
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
@@ -32,11 +50,11 @@ const CODE_LIST_FOR_DERIVING_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-code-list-for-deriving',
-  templateUrl: './code-list-for-deriving.component.html',
-  styleUrls: ['./code-list-for-deriving.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-code-list-for-deriving',
+    templateUrl: './code-list-for-deriving.component.html',
+    styleUrls: ['./code-list-for-deriving.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, TitleWithLibrarySelector, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatFormField, MatLabel, MatInput, FormsModule, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, FaIconComponent, ScoreCompactDefDirective, RecordCompactRowComponent, MatMiniFabButton, MatIcon, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class CodeListForDerivingComponent {
   private service = inject(CodeListService);

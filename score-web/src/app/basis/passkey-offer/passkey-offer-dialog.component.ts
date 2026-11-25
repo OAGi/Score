@@ -1,7 +1,10 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject} from '@angular/core';
-import {MatDialogRef} from '@angular/material/dialog';
+import {MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog';
 import {PasskeyService} from '../../authentication/passkey/passkey.service';
 import {PasskeyCancelledError} from '../../authentication/passkey/passkey';
+import {MatIcon} from '@angular/material/icon';
+import {CdkScrollable} from '@angular/cdk/scrolling';
+import {MatButton} from '@angular/material/button';
 
 /** How the user answered the offer. */
 export type PasskeyOfferAnswer = 'created' | 'manage' | 'later' | 'never';
@@ -13,11 +16,11 @@ export type PasskeyOfferAnswer = 'created' | 'manage' | 'later' | 'never';
  * Closing the dialog any other way counts as "not now".
  */
 @Component({
-  standalone: false,
-  selector: 'score-passkey-offer-dialog',
-  templateUrl: './passkey-offer-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./passkey-offer-dialog.component.css']
+    selector: 'score-passkey-offer-dialog',
+    templateUrl: './passkey-offer-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./passkey-offer-dialog.component.css'],
+    imports: [MatDialogTitle, MatIcon, CdkScrollable, MatDialogContent, MatDialogActions, MatButton]
 })
 export class PasskeyOfferDialogComponent {
   private dialogRef = inject<MatDialogRef<PasskeyOfferDialogComponent, PasskeyOfferAnswer>>(MatDialogRef);

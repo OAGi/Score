@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {BieUpliftMap, BieValidationResponse, FindTargetAsccpManifestResponse, MatchInfo, UpliftNode} from './bie-uplift';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BieUpliftService implements OnInit {
   private http = inject(HttpClient);
 

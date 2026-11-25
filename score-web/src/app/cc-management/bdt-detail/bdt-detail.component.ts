@@ -71,7 +71,7 @@ import {Message} from '@stomp/stompjs';
 import {ShortTag, Tag} from '../../tag-management/domain/tag';
 import {TagService} from '../../tag-management/domain/tag.service';
 import {EditTagsDialogComponent} from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule } from '@angular/forms';
 import {FindUsagesDialogComponent} from '../find-usages-dialog/find-usages-dialog.component';
 import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
 import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
@@ -80,14 +80,24 @@ import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {ccNodeUrl} from '../domain/cc-node-url';
-
+import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
+import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
+import {MatButton} from '@angular/material/button';
+import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatDivider} from '@angular/material/list';
+import {MatIcon} from '@angular/material/icon';
+import { BdtPanelComponent } from '../detail-panels/bdt-panel.component';
+import { ValueDomainComponent } from '../detail-panels/value-domain.component';
+import { BdtScPanelComponent } from '../detail-panels/bdt-sc-panel.component';
+import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-bccp-detail',
-  templateUrl: './bdt-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bdt-detail.component.css']
+    selector: 'score-bccp-detail',
+    templateUrl: './bdt-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bdt-detail.component.css'],
+    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatMenuTrigger, MatIcon, BdtPanelComponent, ValueDomainComponent, BdtScPanelComponent, ValidationPanelComponent]
 })
 export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, CcTreeValidationHost {
 
@@ -113,7 +123,6 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
   private auth = inject(AuthService);
   private stompService = inject(RxStompService);
   private clipboard = inject(Clipboard);
-
 
   protected readonly trim = trim;
 
@@ -491,8 +500,6 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
   getLevel = (node: CcFlatNode) => node.level;
   isExpandable = (node: CcFlatNode) => node.expandable;
   hasChild = (_: number, _nodeData: CcFlatNode) => _nodeData.expandable;
-
-
 
   get state(): string {
     return (!!this.rootNode) ? this.rootNode.state : '';
@@ -1221,7 +1228,6 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
         this.isUpdating = false;
       });
   }
-
 
   hasTokenPrimitive(detail: CcDtNodeInfo | CcDtScNodeInfo) {
     if (detail instanceof CcDtNodeInfo) {

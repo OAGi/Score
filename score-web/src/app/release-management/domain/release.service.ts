@@ -23,7 +23,7 @@ function withReleaseCounts(releases: ReleaseSummary[], counts: ReleaseCount[]): 
   return releases.map(r => ({...r, count: countOf.get(r.releaseNum) ?? 0}));
 }
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ReleaseService {
   private http = inject(HttpClient);
 

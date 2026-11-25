@@ -1,30 +1,5 @@
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {
-  afterNextRender,
-  AfterContentInit,
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  forwardRef,
-  contentChild,
-  contentChildren,
-  inject,
-  NgZone,
-  Injector,
-  input,
-  output,
-  isDevMode,
-  OnInit,
-  effect,
-  signal,
-  untracked,
-  viewChild,
-  viewChildren
-} from '@angular/core';
+import {afterNextRender, AfterContentInit, booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, forwardRef, contentChild, contentChildren, inject, NgZone, Injector, input, output, isDevMode, OnInit, effect, signal, untracked, viewChild, viewChildren} from '@angular/core';
 import {AsyncPipe, Location, NgClass, NgTemplateOutlet} from '@angular/common';
 import {TranslatePipe} from '@ngx-translate/core';
 import {HttpParams} from '@angular/common/http';
@@ -35,16 +10,13 @@ import {MatPaginator} from '@angular/material/paginator';
 import {ScorePaginator} from '../score-paginator/score-paginator.component';
 import {MatSort, SortDirection} from '@angular/material/sort';
 import {MatTable, MatTableDataSource} from '@angular/material/table';
-import {MatMultiSort, MatMultiSortTableDataSource, TableData} from 'ngx-mat-multi-sort';
+import {MatMultiSort, MatMultiSortTableDataSource, TableData, MatMultiSortHeaderComponent, MatMultiSortTableSettingsComponent} from 'ngx-mat-multi-sort';
 import {Observable, ReplaySubject} from 'rxjs';
 import {finalize} from 'rxjs/operators';
 import {PageResponse} from '../../basis/basis';
 import {AccountListService} from '../../account-management/domain/account-list.service';
-import {MaterialModule} from '../../material.module';
-import {ColumnSelectorModule} from '../column-selector/column-selector.module';
-import {SearchBarModule} from '../search-bar/search-bar.module';
+
 import {SearchBarComponent} from '../search-bar/search-bar.component';
-import {ScoreCommonModule} from '../score-common.module';
 import {ScoreTableColumnResizeDirective} from '../score-table-column-resize/score-table-column-resize.directive';
 import {initFilter} from '../utility';
 import {ScoreTableViewRef} from './score-table-view.token';
@@ -55,6 +27,53 @@ import {ScoreDetailDefDirective} from './score-detail-def.directive';
 import {DateRange, QuerySort, queryFromUrl, queryToHttpParams, queryToUrl, TableFilterValue, TableQuery} from './table-query';
 import {TableColumnsState} from './table-columns-state';
 import {TableDef, TableFilterDef, TableFilterOption} from './table-def';
+import {ColumnSelectorComponent} from '../column-selector/column-selector.component';
+import {A11yModule} from '@angular/cdk/a11y';
+import {BidiModule} from '@angular/cdk/bidi';
+import {ObserversModule} from '@angular/cdk/observers';
+import {OverlayModule} from '@angular/cdk/overlay';
+import {PlatformModule} from '@angular/cdk/platform';
+import {PortalModule} from '@angular/cdk/portal';
+import {ScrollingModule} from '@angular/cdk/scrolling';
+import {CdkStepperModule} from '@angular/cdk/stepper';
+import {CdkTableModule} from '@angular/cdk/table';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import {MatBadgeModule} from '@angular/material/badge';
+import {MatButtonModule} from '@angular/material/button';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import {MatCardModule} from '@angular/material/card';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatChipsModule} from '@angular/material/chips';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatDialogModule} from '@angular/material/dialog';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatGridListModule} from '@angular/material/grid-list';
+import {MatIconModule} from '@angular/material/icon';
+import {MatInputModule} from '@angular/material/input';
+import {MatListModule} from '@angular/material/list';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatRippleModule} from '@angular/material/core';
+import {MatSelectModule} from '@angular/material/select';
+import {MatSidenavModule} from '@angular/material/sidenav';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {MatSliderModule} from '@angular/material/slider';
+import {MatSortModule} from '@angular/material/sort';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
+import {MatStepperModule} from '@angular/material/stepper';
+import {MatTableModule} from '@angular/material/table';
+import {MatMultiSortModule} from 'ngx-mat-multi-sort';
+import {MatTreeModule} from '@angular/material/tree';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatTabsModule} from '@angular/material/tabs';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatNativeDateModule} from '@angular/material/core';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
 
 /**
  * A table with everything around it, as a self-contained component: search bar and advanced filters, column selector,
@@ -86,10 +105,15 @@ import {TableDef, TableFilterDef, TableFilterOption} from './table-def';
   selector: 'score-table-view',
   templateUrl: './score-table-view.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    AsyncPipe, NgClass, NgTemplateOutlet, ScoreDefaultHeaderDirective, ScoreHeaderCellDirective, ScoreTableDirective, FormsModule, ReactiveFormsModule, MaterialModule, ColumnSelectorModule, SearchBarModule,
-    ScoreCommonModule, TranslatePipe, ScorePaginator
-  ],
+  imports: [A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule, 
+    AsyncPipe, NgClass, NgTemplateOutlet, ScoreDefaultHeaderDirective, ScoreHeaderCellDirective, ScoreTableDirective, FormsModule, ReactiveFormsModule,
+    MatMultiSort,
+    MatMultiSortHeaderComponent,
+    MatMultiSortTableSettingsComponent,
+    ColumnSelectorComponent,
+    SearchBarComponent,
+    ScoreTableColumnResizeDirective, TranslatePipe, ScorePaginator
+],
   providers: [{provide: ScoreTableViewRef, useExisting: forwardRef(() => ScoreTableViewComponent)}],
   styleUrl: './score-table-view.component.css',
   animations: [

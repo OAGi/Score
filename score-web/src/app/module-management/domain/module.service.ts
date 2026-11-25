@@ -18,7 +18,7 @@ import {
   ModuleSetSummary
 } from './module';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ModuleService {
   private http = inject(HttpClient);
 

@@ -6,7 +6,6 @@ import {provideRouter} from '@angular/router';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {of} from 'rxjs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {BasisModule} from '../basis.module';
 import {HomepageComponent} from './homepage.component';
 import {AuthService} from '../../authentication/auth.service';
 import {WebPageInfoService} from '../basis.service';
@@ -43,7 +42,7 @@ function rgb(hex: string): string {
 
 async function render(config?: WebPageInfo, userToken = {username: 'alice', roles: ['developer'], tenant: {enabled: false}}): Promise<ComponentFixture<HomepageComponent>> {
   TestBed.configureTestingModule({
-    imports: [BasisModule, NoopAnimationsModule],
+    imports: [HomepageComponent, NoopAnimationsModule],
     providers: [
       provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
       {provide: AuthService, useValue: {getUserToken: () => userToken}},

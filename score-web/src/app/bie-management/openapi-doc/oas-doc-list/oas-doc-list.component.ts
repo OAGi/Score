@@ -8,6 +8,16 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../..
 import {OasDoc, toMinorOpenApiVersion} from '../domain/openapi-doc';
 import {OpenAPIService} from '../domain/openapi.service';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ListPageComponent } from '../../../common/list-page/list-page.component';
+import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
+import { HighlightSearch } from '../../../common/utility';
 
 const OPEN_API_DOCUMENT_TABLE = defineTable({
   storageKey: 'TableColumns-OpenAPIDocumentPage',
@@ -34,10 +44,10 @@ const OPEN_API_DOCUMENT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-list',
-  templateUrl: './oas-doc-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-oas-doc-list',
+    templateUrl: './oas-doc-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch]
 })
 export class OasDocListComponent {
   private openAPIService = inject(OpenAPIService);

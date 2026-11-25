@@ -5,7 +5,7 @@ import {PreferencesInfo} from './preferences';
 import {UserToken} from '../../../authentication/domain/auth';
 import {loadBooleanProperty, loadProperty, saveBooleanProperty, saveProperty} from '../../../common/utility';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class SettingsPreferencesService {
   private http = inject(HttpClient);
 

@@ -8,6 +8,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatSelectModule} from '@angular/material/select';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MarkdownComponent} from 'ngx-markdown';
+import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
 import {GithubIntegrationService, GithubStatus, LinkedIssue, ProjectField, ProjectFieldOption, IssueRepoAccess} from '../domain/github-integration.service';
 import {LogService} from '../../log-management/domain/log.service';
 import {candidatePost, cancelPost, revertPost} from './github-status-post-renderer';
@@ -88,7 +89,7 @@ const OCTICON_PATHS: { [name: string]: string } = {
   selector: 'score-state-change-dialog',
   imports: [CommonModule, FormsModule, MatDialogModule,
     MatButtonModule, MatChipsModule, MatIconModule, MatSelectModule, MatTooltipModule, MarkdownComponent],
-  providers: [LogService],
+  providers: [LogService, MARKDOWN_PROVIDERS],
   host: {'[class.has-issues]': '!issuesLoading && anyTargetHasIssues()'},
   templateUrl: './state-change-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

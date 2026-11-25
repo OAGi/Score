@@ -45,6 +45,8 @@ describe('JsonEditorComponent', () => {
     await fixture.whenStable(); // ngModel writes its first value asynchronously
     fixture.detectChanges();
     editor = fixture.debugElement.children[0].componentInstance;
+    await editor.ready; // CodeMirror is loaded when the editor is shown
+    fixture.detectChanges();
   }
 
   /** What the user does: replace the text of the editor. */

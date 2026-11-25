@@ -10,19 +10,28 @@ import {BIE_REUSE_REPORT_TABLE} from './bie-report.table';
 import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {reuseCompactRecord} from './domain/reuse-compact';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import {MatButton} from '@angular/material/button';
+import {MatCard} from '@angular/material/card';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-report',
-  templateUrl: './bie-report.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-report.component.css']
+    selector: 'score-bie-report',
+    templateUrl: './bie-report.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-report.component.css'],
+    imports: [DetailPageComponent, MatButton, MatCard, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, ScoreCompactDefDirective, RecordCompactRowComponent]
 })
 export class BieReportComponent implements OnInit {
   private service = inject(BieReportService);
   private auth = inject(AuthService);
   webPageInfo = inject(WebPageInfoService);
-
 
   faRecycle = faRecycle;
   title = 'Reuse Report';

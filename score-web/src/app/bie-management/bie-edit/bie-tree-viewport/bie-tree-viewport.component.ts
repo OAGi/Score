@@ -4,11 +4,12 @@ import {MatCheckbox, MatCheckboxModule} from '@angular/material/checkbox';
 import {MatInputModule} from '@angular/material/input';
 import {MatMenuPanel} from '@angular/material/menu';
 import {MatTooltipModule} from '@angular/material/tooltip';
-import {ScoreCommonModule} from '../../../common/score-common.module';
 import {TreeNodeDecorationsComponent} from '../../../common/tree-viewport/tree-node-decorations.component';
 import {TreeNodeDecorator} from '../../../common/tree-viewport/tree-decorator';
 import {TreeViewportComponent, TreeViewportNodeKey} from '../../../common/tree-viewport/tree-viewport.component';
 import {BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDataSourceSearcher} from '../../domain/bie-flat-tree';
+
+import {HighlightSearch} from '../../../common/utility';
 
 /** What the BIE rows (Used checkbox, display name editing, reused-BIE link) need from the screen that owns the tree. */
 export interface BieTreeRowHost {
@@ -33,7 +34,7 @@ export interface BieTreeRowHost {
   selector: 'score-bie-tree-viewport',
   templateUrl: './bie-tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ScoreCommonModule, FormsModule, MatCheckboxModule, MatInputModule, MatTooltipModule,
+  imports: [TreeViewportComponent, HighlightSearch, FormsModule, MatCheckboxModule, MatInputModule, MatTooltipModule,
     TreeViewportComponent, TreeNodeDecorationsComponent]
 })
 export class BieTreeViewportComponent {

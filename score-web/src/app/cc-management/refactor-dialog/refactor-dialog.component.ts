@@ -5,7 +5,7 @@ import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.s
 import {CcListEntry} from '../cc-list/domain/cc-list';
 import {ExtensionDetailComponent} from '../extension-detail/extension-detail.component';
 import {RefactorDialogService} from './domain/refactor-dialog.service';
-import {ActivatedRoute, Router} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {WebPageInfoService} from '../../basis/basis.service';
 import {CC_WITH_TYPE_TABLE} from '../domain/cc-dialog.table';
 import {createTableColumns, defineTable, inMemoryLoad, ScoreTableViewComponent} from '../../common/score-table';
@@ -15,6 +15,22 @@ import {Observable} from 'rxjs';
 import {finalize} from 'rxjs/operators';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {SeparatePipe} from '../../common/utility';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatChipSet, MatChip} from '@angular/material/chips';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatDivider} from '@angular/material/list';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import {MatIcon} from '@angular/material/icon';
 
 /** The ACCs to move to: the column settings of the core component list; there is no search and no order of its own. */
 const REFACTOR_ACC_TABLE = defineTable({
@@ -38,11 +54,11 @@ const REFACTOR_ISSUE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-based-acc-dialog',
-  templateUrl: './refactor-dialog.component.html',
-  styleUrls: ['./refactor-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-based-acc-dialog',
+    templateUrl: './refactor-dialog.component.html',
+    styleUrls: ['./refactor-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, MatProgressSpinner, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, MatChipSet, MatChip, NgStyle, RouterLink, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, MatDivider, RecordCompactRowComponent, MatIcon, DatePipe, SeparatePipe]
 })
 export class RefactorDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ExtensionDetailComponent>>(MatDialogRef);
@@ -53,7 +69,6 @@ export class RefactorDialogComponent implements OnInit {
   data = inject(MAT_DIALOG_DATA);
   private confirmDialogService = inject(ConfirmDialogService);
   private validationService = inject(ValidationService);
-
 
   // ACC Table
   readonly columns = createTableColumns(REFACTOR_ACC_TABLE);

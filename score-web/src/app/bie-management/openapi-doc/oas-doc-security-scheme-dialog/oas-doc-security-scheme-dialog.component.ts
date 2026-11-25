@@ -2,6 +2,15 @@ import {Component, Inject, inject, ChangeDetectionStrategy} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {OasOAuthFlow, OasSecurityScheme} from '../domain/openapi-doc';
 import {scopeNameError, securitySchemeNameError} from '../domain/oas-security-names';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatInput} from '@angular/material/input';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
 
 /**
  * Issue #1729: dialog to add or edit a single OpenAPI Security Scheme. For oauth2 schemes it embeds a
@@ -9,11 +18,11 @@ import {scopeNameError, securitySchemeNameError} from '../domain/oas-security-na
  * a working copy and returns it on save; the caller persists the whole document.
  */
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-security-scheme-dialog',
-  templateUrl: './oas-doc-security-scheme-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-security-scheme-dialog.component.css']
+    selector: 'score-oas-doc-security-scheme-dialog',
+    templateUrl: './oas-doc-security-scheme-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./oas-doc-security-scheme-dialog.component.css'],
+    imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatHint, MatIconButton, MatTooltip, MatIcon, MatButton]
 })
 export class OasDocSecuritySchemeDialogComponent {
   private dialogRef = inject(MatDialogRef<OasDocSecuritySchemeDialogComponent>);

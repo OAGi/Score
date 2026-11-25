@@ -11,7 +11,7 @@ import {CcListEntry} from '../../cc-management/cc-list/domain/cc-list';
 import {CcListService} from '../../cc-management/cc-list/domain/cc-list.service';
 import {CC_DIALOG_FILTERS as F, CC_WITH_TYPE_TABLE} from '../../cc-management/domain/cc-dialog.table';
 import {BieCreateService} from './domain/bie-create.service';
-import {saveBooleanProperty} from '../../common/utility';
+import { saveBooleanProperty, HighlightSearch, SeparatePipe } from '../../common/utility';
 import {ReleaseSummary} from '../../release-management/domain/release';
 import {ReleaseChoice} from '../../release-management/domain/release-choice';
 import {ReleaseService} from '../../release-management/domain/release.service';
@@ -22,6 +22,22 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../co
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatChipSet, MatChip} from '@angular/material/chips';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../../cc-management/cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
 
 const STATE_LIST = ['Published', 'Production'];
 
@@ -38,11 +54,11 @@ const BIE_CREATE_ASCCP_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-create-asccp',
-  templateUrl: './bie-create-asccp.component.html',
-  styleUrls: ['./bie-create-asccp.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-bie-create-asccp',
+    templateUrl: './bie-create-asccp.component.html',
+    styleUrls: ['./bie-create-asccp.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, TitleWithLibrarySelector, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, MatChipSet, MatChip, NgStyle, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, TranslatePipe, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class BieCreateAsccpComponent {
   private bizCtxService = inject(BusinessContextService);

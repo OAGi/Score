@@ -1,9 +1,9 @@
 import { Component, ElementRef, HostListener, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
-import {FormControl, Validators} from '@angular/forms';
+import { FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {Location} from '@angular/common';
+import { Location, AsyncPipe } from '@angular/common';
 import {ActivatedRoute, ParamMap, Router} from '@angular/router';
 import {AuthService} from '../../authentication/auth.service';
 import {switchMap} from 'rxjs/operators';
@@ -14,14 +14,23 @@ import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {forkJoin, Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
-import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
+import {MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatAutocomplete, MatOption} from '@angular/material/autocomplete';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatChipGrid, MatChipRow, MatChipRemove, MatChipInput} from '@angular/material/chips';
+import {MatIcon} from '@angular/material/icon';
+import {MatButton} from '@angular/material/button';
+import { LibraryListComponent } from '../library-list/library-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-library-detail',
-  templateUrl: './library-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './library-detail.component.css'
+    selector: 'score-library-detail',
+    templateUrl: './library-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './library-detail.component.css',
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatCheckbox, MatChipGrid, MatChipRow, MatChipRemove, MatIcon, MatAutocompleteTrigger, MatChipInput, MatAutocomplete, MatOption, MatButton, AsyncPipe]
 })
 export class LibraryDetailComponent {
   @ViewChild('dependencyInput') dependencyInput: ElementRef<HTMLInputElement>;
@@ -34,7 +43,6 @@ export class LibraryDetailComponent {
   private router = inject(Router);
   private auth = inject(AuthService);
   private titleService = inject(Title);
-
 
   title = 'Library Detail';
   loading = false;

@@ -9,12 +9,19 @@ import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.s
 import {createTableColumns} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {AccountCompactSource, accountCompactRecord} from '../../account-management/domain/account-compact';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import {MatButton} from '@angular/material/button';
+import { ScoreTableViewComponent } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-transfer-ownership-list',
-  templateUrl: './transfer-ownership-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-transfer-ownership-list',
+    templateUrl: './transfer-ownership-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, MatButton, ScoreTableViewComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent]
 })
 export class TransferOwnershipListComponent {
   private service = inject(AccountListService);

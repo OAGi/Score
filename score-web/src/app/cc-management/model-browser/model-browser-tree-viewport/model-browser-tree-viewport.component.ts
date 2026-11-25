@@ -2,15 +2,12 @@ import {CdkDragDrop, CdkDragMove} from '@angular/cdk/drag-drop';
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, ViewEncapsulation} from '@angular/core';
 import {MatMenuPanel} from '@angular/material/menu';
 import {MatTooltipModule} from '@angular/material/tooltip';
-import {ScoreCommonModule} from '../../../common/score-common.module';
 import {TreeViewportComponent, TreeViewportNodeKey} from '../../../common/tree-viewport/tree-viewport.component';
-import {
-  ModelBrowserNode,
-  ModelBrowserNodeDataSource,
-  ModelBrowserNodeDataSourceSearcher
-} from '../domain/model-browser-node';
+import {ModelBrowserNode, ModelBrowserNodeDataSource, ModelBrowserNodeDataSourceSearcher} from '../domain/model-browser-node';
 import {TreeNodeDecorationsComponent} from '../../../common/tree-viewport/tree-node-decorations.component';
 import {TreeNodeDecorator} from '../../../common/tree-viewport/tree-decorator';
+
+import {HighlightSearch} from '../../../common/utility';
 
 export interface ChoiceGuide {
   offset: number;
@@ -36,7 +33,7 @@ export interface ModelBrowserTreeRowHost {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './model-browser-tree-viewport.component.css',
   encapsulation: ViewEncapsulation.None,
-  imports: [ScoreCommonModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
+  imports: [TreeViewportComponent, HighlightSearch, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
 })
 export class ModelBrowserTreeViewportComponent {
 

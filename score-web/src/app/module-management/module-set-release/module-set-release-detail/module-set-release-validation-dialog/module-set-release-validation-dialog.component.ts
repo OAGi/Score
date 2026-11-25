@@ -6,13 +6,18 @@ import {ModuleSetReleaseValidateResponse} from '../../../domain/module';
 import {Clipboard} from '@angular/cdk/clipboard';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {HttpErrorResponse} from '@angular/common/http';
+import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
+import {MatProgressBar} from '@angular/material/progress-bar';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-release-validation-dialog',
-  templateUrl: './module-set-release-validation-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-release-validation-dialog.component.css']
+    selector: 'score-module-set-release-validation-dialog',
+    templateUrl: './module-set-release-validation-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-set-release-validation-dialog.component.css'],
+    imports: [DialogPageComponent, MatProgressBar, MatCard, MatCardContent, MatButton, MatIcon]
 })
 export class ModuleSetReleaseValidationDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleSetReleaseValidationDialogComponent>>(MatDialogRef);
@@ -20,7 +25,6 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
   clipboard = inject(Clipboard);
   snackBar = inject(MatSnackBar);
   data = inject(MAT_DIALOG_DATA);
-
 
   determinate: boolean;
   resp: ModuleSetReleaseValidateResponse;

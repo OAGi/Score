@@ -12,12 +12,25 @@ import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../.
 import {v4 as uuid} from 'uuid';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatCardActions} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-context-create',
-  templateUrl: './business-context-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-business-context-create',
+    templateUrl: './business-context-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatButton, MatIcon]
 })
 export class BusinessContextCreateComponent implements OnInit {
   private service = inject(BusinessContextService);
@@ -27,7 +40,6 @@ export class BusinessContextCreateComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
-
 
   title = 'Create Business Context';
   disabled: boolean;

@@ -3,6 +3,15 @@ import {HttpParams} from '@angular/common/http';
 import {TenantListService} from '../domain/tenant-list.service';
 import {createTableColumns, defineTable} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { ResponsiveButtonComponent } from '../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { RouterLink } from '@angular/router';
+import {MatButton} from '@angular/material/button';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 export const TENANT_TABLE = defineTable({
   storageKey: 'TableColumns-TenantPage',
@@ -16,10 +25,10 @@ export const TENANT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-tenant-list',
-  templateUrl: './tenant-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-tenant-list',
+    templateUrl: './tenant-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatButton, ScoreCompactDefDirective, RecordCompactRowComponent]
 })
 export class TenantListComponent {
   private service = inject(TenantListService);

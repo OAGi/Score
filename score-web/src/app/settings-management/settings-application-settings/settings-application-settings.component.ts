@@ -12,6 +12,22 @@ import {catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUnti
 import {ApplicationSettingsInfo} from './domain/application-settings';
 import {MailService} from '../../common/score-mail.service';
 import {HttpErrorResponse} from '@angular/common/http';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import { SettingsMenuComponent } from '../settings-menu/settings-menu.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatLabel, MatFormField} from '@angular/material/form-field';
+import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import { FormsModule } from '@angular/forms';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { FilenameExpressionInputComponent } from './filename-expression-input.component';
+import { NgTemplateOutlet, NgStyle } from '@angular/common';
+import {CdkTextareaAutosize} from '@angular/cdk/text-field';
+import { MarkdownComponent } from 'ngx-markdown';
+import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
+import {MatInput} from '@angular/material/input';
+import {MatIcon} from '@angular/material/icon';
 
 export type ApplicationSettingsSection = 'features' | 'smtp' | 'filename-expressions' | 'web-page';
 
@@ -23,11 +39,12 @@ const APPLICATION_SETTINGS_SECTIONS: Record<ApplicationSettingsSection, string> 
 };
 
 @Component({
-  standalone: false,
-  selector: 'score-settings-application-settings',
-  templateUrl: './settings-application-settings.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-application-settings.component.css']
+    selector: 'score-settings-application-settings',
+    templateUrl: './settings-application-settings.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./settings-application-settings.component.css'],
+    imports: [BasePageComponent, SettingsMenuComponent, MatCard, MatToolbar, MatCardContent, MatLabel, MatButton, MatTooltip, FormsModule, MatCheckbox, FilenameExpressionInputComponent, NgTemplateOutlet, CdkTextareaAutosize, MarkdownComponent, NgStyle, MatFormField, MatInput, MatIcon, MatIconButton],
+    providers: [MARKDOWN_PROVIDERS]
 })
 export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -38,7 +55,6 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
   private confirmDialogService = inject(ConfirmDialogService);
   private webPageInfoService = inject(WebPageInfoService);
   private snackBar = inject(MatSnackBar);
-
 
   applicationSettingsInfo: ApplicationSettingsInfo;
   webPageInfo: WebPageInfo;

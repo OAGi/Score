@@ -4,7 +4,7 @@ import {faLocationArrow} from '@fortawesome/free-solid-svg-icons';
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {forkJoin, of} from 'rxjs';
 import {catchError, take} from 'rxjs/operators';
 import {AccountList} from '../../account-management/domain/accounts';
@@ -32,6 +32,23 @@ import {CODE_LIST_TABLE} from '../domain/code-list.table';
 import {CodeListService} from '../domain/code-list.service';
 import {memoizeRow} from '../../common/record-compact-row';
 import {codeListCompactRecord} from '../domain/code-list-compact';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { HighlightSearch, SeparatePipe } from '../../common/utility';
 
 const WORKING_STATE_LIST = ['WIP', 'Draft', 'Candidate', 'ReleaseDraft', 'Published', 'Deleted'];
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
@@ -54,11 +71,11 @@ const CODE_LIST_LIST_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-code-list-list',
-  templateUrl: './code-list-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./code-list-list.component.css']
+    selector: 'score-code-list-list',
+    templateUrl: './code-list-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./code-list-list.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, FaIconComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class CodeListListComponent {
   private service = inject(CodeListService);

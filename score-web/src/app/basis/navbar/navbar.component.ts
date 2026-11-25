@@ -1,12 +1,12 @@
 import {HttpParams} from '@angular/common/http';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ElementRef, ChangeDetectorRef, NgZone, HostListener } from '@angular/core';
 import {AuthService} from '../../authentication/auth.service';
-import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
+import { LangChangeEvent, TranslateService, TranslatePipe } from '@ngx-translate/core';
 import {UserToken} from '../../authentication/domain/auth';
 import {base64Encode, loadLibrary, saveLibrary} from '../../common/utility';
 import {MessageService} from '../../message-management/domain/message.service';
 import {tap} from 'rxjs/operators';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {RxStompService} from '../../common/score-rx-stomp';
 import {Message} from '@stomp/stompjs';
 import {
@@ -16,13 +16,23 @@ import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {AboutService} from '../about/domain/about.service';
 import {WebPageInfoService} from '../basis.service';
 import {LibraryService} from '../../library-management/domain/library.service';
+import {MatToolbar, MatToolbarRow} from '@angular/material/toolbar';
+import { NgStyle } from '@angular/common';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {MatMenuTrigger, MatMenu, MatMenuContent, MatMenuItem} from '@angular/material/menu';
+import {MatDivider} from '@angular/material/divider';
+import {MatBadge} from '@angular/material/badge';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-navbar',
-  templateUrl: './navbar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./navbar.component.css']
+    selector: 'score-navbar',
+    templateUrl: './navbar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./navbar.component.css'],
+    imports: [MatToolbar, NgStyle, MatToolbarRow, MatIconButton, MatIcon, RouterLink, MatButton, MatMenuTrigger, MatMenu, MatMenuContent, MatMenuItem, MatDivider, MatBadge, MatTooltip, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, TranslatePipe]
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   private auth = inject(AuthService);

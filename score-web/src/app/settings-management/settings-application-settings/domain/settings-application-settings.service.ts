@@ -11,7 +11,7 @@ export interface FilenameExpressionSuggestions {
   items: { label: string, insert: string, detail: string, caretBack: number }[];
 }
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class SettingsApplicationSettingsService {
   private http = inject(HttpClient);
 

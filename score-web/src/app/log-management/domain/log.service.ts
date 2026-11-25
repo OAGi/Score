@@ -6,7 +6,7 @@ import {CcSnapshot, ComponentChangeSummary, Log} from './log';
 import {map} from 'rxjs/operators';
 import {CcListEntry} from '../../cc-management/cc-list/domain/cc-list';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class LogService {
   private http = inject(HttpClient);
 

@@ -4,15 +4,23 @@ import {AccountListService} from '../../account-management/domain/account-list.s
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {AuthService} from '../../authentication/auth.service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {AbstractControl, FormControl, NgForm, ValidatorFn, Validators} from '@angular/forms';
+import { AbstractControl, FormControl, NgForm, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {UserToken} from '../../authentication/domain/auth';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import { SettingsMenuComponent } from '../settings-menu/settings-menu.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import { SettingsPasskeysComponent } from '../settings-passkeys/settings-passkeys.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-settings-account',
-  templateUrl: './settings-account.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-account.component.css']
+    selector: 'score-settings-account',
+    templateUrl: './settings-account.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./settings-account.component.css'],
+    imports: [BasePageComponent, SettingsMenuComponent, MatCard, MatToolbar, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton, SettingsPasskeysComponent]
 })
 export class SettingsAccountComponent implements OnInit {
   private service = inject(SettingsAccountService);
@@ -21,7 +29,6 @@ export class SettingsAccountComponent implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-
 
   loading: boolean;
 

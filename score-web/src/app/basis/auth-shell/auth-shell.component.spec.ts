@@ -8,7 +8,7 @@ describe('AuthShellComponent', () => {
 
   function setup(brand?: string) {
     TestBed.configureTestingModule({
-      declarations: [AuthShellComponent],
+      imports: [AuthShellComponent],
       providers: [{provide: WebPageInfoService, useValue: {load: () => of(brand ? {brand} : null)}}]
     });
     fixture = TestBed.createComponent(AuthShellComponent);

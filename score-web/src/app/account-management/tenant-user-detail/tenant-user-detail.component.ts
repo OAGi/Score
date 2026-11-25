@@ -13,6 +13,13 @@ import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {AccountCompactSource, accountCompactRecord} from '../../account-management/domain/account-compact';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import {MatButton} from '@angular/material/button';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 const TENANT_USER_TABLE = defineTable({
   ...ACCOUNT_TABLE,
@@ -23,10 +30,10 @@ const TENANT_USER_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-tenant-user-detail',
-  templateUrl: './tenant-user-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-tenant-user-detail',
+    templateUrl: './tenant-user-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent]
 })
 export class TenantUserDetailComponent implements OnInit {
   private service = inject(TenantListService);

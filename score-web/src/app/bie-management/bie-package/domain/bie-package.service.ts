@@ -10,7 +10,7 @@ import {map} from 'rxjs/operators';
 import {BieListEntry} from '../../bie-list/domain/bie-list';
 import {BieExpressOption} from '../../bie-express/domain/generate-expression';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BiePackageService {
   private http = inject(HttpClient);
 

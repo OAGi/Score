@@ -2,12 +2,13 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChi
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatMenuPanel} from '@angular/material/menu';
 import {MatTooltipModule} from '@angular/material/tooltip';
-import {ScoreCommonModule} from '../../../common/score-common.module';
 import {TreeNodeDecorationsComponent} from '../../../common/tree-viewport/tree-node-decorations.component';
 import {TreeNodeDecorator} from '../../../common/tree-viewport/tree-decorator';
 import {TreeViewportComponent} from '../../../common/tree-viewport/tree-viewport.component';
 import {BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDataSourceSearcher} from '../../domain/bie-flat-tree';
 import {BieUpliftSourceFlatNode, BieUpliftTargetFlatNode} from '../domain/bie-uplift';
+
+import {HighlightSearch} from '../../../common/utility';
 
 /** What the uplift rows (mapping checkbox, reused BIE link) need from the screen that owns the trees. */
 export interface BieUpliftTreeRowHost {
@@ -31,7 +32,7 @@ export interface BieUpliftTreeRowHost {
   selector: 'score-bie-uplift-tree-viewport',
   templateUrl: './bie-uplift-tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ScoreCommonModule, MatCheckboxModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
+  imports: [TreeViewportComponent, HighlightSearch, MatCheckboxModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
 })
 export class BieUpliftTreeViewportComponent<N extends BieFlatNode = BieFlatNode> {
 

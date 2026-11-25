@@ -18,7 +18,25 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../..
 import {LibrarySummary} from '../../../library-management/domain/library';
 import {LibraryChoice} from '../../../library-management/domain/library-choice';
 import {LibraryService} from '../../../library-management/domain/library.service';
-import {BieCompactRowElement} from '../../bie-compact-row/bie-compact-row.component';
+import { BieCompactRowElement, BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import {MatSelect} from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatError} from '@angular/material/form-field';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, NgTemplateOutlet, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 const OAS_DOC_ASSIGN_TABLE = defineTable({
   ...BIE_TABLE,
@@ -38,11 +56,11 @@ const OAS_DOC_ASSIGN_TABLE = defineTable({
 const FIXED_LIST_PARAMS = {access: 'CanView'};
 
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-assign-dialog',
-  templateUrl: './oas-doc-assign-dialog.component.html',
-  styleUrls: ['./oas-doc-assign-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-oas-doc-assign-dialog',
+    templateUrl: './oas-doc-assign-dialog.component.html',
+    styleUrls: ['./oas-doc-assign-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, TitleWithLibrarySelector, MatSelect, FormsModule, MatOption, MatError, MatCheckbox, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, NgTemplateOutlet, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe]
 })
 export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
   private openAPIService = inject(OpenAPIService);

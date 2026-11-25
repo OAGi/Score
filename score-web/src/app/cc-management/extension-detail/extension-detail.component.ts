@@ -66,7 +66,7 @@ import {
 } from '../domain/core-component-node';
 import {initFilter, trim, UnboundedPipe} from '../../common/utility';
 import {AppendAssociationDialogComponent} from '../acc-detail/append-association-dialog/append-association-dialog.component';
-import {AbstractControl, FormControl, ValidationErrors, Validators} from '@angular/forms';
+import { AbstractControl, FormControl, ValidationErrors, Validators, FormsModule } from '@angular/forms';
 import {AuthService} from '../../authentication/auth.service';
 import {CommentControl} from '../domain/comment-component';
 import {forkJoin, of, ReplaySubject, Subscription} from 'rxjs';
@@ -89,13 +89,29 @@ import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {ccNodeUrl} from '../domain/cc-node-url';
+import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
+import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
+import {MatButton} from '@angular/material/button';
+import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatDivider} from '@angular/material/list';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { AccPanelComponent } from '../detail-panels/acc-panel.component';
+import { AsccPanelComponent } from '../detail-panels/ascc-panel.component';
+import { AsccpPanelComponent } from '../detail-panels/asccp-panel.component';
+import { BccPanelComponent } from '../detail-panels/bcc-panel.component';
+import { BccpPanelComponent } from '../detail-panels/bccp-panel.component';
+import { DtPanelComponent } from '../detail-panels/dt-panel.component';
+import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
+import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-extension-detail',
-  templateUrl: './extension-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./extension-detail.component.css']
+    selector: 'score-extension-detail',
+    templateUrl: './extension-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./extension-detail.component.css'],
+    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, MatMenuTrigger, MatIcon, AccPanelComponent, AsccPanelComponent, AsccpPanelComponent, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent]
 })
 export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValidationHost {
 
@@ -119,7 +135,6 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
   private clipboard = inject(Clipboard);
   private validationService = inject(ValidationService);
   private host = inject(ElementRef<HTMLElement>);
-
 
   protected readonly trim = trim;
 
@@ -458,8 +473,6 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
   isExpandable = (node: CcFlatNode) => node.expandable;
   hasChild = (_: number, _nodeData: CcFlatNode) => _nodeData.expandable;
 
-
-
   get state(): string {
     return (this.rootNode) ? this.rootNode.state : '';
   }
@@ -510,7 +523,6 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
       this.resetCardinalities(node);
     });
   }
-
 
   hasRevisionAssociation(node?: CcFlatNode) {
     return !!this.getPreviousAssociation(node);

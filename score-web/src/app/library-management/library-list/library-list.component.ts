@@ -5,6 +5,16 @@ import {LibraryService} from '../domain/library.service';
 import {createTableColumns, defineTable} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {LibraryListEntry} from '../domain/library';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { ResponsiveButtonComponent } from '../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
+import { HighlightSearch } from '../../common/utility';
 
 const LIBRARY_TABLE = defineTable({
   storageKey: 'TableColumns-LibraryPage',
@@ -29,11 +39,11 @@ const LIBRARY_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-library-list',
-  templateUrl: './library-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./library-list.component.css']
+    selector: 'score-library-list',
+    templateUrl: './library-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./library-list.component.css'],
+    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch]
 })
 export class LibraryListComponent {
   private auth = inject(AuthService);

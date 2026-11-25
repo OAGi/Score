@@ -3,7 +3,7 @@ import {Observable} from 'rxjs';
 import { Injectable, OnInit, inject } from '@angular/core';
 import {BieCreateResponse} from './bie-create-list';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BieCreateService implements OnInit {
   private http = inject(HttpClient);
 

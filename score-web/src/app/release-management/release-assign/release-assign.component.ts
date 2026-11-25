@@ -1,6 +1,6 @@
-import {CdkDragDrop, moveItemInArray, transferArrayItem} from '@angular/cdk/drag-drop';
+import {CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag, CdkDragPlaceholder} from '@angular/cdk/drag-drop';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {faAngleDoubleLeft, faAngleDoubleRight, faSort} from '@fortawesome/free-solid-svg-icons';
 import {forkJoin, ReplaySubject} from 'rxjs';
 import {finalize, switchMap} from 'rxjs/operators';
@@ -8,7 +8,7 @@ import {AuthService} from '../../authentication/auth.service';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {ReleaseService} from '../domain/release.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import {
   AssignableList,
   AssignableMap,
@@ -20,8 +20,19 @@ import {
 } from '../domain/release';
 import {AccountListService} from '../../account-management/domain/account-list.service';
 import {NamespaceDetails} from '../../namespace-management/domain/namespace';
-import {filter, hashCode} from '../../common/utility';
+import { filter, hashCode, DateAgoPipe, SeparatePipe } from '../../common/utility';
 import {WebPageInfoService} from '../../basis/basis.service';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import { SearchBarComponent } from '../../common/search-bar/search-bar.component';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {MatTooltip} from '@angular/material/tooltip';
+import { NgStyle, AsyncPipe } from '@angular/common';
+import {MatButton} from '@angular/material/button';
 
 export const RELEASE_ASSIGN_TYPE_OPTIONS: { value: string, label: string }[] = [
   {value: 'ACC', label: 'ACC'},
@@ -38,11 +49,11 @@ export const RELEASE_ASSIGN_STATE_OPTIONS: string[] = ['WIP', 'Draft', 'Candidat
 export const RELEASE_ASSIGN_DEFAULT_STATES: string[] = ['WIP', 'Draft', 'Candidate'];
 
 @Component({
-  standalone: false,
-  selector: 'score-release-list',
-  templateUrl: './release-assign.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./release-assign.component.css']
+    selector: 'score-release-list',
+    templateUrl: './release-assign.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./release-assign.component.css'],
+    imports: [BasePageComponent, MatCard, SearchBarComponent, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, FaIconComponent, MatTooltip, CdkDropList, CdkDrag, CdkDragPlaceholder, RouterLink, NgStyle, MatError, MatButton, AsyncPipe, DateAgoPipe, SeparatePipe]
 })
 export class ReleaseAssignComponent implements OnInit {
   private service = inject(ReleaseService);
@@ -53,7 +64,6 @@ export class ReleaseAssignComponent implements OnInit {
   private auth = inject(AuthService);
   private confirmDialogService = inject(ConfirmDialogService);
   webPageInfo = inject(WebPageInfoService);
-
 
   faAngleDoubleLeft = faAngleDoubleLeft;
   faAngleDoubleRight = faAngleDoubleRight;

@@ -12,6 +12,18 @@ import {ReleaseSummary} from '../../../release-management/domain/release';
 import {ReleaseChoice} from '../../../release-management/domain/release-choice';
 import {ReleaseService} from '../../../release-management/domain/release.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 const BIE_PACKAGE_BIE_TABLE = defineTable({
   ...BIE_TABLE,
@@ -41,11 +53,11 @@ export function replaceDialogData(biePackage: any, webPageInfo: any, selected: B
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-package-bie-dialog',
-  templateUrl: './bie-package-bie-dialog.component.html',
-  styleUrls: ['./bie-package-bie-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-bie-package-bie-dialog',
+    templateUrl: './bie-package-bie-dialog.component.html',
+    styleUrls: ['./bie-package-bie-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe]
 })
 export class BiePackageBieDialogComponent {
   dialogRef = inject<MatDialogRef<BiePackageBieDialogComponent>>(MatDialogRef);

@@ -23,7 +23,7 @@ import {map} from 'rxjs/operators';
 import {StateDependencySelection, StateDependencyTarget} from '../../domain/state-dependency-target';
 import {SUPPRESS_ERROR_ALERT} from '../../../authentication/auth.service';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BieEditService {
   private http = inject(HttpClient);
 

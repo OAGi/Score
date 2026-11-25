@@ -3,7 +3,7 @@ import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {FindUsagesResponse} from './find-usages-dialog';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class FindUsagesDialogService {
   private http = inject(HttpClient);
 

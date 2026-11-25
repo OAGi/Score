@@ -15,6 +15,20 @@ import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialo
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
 import {businessTermCompactRecord} from '../../../business-term-management/domain/business-term-compact';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
+import { HighlightSearch } from '../../../common/utility';
 
 export interface BieBusinessTermAssignDialogData {
   // The BIE node the term is assigned to. bieType is 'ASBIE' or 'BBIE'; bieId is the asbieId/bbieId.
@@ -67,11 +81,11 @@ const BIE_BUSINESS_TERM_ASSIGN_TABLE = defineTable({
  * Business Term panel — never reloading the whole tree.
  */
 @Component({
-  standalone: false,
-  selector: 'score-bie-business-term-assign-dialog',
-  templateUrl: './bie-business-term-assign-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-business-term-assign-dialog.component.css']
+    selector: 'score-bie-business-term-assign-dialog',
+    templateUrl: './bie-business-term-assign-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-business-term-assign-dialog.component.css'],
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, MatIconButton, MatMenuTrigger, MatIcon, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, MatFormField, MatLabel, MatInput, FormsModule, MatHint, MatButton, DatePipe, HighlightSearch]
 })
 export class BieBusinessTermAssignDialogComponent {
   private businessTermService = inject(BusinessTermService);

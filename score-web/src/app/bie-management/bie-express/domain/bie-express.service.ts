@@ -4,7 +4,7 @@ import {BieExpressOption} from './generate-expression';
 import {Observable} from 'rxjs';
 import {base64Encode} from '../../../common/utility';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BieExpressService {
   private http = inject(HttpClient);
 

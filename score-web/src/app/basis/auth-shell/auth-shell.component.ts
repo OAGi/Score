@@ -3,17 +3,18 @@ import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {map, Observable} from 'rxjs';
 import {projectVersion} from '../../../environments/version';
 import {WebPageInfoService} from '../basis.service';
+import { AsyncPipe } from '@angular/common';
 
 /**
  * The page frame shared by the sign-in, pending and disabled screens: the navy hero on the left and the white panel
  * (administrator's brand logo, then the projected content) on the right.
  */
 @Component({
-  standalone: false,
-  selector: 'score-auth-shell',
-  templateUrl: './auth-shell.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./auth-shell.component.css']
+    selector: 'score-auth-shell',
+    templateUrl: './auth-shell.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./auth-shell.component.css'],
+    imports: [AsyncPipe]
 })
 export class AuthShellComponent {
   private webPageInfoService = inject(WebPageInfoService);

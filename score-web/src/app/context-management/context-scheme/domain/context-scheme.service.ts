@@ -13,7 +13,7 @@ import {
 import {PageResponse} from '../../../basis/basis';
 import {map} from 'rxjs/operators';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ContextSchemeService {
   private http = inject(HttpClient);
 

@@ -5,7 +5,7 @@ import {AccountDetails, AccountList, AccountListEntry, AccountListRequest} from 
 import {PageResponse} from '../../basis/basis';
 import {PendingAccount} from './pending-list';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class AccountListService implements OnInit {
   private http = inject(HttpClient);
 

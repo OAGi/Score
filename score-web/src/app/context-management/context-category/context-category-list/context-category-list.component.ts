@@ -7,6 +7,16 @@ import {ContextCategoryListEntry} from '../domain/context-category';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ListPageComponent } from '../../../common/list-page/list-page.component';
+import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
+import { HighlightSearch } from '../../../common/utility';
 
 const CONTEXT_CATEGORY_TABLE = defineTable({
   storageKey: 'TableColumns-ContextCategoryPage',
@@ -25,10 +35,10 @@ const CONTEXT_CATEGORY_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-context-category',
-  templateUrl: './context-category-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-context-category',
+    templateUrl: './context-category-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch]
 })
 export class ContextCategoryListComponent {
   private service = inject(ContextCategoryService);

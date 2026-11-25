@@ -6,16 +6,28 @@ import {NamespaceSummary} from '../../../../namespace-management/domain/namespac
 import {NamespaceService} from '../../../../namespace-management/domain/namespace.service';
 import {ModuleElement, ModuleSetSummary, Tile} from '../../../domain/module';
 import {ModuleService} from '../../../domain/module.service';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ReplaySubject, Subscription} from 'rxjs';
 import {initFilter} from '../../../../common/utility';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
+import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { NgClass, AsyncPipe } from '@angular/common';
+import {MatCheckbox} from '@angular/material/checkbox';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-add-dialog',
-  templateUrl: './module-add-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-add-dialog.component.css']
+    selector: 'score-module-add-dialog',
+    templateUrl: './module-add-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-add-dialog.component.css'],
+    imports: [MatProgressSpinner, DialogPageComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, NgClass, MatCheckbox, AsyncPipe]
 })
 export class ModuleAddDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleAddDialogComponent>>(MatDialogRef);
@@ -23,7 +35,6 @@ export class ModuleAddDialogComponent implements OnInit {
   private namespaceService = inject(NamespaceService);
   private moduleService = inject(ModuleService);
   data = inject(MAT_DIALOG_DATA);
-
 
   parentDirName: string;
   moduleSetId: number;
@@ -55,7 +66,6 @@ export class ModuleAddDialogComponent implements OnInit {
 
   constructor() {
     const data = this.data;
-
 
     this.moduleSetId = data.moduleSetId;
     this.libraryId = data.libraryId;
@@ -164,7 +174,6 @@ export class ModuleAddDialogComponent implements OnInit {
     // @ts-ignore
     return e2.directory - e1.directory ? e2.directory - e1.directory : e1.name > e2.name ? 1 : -1;
   }
-
 
   /**
    * A directory cannot be copied into itself or into one of its sub directories: the copy would be copied again

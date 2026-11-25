@@ -1,18 +1,24 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
 import {ContextSchemeValue} from '../domain/context-scheme';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-scheme-value-dialog',
-  templateUrl: './context-scheme-value-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./context-scheme-value-dialog.component.css']
+    selector: 'score-context-scheme-value-dialog',
+    templateUrl: './context-scheme-value-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./context-scheme-value-dialog.component.css'],
+    imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatButton, MatDialogClose, MatIcon]
 })
 export class ContextSchemeValueDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ContextSchemeValueDialogComponent>>(MatDialogRef);
   contextSchemeValue = inject<ContextSchemeValue>(MAT_DIALOG_DATA);
-
 
   isAddAction;
   actionName;

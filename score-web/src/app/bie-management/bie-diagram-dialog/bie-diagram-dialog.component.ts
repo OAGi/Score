@@ -4,13 +4,16 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {BieListService} from '../bie-list/domain/bie-list.service';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {PlantUmlService} from '../../common/plantuml-diagram/plantuml.service';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatTabGroup, MatTab} from '@angular/material/tabs';
+import { ReplaceAllPipe } from '../../common/utility';
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-diagram-dialog',
-  templateUrl: './bie-diagram-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-diagram-dialog.component.css']
+    selector: 'score-bie-diagram-dialog',
+    templateUrl: './bie-diagram-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-diagram-dialog.component.css'],
+    imports: [MatProgressSpinner, MatTabGroup, MatTab, ReplaceAllPipe]
 })
 export class BieDiagramDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<BieDiagramDialogComponent>>(MatDialogRef);
@@ -20,7 +23,6 @@ export class BieDiagramDialogComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   data = inject(MAT_DIALOG_DATA);
-
 
   loading: boolean = false;
   topLevelAsbiepId: number;

@@ -9,7 +9,7 @@ import {CcDtNodeInfo, OagisComponentType, XbtSummary} from '../../domain/core-co
 import {base64Encode} from '../../../common/utility';
 import {BieEditNodeDetail} from '../../../bie-management/domain/bie-flat-tree';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class CcListService {
   private http = inject(HttpClient);
 

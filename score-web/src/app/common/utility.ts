@@ -1,5 +1,8 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
-import * as CryptoJS from 'crypto-js';
+import Base64 from 'crypto-js/enc-base64';
+import Utf8 from 'crypto-js/enc-utf8';
+import MD5 from 'crypto-js/md5';
+import SHA256 from 'crypto-js/sha256';
 import {FormControl} from '@angular/forms';
 import {Observable, ReplaySubject} from 'rxjs';
 import {UserToken} from '../authentication/domain/auth';
@@ -7,23 +10,19 @@ import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {saveAs} from 'file-saver';
 
 export function base64Encode(str): string {
-  return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(str));
+  return Base64.stringify(Utf8.parse(str));
 }
 
 export function base64Decode(str): string {
-  return CryptoJS.enc.Base64.parse(str).toString(CryptoJS.enc.Utf8);
+  return Base64.parse(str).toString(Utf8);
 }
 
 export function md5(str): string {
-  return CryptoJS.MD5(str).toString();
-}
-
-export function sha1(str): string {
-  return CryptoJS.SHA1(str).toString();
+  return MD5(str).toString();
 }
 
 export function sha256(str): string {
-  return CryptoJS.SHA256(str).toString();
+  return SHA256(str).toString();
 }
 
 export function hashCode4Array(...objs): number {
@@ -290,7 +289,7 @@ export function saveAsBlobResponse(resp): void {
   }
 }
 
-@Pipe({name: 'unbounded', standalone: false})
+@Pipe({ name: 'unbounded' })
 export class UnboundedPipe implements PipeTransform {
   transform(value): string {
     if (!value || value === 'unbounded') {
@@ -303,7 +302,7 @@ export class UnboundedPipe implements PipeTransform {
   }
 }
 
-@Pipe({name: 'highlight', standalone: false})
+@Pipe({ name: 'highlight' })
 export class HighlightSearch implements PipeTransform {
   private sanitizer = inject(DomSanitizer);
 
@@ -350,7 +349,9 @@ export class HighlightSearch implements PipeTransform {
   }
 }
 
-@Pipe({name: 'dateAgo', pure: true, standalone: false})
+@Pipe({
+    name: 'dateAgo', pure: true
+})
 export class DateAgoPipe implements PipeTransform {
 
   transform(value: Date, args?: any): any {
@@ -391,7 +392,9 @@ export class DateAgoPipe implements PipeTransform {
   }
 }
 
-@Pipe({name: 'undefined', pure: true, standalone: false})
+@Pipe({
+    name: 'undefined', pure: true
+})
 export class UndefinedPipe implements PipeTransform {
 
   transform(value: any, args?: any): any {
@@ -402,7 +405,9 @@ export class UndefinedPipe implements PipeTransform {
   }
 }
 
-@Pipe({name: 'separate', pure: true, standalone: false})
+@Pipe({
+    name: 'separate', pure: true
+})
 export class SeparatePipe implements PipeTransform {
 
   transform(value: string, args?: any): any {
@@ -414,7 +419,9 @@ export class SeparatePipe implements PipeTransform {
   }
 }
 
-@Pipe({name: 'join', pure: true, standalone: false})
+@Pipe({
+    name: 'join', pure: true
+})
 export class JoinPipe implements PipeTransform {
 
   transform(input: Array<any>, sep = ','): string {
@@ -422,10 +429,7 @@ export class JoinPipe implements PipeTransform {
   }
 }
 
-@Pipe({
-  standalone: false,
-  name: 'sort'
-})
+@Pipe({ name: 'sort' })
 export class ArraySortPipe implements PipeTransform {
   transform(array: any[], field: string): any[] {
     array.sort((a: any, b: any) => {
@@ -441,10 +445,7 @@ export class ArraySortPipe implements PipeTransform {
   }
 }
 
-@Pipe({
-  standalone: false,
-  name: 'truncate'
-})
+@Pipe({ name: 'truncate' })
 export class TruncatePipe implements PipeTransform {
 
   transform(value: string, length: number): any {
@@ -453,10 +454,7 @@ export class TruncatePipe implements PipeTransform {
 
 }
 
-@Pipe({
-  standalone: false,
-  name: 'pastTense'
-})
+@Pipe({ name: 'pastTense' })
 export class PastTensePipe implements PipeTransform {
   transform(value: string, ...args: any[]): any {
     // TODO: Add exceptional cases if needs
@@ -471,10 +469,7 @@ export class PastTensePipe implements PipeTransform {
 
 }
 
-@Pipe({
-  standalone: false,
-  name: 'replaceAll'
-})
+@Pipe({ name: 'replaceAll' })
 export class ReplaceAllPipe implements PipeTransform {
   transform(value: string, searchValue: string | RegExp, replaceValue: string): string {
     return value.replaceAll(searchValue, replaceValue);

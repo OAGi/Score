@@ -23,6 +23,16 @@ import {
   validateHeaderDraft,
   valueWarnings
 } from '../domain/oas-doc-http-header-form';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { JsonEditorComponent } from '../../../common/json-editor/json-editor.component';
+import {MatIcon} from '@angular/material/icon';
+import {MatButton} from '@angular/material/button';
 
 /** What the dialog returns: the header to keep (its working copy), or that it is to be deleted. */
 export type OasDocHttpHeaderDialogResult = { action: 'save'; header: OasDocHttpHeader } | { action: 'delete' };
@@ -33,11 +43,11 @@ export type OasDocHttpHeaderDialogResult = { action: 'save'; header: OasDocHttpH
  * Update saves it.
  */
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-http-header-dialog',
-  templateUrl: './oas-doc-http-header-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-http-header-dialog.component.css']
+    selector: 'score-oas-doc-http-header-dialog',
+    templateUrl: './oas-doc-http-header-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./oas-doc-http-header-dialog.component.css'],
+    imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatCheckbox, JsonEditorComponent, MatIcon, MatButton]
 })
 export class OasDocHttpHeaderDialogComponent {
   private dialogRef = inject(MatDialogRef<OasDocHttpHeaderDialogComponent>);

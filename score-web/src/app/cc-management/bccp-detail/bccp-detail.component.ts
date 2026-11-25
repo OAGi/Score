@@ -55,7 +55,7 @@ import {Message} from '@stomp/stompjs';
 import {ShortTag, Tag} from '../../tag-management/domain/tag';
 import {TagService} from '../../tag-management/domain/tag.service';
 import {EditTagsDialogComponent} from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule } from '@angular/forms';
 import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
 import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
 import {Title} from '@angular/platform-browser';
@@ -63,13 +63,26 @@ import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {ccNodeUrl} from '../domain/cc-node-url';
+import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
+import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
+import {MatButton} from '@angular/material/button';
+import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatDivider} from '@angular/material/list';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { BccPanelComponent } from '../detail-panels/bcc-panel.component';
+import { BccpPanelComponent } from '../detail-panels/bccp-panel.component';
+import { DtPanelComponent } from '../detail-panels/dt-panel.component';
+import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
+import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-bccp-detail',
-  templateUrl: './bccp-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bccp-detail.component.css']
+    selector: 'score-bccp-detail',
+    templateUrl: './bccp-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bccp-detail.component.css'],
+    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, MatMenuTrigger, MatIcon, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent]
 })
 export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationHost {
 
@@ -93,7 +106,6 @@ export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationH
   private auth = inject(AuthService);
   private stompService = inject(RxStompService);
   private clipboard = inject(Clipboard);
-
 
   protected readonly trim = trim;
 
@@ -422,8 +434,6 @@ export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationH
   isExpandable = (node: CcFlatNode) => node.expandable;
   hasChild = (_: number, _nodeData: CcFlatNode) => _nodeData.expandable;
 
-
-
   get state(): string {
     return (this.rootNode) ? this.rootNode.state : '';
   }
@@ -455,7 +465,6 @@ export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationH
       this.cursorNode = node;
     });
   }
-
 
   /* For type casting of detail property */
   isAccDetail(node?: CcFlatNode): boolean {

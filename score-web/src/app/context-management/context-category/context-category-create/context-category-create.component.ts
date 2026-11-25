@@ -4,13 +4,19 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {ContextCategoryService} from '../domain/context-category.service';
 import {ContextCategoryDetails} from '../domain/context-category';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-category-create',
-  templateUrl: './context-category-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./context-category-create.component.css']
+    selector: 'score-context-category-create',
+    templateUrl: './context-category-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./context-category-create.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
 })
 export class ContextCategoryCreateComponent implements OnInit {
   private service = inject(ContextCategoryService);
@@ -18,7 +24,6 @@ export class ContextCategoryCreateComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
-
 
   title = 'Create Context Category';
   contextCategory: ContextCategoryDetails;

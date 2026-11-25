@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, HostListener, inject, OnInit, viewChild} from '@angular/core';
-import {Location} from '@angular/common';
+import { Location, AsyncPipe } from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {CodelistListDialogComponent} from '../codelist-list-dialog/codelist-list-dialog.component';
 import {ContextSchemeService} from '../domain/context-scheme.service';
@@ -12,11 +12,11 @@ import {ContextSchemeValueDialogComponent} from '../context-scheme-value-dialog/
 import {SelectionModel} from '@angular/cdk/collections';
 import {CONTEXT_SCHEME_VALUE_TABLE, contextSchemeValueMatches} from '../domain/context-scheme-value.table';
 import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
-import {hashCode} from '../../../common/utility';
+import { hashCode, HighlightSearch } from '../../../common/utility';
 import {CodeList, CodeListDetails, CodeListListEntry, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
 import {forkJoin, ReplaySubject} from 'rxjs';
 import {v4 as uuid} from 'uuid';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {ContextCategoryService} from '../../context-category/domain/context-category.service';
 import {ContextCategorySummary} from '../../context-category/domain/context-category';
@@ -26,13 +26,29 @@ import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
 import {resolveCodeListLoad} from '../domain/context-scheme-code-list-load';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatInput} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatCardActions} from '@angular/material/card';
+import {MatIcon} from '@angular/material/icon';
+import { ContextSchemeListComponent } from '../context-scheme-list/context-scheme-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-scheme-detail',
-  templateUrl: './context-scheme-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./context-scheme-detail.component.css']
+    selector: 'score-context-scheme-detail',
+    templateUrl: './context-scheme-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./context-scheme-detail.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatIcon, AsyncPipe, HighlightSearch]
 })
 export class ContextSchemeDetailComponent implements OnInit {
   private service = inject(ContextSchemeService);
@@ -46,7 +62,6 @@ export class ContextSchemeDetailComponent implements OnInit {
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title = 'Edit Context Scheme';
   isUpdating: boolean;
@@ -253,7 +268,6 @@ export class ContextSchemeDetailComponent implements OnInit {
         }
       });
   }
-
 
   _updateDataSource(data: ContextSchemeValue[]) {
     this.values = data;

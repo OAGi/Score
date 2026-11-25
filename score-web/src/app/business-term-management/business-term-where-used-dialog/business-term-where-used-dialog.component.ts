@@ -5,6 +5,12 @@ import {BusinessContextSummary} from '../../context-management/business-context/
 import {ReleaseSummary} from '../../release-management/domain/release';
 import {BusinessTermUsage} from '../domain/business-term';
 import {BusinessTermService} from '../domain/business-term.service';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatProgressBar} from '@angular/material/progress-bar';
+import {MatCard} from '@angular/material/card';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import { BusinessContextSelectorComponent } from '../../common/business-context-selector/business-context-selector.component';
+import { BusinessTermUsageTreeComponent } from '../business-term-usage-tree/business-term-usage-tree.component';
 
 export interface BusinessTermWhereUsedDialogData {
   businessTermId: number;
@@ -16,12 +22,12 @@ export interface BusinessTermWhereUsedDialogData {
 
 /** The BIEs that a business term is assigned to: the tree of each, as in the BIE editor, down to the assigned nodes. */
 @Component({
-  standalone: false,
-  selector: 'score-business-term-where-used-dialog',
-  templateUrl: './business-term-where-used-dialog.component.html',
-  styleUrls: ['./business-term-where-used-dialog.component.css'],
-  encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-business-term-where-used-dialog',
+    templateUrl: './business-term-where-used-dialog.component.html',
+    styleUrls: ['./business-term-where-used-dialog.component.css'],
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, MatProgressBar, MatCard, BranchSelectorComponent, BusinessContextSelectorComponent, BusinessTermUsageTreeComponent]
 })
 export class BusinessTermWhereUsedDialogComponent implements OnInit {
   private service = inject(BusinessTermService);

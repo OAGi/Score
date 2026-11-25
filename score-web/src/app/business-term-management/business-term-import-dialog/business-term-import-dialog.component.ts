@@ -1,10 +1,10 @@
 import {Component, OnDestroy, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
 import {MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatTableDataSource} from '@angular/material/table';
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
-import {MatSort} from '@angular/material/sort';
-import {MatStepper} from '@angular/material/stepper';
+import {MatSort, MatSortHeader} from '@angular/material/sort';
+import {MatStepper, MatStep} from '@angular/material/stepper';
 import {SelectionModel} from '@angular/cdk/collections';
 import {HttpErrorResponse} from '@angular/common/http';
 import {saveAs} from 'file-saver';
@@ -24,15 +24,62 @@ import {
 import {autoDetect, buildImportRows, isMappingComplete} from './business-term-import.mapping';
 import {hasAllowedUriScheme, isValidUri, validateImportRow} from './business-term-import.validation';
 import {BusinessTermService} from '../domain/business-term.service';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatCardContent} from '@angular/material/card';
+import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
+import { NgClass } from '@angular/common';
+import {MatButton} from '@angular/material/button';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
 
 type ImportPhase = 'upload' | 'map' | 'preview' | 'result';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-term-import-dialog',
-  templateUrl: './business-term-import-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./business-term-import-dialog.component.scss'],
+    selector: 'score-business-term-import-dialog',
+    templateUrl: './business-term-import-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./business-term-import-dialog.component.scss'],
+    imports: [
+        DialogPageComponent,
+        MatStepper,
+        MatStep,
+        MatCardContent,
+        MatIcon,
+        MatTooltip,
+        NgClass,
+        MatButton,
+        MatProgressSpinner,
+        MatFormField,
+        MatLabel,
+        MatSelect,
+        FormsModule,
+        MatOption,
+        MatButtonToggleGroup,
+        MatButtonToggle,
+        MatInput,
+        MatError,
+        MatTable,
+        MatSort,
+        MatColumnDef,
+        MatHeaderCellDef,
+        MatHeaderCell,
+        MatCheckbox,
+        MatCellDef,
+        MatCell,
+        MatSortHeader,
+        MatHeaderRowDef,
+        MatHeaderRow,
+        MatRowDef,
+        MatRow,
+        MatPaginator,
+    ],
 })
 export class BusinessTermImportDialogComponent implements OnDestroy {
   private service = inject(BusinessTermService);

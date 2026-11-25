@@ -8,6 +8,17 @@ import {LogService} from '../domain/log.service';
 import {LogCompareDialogComponent} from '../log-compare-dialog/log-compare-dialog.component';
 import {createTableColumns, defineTable} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreTableViewComponent } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DateAgoPipe } from '../../common/utility';
 
 const LOG_TABLE = defineTable({
   storageKey: 'TableColumns-LogPage',
@@ -24,11 +35,27 @@ const LOG_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-log-list',
-  templateUrl: './log-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./log-list.component.css'],
+    selector: 'score-log-list',
+    templateUrl: './log-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./log-list.component.css'],
+    imports: [
+        ListPageComponent,
+        MatButton,
+        MatIcon,
+        MatTooltip,
+        ScoreTableViewComponent,
+        MatColumnDef,
+        ScoreColumnDefDirective,
+        MatCellDef,
+        ScoreCellDefDirective,
+        MatCell,
+        ScoreCellDirective,
+        MatCheckbox,
+        ScoreCompactDefDirective,
+        RecordCompactRowComponent,
+        DateAgoPipe,
+    ],
 })
 export class LogListComponent {
   private service = inject(LogService);

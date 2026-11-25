@@ -9,6 +9,15 @@ import {AuthService} from '../../authentication/auth.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {businessContextCompactRecord} from '../../context-management/business-context/domain/business-context-compact';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DatePipe } from '@angular/common';
 
 const BIZ_CTX_TABLE = defineTable({
   ...BUSINESS_CONTEXT_TABLE,
@@ -27,11 +36,11 @@ const BIZ_CTX_WITH_TENANT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-create',
-  templateUrl: './bie-create-biz-ctx.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-create-biz-ctx.component.css']
+    selector: 'score-bie-create',
+    templateUrl: './bie-create-biz-ctx.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-create-biz-ctx.component.css'],
+    imports: [ListPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatButton, TranslatePipe, DatePipe]
 })
 export class BieCreateBizCtxComponent {
   private bizCtxService = inject(BusinessContextService);

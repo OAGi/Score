@@ -33,7 +33,7 @@ import {
 import {base64Encode, nullObservable} from '../../common/utility';
 import {map} from 'rxjs/operators';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class CcNodeService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);

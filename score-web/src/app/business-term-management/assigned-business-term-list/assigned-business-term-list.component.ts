@@ -2,12 +2,23 @@ import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, vie
 import {SelectionModel} from '@angular/cdk/collections';
 import {HttpParams} from '@angular/common/http';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {AsbieBbieListEntry, AssignedBusinessTermListEntry, BieToAssign} from '../domain/business-term';
 import {BusinessTermService} from '../domain/business-term.service';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import {MatButton} from '@angular/material/button';
+import { ResponsiveButtonComponent } from '../../common/responsive-button/responsive-button.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
 
 const BIE_TYPES = [{value: 'BBIE', label: 'BBIE'}, {value: 'ASBIE', label: 'ASBIE'}];
 
@@ -42,10 +53,10 @@ const ASSIGNED_BUSINESS_TERM_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-assigned-business-term',
-  templateUrl: './assigned-business-term-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-assigned-business-term',
+    templateUrl: './assigned-business-term-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, MatButton, RouterLink, ResponsiveButtonComponent, MatCard, MatCardContent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, MatTooltip, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe]
 })
 export class AssignedBusinessTermListComponent {
   private service = inject(BusinessTermService);

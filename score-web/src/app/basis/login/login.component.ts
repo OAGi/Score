@@ -10,13 +10,20 @@ import {catchError, Observable, of, shareReplay} from 'rxjs';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {WebPageInfo} from '../about/domain/about';
 import {WebPageInfoService} from '../basis.service';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
+import { FormsModule } from '@angular/forms';
+import {MatIcon} from '@angular/material/icon';
+import { MarkdownComponent } from 'ngx-markdown';
+import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  standalone: false,
-  selector: 'score-login',
-  templateUrl: './login.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./login.component.css']
+    selector: 'score-login',
+    templateUrl: './login.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./login.component.css'],
+    imports: [AuthShellComponent, FormsModule, MatIcon, MarkdownComponent, AsyncPipe],
+    providers: [MARKDOWN_PROVIDERS]
 })
 export class LoginComponent implements OnDestroy {
   auth = inject(AuthService);
@@ -28,7 +35,6 @@ export class LoginComponent implements OnDestroy {
   private passkey = inject(PasskeyService);
   private passkeyOffer = inject(PasskeyOfferService);
   private changeDetectorRef = inject(ChangeDetectorRef);
-
 
   credentials = {username: '', password: ''};
   next = '';

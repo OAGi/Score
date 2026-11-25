@@ -21,7 +21,7 @@ import {
   ParsedFile
 } from '../business-term-import-dialog/business-term-import.model';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BusinessTermService {
   private http = inject(HttpClient);
 

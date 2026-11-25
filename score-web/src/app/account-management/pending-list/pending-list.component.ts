@@ -3,8 +3,15 @@ import {HttpParams} from '@angular/common/http';
 import {PendingListService} from '../domain/pending-list.service';
 import {createTableColumns, defineTable} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
-import {formatDate} from '@angular/common';
+import { formatDate, DatePipe } from '@angular/common';
 import {PendingAccount} from '../domain/pending-list';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { ScoreTableViewComponent } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 const PENDING_ACCOUNT_TABLE = defineTable({
   storageKey: 'TableColumns-PendingAccountPage',
@@ -25,10 +32,10 @@ const PENDING_ACCOUNT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-pending-list',
-  templateUrl: './pending-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-pending-list',
+    templateUrl: './pending-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, ScoreTableViewComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe]
 })
 export class PendingListComponent {
   private service = inject(PendingListService);

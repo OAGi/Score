@@ -7,7 +7,7 @@ import {AuthService} from '../../../authentication/auth.service';
 import {CodeListListEntry} from '../../../code-list-management/domain/code-list';
 import {CODE_LIST_TABLE} from '../../../code-list-management/domain/code-list.table';
 import {CodeListService} from '../../../code-list-management/domain/code-list.service';
-import {loadBranch, loadLibrary, saveBranch, saveLibrary} from '../../../common/utility';
+import { loadBranch, loadLibrary, saveBranch, saveLibrary, SeparatePipe } from '../../../common/utility';
 import {createTableColumns} from '../../../common/score-table';
 import {ReleaseSummary, WorkingRelease} from '../../../release-management/domain/release';
 import {ReleaseService} from '../../../release-management/domain/release.service';
@@ -16,13 +16,31 @@ import {LibrarySummary} from '../../../library-management/domain/library';
 import {LibraryService} from '../../../library-management/domain/library.service';
 import {memoizeRow} from '../../../common/record-compact-row';
 import {codeListCompactRecord} from '../../../code-list-management/domain/code-list-compact';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import { ScoreTableViewComponent } from '../../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-scheme-value-dialog',
-  templateUrl: './codelist-list-dialog.component.html',
-  styleUrls: ['./codelist-list-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-context-scheme-value-dialog',
+    templateUrl: './codelist-list-dialog.component.html',
+    styleUrls: ['./codelist-list-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, TitleWithLibrarySelector, ScoreTableViewComponent, BranchSelectorComponent, MatDivider, MatFormField, MatLabel, MatSelect, MatOption, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, FaIconComponent, ScoreCompactDefDirective, RecordCompactRowComponent, MatButton, MatIcon, DatePipe, SeparatePipe]
 })
 export class CodelistListDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<CodelistListDialogComponent>>(MatDialogRef);

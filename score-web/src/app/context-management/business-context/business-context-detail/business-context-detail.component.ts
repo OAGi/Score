@@ -18,12 +18,26 @@ import {forkJoin} from 'rxjs';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatCardActions} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { BusinessContextListComponent } from '../business-context-list/business-context-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-context-detail',
-  templateUrl: './business-context-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-business-context-detail',
+    templateUrl: './business-context-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatButton, MatIcon]
 })
 export class BusinessContextDetailComponent implements OnInit {
   private service = inject(BusinessContextService);
@@ -35,7 +49,6 @@ export class BusinessContextDetailComponent implements OnInit {
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title = 'Edit Business Context';
   disabled: boolean;

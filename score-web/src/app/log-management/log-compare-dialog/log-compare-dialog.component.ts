@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogContent} from '@angular/material/dialog';
 import {OagisComponentTypes} from '../../cc-management/domain/core-component-node';
 import {LogChangeSummaryDialogComponent} from '../log-change-summary-dialog/log-change-summary-dialog.component';
 import {
@@ -14,20 +14,44 @@ import {
 } from '../domain/log';
 import {LogService} from '../domain/log.service';
 import {forkJoin} from 'rxjs';
+import {MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import {CdkScrollable} from '@angular/cdk/scrolling';
+import {MatCard, MatCardTitle, MatCardContent} from '@angular/material/card';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { UpperCasePipe } from '@angular/common';
+import { UnboundedPipe } from '../../common/utility';
 
 @Component({
-  standalone: false,
-  selector: 'score-log-compare-dialog',
-  templateUrl: './log-compare-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./log-compare-dialog.component.css'],
+    selector: 'score-log-compare-dialog',
+    templateUrl: './log-compare-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./log-compare-dialog.component.css'],
+    imports: [
+        MatIconButton,
+        MatTooltip,
+        MatIcon,
+        CdkScrollable,
+        MatDialogContent,
+        MatCard,
+        MatCardTitle,
+        MatCardContent,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatCheckbox,
+        UpperCasePipe,
+        UnboundedPipe,
+    ],
 })
 export class LogCompareDialogComponent implements OnInit {
   private service = inject(LogService);
   private dialog = inject(MatDialog);
   dialogRef = inject<MatDialogRef<LogCompareDialogComponent>>(MatDialogRef);
   data = inject(MAT_DIALOG_DATA);
-
 
   componentTypes = OagisComponentTypes;
   pair: SnapshotPair;

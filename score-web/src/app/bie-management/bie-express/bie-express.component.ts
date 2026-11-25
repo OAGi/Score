@@ -10,7 +10,7 @@ import {bieLinkQuery, BIE_FILTERS as F, BIE_TABLE} from '../bie-list/domain/bie.
 import {BieExpressOption} from './domain/generate-expression';
 import {MetaHeaderDialogComponent} from './meta-header-dialog/meta-header-dialog.component';
 import {PaginationResponseDialogComponent} from './pagination-response-dialog/pagination-response-dialog.component';
-import {saveAsBlobResponse} from '../../common/utility';
+import { saveAsBlobResponse, PastTensePipe } from '../../common/utility';
 import {ReleaseSummary} from '../../release-management/domain/release';
 import {ReleaseChoice} from '../../release-management/domain/release-choice';
 import {ReleaseService} from '../../release-management/domain/release.service';
@@ -20,6 +20,28 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../co
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import {MatRadioGroup, MatRadioButton} from '@angular/material/radio';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatButton} from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
 
 const BIE_EXPRESS_TABLE = defineTable({
   ...BIE_TABLE,
@@ -32,11 +54,11 @@ const BIE_EXPRESS_TABLE = defineTable({
 const FIXED_LIST_PARAMS = {access: 'CanView', excludePropertyTerms: ['Meta Header', 'Pagination Response'].join(',')};
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-express',
-  templateUrl: './bie-express.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-express.component.css']
+    selector: 'score-bie-express',
+    templateUrl: './bie-express.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-express.component.css'],
+    imports: [DetailPageComponent, TitleWithLibrarySelector, MatCard, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, MatMenuTrigger, MatIcon, MatMenu, MatMenuItem, ScoreCompactDefDirective, BieCompactRowComponent, MatCardContent, MatCheckbox, FormsModule, MatRadioGroup, MatRadioButton, MatFormField, MatLabel, MatSelect, MatOption, MatButton, TranslatePipe, DatePipe, PastTensePipe]
 })
 export class BieExpressComponent implements OnInit {
   private service = inject(BieExpressService);

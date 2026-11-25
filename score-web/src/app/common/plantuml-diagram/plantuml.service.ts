@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import {HttpClient, HttpResponse} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class PlantUmlService {
   private http = inject(HttpClient);
 

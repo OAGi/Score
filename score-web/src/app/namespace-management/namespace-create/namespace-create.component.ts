@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {FormControl, Validators} from '@angular/forms';
+import { FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Location} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -9,13 +9,20 @@ import {NamespaceService} from '../domain/namespace.service';
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryService} from '../../library-management/domain/library.service';
 import {loadLibrary, saveLibrary} from '../../common/utility';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-namespace-create',
-  templateUrl: './namespace-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./namespace-create.component.css']
+    selector: 'score-namespace-create',
+    templateUrl: './namespace-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./namespace-create.component.css'],
+    imports: [DetailPageComponent, TitleWithLibrarySelector, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatCheckbox, MatButton]
 })
 export class NamespaceCreateComponent implements OnInit {
   private service = inject(NamespaceService);
@@ -25,7 +32,6 @@ export class NamespaceCreateComponent implements OnInit {
   private router = inject(Router);
   private auth = inject(AuthService);
   private snackBar = inject(MatSnackBar);
-
 
   title = 'Create Namespace';
   disabled: boolean;

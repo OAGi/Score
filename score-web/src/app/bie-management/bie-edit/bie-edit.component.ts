@@ -6,7 +6,7 @@ import {faRecycle, faSitemap} from '@fortawesome/free-solid-svg-icons';
 import {BieEditService} from '../bie-edit/domain/bie-edit.service';
 import {catchError, finalize, map, startWith, switchMap} from 'rxjs/operators';
 import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {Location} from '@angular/common';
+import { Location, NgTemplateOutlet, AsyncPipe } from '@angular/common';
 import {firstValueFrom, forkJoin, Observable, of, ReplaySubject} from 'rxjs';
 import {BieViewOrderService} from '../../cc-management/model-browser/domain/bie-view-order.service';
 import {BusinessContextService} from '../../context-management/business-context/domain/business-context.service';
@@ -40,7 +40,7 @@ import {
 import {BieTreeRowHost, BieTreeViewportComponent} from './bie-tree-viewport/bie-tree-viewport.component';
 import {TreeViewportNodeKey} from '../../common/tree-viewport/tree-viewport.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {AbstractControl, FormControl, FormGroupDirective, NgForm, ValidationErrors, Validators} from '@angular/forms';
+import { AbstractControl, FormControl, FormGroupDirective, NgForm, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   BusinessContext,
   BusinessContextListRequest,
@@ -54,16 +54,16 @@ import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.s
 import {BusinessTermService} from '../../business-term-management/domain/business-term.service';
 import {AssignedBtListRequest, AssignedBusinessTermDetails, AssignedBusinessTermListEntry} from '../../business-term-management/domain/business-term';
 import {BieBusinessTermAssignDialogComponent} from './bie-business-term-assign-dialog/bie-business-term-assign-dialog.component';
-import {CdkOverlayOrigin, ConnectedPosition} from '@angular/cdk/overlay';
+import {CdkOverlayOrigin, ConnectedPosition, CdkConnectedOverlay} from '@angular/cdk/overlay';
 import {AuthService} from '../../authentication/auth.service';
-import {base64Decode, hashCode, loadBooleanProperty, saveBooleanProperty, UnboundedPipe} from '../../common/utility';
+import { base64Decode, hashCode, loadBooleanProperty, saveBooleanProperty, UnboundedPipe, SeparatePipe } from '../../common/utility';
 import {PageRequest} from '../../basis/basis';
-import {MatAutocomplete, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
+import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatOption} from '@angular/material/autocomplete';
 import {ReuseBieDialogComponent} from '../bie-edit/reuse-bie-dialog/reuse-bie-dialog.component';
 import {Clipboard} from '@angular/cdk/clipboard';
 import {RxStompService} from '../../common/score-rx-stomp';
 import {ErrorStateMatcher} from '@angular/material/core';
-import {MatChipGrid} from '@angular/material/chips';
+import {MatChipGrid, MatChipRow, MatChipAvatar, MatChipRemove, MatChipInput} from '@angular/material/chips';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {MultiActionsSnackBarComponent} from '../../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
 import {BieListDialogComponent} from '../bie-list-dialog/bie-list-dialog.component';
@@ -98,7 +98,24 @@ import {
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {BieStatusDecorator} from '../domain/bie-tree-decorators';
-
+import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
+import {MatFormField, MatLabel, MatSuffix, MatError, MatHint} from '@angular/material/form-field';
+import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatCard, MatCardContent, MatCardSubtitle} from '@angular/material/card';
+import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
+import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
+import {MatBadge} from '@angular/material/badge';
+import {MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatDivider} from '@angular/material/list';
+import {MatTabGroup, MatTab, MatTabLabel} from '@angular/material/tabs';
+import {MatInput} from '@angular/material/input';
+import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription} from '@angular/material/expansion';
+import {MatSelect} from '@angular/material/select';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import { BieCreateBizCtxComponent } from '../bie-create/bie-create-biz-ctx.component';
 
 /**
  * Adding or removing a binding is saved at once when the server says that it can be (as it always was). Set to `false` to leave saving
@@ -107,11 +124,11 @@ import {BieStatusDecorator} from '../domain/bie-tree-decorators';
 const UPDATE_OAS_AFTER_ADD = true;
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-edit',
-  templateUrl: './bie-edit.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-edit.component.css']
+    selector: 'score-bie-edit',
+    templateUrl: './bie-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-edit.component.css'],
+    imports: [SidenavPageComponent, MatFormField, MatLabel, MatChipGrid, MatChipRow, CdkOverlayOrigin, MatIcon, MatChipAvatar, MatTooltip, FormsModule, MatIconButton, MatChipRemove, MatChipInput, MatSuffix, MatError, CdkConnectedOverlay, MatCard, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatBadge, MatMenu, MatMenuItem, MatCheckbox, BieTreeViewportComponent, MatDivider, MatTabGroup, MatTab, MatInput, MatAutocompleteTrigger, ReactiveFormsModule, MatAutocomplete, MatOption, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatSelect, MatHint, MatIconButtonSizesModule, MatTabLabel, NgTemplateOutlet, MatCardContent, MatSelectSearchComponent, MatCardSubtitle, AsyncPipe, UnboundedPipe, SeparatePipe]
 })
 export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListener<BieFlatNode>, BieTreeRowHost {
 
@@ -138,7 +155,6 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   webPageInfo = inject(WebPageInfoService);
   private stateTransitionFlowService = inject(BieStateTransitionFlowService);
   private openAPIService = inject(OpenAPIService);
-
 
   BROWSER_SCHEMES = ['http:', 'https:', 'ftp:', 'file:', 'data:'];
   EXTERNAL_SCHEMES = ['mailto:', 'tel:', 'sms:', 'geo:', 'magnet:'];
@@ -459,8 +475,6 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     setTimeout(() => this.treeViewport.scrollToNode(curNode, 500));
   }
 
-
-
   initRootNode(rootNode) {
     this.rootNode = new BieEditAbieNode(rootNode);
     setAppTitleIfPresent(this.titleService, this.rootNode.name, 'BIE');
@@ -490,7 +504,6 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       onVersionChange(this.rootNode.version);
     }
   }
-
 
   onClick(node: BieFlatNode, $event?: MouseEvent) {
     if (!!$event) {
@@ -567,8 +580,6 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       this.updateDetails();
     }
   }
-
-
 
   onTreeKey({event}: TreeViewportNodeKey<BieFlatNode>) {
     if (event.code === 'Space') {
@@ -3597,7 +3608,6 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   private seedOasCommittedErrorTypes(): void {
     this.oasBindings.forEach(b => this.oasCommittedErrorType.set(b, b.errorResponseBodyType || 'NONE'));
   }
-
 
   // NONE / PROBLEM_DETAILS commit immediately; CONFIRM_MESSAGE opens the BIE picker. Cancelling with no BIE
   // (and none previously chosen) reverts the selector. The body type is per operation, so it is applied to

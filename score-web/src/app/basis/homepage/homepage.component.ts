@@ -1,21 +1,21 @@
 import {CountsByUsersAndStates, ccCountOfState, ccCountsByKinds, ccCountsByUsersAndStates, ccDestinations} from './cc-summary-counts';
 import {ExtReleaseCount, extDestinations} from './ext-destinations';
-import {Destination} from '../../common/destinations/destinations';
+import { Destination, DestinationsDirective } from '../../common/destinations/destinations';
 import {HttpParams} from '@angular/common/http';
 import { AfterViewInit, Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {MatPaginator} from '@angular/material/paginator';
-import {MatSort} from '@angular/material/sort';
-import {MatTableDataSource} from '@angular/material/table';
-import {Router} from '@angular/router';
+import {MatSort, MatSortHeader} from '@angular/material/sort';
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
+import { Router, RouterLink } from '@angular/router';
 import {BieListService} from '../../bie-management/bie-list/domain/bie-list.service';
 import {BieListEntry} from '../../bie-management/bie-list/domain/bie-list';
 import {CcListService} from '../../cc-management/cc-list/domain/cc-list.service';
 import {UserExtensionGroup} from '../../cc-management/domain/core-component-node';
 import {StateProgressBarItem} from '../../common/state-progress-bar/state-progress-bar';
-import {UsersView} from '../../common/state-dashboard/view-toggle.component';
-import {RankingState} from '../../common/state-dashboard/user-state-ranking.component';
+import { UsersView, ViewToggleComponent } from '../../common/state-dashboard/view-toggle.component';
+import { RankingState, UserStateRankingComponent } from '../../common/state-dashboard/user-state-ranking.component';
 import {AuthService} from '../../authentication/auth.service';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {forkJoin, of, ReplaySubject} from 'rxjs';
 import {catchError} from 'rxjs/operators';
 import {base64Encode, initFilter, loadLibrary, saveLibrary} from '../../common/utility';
@@ -28,8 +28,17 @@ import {CodeListService} from '../../code-list-management/domain/code-list.servi
 import {AgencyIdListService} from '../../agency-id-list-management/domain/agency-id-list.service';
 import {NamespaceService} from '../../namespace-management/domain/namespace.service';
 import {LibraryService} from '../../library-management/domain/library.service';
-import {WorkItemCard} from '../../common/state-dashboard/work-item-card.component';
+import { WorkItemCard, WorkItemCardComponent } from '../../common/state-dashboard/work-item-card.component';
 import {UserToken} from '../../authentication/domain/auth';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs';
+import { CarouselComponent } from '../../common/carousel/carousel.component';
+import { StateSummaryComponent } from '../../common/state-dashboard/state-summary.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import { AsyncPipe } from '@angular/common';
 
 /** How many of the user's recent work each of the lists on top of the Home page shows. */
 const MY_WORK_SIZE = 100;
@@ -49,11 +58,11 @@ export interface UserStatesItem {
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-homepage',
-  templateUrl: './homepage.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./homepage.component.css']
+    selector: 'score-homepage',
+    templateUrl: './homepage.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./homepage.component.css'],
+    imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemCardComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe]
 })
 export class HomepageComponent implements OnInit, AfterViewInit {
   private bieService = inject(BieListService);
@@ -66,7 +75,6 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   private libraryService = inject(LibraryService);
   private router = inject(Router);
   webPageInfo = inject(WebPageInfoService);
-
 
   stateColorList = [{state: 'WIP', color: '#D32F2F'},
     {state: 'Draft', color: '#7B1FA2'},

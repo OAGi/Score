@@ -21,7 +21,7 @@ describe('PasskeyOfferDialogComponent', () => {
     dialogRef = {close: vi.fn(), disableClose: false, backdropClick: () => backdrop, keydownEvents: () => keys};
     passkey = {register: vi.fn().mockResolvedValue(undefined)};
     TestBed.configureTestingModule({
-      declarations: [PasskeyOfferDialogComponent],
+      imports: [PasskeyOfferDialogComponent],
       providers: [
         {provide: MatDialogRef, useValue: dialogRef},
         {provide: PasskeyService, useValue: passkey}

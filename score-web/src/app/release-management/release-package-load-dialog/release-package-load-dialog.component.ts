@@ -18,6 +18,14 @@ import {
   loadProgress
 } from '../domain/release-package-load';
 import {ReleasePackageLoadService} from '../domain/release-package-load.service';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import {MatProgressBar} from '@angular/material/progress-bar';
+import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription} from '@angular/material/expansion';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { DatePipe } from '@angular/common';
 
 /** Where the dialog is: the package comes, it is looked at, it is loaded. */
 const DOTS_MS = 400;
@@ -48,11 +56,24 @@ export function errorMessage(err: unknown): string {
  * again shows where the load is.
  */
 @Component({
-  standalone: false,
-  selector: 'score-release-package-load-dialog',
-  templateUrl: './release-package-load-dialog.component.html',
-  styleUrls: ['./release-package-load-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'score-release-package-load-dialog',
+    templateUrl: './release-package-load-dialog.component.html',
+    styleUrls: ['./release-package-load-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        DialogPageComponent,
+        MatIconButton,
+        MatTooltip,
+        MatIcon,
+        MatProgressBar,
+        MatButton,
+        MatExpansionPanel,
+        MatExpansionPanelHeader,
+        MatExpansionPanelTitle,
+        MatExpansionPanelDescription,
+        MatProgressSpinner,
+        DatePipe,
+    ],
 })
 export class ReleasePackageLoadDialogComponent implements OnInit {
   private service = inject(ReleasePackageLoadService);

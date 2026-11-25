@@ -3,7 +3,7 @@ import {SelectionModel} from '@angular/cdk/collections';
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {forkJoin, of} from 'rxjs';
 import {catchError, finalize, take, tap} from 'rxjs/operators';
 import {CcListService} from '../cc-list/domain/cc-list.service';
@@ -19,7 +19,7 @@ import {
   StateChangeDialogResult,
   usesStateChangeDialog
 } from '../state-change-dialog/state-change-dialog.component';
-import {saveAsBlobResponse} from '../../common/utility';
+import { saveAsBlobResponse, HighlightSearch, SeparatePipe } from '../../common/utility';
 import {ReleaseSummary, WorkingRelease} from '../../release-management/domain/release';
 import {ReleaseChoice} from '../../release-management/domain/release-choice';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
@@ -38,6 +38,23 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../co
 import {ccStateList, ccStateOptions} from '../domain/cc-dialog.table';
 
 import {CreateBdtDialogComponent} from './create-bdt-dialog/create-bdt-dialog.component';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatSlideToggle} from '@angular/material/slide-toggle';
+import { FormsModule } from '@angular/forms';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
 const TRUE_FALSE = [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}];
 
 const DT_TABLE = defineTable({
@@ -73,11 +90,40 @@ const DT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-dt-list',
-  templateUrl: './dt-list.component.html',
-  styleUrls: ['./dt-list.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'score-dt-list',
+    templateUrl: './dt-list.component.html',
+    styleUrls: ['./dt-list.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        ListPageComponent,
+        TitleWithLibrarySelector,
+        MatIconButton,
+        MatTooltip,
+        MatIcon,
+        ScoreTableViewComponent_1,
+        BranchSelectorComponent,
+        MatDivider,
+        MatSlideToggle,
+        FormsModule,
+        MatColumnDef,
+        ScoreColumnDefDirective,
+        MatCellDef,
+        ScoreCellDefDirective,
+        MatCell,
+        ScoreCellDirective,
+        NgStyle,
+        RouterLink,
+        ScoreCompactDefDirective,
+        CcCompactRowComponent,
+        ScoreDetailDefDirective,
+        MatCard,
+        MatCardHeader,
+        MatCardSubtitle,
+        MatCardContent,
+        DatePipe,
+        HighlightSearch,
+        SeparatePipe,
+    ],
 })
 export class DtListComponent {
   private service = inject(CcListService);

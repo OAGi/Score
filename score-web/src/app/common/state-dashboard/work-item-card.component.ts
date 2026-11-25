@@ -3,7 +3,10 @@ import {DatePipe, NgStyle} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {MatCardModule} from '@angular/material/card';
 import {WebPageInfoService} from '../../basis/basis.service';
-import {ScoreCommonModule} from '../score-common.module';
+
+import {DateAgoPipe} from '../utility';
+
+import {SeparatePipe} from '../utility';
 
 /** A label and its value; `placeholder` is what is shown, dimmed, when there is no value (a pair without either is left out). */
 type Pair = {label: string, value: string | number | undefined, placeholder?: string};
@@ -32,7 +35,7 @@ export interface WorkItemCard {
 @Component({
   selector: 'score-work-item-card',
   standalone: true,
-  imports: [RouterLink, DatePipe, NgStyle, MatCardModule, ScoreCommonModule],
+  imports: [RouterLink, DatePipe, NgStyle, MatCardModule, DateAgoPipe, SeparatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './work-item-card.component.html',
   styleUrl: './work-item-card.component.css'

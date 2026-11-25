@@ -28,27 +28,39 @@ $btn-active-border-shade-amount: 25%;
 $input-focus-border-color: #80bdff;
 $input-focus-box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 
-@use "bootstrap/scss/bootstrap" with (
-  $primary: $primary,
-  $secondary: $secondary,
-  $success: $success,
-  $info: $info,
-  $warning: $warning,
-  $danger: $danger,
-  $light: $light,
-  $dark: $dark,
-  $grid-gutter-width: $grid-gutter-width,
-  $container-max-widths: $container-max-widths,
-  $border-radius: $border-radius,
-  $border-radius-sm: $border-radius-sm,
-  $border-radius-lg: $border-radius-lg,
-  $btn-hover-bg-shade-amount: $btn-hover-bg-shade-amount,
-  $btn-hover-border-shade-amount: $btn-hover-border-shade-amount,
-  $btn-active-bg-shade-amount: $btn-active-bg-shade-amount,
-  $btn-active-border-shade-amount: $btn-active-border-shade-amount,
-  $input-focus-border-color: $input-focus-border-color,
-  $input-focus-box-shadow: $input-focus-box-shadow
-);
+// Only the Bootstrap parts the application actually uses (full bootstrap.scss adds ~100 kB of
+// unused accordion/carousel/modal/offcanvas/... CSS). Bootstrap's partials are @import-based,
+// so the overrides above are plain variables declared before the imports. Sass's @import
+// deprecation is silenced in angular.json (stylePreprocessorOptions) until Bootstrap 6 ships
+// @use-based partials; the full bootstrap.scss entry would need no @import but cannot be trimmed.
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms/form-control";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/navbar";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/breadcrumb";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/progress";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/spinners";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
 
 .btn-primary {
   --bs-btn-color: #fff;

@@ -1,6 +1,7 @@
 import {Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/core';
 import {LibrarySummary} from '../../library-management/domain/library';
-import {ColumnSelectorModule} from '../column-selector/column-selector.module';
+
+import { ColumnSelectorComponent } from '../column-selector/column-selector.component';
 
 
 @Component({
@@ -9,7 +10,7 @@ import {ColumnSelectorModule} from '../column-selector/column-selector.module';
   styleUrls: ['./title-with-library-selector.css'],
   encapsulation: ViewEncapsulation.None,
   imports: [
-    ColumnSelectorModule
+    ColumnSelectorComponent
 ],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true

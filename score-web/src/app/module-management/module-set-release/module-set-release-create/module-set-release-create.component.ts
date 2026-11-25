@@ -1,6 +1,6 @@
-import {Location} from '@angular/common';
+import { Location, AsyncPipe } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -8,7 +8,7 @@ import {forkJoin, ReplaySubject} from 'rxjs';
 import {finalize} from 'rxjs/operators';
 import {AuthService} from '../../../authentication/auth.service';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {hashCode, initFilter, loadLibrary, saveLibrary} from '../../../common/utility';
+import { hashCode, initFilter, loadLibrary, saveLibrary, SeparatePipe } from '../../../common/utility';
 import {ReleaseService} from '../../../release-management/domain/release.service';
 import {ModuleSetRelease, ModuleSetReleaseListRequest, ModuleSetReleaseSummary, ModuleSetSummary} from '../../domain/module';
 import {ModuleService} from '../../domain/module.service';
@@ -16,13 +16,23 @@ import {PageRequest} from '../../../basis/basis';
 import {ReleaseSummary} from '../../../release-management/domain/release';
 import {LibrarySummary} from '../../../library-management/domain/library';
 import {LibraryService} from '../../../library-management/domain/library.service';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-create',
-  templateUrl: './module-set-release-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-release-create.component.css']
+    selector: 'score-module-set-create',
+    templateUrl: './module-set-release-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-set-release-create.component.css'],
+    imports: [DetailPageComponent, TitleWithLibrarySelector, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatCheckbox, MatButton, AsyncPipe, SeparatePipe]
 })
 export class ModuleSetReleaseCreateComponent implements OnInit {
   private moduleService = inject(ModuleService);
@@ -35,7 +45,6 @@ export class ModuleSetReleaseCreateComponent implements OnInit {
   private dialog = inject(MatDialog);
   private auth = inject(AuthService);
   private confirmDialogService = inject(ConfirmDialogService);
-
 
   title = 'Create Module Set Release';
   isUpdating: boolean;

@@ -4,13 +4,14 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {PlantUmlService} from '../../common/plantuml-diagram/plantuml.service';
 import {ReleaseService} from '../domain/release.service';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 @Component({
-  standalone: false,
-  selector: 'score-release-diagram-dialog',
-  templateUrl: './release-diagram-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./release-diagram-dialog.component.css']
+    selector: 'score-release-diagram-dialog',
+    templateUrl: './release-diagram-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./release-diagram-dialog.component.css'],
+    imports: [MatProgressSpinner]
 })
 export class ReleaseDiagramDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ReleaseDiagramDialogComponent>>(MatDialogRef);
@@ -20,7 +21,6 @@ export class ReleaseDiagramDialogComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   data = inject(MAT_DIALOG_DATA);
-
 
   loading: boolean = false;
   releaseId: number;

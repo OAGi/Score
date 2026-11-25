@@ -16,7 +16,7 @@ import {Comment} from '../../cc-management/domain/core-component-node';
 import {map} from 'rxjs/operators';
 import {NamespaceSummary} from '../../namespace-management/domain/namespace';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class AgencyIdListService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);

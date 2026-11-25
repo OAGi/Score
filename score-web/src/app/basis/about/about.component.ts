@@ -4,11 +4,10 @@ import {ProductInfo} from './domain/about';
 import {projectVersion} from '../../../environments/version';
 
 @Component({
-  standalone: false,
-  selector: 'score-about',
-  templateUrl: './about.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./about.component.css']
+    selector: 'score-about',
+    templateUrl: './about.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./about.component.css']
 })
 export class AboutComponent implements OnInit {
   private service = inject(AboutService);

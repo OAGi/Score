@@ -5,7 +5,7 @@ import {CcListEntry} from '../../cc-list/domain/cc-list';
 import {map} from 'rxjs/operators';
 import {ValidateRefactoringResponse} from './refactor-dialog';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class RefactorDialogService {
   private http = inject(HttpClient);
 

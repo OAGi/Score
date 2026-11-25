@@ -8,15 +8,25 @@ import {NamespaceSummary} from '../../../../namespace-management/domain/namespac
 import {NamespaceService} from '../../../../namespace-management/domain/namespace.service';
 import {ModuleElement, ModuleSet} from '../../../domain/module';
 import {ModuleService} from '../../../domain/module.service';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ReplaySubject} from 'rxjs';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-edit-dialog',
-  templateUrl: './module-edit-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-edit-dialog.component.css']
+    selector: 'score-module-edit-dialog',
+    templateUrl: './module-edit-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-edit-dialog.component.css'],
+    imports: [MatProgressSpinner, DialogPageComponent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, AsyncPipe]
 })
 export class ModuleEditDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleEditDialogComponent>>(MatDialogRef);
@@ -25,7 +35,6 @@ export class ModuleEditDialogComponent implements OnInit {
   private namespaceService = inject(NamespaceService);
   private confirmDialogService = inject(ConfirmDialogService);
   data = inject(MAT_DIALOG_DATA);
-
 
   $hashCode: string;
 

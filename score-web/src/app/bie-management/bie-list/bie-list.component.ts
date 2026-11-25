@@ -8,7 +8,7 @@ import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {SelectionModel} from '@angular/cdk/collections';
 import {Clipboard} from '@angular/cdk/clipboard';
-import {ActivatedRoute, Router} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {BieListEntry} from './domain/bie-list';
 import {AccountListService} from '../../account-management/domain/account-list.service';
 import {AuthService} from '../../authentication/auth.service';
@@ -16,7 +16,7 @@ import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-
 import {AccountList} from '../../account-management/domain/accounts';
 import {Observable, of} from 'rxjs';
 import {PageResponse} from '../../basis/basis';
-import {base64Decode, base64Encode} from '../../common/utility';
+import { base64Decode, base64Encode, PastTensePipe } from '../../common/utility';
 import {finalize} from 'rxjs/operators';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {UserToken} from '../../authentication/domain/auth';
@@ -34,6 +34,19 @@ import {StateDependencySelection} from '../domain/state-dependency-target';
 import {BieCreateService} from '../bie-create/domain/bie-create.service';
 import {createTableColumns, defineTable, queryToUrl, ScoreTableViewComponent} from '../../common/score-table';
 import {BIE_FILTERS as F, BIE_TABLE, BIE_URL_FILTERS} from './domain/bie.table';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
 
 const BIE_LIST_TABLE = defineTable({
   ...BIE_TABLE,
@@ -43,11 +56,11 @@ const BIE_LIST_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-list',
-  templateUrl: './bie-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-list.component.css']
+    selector: 'score-bie-list',
+    templateUrl: './bie-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-list.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatMenuTrigger, ScoreCompactDefDirective, BieCompactRowComponent, MatMenu, MatMenuItem, DatePipe, PastTensePipe]
 })
 export class BieListComponent {
   private service = inject(BieListService);

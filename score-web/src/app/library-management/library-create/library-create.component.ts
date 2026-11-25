@@ -1,19 +1,24 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import {LibraryDetails} from '../domain/library';
-import {FormControl, Validators} from '@angular/forms';
+import { FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {LibraryService} from '../domain/library.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {Location} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService} from '../../authentication/auth.service';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-library-create',
-  templateUrl: './library-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './library-create.component.css'
+    selector: 'score-library-create',
+    templateUrl: './library-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './library-create.component.css',
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton]
 })
 export class LibraryCreateComponent {
   private readonly uriPattern = '\\w+:(\\/?\\/?)[^\\s]+';
@@ -24,7 +29,6 @@ export class LibraryCreateComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private auth = inject(AuthService);
-
 
   title = 'Create Library';
   loading = false;

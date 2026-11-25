@@ -16,7 +16,7 @@ import {OasDocChangeResult, OasDocChangeSet, OasOperationCandidate, OasOperation
 import {PageRequest, PageResponse} from '../../../basis/basis';
 import {ReleaseSummary} from '../../../release-management/domain/release';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class OpenAPIService {
   private http = inject(HttpClient);
 

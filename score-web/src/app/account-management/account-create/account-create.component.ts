@@ -4,13 +4,20 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AccountList} from '../domain/accounts';
 import {PendingAccount} from '../domain/pending-list';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-account-create',
-  templateUrl: './account-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./account-create.component.css']
+    selector: 'score-account-create',
+    templateUrl: './account-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./account-create.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatError, MatButton]
 })
 export class AccountCreateComponent implements OnInit {
   private service = inject(AccountListService);

@@ -11,7 +11,13 @@ import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
 import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
 import {AuthService} from '../../authentication/auth.service';
-
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf} from '@angular/cdk/overlay';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIconButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 export class FindUsagesCcFlatNodeDatabase<T extends CcFlatNode> extends CcFlatNodeDatabase<T> {
   toAsccpNode(asccpNode: CcGraphNode, parent: CcFlatNode) {
@@ -90,11 +96,11 @@ export class FindUsagesCcFlatNodeDatabase<T extends CcFlatNode> extends CcFlatNo
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-find-usages-dialog',
-  templateUrl: './find-usages-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./find-usages-dialog.component.css']
+    selector: 'score-find-usages-dialog',
+    templateUrl: './find-usages-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./find-usages-dialog.component.css'],
+    imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf, MatTooltip, MatIconButton, MatIcon]
 })
 export class FindUsagesDialogComponent implements OnInit {
   private dialogRef = inject<MatDialogRef<FindUsagesDialogComponent>>(MatDialogRef);
@@ -103,7 +109,6 @@ export class FindUsagesDialogComponent implements OnInit {
   private auth = inject(AuthService);
   private preferencesService = inject(SettingsPreferencesService);
   data = inject(MAT_DIALOG_DATA);
-
 
   title: string;
   _innerHeight: number = window.innerHeight;

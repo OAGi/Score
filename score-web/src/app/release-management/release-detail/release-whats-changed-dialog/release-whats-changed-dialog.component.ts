@@ -5,13 +5,15 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {CcListService} from '../../../cc-management/cc-list/domain/cc-list.service';
 import {CcChange} from '../../../cc-management/cc-list/domain/cc-list';
 import {compare} from '../../../common/utility';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatTabGroup, MatTab} from '@angular/material/tabs';
 
 @Component({
-  standalone: false,
-  selector: 'score-release-whats-changed-dialog',
-  templateUrl: './release-whats-changed-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./release-whats-changed-dialog.component.css']
+    selector: 'score-release-whats-changed-dialog',
+    templateUrl: './release-whats-changed-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./release-whats-changed-dialog.component.css'],
+    imports: [DialogPageComponent, MatTabGroup, MatTab]
 })
 export class ReleaseWhatsChangedDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ReleaseWhatsChangedDialogComponent>>(MatDialogRef);
@@ -19,7 +21,6 @@ export class ReleaseWhatsChangedDialogComponent implements OnInit {
   clipboard = inject(Clipboard);
   snackBar = inject(MatSnackBar);
   data = inject(MAT_DIALOG_DATA);
-
 
   newACCs: CcChange[] = [];
   newASCCPs: CcChange[] = [];

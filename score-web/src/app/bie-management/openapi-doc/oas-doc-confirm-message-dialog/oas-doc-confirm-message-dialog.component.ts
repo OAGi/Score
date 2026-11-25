@@ -11,6 +11,20 @@ import {WebPageInfoService} from '../../../basis/basis.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
 import {LibrarySummary} from '../../../library-management/domain/library';
 import {LibraryService} from '../../../library-management/domain/library.service';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { PastTensePipe } from '../../../common/utility';
 
 export interface OasDocConfirmMessageDialogResult {
   topLevelAsbiepId: number;
@@ -48,11 +62,11 @@ const CONFIRM_MESSAGE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-confirm-message-dialog',
-  templateUrl: './oas-doc-confirm-message-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-confirm-message-dialog.component.css']
+    selector: 'score-oas-doc-confirm-message-dialog',
+    templateUrl: './oas-doc-confirm-message-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./oas-doc-confirm-message-dialog.component.css'],
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe, PastTensePipe]
 })
 export class OasDocConfirmMessageDialogComponent {
   dialogRef = inject<MatDialogRef<OasDocConfirmMessageDialogComponent>>(MatDialogRef);

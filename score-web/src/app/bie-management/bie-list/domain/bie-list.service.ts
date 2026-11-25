@@ -12,7 +12,7 @@ import {PageResponse} from '../../../basis/basis';
 import {SUPPRESS_ERROR_ALERT} from '../../../authentication/auth.service';
 import {StateDependencySelection, StateDependencyTarget} from '../../domain/state-dependency-target';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BieListService {
   private http = inject(HttpClient);
 

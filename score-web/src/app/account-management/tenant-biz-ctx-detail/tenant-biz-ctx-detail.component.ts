@@ -12,6 +12,14 @@ import {BUSINESS_CONTEXT_TABLE} from '../../context-management/business-context/
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import {MatButton} from '@angular/material/button';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
 
 const TENANT_BUSINESS_CONTEXT_TABLE = defineTable({
   ...BUSINESS_CONTEXT_TABLE,
@@ -20,10 +28,10 @@ const TENANT_BUSINESS_CONTEXT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-tenant-biz-ctx-detail',
-  templateUrl: './tenant-biz-ctx-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-tenant-biz-ctx-detail',
+    templateUrl: './tenant-biz-ctx-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe]
 })
 export class TenantBusinessCtxDetailComponent implements OnInit {
   private service = inject(TenantListService);

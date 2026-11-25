@@ -1,19 +1,26 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
 import {CodeListValue} from '../domain/code-list';
 import {hashCode} from '../../common/utility';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-code-list-value-dialog',
-  templateUrl: './code-list-value-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./code-list-value-dialog.component.css']
+    selector: 'score-code-list-value-dialog',
+    templateUrl: './code-list-value-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./code-list-value-dialog.component.css'],
+    imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatButton, MatDialogClose, MatIcon]
 })
 export class CodeListValueDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<CodeListValueDialogComponent>>(MatDialogRef);
   data = inject(MAT_DIALOG_DATA);
-
 
   _hashCode;
   isAddAction;
@@ -24,7 +31,6 @@ export class CodeListValueDialogComponent implements OnInit {
 
   constructor() {
     const data = this.data;
-
 
     this.codeListValue = data.codeListValue;
     this.lastRevisionValue = data.lastRevisionValue;

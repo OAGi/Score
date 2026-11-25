@@ -15,16 +15,8 @@ import {MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import {Compartment, EditorState, Extension} from '@codemirror/state';
-import {EditorView, keymap, lineNumbers, placeholder} from '@codemirror/view';
-import {defaultKeymap, history, historyKeymap, indentLess, insertTab} from '@codemirror/commands';
-import {bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighting} from '@codemirror/language';
-import {closeBrackets, closeBracketsKeymap} from '@codemirror/autocomplete';
-import {json, jsonParseLinter} from '@codemirror/lang-json';
-import {linter, lintGutter} from '@codemirror/lint';
+import type {EditorView} from '@codemirror/view';
 import {formatJson, JsonFormatResult, minifyJson} from './json-format';
-
-const jsonLint = jsonParseLinter();
 
 /**
  * An editor of JSON text, for a form: it works with `ngModel` and reactive forms, the value being the text.
@@ -59,8 +51,10 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
   private view?: EditorView;
-  /** The editor can be disabled after it was made: what makes it not editable is a compartment. */
-  private readonly editable = new Compartment();
+  private codemirror?: typeof import('./json-editor-codemirror');
+  private destroyed = false;
+  /** CodeMirror is loaded when the editor is first shown: this is settled when the editor is made. */
+  ready: Promise<void> = Promise.resolve();
   /** The form is writing a value: the editor shows it, and does not tell the form that it was changed. */
   private writing = false;
   private value = '';
@@ -75,69 +69,42 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
   };
 
   ngAfterViewInit(): void {
-    this.view = new EditorView({
-      parent: this.host().nativeElement,
-      state: EditorState.create({doc: this.value, extensions: this.extensions()})
-    });
-    this.refreshStatus();
-  }
-
-  ngOnDestroy(): void {
-    this.view?.destroy();
-  }
-
-  private extensions(): Extension[] {
-    const lineHeight = 18;
-    const extensions: Extension[] = [
-      this.editable.of(this.editableExtensions()),
-      history(),
-      indentOnInput(),
-      bracketMatching(),
-      closeBrackets(),
-      syntaxHighlighting(defaultHighlightStyle),
-      json(),
-      // an empty editor is not a mistake: the form tells whether a value is required
-      linter(view => (view.state.doc.toString().trim() ? jsonLint(view) : [])),
-      lintGutter(),
-      EditorView.lineWrapping,
-      EditorState.tabSize.of(2),
-      EditorView.theme({
-        '.cm-content': {minHeight: this.minLines() * lineHeight + 'px'},
-        '.cm-scroller': {maxHeight: this.maxLines() * lineHeight + 'px', overflow: 'auto', lineHeight: lineHeight + 'px'}
-      }),
-      keymap.of([
-        {key: 'Shift-Alt-f', run: () => (this.format(), true)},
-        // Tab is a tab character of the text, as in an editor of code; Ctrl-m (Alt-Shift-m on macOS), or Esc and then Tab,
-        // leaves the editor for the next control
-        {key: 'Tab', run: insertTab, shift: indentLess},
-        ...closeBracketsKeymap,
-        ...defaultKeymap,
-        ...historyKeymap
-      ]),
-      EditorView.updateListener.of(update => {
-        if (update.docChanged) {
-          this.value = update.state.doc.toString();
+    this.ready = import('./json-editor-codemirror').then(codemirror => {
+      if (this.destroyed) {
+        return;
+      }
+      this.codemirror = codemirror;
+      this.view = codemirror.createJsonEditorView({
+        parent: this.host().nativeElement,
+        doc: this.value,
+        disabled: this.disabled,
+        placeholder: this.placeholder(),
+        lineNumbers: this.lineNumbers(),
+        minLines: this.minLines(),
+        maxLines: this.maxLines(),
+        format: () => this.format(),
+        docChanged: text => {
+          this.value = text;
           if (!this.writing) {
             this.onChange(this.value);
           }
           this.refreshStatus();
-        }
-        if (update.focusChanged) {
-          this.focused = update.view.hasFocus;
-          if (!this.focused) {
+        },
+        focusChanged: focused => {
+          this.focused = focused;
+          if (!focused) {
             this.onTouched();
           }
           this.cdr.markForCheck();
         }
-      })
-    ];
-    if (this.lineNumbers()) {
-      extensions.push(lineNumbers());
-    }
-    if (this.placeholder()) {
-      extensions.push(placeholder(this.placeholder()));
-    }
-    return extensions;
+      });
+      this.refreshStatus();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.view?.destroy();
   }
 
   /** The text of the editor. */
@@ -187,10 +154,6 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
     this.cdr.markForCheck();
   }
 
-  private editableExtensions(): Extension {
-    return [EditorView.editable.of(!this.disabled), EditorState.readOnly.of(this.disabled)];
-  }
-
   // ControlValueAccessor
 
   writeValue(value: string | null | undefined): void {
@@ -214,7 +177,9 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
 
   setDisabledState(disabled: boolean): void {
     this.disabled = disabled;
-    this.view?.dispatch({effects: this.editable.reconfigure(this.editableExtensions())});
+    if (this.view && this.codemirror) {
+      this.codemirror.setJsonEditorDisabled(this.view, disabled);
+    }
     this.cdr.markForCheck();
   }
 }

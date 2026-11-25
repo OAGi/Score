@@ -13,11 +13,10 @@ interface GatewayHealthResponse {
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-service-unavailable',
-  templateUrl: './service-unavailable.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./service-unavailable.component.css']
+    selector: 'score-service-unavailable',
+    templateUrl: './service-unavailable.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./service-unavailable.component.css']
 })
 export class ServiceUnavailableComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);

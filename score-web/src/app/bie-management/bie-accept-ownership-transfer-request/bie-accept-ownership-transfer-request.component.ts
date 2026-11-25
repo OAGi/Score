@@ -2,20 +2,22 @@ import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/cor
 import {BieListService} from '../bie-list/domain/bie-list.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import {MatCardContent} from '@angular/material/card';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-accept-ownership-transfer-request',
-  templateUrl: 'bie-accept-ownership-transfer-request.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['bie-accept-ownership-transfer-request.component.css']
+    selector: 'score-bie-accept-ownership-transfer-request',
+    templateUrl: 'bie-accept-ownership-transfer-request.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['bie-accept-ownership-transfer-request.component.css'],
+    imports: [BasePageComponent, MatCardContent, MatProgressSpinner]
 })
 export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
   private service = inject(BieListService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackBar = inject(MatSnackBar);
-
 
   loading: boolean;
 

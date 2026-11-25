@@ -58,8 +58,7 @@ describe('LoginComponent passkey sign-in', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [LoginComponent],
-      imports: [FormsModule],
+      imports: [LoginComponent, FormsModule],
       providers: [
         provideHttpClient(),
         {provide: AuthService, useValue: auth},

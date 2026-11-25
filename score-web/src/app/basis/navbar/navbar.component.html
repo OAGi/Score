@@ -219,6 +219,7 @@
       </button>
     </div>
     <div class="nav-drawer-body">
+      @defer (on immediate) {
       <mat-accordion multi="false">
         <!-- BIE Accordion -->
         <mat-expansion-panel class="mat-elevation-z0">
@@ -358,6 +359,7 @@
           </div>
         </mat-expansion-panel>
       </mat-accordion>
+      }
     </div>
   </div>
 }

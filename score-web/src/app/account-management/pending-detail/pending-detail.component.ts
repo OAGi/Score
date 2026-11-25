@@ -10,13 +10,19 @@ import {AccountListDialogComponent} from '../account-list-dialog/account-list-di
 import {PendingAccount} from '../domain/pending-list';
 import {switchMap} from 'rxjs/operators';
 import {PendingListService} from '../domain/pending-list.service';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-account-detail',
-  templateUrl: './pending-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./pending-detail.component.css']
+    selector: 'score-account-detail',
+    templateUrl: './pending-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./pending-detail.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
 })
 export class PendingDetailComponent implements OnInit {
   private service = inject(PendingListService);
@@ -24,7 +30,6 @@ export class PendingDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
   private router = inject(Router);
-
 
   title = 'Review Pending Account';
   pending: PendingAccount;

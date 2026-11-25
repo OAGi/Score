@@ -5,20 +5,30 @@ import {MatchInfo} from '../domain/bie-uplift';
 import {BieUpliftService} from '../domain/bie-uplift.service';
 import {createTableColumns, defineTable, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-report-dialog',
-  templateUrl: './report-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./report-dialog.component.css']
+    selector: 'score-report-dialog',
+    templateUrl: './report-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./report-dialog.component.css'],
+    imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, MatCheckbox, FormsModule, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatButton, MatIcon]
 })
 export class ReportDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ReportDialogComponent>>(MatDialogRef);
   service = inject(BieUpliftService);
   data = inject(MAT_DIALOG_DATA);
-
-
 
   /** What the compact row shows of a line of the report: made once for a row. */
   readonly compactRecord = memoizeRow((row: MatchInfo): CompactRecord => ({

@@ -3,12 +3,18 @@ import {Location} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TenantListService} from '../domain/tenant-list.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-tenant-create-component',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './tenant-create.component.html'
+    selector: 'score-tenant-create-component',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './tenant-create.component.html',
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
 })
 export class TenantCreateComponent implements OnInit {
   private service = inject(TenantListService);
@@ -16,7 +22,6 @@ export class TenantCreateComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
-
 
   title = 'Create Tenant';
   name;

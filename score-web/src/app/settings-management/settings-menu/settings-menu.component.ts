@@ -1,18 +1,21 @@
 import { Component, OnInit, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import {AuthService} from '../../authentication/auth.service';
+import {MatList, MatListItem} from '@angular/material/list';
+import { RouterLink } from '@angular/router';
+import {MatIcon} from '@angular/material/icon';
+import {MatLine} from '@angular/material/grid-list';
 
 @Component({
-  standalone: false,
-  selector: 'score-settings-menu',
-  templateUrl: './settings-menu.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-menu.component.css']
+    selector: 'score-settings-menu',
+    templateUrl: './settings-menu.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./settings-menu.component.css'],
+    imports: [MatList, MatListItem, RouterLink, MatIcon, MatLine]
 })
 export class SettingsMenuComponent implements OnInit {
   /** The highlighted entry: Account's pages (PersonalInfo, Password, Passkeys), Preferences or an ApplicationSettings:<section> page. */
   @Input() active: string | null = null;
   private auth = inject(AuthService);
-
 
   ngOnInit(): void {
   }

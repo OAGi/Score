@@ -2,7 +2,6 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router} from '@angular/router';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {of} from 'rxjs';
-import {BasisModule} from '../basis.module';
 import {HomepageComponent} from './homepage.component';
 import {AuthService} from '../../authentication/auth.service';
 import {WebPageInfoService} from '../basis.service';
@@ -23,7 +22,7 @@ describe('Home BIEs and User Extensions by users: the bars open a list', () => {
   beforeEach(() => {
     const stateColor = {background: '#000', font: '#fff'};
     TestBed.configureTestingModule({
-      imports: [BasisModule, NoopAnimationsModule],
+      imports: [HomepageComponent, NoopAnimationsModule],
       providers: [
         provideRouter(['core_component', 'profile_bie'].map(path => ({path, component: HomepageComponent}))),
         {provide: AuthService, useValue: {getUserToken: () => ({username: 'alice', roles: ['end-user'], tenant: {enabled: false}})}},
@@ -92,7 +91,7 @@ describe('Home work cards open the item', () => {
   async function openCard(entry: any): Promise<string> {
     const stateColor = {background: '#000', font: '#fff'};
     TestBed.configureTestingModule({
-      imports: [BasisModule, NoopAnimationsModule],
+      imports: [HomepageComponent, NoopAnimationsModule],
       providers: [
         provideRouter(['data_type/:manifestId', 'core_component/:type/:manifestId'].map(path => ({path, component: HomepageComponent}))),
         {provide: AuthService, useValue: {getUserToken: () => ({username: 'alice', roles: ['developer'], tenant: {enabled: false}})}},

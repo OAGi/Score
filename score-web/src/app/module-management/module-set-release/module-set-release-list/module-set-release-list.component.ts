@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {finalize} from 'rxjs/operators';
 import {AuthService} from '../../../authentication/auth.service';
 import {LibraryService} from '../../../library-management/domain/library.service';
@@ -12,6 +12,18 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../..
 import {ModuleService} from '../../domain/module.service';
 import {ModuleSetReleaseListEntry} from '../../domain/module';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ListPageComponent } from '../../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import {MatIconButton} from '@angular/material/button';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
 
 const MODULE_SET_RELEASE_TABLE = defineTable({
   storageKey: 'TableColumns-ModuleSetReleasePage',
@@ -31,11 +43,11 @@ const MODULE_SET_RELEASE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-release-list',
-  templateUrl: './module-set-release-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-release-list.component.css']
+    selector: 'score-module-set-release-list',
+    templateUrl: './module-set-release-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-set-release-list.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatIconButton, MatMenuTrigger, MatIcon, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe]
 })
 export class ModuleSetReleaseListComponent implements OnInit {
   private service = inject(ModuleService);

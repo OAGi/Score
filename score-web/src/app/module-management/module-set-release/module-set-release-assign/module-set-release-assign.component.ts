@@ -1,11 +1,11 @@
 import {SelectionModel} from '@angular/cdk/collections';
-import {Location} from '@angular/common';
+import { Location, NgClass, NgStyle } from '@angular/common';
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSort} from '@angular/material/sort';
-import {MatTableDataSource} from '@angular/material/table';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
+import {MatSort, MatSortHeader} from '@angular/material/sort';
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import {forkJoin} from 'rxjs';
 import {finalize, switchMap} from 'rxjs/operators';
 import {AuthService} from '../../../authentication/auth.service';
@@ -17,13 +17,26 @@ import {ModuleService} from '../../domain/module.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {UserToken} from '../../../authentication/domain/auth';
 import {WebPageInfoService} from '../../../basis/basis.service';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatIcon} from '@angular/material/icon';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import { DateAgoPipe, SeparatePipe } from '../../../common/utility';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-assign',
-  templateUrl: './module-set-release-assign.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-release-assign.component.css']
+    selector: 'score-module-set-assign',
+    templateUrl: './module-set-release-assign.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-set-release-assign.component.css'],
+    imports: [MatProgressSpinner, MatToolbar, MatCard, MatCardContent, NgClass, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe]
 })
 export class ModuleSetReleaseAssignComponent implements OnInit {
   private moduleService = inject(ModuleService);
@@ -36,7 +49,6 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
   private auth = inject(AuthService);
   private confirmDialogService = inject(ConfirmDialogService);
   webPageInfo = inject(WebPageInfoService);
-
 
   title = 'Edit Module Set Release';
   displayedColumns = ['checkbox', 'type', 'state', 'den', 'timestamp'];
@@ -358,7 +370,6 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
       this.rightSelection.clear();
     });
   }
-
 
   hrefLink(item: AssignableNode): string[] {
     if (item.type === 'DT') {

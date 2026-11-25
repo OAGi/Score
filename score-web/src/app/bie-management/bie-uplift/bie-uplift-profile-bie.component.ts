@@ -1,13 +1,13 @@
 import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {SelectionModel} from '@angular/cdk/collections';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {ReplaySubject} from 'rxjs';
 import {BieListEntry} from '../bie-list/domain/bie-list';
 import {BieListService} from '../bie-list/domain/bie-list.service';
 import {BIE_FILTERS as F, BIE_TABLE, BIE_URL_FILTERS} from '../bie-list/domain/bie.table';
-import {base64Decode, base64Encode, initFilter, loadBranch, saveBranch} from '../../common/utility';
+import { base64Decode, base64Encode, initFilter, loadBranch, saveBranch, PastTensePipe } from '../../common/utility';
 import {ReleaseSummary} from '../../release-management/domain/release';
 import {ReleaseService} from '../../release-management/domain/release.service';
 import {AuthService} from '../../authentication/auth.service';
@@ -16,6 +16,23 @@ import {createTableColumns, defineTable, queryToUrl, ScoreTableViewComponent} fr
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect, MatSelectTrigger} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatIcon} from '@angular/material/icon';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, AsyncPipe, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
 
 const BIE_UPLIFT_TABLE = defineTable({
   ...BIE_TABLE,
@@ -27,11 +44,11 @@ const BIE_UPLIFT_TABLE = defineTable({
 const FIXED_LIST_PARAMS = {access: 'CanView'};
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-uplift-profile-bie',
-  templateUrl: './bie-uplift-profile-bie.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-uplift-profile-bie.component.css']
+    selector: 'score-bie-uplift-profile-bie',
+    templateUrl: './bie-uplift-profile-bie.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-uplift-profile-bie.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, ScoreTableViewComponent_1, MatFormField, MatLabel, MatSelect, FormsModule, MatSelectTrigger, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatIcon, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, AsyncPipe, DatePipe, TranslatePipe, PastTensePipe]
 })
 export class BieUpliftProfileBieComponent {
   private bieListService = inject(BieListService);

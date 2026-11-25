@@ -1,7 +1,7 @@
 import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import {SelectionModel} from '@angular/cdk/collections';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {AuthService} from '../../authentication/auth.service';
 import {UserToken} from '../../authentication/domain/auth';
 import {BIE_FILTERS as F, BIE_TABLE} from '../../bie-management/bie-list/domain/bie.table';
@@ -13,6 +13,16 @@ import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../co
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../../bie-management/bie-compact-row/bie-compact-row.component';
+import {MatButton} from '@angular/material/button';
 
 const TYPE_LIST = ['BBIE', 'ASBIE'];
 
@@ -24,11 +34,11 @@ const ASSIGN_BUSINESS_TERM_BIE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-create-bie',
-  templateUrl: './assign-business-term-bie.component.html',
-  styleUrls: ['./assign-business-term-bie.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-bie-create-bie',
+    templateUrl: './assign-business-term-bie.component.html',
+    styleUrls: ['./assign-business-term-bie.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, TitleWithLibrarySelector, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, DatePipe]
 })
 export class AssignBusinessTermBieComponent {
   private businessTermService = inject(BusinessTermService);

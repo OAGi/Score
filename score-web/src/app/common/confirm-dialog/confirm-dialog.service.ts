@@ -3,7 +3,7 @@ import {MatDialog, MatDialogConfig, MatDialogRef} from '@angular/material/dialog
 import {ConfirmDialogConfig} from './confirm-dialog.domain';
 import {ConfirmDialogComponent} from './confirm-dialog.component';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ConfirmDialogService {
   private dialog = inject(MatDialog);
 

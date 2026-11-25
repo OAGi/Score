@@ -12,7 +12,7 @@ import {PageResponse} from '../../basis/basis';
 import {map} from 'rxjs/operators';
 import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class LibraryService {
   private http = inject(HttpClient);
 

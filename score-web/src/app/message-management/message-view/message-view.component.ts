@@ -8,13 +8,21 @@ import {finalize} from 'rxjs/operators';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import {MatButton} from '@angular/material/button';
+import {MatDivider} from '@angular/material/list';
+import {MatLabel} from '@angular/material/form-field';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import { MarkdownComponent } from 'ngx-markdown';
+import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
 
 @Component({
-  standalone: false,
-  selector: 'score-message-view',
-  templateUrl: './message-view.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./message-view.component.css']
+    selector: 'score-message-view',
+    templateUrl: './message-view.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./message-view.component.css'],
+    imports: [BasePageComponent, MatButton, MatDivider, MatLabel, MatCard, MatCardContent, MarkdownComponent],
+    providers: [MARKDOWN_PROVIDERS]
 })
 export class MessageViewComponent implements OnInit {
   private location = inject(Location);
@@ -24,7 +32,6 @@ export class MessageViewComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private messageService = inject(MessageService);
   private titleService = inject(Title);
-
 
   loading: boolean;
   messageId: number;

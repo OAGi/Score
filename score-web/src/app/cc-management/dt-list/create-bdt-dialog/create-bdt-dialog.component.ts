@@ -12,6 +12,20 @@ import {CcListComponent} from '../../cc-list/cc-list.component';
 import {forkJoin} from 'rxjs';
 import {TagService} from '../../../tag-management/domain/tag.service';
 import {NamespaceService} from '../../../namespace-management/domain/namespace.service';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { HighlightSearch, SeparatePipe } from '../../../common/utility';
 
 const CREATE_BDT_TABLE = defineTable({
   ...DT_DIALOG_TABLE,
@@ -20,11 +34,11 @@ const CREATE_BDT_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-create-bdt-dialog',
-  templateUrl: './create-bdt-dialog.component.html',
-  styleUrls: ['./create-bdt-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-create-bdt-dialog',
+    templateUrl: './create-bdt-dialog.component.html',
+    styleUrls: ['./create-bdt-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, MatIcon, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class CreateBdtDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<CcListComponent>>(MatDialogRef);
@@ -106,7 +120,6 @@ export class CreateBdtDialogComponent implements OnInit {
       });
     }
   }
-
 
   isSelectedCDT(): boolean {
     if (this.selection.selected.length === 0) {

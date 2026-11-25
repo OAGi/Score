@@ -46,14 +46,28 @@ import {
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {OrderWeightDecorator} from './domain/order-weight-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-
+import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
+import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
+import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
+import {MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import {MatDivider} from '@angular/material/list';
+import {MatTabGroup, MatTab} from '@angular/material/tabs';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import { UnboundedPipe } from '../../common/utility';
 
 @Component({
-  standalone: false,
-  selector: 'score-model-browser',
-  templateUrl: './model-browser.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./model-browser.component.css']
+    selector: 'score-model-browser',
+    templateUrl: './model-browser.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./model-browser.component.css'],
+    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatMenu, MatMenuItem, MatCheckbox, FormsModule, ModelBrowserTreeViewportComponent, MatDivider, MatTabGroup, MatTab, MatFormField, MatLabel, MatInput, MatTooltip, MatCard, MatCardContent, MatSelect, MatOption, UnboundedPipe]
 })
 export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<ModelBrowserNode>, ModelBrowserTreeRowHost {
 
@@ -72,7 +86,6 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
   private bieViewOrderService = inject(BieViewOrderService);
   private cdr = inject(ChangeDetectorRef);
   webPageInfo = inject(WebPageInfoService);
-
 
   loading = false;
   paddingPixel = 12;
@@ -177,9 +190,6 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
       this.router.navigateByUrl('/core_component');
     });
   }
-
-
-
 
   onClick(node: ModelBrowserNode, $event?: MouseEvent) {
     if (!!$event) {
@@ -297,8 +307,6 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
     const charCode = $event.key?.toLowerCase();
 
   }
-
-
 
   readonly canReorderNode = (node: ModelBrowserNode) => this.canReorder(node);
 

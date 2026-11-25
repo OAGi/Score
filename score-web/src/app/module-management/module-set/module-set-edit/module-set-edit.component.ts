@@ -1,4 +1,4 @@
-import {Location} from '@angular/common';
+import { Location, NgClass } from '@angular/common';
 import { Component, HostListener, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatPaginator} from '@angular/material/paginator';
@@ -17,13 +17,23 @@ import {UserToken} from '../../../authentication/domain/auth';
 import {forkJoin} from 'rxjs';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatIcon} from '@angular/material/icon';
+import { ModuleSetListComponent } from '../module-set-list/module-set-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-edit',
-  templateUrl: './module-set-edit.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-edit.component.css']
+    selector: 'score-module-set-edit',
+    templateUrl: './module-set-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./module-set-edit.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent, NgClass, MatIcon]
 })
 export class ModuleSetEditComponent implements OnInit {
   private service = inject(ModuleService);
@@ -35,7 +45,6 @@ export class ModuleSetEditComponent implements OnInit {
   private auth = inject(AuthService);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title;
   isUpdating: boolean;

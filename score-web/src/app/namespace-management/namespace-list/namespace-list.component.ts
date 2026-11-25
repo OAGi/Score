@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} f
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {finalize} from 'rxjs/operators';
 import {AccountList} from '../../account-management/domain/accounts';
 import {AuthService} from '../../authentication/auth.service';
@@ -15,6 +15,20 @@ import {LibraryService} from '../../library-management/domain/library.service';
 import {NamespaceListEntry} from '../domain/namespace';
 import {NamespaceService} from '../domain/namespace.service';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ResponsiveButtonComponent } from '../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import {MatIconButton} from '@angular/material/button';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
+import { HighlightSearch } from '../../common/utility';
 
 const NAMESPACE_TABLE = defineTable({
   storageKey: 'TableColumns-NamespacePage',
@@ -43,11 +57,11 @@ const NAMESPACE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-namespace-list',
-  templateUrl: './namespace-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./namespace-list.component.css']
+    selector: 'score-namespace-list',
+    templateUrl: './namespace-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./namespace-list.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatTooltip, MatIcon, MatIconButton, MatMenuTrigger, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe, HighlightSearch]
 })
 export class NamespaceListComponent implements OnInit {
   private service = inject(NamespaceService);

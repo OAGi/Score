@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
 import {BusinessContextValue} from '../domain/business-context';
 import {ContextSchemeSummary, ContextSchemeValueListRequest, ContextSchemeValueSummary} from '../../context-scheme/domain/context-scheme';
 import {ContextSchemeService} from '../../context-scheme/domain/context-scheme.service';
@@ -8,22 +8,32 @@ import {forkJoin, ReplaySubject} from 'rxjs';
 import {ContextCategoryService} from '../../context-category/domain/context-category.service';
 import {ContextCategorySummary} from '../../context-category/domain/context-category';
 import {PageRequest} from '../../../basis/basis';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {finalize} from 'rxjs/operators';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatInput} from '@angular/material/input';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-context-value-dialog',
-  templateUrl: './business-context-value-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./business-context-value-dialog.component.css']
+    selector: 'score-business-context-value-dialog',
+    templateUrl: './business-context-value-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./business-context-value-dialog.component.css'],
+    imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatTooltip, MatButton, MatDialogClose, MatIcon, AsyncPipe]
 })
 export class BusinessContextValueDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<BusinessContextValueDialogComponent>>(MatDialogRef);
   private contextCategoryService = inject(ContextCategoryService);
   private contextSchemeService = inject(ContextSchemeService);
   businessContextValue = inject<BusinessContextValue>(MAT_DIALOG_DATA);
-
 
   isLoading;
   isAddAction;

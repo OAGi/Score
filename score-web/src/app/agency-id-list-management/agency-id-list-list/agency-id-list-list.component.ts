@@ -23,7 +23,22 @@ import {ReleaseService} from '../../release-management/domain/release.service';
 import {AgencyIdListListEntry} from '../domain/agency-id-list';
 import {AgencyIdListService} from '../domain/agency-id-list.service';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
-import {SeparatePipe} from '../../common/utility';
+import { SeparatePipe, HighlightSearch } from '../../common/utility';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 const WORKING_STATE_LIST = ['WIP', 'Draft', 'Candidate', 'ReleaseDraft', 'Published', 'Deleted'];
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
@@ -59,11 +74,11 @@ const AGENCY_ID_LIST_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-agency-id-list-list',
-  templateUrl: './agency-id-list-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./agency-id-list-list.component.css']
+    selector: 'score-agency-id-list-list',
+    templateUrl: './agency-id-list-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./agency-id-list-list.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, ScoreDetailDefDirective, MatCard, MatCardContent, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class AgencyIdListListComponent {
   private service = inject(AgencyIdListService);

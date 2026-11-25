@@ -12,7 +12,7 @@ import {AccountDetailComponent} from './account-detail.component';
 describe('AccountDetailComponent', () => {
   function setup(getAccount: any, signedInLoginId = 'admin') {
     TestBed.configureTestingModule({
-      declarations: [AccountDetailComponent],
+      imports: [AccountDetailComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {provide: AccountListService, useValue: {getAccount: () => getAccount}},

@@ -5,6 +5,13 @@ import {PasskeyService} from '../../authentication/passkey/passkey.service';
 import {PasskeyCancelledError, PasskeySummary} from '../../authentication/passkey/passkey';
 import {describeUserAgent} from '../../authentication/passkey/passkey-label';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatIcon} from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import {MatButton, MatIconButton} from '@angular/material/button';
+import { DatePipe } from '@angular/common';
 
 /**
  * The signed-in user's own passkeys: list, add, rename, remove.
@@ -13,11 +20,11 @@ import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.s
  * can no longer be used to sign in.
  */
 @Component({
-  standalone: false,
-  selector: 'score-settings-passkeys',
-  templateUrl: './settings-passkeys.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-passkeys.component.css']
+    selector: 'score-settings-passkeys',
+    templateUrl: './settings-passkeys.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./settings-passkeys.component.css'],
+    imports: [MatToolbar, MatCard, MatCardContent, MatProgressSpinner, MatIcon, FormsModule, MatButton, MatIconButton, DatePipe]
 })
 export class SettingsPasskeysComponent implements OnInit {
   private passkeyService = inject(PasskeyService);

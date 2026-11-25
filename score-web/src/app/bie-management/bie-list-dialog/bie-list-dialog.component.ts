@@ -11,15 +11,25 @@ import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../c
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {reuseCompactRecord} from '../bie-report/domain/reuse-compact';
 import {base64Encode} from '../../common/utility';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 const REUSED_COLUMNS = ['reusedState', 'reusedDen', 'reusedOwner', 'reusedVersion', 'reusedStatus', 'reusedRemark'];
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-list-dialog',
-  templateUrl: './bie-list-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-list-dialog.component.css']
+    selector: 'score-bie-list-dialog',
+    templateUrl: './bie-list-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-list-dialog.component.css'],
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, ScoreCompactDefDirective, RecordCompactRowComponent, MatButton, MatIcon]
 })
 export class BieListDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<BieListDialogComponent>>(MatDialogRef);

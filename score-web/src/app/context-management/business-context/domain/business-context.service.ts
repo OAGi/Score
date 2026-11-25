@@ -12,7 +12,7 @@ import {
 import {PageResponse} from '../../../basis/basis';
 import {map} from 'rxjs/operators';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class BusinessContextService implements OnInit {
   private http = inject(HttpClient);
 

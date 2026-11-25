@@ -3,18 +3,19 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChi
 import {MatMenuPanel} from '@angular/material/menu';
 import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
-import {ScoreCommonModule} from '../../common/score-common.module';
 import {TreeNodeDecorationsComponent} from '../../common/tree-viewport/tree-node-decorations.component';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {TreeViewportComponent, TreeViewportNodeKey} from '../../common/tree-viewport/tree-viewport.component';
 import {CcFlatNode, CcFlatNodeDataSource, CcFlatNodeDataSourceSearcher} from '../domain/cc-flat-tree';
+
+import {HighlightSearch} from '../../common/utility';
 
 /** The node tree of the core component screens (ACC, ASCCP, BCCP, BDT, extension): name, cardinality and tags per row. */
 @Component({
   selector: 'score-cc-tree-viewport',
   templateUrl: './cc-tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ScoreCommonModule, MatIconModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
+  imports: [TreeViewportComponent, HighlightSearch, MatIconModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
 })
 export class CcTreeViewportComponent {
 

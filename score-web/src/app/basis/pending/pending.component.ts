@@ -6,8 +6,9 @@ import {AuthService} from '../../authentication/auth.service';
 import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {Observable} from 'rxjs';
 import {UserToken} from '../../authentication/domain/auth';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class PendingActivate implements CanActivate {
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -34,11 +35,11 @@ export class PendingActivate implements CanActivate {
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-pending',
-  templateUrl: './pending.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./pending.component.css']
+    selector: 'score-pending',
+    templateUrl: './pending.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./pending.component.css'],
+    imports: [AuthShellComponent]
 })
 export class PendingComponent implements OnInit {
   auth = inject(AuthService);

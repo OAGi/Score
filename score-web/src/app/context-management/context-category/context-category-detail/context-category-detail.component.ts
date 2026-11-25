@@ -11,13 +11,20 @@ import {ContextScheme} from '../../context-scheme/domain/context-scheme';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
+import { ContextCategoryListComponent } from '../context-category-list/context-category-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-category-detail',
-  templateUrl: './context-category-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./context-category-detail.component.css']
+    selector: 'score-context-category-detail',
+    templateUrl: './context-category-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./context-category-detail.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
 })
 export class ContextCategoryDetailComponent implements OnInit {
   private service = inject(ContextCategoryService);
@@ -28,7 +35,6 @@ export class ContextCategoryDetailComponent implements OnInit {
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title = 'Edit Context Category';
   contextCategory: ContextCategoryDetails;

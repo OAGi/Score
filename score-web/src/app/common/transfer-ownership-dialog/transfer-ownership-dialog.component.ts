@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import {SelectionModel} from '@angular/cdk/collections';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
 import {AccountListService} from '../../account-management/domain/account-list.service';
 import {AccountListEntry} from '../../account-management/domain/accounts';
 import {ACCOUNT_TABLE} from '../../account-management/domain/account.table';
@@ -9,6 +9,14 @@ import {AuthService} from '../../authentication/auth.service';
 import {createTableColumns, defineTable} from '../score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {AccountCompactSource, accountCompactRecord} from '../../account-management/domain/account-compact';
+import { DialogPageComponent } from '../dialog-page/dialog-page.component';
+import { ScoreTableViewComponent } from '../score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../record-compact-row/record-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 /** The account list, to choose who the ownership goes to: the role is given by the one who opens the dialog. */
 const TRANSFER_OWNERSHIP_TABLE = defineTable({
@@ -17,11 +25,11 @@ const TRANSFER_OWNERSHIP_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-transfer-ownership-dialog',
-  templateUrl: './transfer-ownership-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./transfer-ownership-dialog.component.css']
+    selector: 'score-transfer-ownership-dialog',
+    templateUrl: './transfer-ownership-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./transfer-ownership-dialog.component.css'],
+    imports: [DialogPageComponent, ScoreTableViewComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatButton, MatIcon, MatDialogClose]
 })
 export class TransferOwnershipDialogComponent {
   dialogRef = inject<MatDialogRef<TransferOwnershipDialogComponent>>(MatDialogRef);

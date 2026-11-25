@@ -2,14 +2,14 @@ import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, vie
 import {HttpParams} from '@angular/common/http';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {BieCopyService} from './domain/bie-copy.service';
 import {BusinessContextService} from '../../context-management/business-context/domain/business-context.service';
 import {BusinessContextSummary} from '../../context-management/business-context/domain/business-context';
 import {BieListEntry} from '../bie-list/domain/bie-list';
 import {BieListService} from '../bie-list/domain/bie-list.service';
 import {BIE_FILTERS as F, BIE_TABLE, BIE_URL_FILTERS} from '../bie-list/domain/bie.table';
-import {base64Decode, base64Encode, saveBooleanProperty} from '../../common/utility';
+import { base64Decode, base64Encode, saveBooleanProperty, PastTensePipe } from '../../common/utility';
 import {ReleaseSummary} from '../../release-management/domain/release';
 import {ReleaseService} from '../../release-management/domain/release.service';
 import {AuthService} from '../../authentication/auth.service';
@@ -19,6 +19,18 @@ import {MultiActionsSnackBarComponent} from '../../common/multi-actions-snack-ba
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
+import {MatButton} from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
 
 const BIE_COPY_TABLE = defineTable({
   ...BIE_TABLE,
@@ -32,11 +44,11 @@ const BIE_COPY_TABLE = defineTable({
 const FIXED_LIST_PARAMS = {access: 'CanView'};
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-copy-asccp',
-  templateUrl: './bie-copy-profile-bie.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-copy-profile-bie.component.css']
+    selector: 'score-bie-copy-asccp',
+    templateUrl: './bie-copy-profile-bie.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-copy-profile-bie.component.css'],
+    imports: [ListPageComponent, TitleWithLibrarySelector, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, TranslatePipe, DatePipe, PastTensePipe]
 })
 export class BieCopyProfileBieComponent {
   private bizCtxService = inject(BusinessContextService);

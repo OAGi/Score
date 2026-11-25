@@ -14,7 +14,7 @@ import {
   BieFlatNodeDataSource
 } from '../../bie-management/domain/bie-flat-tree';
 import {BieStatusDecorator} from '../../bie-management/domain/bie-tree-decorators';
-import {MaterialModule} from '../../material.module';
+
 import {TreeNodeDecorationsComponent} from '../../common/tree-viewport/tree-node-decorations.component';
 import {TreeViewportComponent} from '../../common/tree-viewport/tree-viewport.component';
 import {CcNodeService} from '../../cc-management/domain/core-component-node.service';
@@ -23,6 +23,53 @@ import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {TreeNodeFilter} from '../../common/tree-viewport/tree-filter';
 import {BusinessContextSummary} from '../../context-management/business-context/domain/business-context';
 import {BusinessTermUsage, BusinessTermUsageAssignment, BusinessTermUsageNode} from '../domain/business-term';
+import {A11yModule} from '@angular/cdk/a11y';
+import {BidiModule} from '@angular/cdk/bidi';
+import {ObserversModule} from '@angular/cdk/observers';
+import {OverlayModule} from '@angular/cdk/overlay';
+import {PlatformModule} from '@angular/cdk/platform';
+import {PortalModule} from '@angular/cdk/portal';
+import {ScrollingModule} from '@angular/cdk/scrolling';
+import {CdkStepperModule} from '@angular/cdk/stepper';
+import {CdkTableModule} from '@angular/cdk/table';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import {MatBadgeModule} from '@angular/material/badge';
+import {MatButtonModule} from '@angular/material/button';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import {MatCardModule} from '@angular/material/card';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatChipsModule} from '@angular/material/chips';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatDialogModule} from '@angular/material/dialog';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatGridListModule} from '@angular/material/grid-list';
+import {MatIconModule} from '@angular/material/icon';
+import {MatInputModule} from '@angular/material/input';
+import {MatListModule} from '@angular/material/list';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatRippleModule} from '@angular/material/core';
+import {MatSelectModule} from '@angular/material/select';
+import {MatSidenavModule} from '@angular/material/sidenav';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {MatSliderModule} from '@angular/material/slider';
+import {MatSortModule} from '@angular/material/sort';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
+import {MatStepperModule} from '@angular/material/stepper';
+import {MatTableModule} from '@angular/material/table';
+import {MatMultiSortModule} from 'ngx-mat-multi-sort';
+
+import {MatTreeModule} from '@angular/material/tree';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatTabsModule} from '@angular/material/tabs';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatNativeDateModule} from '@angular/material/core';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
 
 const ASSIGNED_FILTER = 'businessTermAssigned';
 const ROW_HEIGHT = 36;
@@ -115,7 +162,7 @@ export interface UsageTree {
  */
 @Component({
   selector: 'score-business-term-usage-tree',
-  imports: [CommonModule, MaterialModule, TreeViewportComponent, TreeNodeDecorationsComponent],
+  imports: [A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule, CommonModule, TreeViewportComponent, TreeNodeDecorationsComponent],
   templateUrl: './business-term-usage-tree.component.html',
   // The tree's own sheet (the one `score-tree-viewport` brings along, not view-encapsulated) is also the one of the rows drawn
   // before any tree is: it is added to the page when the first tree is made, which is too late for them.

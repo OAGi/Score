@@ -1,12 +1,28 @@
 import {Component, EventEmitter, Input, Output, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/core';
+import {MatCard} from '@angular/material/card';
+import {MatIconButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {MatPrefix, MatFormField} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatTooltip} from '@angular/material/tooltip';
 
 @Component({
-  standalone: false,
-  selector: 'score-search-bar',
-  templateUrl: './search-bar.component.html',
-  styleUrls: ['./search-bar.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  encapsulation: ViewEncapsulation.None,
+    selector: 'score-search-bar',
+    templateUrl: './search-bar.component.html',
+    styleUrls: ['./search-bar.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    encapsulation: ViewEncapsulation.None,
+    imports: [
+        MatCard,
+        MatIconButton,
+        MatIcon,
+        MatPrefix,
+        MatFormField,
+        MatInput,
+        FormsModule,
+        MatTooltip,
+    ],
 })
 export class SearchBarComponent {
 

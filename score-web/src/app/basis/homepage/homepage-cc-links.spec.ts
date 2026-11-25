@@ -5,7 +5,6 @@ import {RouterTestingHarness} from '@angular/router/testing';
 import {provideRouter} from '@angular/router';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {of} from 'rxjs';
-import {BasisModule} from '../basis.module';
 import {HomepageComponent} from './homepage.component';
 import {AuthService} from '../../authentication/auth.service';
 import {WebPageInfoService} from '../basis.service';
@@ -51,7 +50,7 @@ describe('Home "Core components by users" links', () => {
   async function render() {
     const stateColor = {background: '#000', font: '#fff'};
     TestBed.configureTestingModule({
-      imports: [BasisModule, NoopAnimationsModule],
+      imports: [HomepageComponent, NoopAnimationsModule],
       providers: [
         provideRouter(['core_component', 'data_type', 'code_list', 'agency_id_list'].map(path => ({path, component: CoreComponentListStub}))),
         {provide: AuthService, useValue: {getUserToken: () => ({username: 'oagis', roles: ['developer'], tenant: {enabled: false}})}},

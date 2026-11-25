@@ -1,9 +1,9 @@
 import {ChangeDetectionStrategy, Component, HostListener, inject, OnInit, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
+import { Location, NgStyle, DatePipe } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {hashCode, saveAsBlobResponse} from '../../../common/utility';
+import { hashCode, saveAsBlobResponse, PastTensePipe } from '../../../common/utility';
 import {SelectionModel} from '@angular/cdk/collections';
 import {catchError, map, tap} from 'rxjs/operators';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
@@ -24,6 +24,25 @@ import {forkJoin, of} from 'rxjs';
 import {BieExpressOption} from '../../bie-express/domain/generate-expression';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import {MatButton} from '@angular/material/button';
+import {MatCard, MatCardContent, MatCardHeader} from '@angular/material/card';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatRadioGroup, MatRadioButton} from '@angular/material/radio';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { BiePackageListComponent } from '../bie-package-list/bie-package-list.component';
 
 /** The BIEs of a package: the column settings are those of every list of BIEs; there is no search. */
 const BIE_PACKAGE_BIE_TABLE = defineTable({
@@ -32,11 +51,11 @@ const BIE_PACKAGE_BIE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-package-detail',
-  templateUrl: './bie-package-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-package-detail.component.css']
+    selector: 'score-bie-package-detail',
+    templateUrl: './bie-package-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-package-detail.component.css'],
+    imports: [DetailPageComponent, MatButton, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatProgressSpinner, MatCardHeader, MatToolbar, MatIcon, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatCheckbox, MatRadioGroup, MatRadioButton, MatMenuTrigger, MatMenu, MatMenuItem, DatePipe, PastTensePipe]
 })
 export class BiePackageDetailComponent implements OnInit {
   private biePackageService = inject(BiePackageService);
@@ -49,7 +68,6 @@ export class BiePackageDetailComponent implements OnInit {
   private dialog = inject(MatDialog);
   private titleService = inject(Title);
   webPageInfo = inject(WebPageInfoService);
-
 
   title = 'Edit BIE Package';
   biePackage: BiePackageDetails = new BiePackageDetails();

@@ -3,7 +3,8 @@ import {DatePipe, NgStyle, NgTemplateOutlet} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {MatChip} from '@angular/material/chips';
 import {WebPageInfoService} from '../../basis/basis.service';
-import {ScoreCommonModule} from '../../common/score-common.module';
+
+import {SeparatePipe} from '../../common/utility';
 
 /** What of a core component (or data type) the compact row shows. The list endpoints give more; this is all it reads. */
 export interface CcCompactRowElement {
@@ -33,7 +34,7 @@ export interface CcCompactRowElement {
 @Component({
   selector: 'score-cc-compact-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, NgStyle, NgTemplateOutlet, RouterLink, MatChip, ScoreCommonModule],
+  imports: [DatePipe, NgStyle, NgTemplateOutlet, RouterLink, MatChip, SeparatePipe],
   templateUrl: './cc-compact-row.component.html',
   styleUrl: './cc-compact-row.component.css'
 })

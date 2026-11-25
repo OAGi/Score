@@ -6,7 +6,7 @@ import {ContextScheme} from '../../context-scheme/domain/context-scheme';
 import {PageResponse} from '../../../basis/basis';
 import {map} from 'rxjs/operators';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ContextCategoryService implements OnInit {
   private http = inject(HttpClient);
 

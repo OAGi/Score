@@ -6,8 +6,9 @@ import {AuthService} from '../../authentication/auth.service';
 import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {Observable} from 'rxjs';
 import {UserToken} from '../../authentication/domain/auth';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class DisabledActivate implements CanActivate {
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -34,11 +35,11 @@ export class DisabledActivate implements CanActivate {
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-disabled',
-  templateUrl: './disabled.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./disabled.component.css']
+    selector: 'score-disabled',
+    templateUrl: './disabled.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./disabled.component.css'],
+    imports: [AuthShellComponent]
 })
 export class DisabledComponent implements OnInit {
   auth = inject(AuthService);

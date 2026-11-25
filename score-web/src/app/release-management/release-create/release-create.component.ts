@@ -6,20 +6,30 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {Router} from '@angular/router';
 import {ReleaseDetails} from '../domain/release';
 import {AccountListService} from '../../account-management/domain/account-list.service';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ReplaySubject} from 'rxjs';
 import {NamespaceSummary} from '../../namespace-management/domain/namespace';
 import {NamespaceService} from '../../namespace-management/domain/namespace.service';
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryService} from '../../library-management/domain/library.service';
 import {loadLibrary, saveLibrary} from '../../common/utility';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatButton} from '@angular/material/button';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  standalone: false,
-  selector: 'score-release-list',
-  templateUrl: './release-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./release-create.component.css']
+    selector: 'score-release-list',
+    templateUrl: './release-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./release-create.component.css'],
+    imports: [DetailPageComponent, TitleWithLibrarySelector, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, AsyncPipe]
 })
 export class ReleaseCreateComponent implements OnInit {
   private service = inject(ReleaseService);
@@ -30,7 +40,6 @@ export class ReleaseCreateComponent implements OnInit {
   private router = inject(Router);
   private auth = inject(AuthService);
   private destroyRef = inject(DestroyRef);
-
 
   title = 'Releases Detail';
 

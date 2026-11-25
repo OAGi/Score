@@ -9,13 +9,18 @@ import {TenantInfo} from '../domain/tenants';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatButton} from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-tenant-update-component',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './tenant-update.component.html'
+    selector: 'score-tenant-update-component',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './tenant-update.component.html',
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
 })
 export class UpdateTenantComponent implements OnInit {
   private service = inject(TenantListService);
@@ -25,7 +30,6 @@ export class UpdateTenantComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title = 'Edit Tenant';
   tenant: TenantInfo;

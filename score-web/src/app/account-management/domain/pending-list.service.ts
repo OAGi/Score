@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {PendingAccount} from './pending-list';
 import {PageResponse} from '../../basis/basis';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class PendingListService{
   private http = inject(HttpClient);
 

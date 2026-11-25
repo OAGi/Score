@@ -8,8 +8,21 @@ import {CcListService} from '../../cc-list/domain/cc-list.service';
 import {WebPageInfoService} from '../../../basis/basis.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
 import {CC_DIALOG_FILTERS as F, CC_WITH_TYPE_TABLE, ccStateOptions, pickableCcStates, withPickableStates} from '../../domain/cc-dialog.table';
-
-
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import {MatChipSet, MatChip} from '@angular/material/chips';
+import { NgStyle, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { HighlightSearch, SeparatePipe } from '../../../common/utility';
 
 const APPEND_ASSOCIATION_TABLE = defineTable({
   ...CC_WITH_TYPE_TABLE,
@@ -17,11 +30,11 @@ const APPEND_ASSOCIATION_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-append-association-dialog',
-  templateUrl: './append-association-dialog.component.html',
-  styleUrls: ['./append-association-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-append-association-dialog',
+    templateUrl: './append-association-dialog.component.html',
+    styleUrls: ['./append-association-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, MatChipSet, MatChip, NgStyle, RouterLink, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, MatIcon, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class AppendAssociationDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<AppendAssociationDialogComponent>>(MatDialogRef);
@@ -95,7 +108,6 @@ export class AppendAssociationDialogComponent implements OnInit {
       this.dialogRef.close(this.selection.selected[0]);
     }
   }
-
 
   getRouterLink(ccList: CcListEntry) {
     switch (ccList.type.toUpperCase()) {

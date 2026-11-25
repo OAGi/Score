@@ -12,13 +12,22 @@ import {forkJoin} from 'rxjs';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatInput} from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-term-detail',
-  templateUrl: './business-term-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./business-term-detail.component.css']
+    selector: 'score-business-term-detail',
+    templateUrl: './business-term-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./business-term-detail.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatIconButton, MatIconButtonSizesModule, MatTooltip, MatIcon, MatButton]
 })
 export class BusinessTermDetailComponent implements OnInit {
   private service = inject(BusinessTermService);
@@ -30,12 +39,10 @@ export class BusinessTermDetailComponent implements OnInit {
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
 
-
   title = 'Edit Business Term';
   businessTerm: BusinessTermDetails;
   hashCode;
   disabled: boolean;
-
 
   @ViewChild(MatSort, {static: true}) sort: MatSort;
   @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;

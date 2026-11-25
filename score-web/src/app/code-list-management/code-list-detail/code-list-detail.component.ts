@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy, OnInit, ViewChild, viewChild} from '@angular/core';
-import {Location} from '@angular/common';
+import { Location, AsyncPipe } from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {MatSidenav} from '@angular/material/sidenav';
 import {SidenavPageComponent} from '../../common/sidenav-page/sidenav-page.component';
@@ -27,9 +27,9 @@ import {CODE_LIST_VALUE_TABLE, codeListValueMatches} from '../domain/code-list-v
 import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../common/score-table';
 import {catchError, finalize, switchMap, take} from 'rxjs/operators';
 import {v4 as uuid} from 'uuid';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {forkJoin, Observable, of, ReplaySubject, Subscription} from 'rxjs';
-import {hashCode, initFilter, saveBranch} from '../../common/utility';
+import { hashCode, initFilter, saveBranch, HighlightSearch } from '../../common/utility';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {NamespaceSummary} from '../../namespace-management/domain/namespace';
 import {NamespaceService} from '../../namespace-management/domain/namespace.service';
@@ -41,13 +41,32 @@ import {AgencyIdListSummary, AgencyIdListValueSummary} from '../../agency-id-lis
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {MatCard, MatCardContent} from '@angular/material/card';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatInput} from '@angular/material/input';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { ScoreMatSelectComponent } from '../../common/score-mat-select/score-mat-select.component';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatSelect} from '@angular/material/select';
+import { GithubIssueBoxComponent } from '../../cc-management/github-issue-box/github-issue-box.component';
+import {MatToolbar} from '@angular/material/toolbar';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { CodeListListComponent } from '../code-list-list/code-list-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-code-list-detail',
-  templateUrl: './code-list-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./code-list-detail.component.css']
+    selector: 'score-code-list-detail',
+    templateUrl: './code-list-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./code-list-detail.component.css'],
+    imports: [SidenavPageComponent, MatIconButton, MatIcon, MatButton, MatCard, MatCardContent, MatFormField, MatTooltip, MatLabel, MatInput, FormsModule, MatCheckbox, ScoreMatSelectComponent, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatSelect, GithubIssueBoxComponent, MatToolbar, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, AsyncPipe, HighlightSearch]
 })
 export class CodeListDetailComponent implements OnInit, OnDestroy {
   private service = inject(CodeListService);
@@ -63,7 +82,6 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
   private confirmDialogService = inject(ConfirmDialogService);
   private stompService = inject(RxStompService);
   private titleService = inject(Title);
-
 
   title = 'Edit Code List';
 

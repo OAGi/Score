@@ -12,7 +12,7 @@ import {
 const URL = '/api/release-package-loads';
 
 /** The loads of release packages, which are for administrators. */
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ReleasePackageLoadService {
   private http = inject(HttpClient);
 

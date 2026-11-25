@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, OnInit, viewChild} from '@angular/core';
-import {Location} from '@angular/common';
+import { Location, AsyncPipe } from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {CodelistListDialogComponent} from '../codelist-list-dialog/codelist-list-dialog.component';
 import {ContextSchemeService} from '../domain/context-scheme.service';
@@ -13,7 +13,7 @@ import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../.
 import {CodeList, CodeListDetails, CodeListListEntry, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
 import {v4 as uuid} from 'uuid';
 import {forkJoin, ReplaySubject} from 'rxjs';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {ContextCategoryService} from '../../context-category/domain/context-category.service';
 import {ContextCategorySummary} from '../../context-category/domain/context-category';
@@ -21,13 +21,28 @@ import {CodeListService} from '../../../code-list-management/domain/code-list.se
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
 import {resolveCodeListLoad} from '../domain/context-scheme-code-list-load';
 import {switchMap} from 'rxjs/operators';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import {MatInput} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import {MatCardActions} from '@angular/material/card';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-scheme-create',
-  templateUrl: './context-scheme-create.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./context-scheme-create.component.css']
+    selector: 'score-context-scheme-create',
+    templateUrl: './context-scheme-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./context-scheme-create.component.css'],
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatIcon, AsyncPipe]
 })
 export class ContextSchemeCreateComponent implements OnInit {
   private service = inject(ContextSchemeService);
@@ -39,7 +54,6 @@ export class ContextSchemeCreateComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
-
 
   title = 'Create Context Scheme';
   ctxCategories: ContextCategorySummary[];

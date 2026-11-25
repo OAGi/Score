@@ -9,6 +9,20 @@ import {CcListComponent} from '../cc-list.component';
 import {WebPageInfoService} from '../../../basis/basis.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
 import {CC_DIALOG_FILTERS as F, ccStateOptions, pickableCcStates, withPickableStates} from '../../domain/cc-dialog.table';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import {MatTooltip} from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import { HighlightSearch, SeparatePipe } from '../../../common/utility';
 
 const BOD_COLUMNS = [
   {id: 'state', label: 'State', width: 104, sortable: true},
@@ -39,11 +53,11 @@ const NOUN_TABLE = defineTable({
 const newSelection = () => new SelectionModel<CcListEntry>(true, [], true, (a, b) => a.manifestId === b.manifestId);
 
 @Component({
-  standalone: false,
-  selector: 'score-create-asccp-dialog',
-  templateUrl: './create-bod-dialog.component.html',
-  styleUrls: ['./create-bod-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-create-asccp-dialog',
+    templateUrl: './create-bod-dialog.component.html',
+    styleUrls: ['./create-bod-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, MatIcon, DatePipe, HighlightSearch, SeparatePipe]
 })
 export class CreateBodDialogComponent {
   dialogRef = inject<MatDialogRef<CcListComponent>>(MatDialogRef);

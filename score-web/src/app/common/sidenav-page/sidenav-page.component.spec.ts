@@ -1,12 +1,11 @@
 import {ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {ScoreCommonModule} from '../score-common.module';
 import {CommentDrawerControl, SidenavPageComponent} from './sidenav-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ScoreCommonModule],
+  imports: [SidenavPageComponent],
   template: `
     <score-sidenav-page [commentControl]="control" [currentUser]="'tester'" [title]="title"
       [loading]="loading" [progress]="progress" [showToolbar]="showToolbar">

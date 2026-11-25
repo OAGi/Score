@@ -11,7 +11,7 @@ import {AgencyIdListValueSummary} from '../../agency-id-list-management/domain/a
 import {NamespaceSummary} from '../../namespace-management/domain/namespace';
 import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class CodeListService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);

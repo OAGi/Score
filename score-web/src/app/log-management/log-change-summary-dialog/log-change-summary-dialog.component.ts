@@ -3,17 +3,26 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {finalize} from 'rxjs/operators';
 import {childTypeLabel, ComponentChangeSummary, ComponentFieldChange} from '../domain/log';
 import {LogService} from '../domain/log.service';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
 
 /**
  * Shows the change summary of the two compared log entries (issue #1533, sub-task 3),
  * opened from the compare view; data = the two log IDs ({@code before}, {@code after}).
  */
 @Component({
-  standalone: false,
-  selector: 'score-log-change-summary-dialog',
-  templateUrl: './log-change-summary-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./log-change-summary-dialog.component.css'],
+    selector: 'score-log-change-summary-dialog',
+    templateUrl: './log-change-summary-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./log-change-summary-dialog.component.css'],
+    imports: [
+        DialogPageComponent,
+        MatProgressSpinner,
+        MatButton,
+        MatIcon,
+    ],
 })
 export class LogChangeSummaryDialogComponent implements OnInit {
   private service = inject(LogService);

@@ -12,8 +12,7 @@ import {CodeListValueDialogComponent} from './code-list-value-dialog.component';
 describe('CodeListValueDialogComponent', () => {
   const render = (value: string, meaning: string) => {
     TestBed.configureTestingModule({
-      declarations: [CodeListValueDialogComponent],
-      imports: [FormsModule, MatDialogModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatInputModule,
+      imports: [CodeListValueDialogComponent, FormsModule, MatDialogModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatInputModule,
         NoopAnimationsModule],
       providers: [
         {provide: MatDialogRef, useValue: {close: () => undefined}},

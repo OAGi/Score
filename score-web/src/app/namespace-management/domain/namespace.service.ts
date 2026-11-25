@@ -5,7 +5,7 @@ import {NamespaceDetails, NamespaceListEntry, NamespaceSummary} from './namespac
 import {PageResponse} from '../../basis/basis';
 import {map} from 'rxjs/operators';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class NamespaceService {
   private http = inject(HttpClient);
 

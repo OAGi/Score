@@ -37,8 +37,7 @@ describe('SettingsPasskeysComponent', () => {
       signalUnknownCredential: vi.fn()
     };
     TestBed.configureTestingModule({
-      declarations: [SettingsPasskeysComponent],
-      imports: [FormsModule],
+      imports: [SettingsPasskeysComponent, FormsModule],
       providers: [
         {provide: PasskeyService, useValue: service},
         {provide: MatSnackBar, useValue: snackBar},

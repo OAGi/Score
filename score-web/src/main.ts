@@ -1,13 +1,14 @@
 import './polyfills';
 
-import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
-import {enableProdMode, provideZoneChangeDetection} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {enableProdMode} from '@angular/core';
 import {environment} from './environments/environment';
-import {ScoreWebModule} from './app/score-web.module';
+import {appConfig} from './app/app.config';
+import {ScoreWebComponent} from './app/score-web.component';
 
 if (environment.production) {
   enableProdMode();
 }
 
-platformBrowserDynamic().bootstrapModule(ScoreWebModule, { applicationProviders: [provideZoneChangeDetection()], })
+bootstrapApplication(ScoreWebComponent, appConfig)
   .catch(err => console.log(err));

@@ -40,6 +40,19 @@ import {formatAppTitle} from '../../common/app-title.strategy';
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {BieUpliftSourceStatusDecorator, BieUpliftTargetStatusDecorator} from '../domain/bie-tree-decorators';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import {MatCardContent, MatCard} from '@angular/material/card';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {MatIcon} from '@angular/material/icon';
+import { TreeSearchBarComponent } from '../../common/tree-search-bar/tree-search-bar.component';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import { TreeBreadcrumbsComponent } from '../../common/tree-breadcrumbs/tree-breadcrumbs.component';
+import {MatTooltip} from '@angular/material/tooltip';
+import { TranslatePipe } from '@ngx-translate/core';
 
 function loadAndWrapUpliftChildren<T extends BieFlatNode>(
   node: T,
@@ -69,7 +82,6 @@ interface DetachedDescendantMapping {
   target: BieUpliftTargetFlatNode;
   fixed: boolean;
 }
-
 
 export class BieUpliftSourceFlatNodeDatabase<T extends BieFlatNode> extends BieFlatNodeDatabase<T> {
   private upliftWrappers = new WeakMap<BieFlatNode, BieUpliftSourceFlatNode>();
@@ -178,11 +190,11 @@ export class BieUpliftTargetFlatNodeDatabase<T extends BieFlatNode> extends BieF
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-uplift',
-  templateUrl: './bie-uplift.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-uplift.component.css']
+    selector: 'score-bie-uplift',
+    templateUrl: './bie-uplift.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./bie-uplift.component.css'],
+    imports: [BasePageComponent, MatCardContent, MatProgressSpinner, MatIconButton, MatIconButtonSizesModule, MatIcon, TreeSearchBarComponent, MatMenuTrigger, MatMenu, MatMenuItem, MatCheckbox, FormsModule, TreeBreadcrumbsComponent, MatCard, BieUpliftTreeViewportComponent, MatTooltip, MatButton, TranslatePipe]
 })
 export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost {
 
@@ -203,7 +215,6 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
   private snackBar = inject(MatSnackBar);
   private confirmDialogService = inject(ConfirmDialogService);
   webPageInfo = inject(WebPageInfoService);
-
 
   faRecycle = faRecycle;
   faCircleExclamation = faCircleExclamation;
@@ -663,7 +674,6 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     }
   }
 
-
   scrollToSourceNode(node: BieUpliftSourceFlatNode) {
     let index = -1;
     let currentNode = node;
@@ -703,7 +713,6 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     this.onTargetClick(targetNode);
     this.scrollToTargetNode(targetNode);
   }
-
 
   isSource(node: BieFlatNode): node is BieUpliftSourceFlatNode {
     if (!node) {

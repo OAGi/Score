@@ -27,9 +27,9 @@ import {
 } from '../domain/oas-doc-http-header-preset';
 import {OasDocChangeChecker} from '../domain/oas-doc-change-checker';
 import {applyDerivedOperations, OasDocChangeResult, OasDocChangeSet, OasDocHeaderEdits, OasDocViolation} from '../domain/oas-doc-change';
-import {FormControl} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {httpUrlValidator, optionalEmailValidator} from '../oas-doc-url.validator';
-import {Location} from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ErrorStateMatcher} from '@angular/material/core';
@@ -61,6 +61,24 @@ import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
 import {ReleaseSummary} from '../../../release-management/domain/release';
 import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatCard, MatCardContent, MatCardHeader} from '@angular/material/card';
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatInput} from '@angular/material/input';
+import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatToolbar} from '@angular/material/toolbar';
+import {MatCheckbox} from '@angular/material/checkbox';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { OasDocCreateComponent } from '../oas-doc-create/oas-doc-create.component';
 
 /**
  * Adding or removing an operation is saved at once when the server says that it can be (as it always was). Set to `false` to leave
@@ -78,11 +96,11 @@ const INFORMATIONAL_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-detail',
-  templateUrl: './oas-doc-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-detail.component.css']
+    selector: 'score-oas-doc-detail',
+    templateUrl: './oas-doc-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./oas-doc-detail.component.css'],
+    imports: [MatProgressSpinner, DetailPageComponent, MatButton, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, FormsModule, ReactiveFormsModule, MatError, MatIcon, MatTooltip, MatIconButton, MatCardHeader, MatToolbar, MatCheckbox, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgTemplateOutlet, ScoreCompactDefDirective, RecordCompactRowComponent]
 })
 export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   private bizCtxService = inject(BusinessContextService);
@@ -97,7 +115,6 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   private dialog = inject(MatDialog);
   private titleService = inject(Title);
   webPageInfo = inject(WebPageInfoService);
-
 
   title = 'Edit OpenAPI Document';
   oasDocs: SimpleOasDoc[];

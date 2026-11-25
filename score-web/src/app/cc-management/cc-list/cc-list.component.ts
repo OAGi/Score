@@ -3,8 +3,8 @@ import {SelectionModel} from '@angular/cdk/collections';
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSlideToggleChange} from '@angular/material/slide-toggle';
-import {ActivatedRoute, Router} from '@angular/router';
+import {MatSlideToggleChange, MatSlideToggle} from '@angular/material/slide-toggle';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {faFlask} from '@fortawesome/free-solid-svg-icons';
 import {forkJoin, of} from 'rxjs';
 import {catchError, finalize, take, tap} from 'rxjs/operators';
@@ -24,7 +24,7 @@ import {
 } from '../state-change-dialog/state-change-dialog.component';
 import {CreateAsccpDialogComponent} from './create-asccp-dialog/create-asccp-dialog.component';
 import {CreateBccpDialogComponent} from './create-bccp-dialog/create-bccp-dialog.component';
-import {saveAsBlobResponse} from '../../common/utility';
+import { saveAsBlobResponse, HighlightSearch, SeparatePipe } from '../../common/utility';
 import {ReleaseSummary, WorkingRelease} from '../../release-management/domain/release';
 import {ReleaseChoice} from '../../release-management/domain/release-choice';
 import {OagisComponentTypes} from '../domain/core-component-node';
@@ -43,6 +43,27 @@ import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
 import {ccStateList, ccStateOptions} from '../domain/cc-dialog.table';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import {MatIconButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import {MatDivider} from '@angular/material/list';
+import { FormsModule } from '@angular/forms';
+import {MatLabel} from '@angular/material/form-field';
+import { ColumnSelectorComponent } from '../../common/column-selector/column-selector.component';
+import { NgStyle, NgTemplateOutlet, DatePipe } from '@angular/common';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatChipSet, MatChip} from '@angular/material/chips';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 const TRUE_FALSE = [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}];
 
@@ -94,11 +115,49 @@ const BROWSE_STANDARDS_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-cc-list',
-  templateUrl: './cc-list.component.html',
-  styleUrls: ['./cc-list.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'score-cc-list',
+    templateUrl: './cc-list.component.html',
+    styleUrls: ['./cc-list.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        ListPageComponent,
+        TitleWithLibrarySelector,
+        MatIconButton,
+        MatTooltip,
+        MatMenuTrigger,
+        MatIcon,
+        MatMenu,
+        MatMenuItem,
+        ScoreTableViewComponent_1,
+        BranchSelectorComponent,
+        MatDivider,
+        MatSlideToggle,
+        FormsModule,
+        MatLabel,
+        ColumnSelectorComponent,
+        NgStyle,
+        MatColumnDef,
+        ScoreColumnDefDirective,
+        MatCellDef,
+        ScoreCellDefDirective,
+        MatCell,
+        ScoreCellDirective,
+        NgTemplateOutlet,
+        RouterLink,
+        MatChipSet,
+        MatChip,
+        ScoreCompactDefDirective,
+        CcCompactRowComponent,
+        ScoreDetailDefDirective,
+        MatCard,
+        MatCardHeader,
+        MatCardSubtitle,
+        MatCardContent,
+        FaIconComponent,
+        DatePipe,
+        HighlightSearch,
+        SeparatePipe,
+    ],
 })
 export class CcListComponent {
   private service = inject(CcListService);

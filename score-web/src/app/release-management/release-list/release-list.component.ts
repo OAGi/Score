@@ -4,7 +4,7 @@ import {SelectionModel} from '@angular/cdk/collections';
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Router} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {debounceTime, filter, finalize, map, takeUntil} from 'rxjs/operators';
 import {Message} from '@stomp/stompjs';
 import {AuthService} from '../../authentication/auth.service';
@@ -21,6 +21,19 @@ import {ReleaseService} from '../domain/release.service';
 import {ReleaseDiagramDialogComponent} from '../release-diagram-dialog/release-diagram-dialog.component';
 import {ReleasePackageLoadDialogComponent} from '../release-package-load-dialog/release-package-load-dialog.component';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { ResponsiveButtonComponent } from '../../common/responsive-button/responsive-button.component';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatIconButton} from '@angular/material/button';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import {MatIcon} from '@angular/material/icon';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
 
 /** What the server announces to everyone of a release. */
 interface ReleaseChange {
@@ -56,10 +69,10 @@ const RELEASE_TABLE = defineTable({
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-release-list',
-  templateUrl: './release-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+    selector: 'score-release-list',
+    templateUrl: './release-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatProgressSpinner, MatIconButton, MatMenuTrigger, MatIcon, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe]
 })
 export class ReleaseListComponent implements OnInit {
   private service = inject(ReleaseService);

@@ -67,7 +67,7 @@ import {initFilter, trim, UnboundedPipe} from '../../common/utility';
 import {RefactorDialogComponent} from '../refactor-dialog/refactor-dialog.component';
 import {AppendAssociationDialogComponent} from './append-association-dialog/append-association-dialog.component';
 import {BasedAccDialogComponent} from './based-acc-dialog/based-acc-dialog.component';
-import {AbstractControl, FormControl, ValidationErrors, Validators} from '@angular/forms';
+import { AbstractControl, FormControl, ValidationErrors, Validators, FormsModule } from '@angular/forms';
 import {AuthService} from '../../authentication/auth.service';
 import {CommentControl} from '../domain/comment-component';
 import {forkJoin, of, ReplaySubject, Subscription} from 'rxjs';
@@ -80,7 +80,7 @@ import {FindUsagesDialogComponent} from '../find-usages-dialog/find-usages-dialo
 import {Clipboard} from '@angular/cdk/clipboard';
 import {RxStompService} from '../../common/score-rx-stomp';
 import {Message} from '@stomp/stompjs';
-import {MatMenuTrigger} from '@angular/material/menu';
+import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
 import {TagService} from '../../tag-management/domain/tag.service';
 import {ShortTag, Tag} from '../../tag-management/domain/tag';
 import {EditTagsDialogComponent} from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
@@ -94,13 +94,31 @@ import {CcTreeValidation, CcTreeValidationHost} from '../domain/cc-tree-validati
 import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
 import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
 import {ccNodeUrl} from '../domain/cc-node-url';
+import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
+import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
+import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatDivider} from '@angular/material/list';
+import {MatTooltip} from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {MatIcon} from '@angular/material/icon';
+import { AccPanelComponent } from '../detail-panels/acc-panel.component';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { AsccPanelComponent } from '../detail-panels/ascc-panel.component';
+import { AsccpPanelComponent } from '../detail-panels/asccp-panel.component';
+import { BccPanelComponent } from '../detail-panels/bcc-panel.component';
+import { BccpPanelComponent } from '../detail-panels/bccp-panel.component';
+import { DtPanelComponent } from '../detail-panels/dt-panel.component';
+import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
+import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-acc-detail',
-  templateUrl: './acc-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./acc-detail.component.css']
+    selector: 'score-acc-detail',
+    templateUrl: './acc-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./acc-detail.component.css'],
+    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, FaIconComponent, MatMenuTrigger, MatIcon, AccPanelComponent, MatIconButton, MatIconButtonSizesModule, MatProgressSpinner, AsccPanelComponent, AsccpPanelComponent, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent]
 })
 export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHost {
 
@@ -125,7 +143,6 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
   private validationService = inject(ValidationService);
   private host = inject(ElementRef<HTMLElement>);
   webPageInfo = inject(WebPageInfoService);
-
 
   protected readonly trim = trim;
 
@@ -486,8 +503,6 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
   isExpandable = (node: CcFlatNode) => node.expandable;
   hasChild = (_: number, _nodeData: CcFlatNode) => _nodeData.expandable;
 
-
-
   get state(): string {
     return (this.rootNode) ? this.rootNode.state : '';
   }
@@ -538,7 +553,6 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
       this.resetCardinalities(node);
     });
   }
-
 
   private getPreviousAssociation(node?: CcFlatNode): AsccSummary | BccSummary | null {
     node = node || this.selectedNode;
@@ -2068,7 +2082,6 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
 
     const sourceAccManifestId = this.rootNode.accManifestId;
     const targetAsccManifestId = (node as AsccpFlatNode).asccManifestId;
-
 
     const dialogConfig = this.confirmDialogService.newConfig();
     dialogConfig.data.header = 'Ungroup ASCC?';

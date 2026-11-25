@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {TenantInfo, TenantList} from './tenants';
 import {PageResponse} from '../../basis/basis';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class TenantListService implements OnInit {
   private http = inject(HttpClient);
 

@@ -6,6 +6,17 @@ import {
   OasSecurityScheme
 } from '../domain/openapi-doc';
 import {scopeNameError} from '../domain/oas-security-names';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import {MatRadioGroup, MatRadioButton} from '@angular/material/radio';
+import { FormsModule } from '@angular/forms';
+import {MatCheckbox} from '@angular/material/checkbox';
+import {MatIconButton, MatButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
+import {MatIcon} from '@angular/material/icon';
+import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/autocomplete';
+import {MatInput} from '@angular/material/input';
 
 export interface OasDocSecurityRequirementDialogData {
   title: string;
@@ -23,11 +34,11 @@ export interface OasDocSecurityRequirementDialogData {
  * apiKey/http carry no scopes (emitted as []).
  */
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-security-requirement-dialog',
-  templateUrl: './oas-doc-security-requirement-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-security-requirement-dialog.component.css']
+    selector: 'score-oas-doc-security-requirement-dialog',
+    templateUrl: './oas-doc-security-requirement-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./oas-doc-security-requirement-dialog.component.css'],
+    imports: [DialogPageComponent, MatRadioGroup, FormsModule, MatRadioButton, MatCheckbox, MatIconButton, MatTooltip, MatIcon, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatButton]
 })
 export class OasDocSecurityRequirementDialogComponent {
 

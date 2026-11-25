@@ -5,7 +5,7 @@ import {MessageDetails, MessageListEntry} from './messageDetails';
 import {map} from 'rxjs/operators';
 import {PageResponse} from '../../basis/basis';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class MessageService {
   private http = inject(HttpClient);
 

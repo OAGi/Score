@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import {Observable} from 'rxjs';
 import {ProductInfo, WebPageInfo} from './about';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class AboutService {
   private http = inject(HttpClient);
 

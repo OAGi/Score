@@ -8,13 +8,16 @@ import {PreferencesInfo} from '../../settings-management/settings-preferences/do
 import {AuthService} from '../../authentication/auth.service';
 import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
 import {forkJoin} from 'rxjs';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatTabGroup, MatTab} from '@angular/material/tabs';
+import { ReplaceAllPipe } from '../../common/utility';
 
 @Component({
-  standalone: false,
-  selector: 'score-cc-plantuml-diagram',
-  templateUrl: './cc-plantuml-diagram.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./cc-plantuml-diagram.component.css']
+    selector: 'score-cc-plantuml-diagram',
+    templateUrl: './cc-plantuml-diagram.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./cc-plantuml-diagram.component.css'],
+    imports: [MatProgressSpinner, MatTabGroup, MatTab, ReplaceAllPipe]
 })
 export class CcPlantumlDiagramComponent implements OnInit {
   private ccService = inject(CcNodeService);
@@ -24,7 +27,6 @@ export class CcPlantumlDiagramComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
-
 
   loading: boolean = false;
   manifestId: number;
