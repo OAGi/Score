@@ -5,8 +5,9 @@ import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.repository.CcQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.service.CcListService;
-import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExt;
+import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExtCount;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExtInfoRecord;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -23,12 +24,9 @@ import static org.mockito.Mockito.when;
 
 class CcInfoQueryServiceTest {
 
-    private SummaryCcExt extension(long ownerUserId, CcState state) {
-        SummaryCcExt extension = new SummaryCcExt();
-        extension.setOwnerUserId(new UserId(BigInteger.valueOf(ownerUserId)));
-        extension.setOwnerUsername("user" + ownerUserId);
-        extension.setState(state);
-        return extension;
+    private SummaryCcExtCount count(String ownerLoginId, CcState state, int count) {
+        return new SummaryCcExtCount(
+                new ReleaseId(BigInteger.TEN), "10.13", ownerLoginId, state, count);
     }
 
     @Test
@@ -36,9 +34,8 @@ class CcInfoQueryServiceTest {
         ScoreUser requester =
                 new ScoreUser(new UserId(BigInteger.ONE), "me", "Me", null, false, List.of(ScoreRole.END_USER));
         CcQueryRepository ccQuery = mock(CcQueryRepository.class);
-        when(ccQuery.getSummaryCcExtList(any(), any())).thenReturn(List.of(
-                extension(1, CcState.WIP), extension(2, CcState.WIP), extension(3, CcState.WIP),
-                extension(2, CcState.Production)));
+        when(ccQuery.getSummaryCcExtCounts(any())).thenReturn(List.of(
+                count("me", CcState.WIP, 1), count("other", CcState.WIP, 2), count("other", CcState.Production, 1)));
         RepositoryFactory repositories = mock(RepositoryFactory.class);
         when(repositories.ccQueryRepository(any())).thenReturn(ccQuery);
         CcListService ccListService = mock(CcListService.class);
