@@ -1508,21 +1508,34 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         if (child.used) {
           if (child.cardinalityMin > 1) {
             skipped.push(child.name);
-          } else {
-            switch (child.bieType) {
-              case 'ASBIEP':
-                (child.detail as BieEditAsbiepNodeDetail).asbie.cardinalityMax = 1;
-                break;
-              case 'BBIEP':
-                (child.detail as BieEditBbiepNodeDetail).bbie.cardinalityMax = 1;
-                break;
-              case 'BBIE_SC':
-                (child.detail as BieEditBbieScNodeDetail).bbieSc.cardinalityMax = 1;
-                break;
-            }
+          } else if (child.cardinalityMax !== 1) {
+            this.setMaxCardinalityToOne(child);
           }
           this.setChildrenMaxCardinalityToOne(child, skipped);
         }
+      }
+    });
+  }
+
+  /**
+   * The details are loaded first: those of a node that has not been opened are empty, and saving them would erase its
+   * value constraint and facets.
+   */
+  private setMaxCardinalityToOne(node: BieFlatNode) {
+    this.dataSource.loadDetails(node, (detailNode: BieFlatNode) => {
+      switch (detailNode.bieType) {
+        case 'ASBIEP':
+          (detailNode.detail as BieEditAsbiepNodeDetail).asbie.cardinalityMax = 1;
+          break;
+        case 'BBIEP':
+          (detailNode.detail as BieEditBbiepNodeDetail).bbie.cardinalityMax = 1;
+          break;
+        case 'BBIE_SC':
+          (detailNode.detail as BieEditBbieScNodeDetail).bbieSc.cardinalityMax = 1;
+          break;
+      }
+      if (detailNode === this.selectedNode) {
+        this.resetCardinalities(this.selectedNode);
       }
     });
   }

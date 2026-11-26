@@ -12,17 +12,46 @@ describe('BieEditComponent', () => {
   describe('Set Children Max Cardinality to 1', () => {
     function child(name: string, cardinalityMin: number, children: any[] = []): any {
       const bbie: any = {cardinalityMax: -1};
-      return {name, cardinalityMin, used: true, bieType: 'BBIEP', children, detail: {bbie}};
+      return {name, cardinalityMin, used: true, bieType: 'BBIEP', children, detail: {bbie},
+        get cardinalityMax() {
+          return bbie.cardinalityMax;
+        }};
     }
 
     function apply(node: any) {
       const component = Object.create(BieEditComponent.prototype);
       const snackBar = {open: vi.fn()};
       const resetCardinalities = vi.fn();
-      Object.assign(component, {snackBar, resetCardinalities, selectedNode: node});
+      const loaded: string[] = [];
+      const dataSource = {loadDetails: (loadedNode: any, callback: (n: any) => void) => {
+        loaded.push(loadedNode.name);
+        callback(loadedNode);
+      }};
+      Object.assign(component, {snackBar, resetCardinalities, dataSource, selectedNode: node});
       component.setMaxCardinality(node);
-      return {snackBar, resetCardinalities};
+      return {snackBar, resetCardinalities, loaded};
     }
+
+    it('loads the details of a child before it changes it, and leaves a child whose maximum is already 1', () => {
+      const unopened = child('Note', 0);
+      const already = child('Code', 0);
+      already.detail.bbie.cardinalityMax = 1;
+
+      const {loaded} = apply({children: [unopened, already]});
+
+      expect(loaded).toEqual(['Note']);
+      expect(unopened.detail.bbie.cardinalityMax).toBe(1);
+    });
+
+    it('changes nothing before the details have arrived', () => {
+      const unopened = child('Note', 0);
+      const component = Object.create(BieEditComponent.prototype);
+      Object.assign(component, {snackBar: {open: vi.fn()}, resetCardinalities: vi.fn(), dataSource: {loadDetails: vi.fn()}});
+
+      component.setMaxCardinality({children: [unopened]});
+
+      expect(unopened.detail.bbie.cardinalityMax).toBe(-1);
+    });
 
     it('keeps the maximum of a child whose minimum is greater than 1 and names it', () => {
       const nested = child('Line', 1);
