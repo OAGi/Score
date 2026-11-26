@@ -22,6 +22,8 @@ export class CodeListCommentControl {
     if (this.sidenav.opened) {
       this.closeCommentSlide();
     } else {
+      // An outside click closes the drawer without closeCommentSlide(), so a reply or a draft may be left over.
+      this.resetInputs();
       this.service.getComments(this.commentReference).subscribe(comments => {
         this.comments = comments;
         this.sidenav.open();
@@ -35,13 +37,17 @@ export class CodeListCommentControl {
     }
 
     this.comments = [];
-    this.commentMessage = null;
     this.commentReference = null;
+    this.resetInputs();
+
+    this.sidenav.close();
+  }
+
+  private resetInputs() {
+    this.commentMessage = null;
     this.replyCommentId = null;
     this.replyMessage = null;
     this.replyOpened = false;
-
-    this.sidenav.close();
   }
 
   openReply(comment: Comment) {

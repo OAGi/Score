@@ -42,3 +42,21 @@ describe('CommentControl blank text', () => {
     expect(service.editComment).not.toHaveBeenCalled();
   });
 });
+
+/** An outside click closes the drawer without closeCommentSlide(), so the next reference must start clean. */
+describe('CommentControl reopened after an outside click', () => {
+  it('drops the reply and the draft of the reference that was open before', () => {
+    const sidenav = {opened: false, open: vi.fn(), close: vi.fn()};
+    const control = new CommentControl(sidenav as never, {getComments: () => of([])} as never);
+    control.commentMessage = 'draft';
+    control.openReply({commentId: 1} as never);
+    control.replyMessage = 'reply draft';
+
+    control.toggleCommentSlide('ACC', {type: 'ACC', manifestId: 2} as never);
+
+    expect(control.commentReference).toBe('ACC-2');
+    expect(control.replyOpened).toBe(false);
+    expect([control.commentMessage, control.replyCommentId, control.replyMessage]).toEqual([null, null, null]);
+    expect(sidenav.open).toHaveBeenCalled();
+  });
+});
