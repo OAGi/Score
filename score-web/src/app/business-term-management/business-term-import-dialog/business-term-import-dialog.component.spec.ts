@@ -72,3 +72,17 @@ describe('BusinessTermImportDialogComponent duplicate (name + URI) pair', () => 
     expect(rows[1].errors).toEqual([]);
   });
 });
+
+/** While the import runs the dialog stays on the preview step, so that it can show the result when it arrives. */
+describe('BusinessTermImportDialogComponent navigation during an import', () => {
+  const isStepEditable: (index: number) => boolean =
+    (BusinessTermImportDialogComponent.prototype as any).isStepEditable;
+
+  it('locks the earlier steps while importing', () => {
+    expect([0, 1].map(i => isStepEditable.call({importing: true, result: null, currentPhaseIndex: 2}, i))).toEqual([false, false]);
+  });
+
+  it('lets the user go back when no import runs', () => {
+    expect([0, 1].map(i => isStepEditable.call({importing: false, result: null, currentPhaseIndex: 2}, i))).toEqual([true, true]);
+  });
+});

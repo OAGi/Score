@@ -355,7 +355,7 @@
         </button>
       }
       @case ('preview') {
-        <button mat-raised-button type="button" (click)="backToMap()">
+        <button mat-raised-button type="button" [disabled]="importing" (click)="backToMap()">
           <mat-icon>arrow_back</mat-icon>
           <span class="ps-2">Back</span>
         </button>

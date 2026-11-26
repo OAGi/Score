@@ -480,7 +480,7 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
   }
 
   isStepEditable(index: number): boolean {
-    return !this.result && index < this.currentPhaseIndex;
+    return !this.importing && !this.result && index < this.currentPhaseIndex;
   }
 
   onStepSelectionChange(index: number) {
