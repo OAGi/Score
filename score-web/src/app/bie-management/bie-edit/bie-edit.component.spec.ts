@@ -48,6 +48,27 @@ describe('BieEditComponent', () => {
     });
   });
 
+  it.each(['reuseBIE', 'removeOverrideReusedBIE', 'overrideBaseReusedBIE', 'useBaseBIE', 'removeBaseBIE', 'createBIEfromThis'] as const)(
+    '%s does nothing but say why while there are changes that cannot be saved', action => {
+      const component = Object.create(BieEditComponent.prototype) as any;
+      Object.defineProperty(component, 'isChanged', {value: true});
+      Object.defineProperty(component, 'isValid', {value: false});
+      Object.defineProperty(component, 'canEdit', {value: true});
+      const snackBar = {open: vi.fn()};
+      const updateDetails = vi.fn();
+      Object.assign(component, {
+        snackBar, updateDetails,
+        canReuseBIE: () => true, canRemoveReusedBIE: () => true, canUseBaseBIE: () => true, canRemoveBaseBIE: () => true,
+        canCreateBIEFromThis: () => true,
+      });
+
+      // With neither a dialog nor a service, going on would fail.
+      component[action]({used: true});
+
+      expect(snackBar.open).toHaveBeenCalled();
+      expect(updateDetails).not.toHaveBeenCalled();
+    });
+
   describe.each(['removeReusedBIE', 'retainReusedBIE'] as const)('%s with pending changes', action => {
     function setUp(isChanged: boolean, isValid: boolean) {
       const calls: string[] = [];
@@ -519,6 +540,7 @@ describe('BieEditComponent saves pending edits before a base BIE or reusable BIE
       canEdit: true,
       canRemoveBaseBIE: () => true,
       canCreateBIEFromThis: () => true,
+      refuseToDropInvalidChanges: () => false,
       toggleTreeUsed: vi.fn(),
       confirmDialogService: {
         newConfig: () => ({data: {}}),

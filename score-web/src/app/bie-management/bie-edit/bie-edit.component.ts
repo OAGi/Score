@@ -1123,6 +1123,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     if (!this.canReuseBIE(node)) {
       return;
     }
+    if (this.refuseToDropInvalidChanges()) {
+      return;
+    }
 
     const asbiepNode = (node as AsbiepFlatNode);
     const dialogRef = this.dialog.open(ReuseBieDialogComponent, {
@@ -1218,6 +1221,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   }
 
   removeOverrideReusedBIE(node: BieFlatNode) {
+    if (this.refuseToDropInvalidChanges()) {
+      return;
+    }
     const asbiepNode = (node as AsbiepFlatNode);
     // Base.ASBIE -> ASBIEP.OwnerTopLevelAsbiepId = Base Reuse BIE
     this.service.getAsbieDetailsByPath((node.parent as AsbiepFlatNode).basedTopLevelAsbiepId,
@@ -1246,6 +1252,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
 
   overrideBaseReusedBIE(node: BieFlatNode) {
     if (!this.canRemoveReusedBIE(node)) {
+      return;
+    }
+    if (this.refuseToDropInvalidChanges()) {
       return;
     }
 
@@ -1334,6 +1343,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     // Issue #1312: making a BIE reusable mutates and persists it, so it stays owner-only. The context-menu
     // item is already gated by canEdit; this mirrors that guard for a non-owner viewing a WIP BIE read-only.
     if (!this.canEdit || !this.canCreateBIEFromThis(node)) {
+      return;
+    }
+    if (this.refuseToDropInvalidChanges()) {
       return;
     }
 
@@ -1564,6 +1576,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     if (!this.canUseBaseBIE(node)) {
       return;
     }
+    if (this.refuseToDropInvalidChanges()) {
+      return;
+    }
 
     const abieNode = (node as AbieFlatNode);
     const dialogRef = this.dialog.open(ReuseBieDialogComponent, {
@@ -1627,6 +1642,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
 
   removeBaseBIE(node: BieFlatNode) {
     if (!this.canRemoveBaseBIE(node)) {
+      return;
+    }
+    if (this.refuseToDropInvalidChanges()) {
       return;
     }
 
