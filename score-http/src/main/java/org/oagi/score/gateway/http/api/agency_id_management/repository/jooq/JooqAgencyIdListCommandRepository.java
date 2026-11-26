@@ -176,12 +176,13 @@ public class JooqAgencyIdListCommandRepository
         AgencyIdListValueDetailsRecord agencyIdListValueDetails = null;
         if (agencyIdListValueManifestId != null) {
             agencyIdListValueDetails = agencyIdListQueryRepository.getAgencyIdListValueDetails(agencyIdListValueManifestId);
-
-            dslContext().update(AGENCY_ID_LIST_MANIFEST)
-                    .set(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID, valueOf(agencyIdListValueManifestId))
-                    .where(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)))
-                    .execute();
         }
+        // The request is the full desired state: without a value, the chosen one is cleared.
+        dslContext().update(AGENCY_ID_LIST_MANIFEST)
+                .set(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID,
+                        (agencyIdListValueManifestId != null) ? valueOf(agencyIdListValueManifestId) : null)
+                .where(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)))
+                .execute();
 
         var step = dslContext().update(AGENCY_ID_LIST);
         UpdateSetMoreStep more = null;
@@ -194,9 +195,8 @@ public class JooqAgencyIdListCommandRepository
         if (hasLength(listId)) {
             more = ((more != null) ? more : step).set(AGENCY_ID_LIST.LIST_ID, listId);
         }
-        if (agencyIdListValueDetails != null) {
-            more = ((more != null) ? more : step).set(AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID, valueOf(agencyIdListValueDetails.agencyIdListValueId()));
-        }
+        more = ((more != null) ? more : step).set(AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID,
+                (agencyIdListValueDetails != null) ? valueOf(agencyIdListValueDetails.agencyIdListValueId()) : null);
         // The request is the full desired state of these text columns, so a blank value clears the column.
         if (definition != null) {
             more = ((more != null) ? more : step).set(AGENCY_ID_LIST.DEFINITION,
