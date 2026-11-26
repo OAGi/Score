@@ -285,6 +285,16 @@ public class JooqBiePackageCommandRepository extends JooqBaseRepository implemen
     private void addBiePackageTopLevelAsbiep(BiePackageId biePackageId,
                                              TopLevelAsbiepId topLevelAsbiepId,
                                              @Nullable TopLevelAsbiepId prevTopLevelAsbiepId) {
+        // A BIE that is added, also as a replacement, is wanted in the package. The package hides a BIE that another of
+        // its BIEs replaced, so no BIE of it may say that it replaced this one.
+        dslContext().update(BIE_PACKAGE_TOP_LEVEL_ASBIEP)
+                .setNull(BIE_PACKAGE_TOP_LEVEL_ASBIEP.PREV_TOP_LEVEL_ASBIEP_ID)
+                .where(and(
+                        BIE_PACKAGE_TOP_LEVEL_ASBIEP.BIE_PACKAGE_ID.eq(valueOf(biePackageId)),
+                        BIE_PACKAGE_TOP_LEVEL_ASBIEP.PREV_TOP_LEVEL_ASBIEP_ID.eq(valueOf(topLevelAsbiepId))
+                ))
+                .execute();
+
         BiePackageTopLevelAsbiepRecord record = new BiePackageTopLevelAsbiepRecord();
         record.setBiePackageId(valueOf(biePackageId));
         record.setTopLevelAsbiepId(valueOf(topLevelAsbiepId));
