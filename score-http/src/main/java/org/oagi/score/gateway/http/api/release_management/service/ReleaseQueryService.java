@@ -25,6 +25,8 @@ import org.oagi.score.gateway.http.api.release_management.controller.payload.Gen
 import org.oagi.score.gateway.http.api.release_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.criteria.ReleaseListFilterCriteria;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.script.ReleasePackageReleases;
+import org.oagi.score.gateway.http.common.model.AccessControl;
 import org.oagi.score.gateway.http.common.model.ExportStandaloneSchemaResponse;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
@@ -199,9 +201,19 @@ public class ReleaseQueryService {
         return query(requester).getAssignComponents(releaseId);
     }
 
+    /**
+     * The script has the accounts of the developers in it, so only a developer may ask for it, and only for the release that the page
+     * offers it for: the latest release that is published.
+     */
+    @AccessControl(requiredAnyRole = {DEVELOPER})
     public GenerateMigrationScriptResponse generateMigrationScript(ScoreUser requester, ReleaseId releaseId,
                                                                    boolean includeBieViewOrder) throws IOException {
         ReleaseSummaryRecord release = requireReleaseSummary(requester, releaseId);
+        boolean latest = ReleasePackageReleases.latestOf(query(requester).getReleaseSummaryList(release.libraryId()))
+                .filter(e -> e.releaseId().equals(releaseId)).isPresent();
+        if (release.state() != ReleaseState.Published || !latest) {
+            throw new IllegalArgumentException("A migration script can only be generated for the latest release that is published.");
+        }
 
         MigrationScriptGenerator generator = new MigrationScriptGenerator(dslContext, resourceLoader,
                 BigInteger.valueOf(100000000L), includeBieViewOrder);

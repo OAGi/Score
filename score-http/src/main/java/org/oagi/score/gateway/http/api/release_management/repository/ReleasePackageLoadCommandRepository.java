@@ -103,6 +103,16 @@ public interface ReleasePackageLoadCommandRepository {
     /** Copies the records of the table that have {@code idColumn} below {@code below}, as {@link #copyRecords} does the others. */
     int copyRecordsBelow(String fromSchema, String toSchema, String table, String idColumn, BigInteger below);
 
+    /**
+     * For each developer account of {@code toSchema} that {@code fromSchema} has with the same number and login ID (the accounts
+     * numbered from 2 up to {@code below}), keeps what the account of {@code fromSchema} has of the password, the e-mail address and
+     * its verification, the organization, the administrator right and the enabled state: a package does not carry them, or carries
+     * the ones of another database. An account that {@code fromSchema} does not have keeps the values of the package.
+     *
+     * @return the number of accounts that were looked at
+     */
+    int keepAccountValues(String fromSchema, String toSchema, BigInteger below);
+
     /** Removes the records of the table of the schema that have {@code idColumn} below {@code below}, foreign keys not being checked. */
     int removeRecordsBelow(String schema, String table, String idColumn, BigInteger below);
 

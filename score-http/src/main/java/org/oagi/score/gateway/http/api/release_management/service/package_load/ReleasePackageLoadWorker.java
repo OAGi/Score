@@ -182,6 +182,11 @@ public class ReleasePackageLoadWorker {
                         ReleasePackageLoadMessages.copying(copied.incrementAndGet(), steps.size()));
             });
 
+            // The package brings the developers' accounts without what lets anyone sign in as them (or with the values of another
+            // database, in a package that was made before): the accounts that this database has keep theirs.
+            int kept = command.keepAccountValues(run.served, run.staging, BigInteger.valueOf(delta));
+            logger.info("Load " + run.id + ": " + kept + " developer account(s) kept their password and contact values");
+
             reporter.moved(run.id, run.requester, ReleasePackageLoadState.VERIFYING, ReleasePackageLoadMessages.VERIFYING);
             requireVerified(run, steps, before, delta);
 

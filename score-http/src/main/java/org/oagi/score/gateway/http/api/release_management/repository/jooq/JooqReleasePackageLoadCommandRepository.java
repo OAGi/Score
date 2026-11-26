@@ -317,6 +317,31 @@ public class JooqReleasePackageLoadCommandRepository extends JooqBaseRepository 
     }
 
     @Override
+    public int keepAccountValues(String fromSchema, String toSchema, BigInteger below) {
+        identifier(fromSchema);
+        identifier(toSchema);
+        return inConnection(con -> {
+            String foreignKeyChecks = single(con, "SELECT @@foreign_key_checks");
+            String recordChangeLog = single(con, "SELECT @disable_record_change_log");
+            execute(con, "SET foreign_key_checks = 0");
+            execute(con, "SET @disable_record_change_log = 1");
+            String sql = "UPDATE `" + toSchema + "`.`app_user` t JOIN `" + fromSchema + "`.`app_user` f"
+                    + " ON f.`app_user_id` = t.`app_user_id` AND f.`login_id` = t.`login_id`"
+                    + " SET t.`password` = f.`password`, t.`email` = f.`email`, t.`email_verified` = f.`email_verified`,"
+                    + " t.`email_verified_timestamp` = f.`email_verified_timestamp`, t.`organization` = f.`organization`,"
+                    + " t.`is_admin` = f.`is_admin`, t.`is_enabled` = f.`is_enabled`"
+                    + " WHERE t.`app_user_id` > 1 AND t.`app_user_id` < ? AND t.`is_developer` = 1 AND f.`is_developer` = 1";
+            try (PreparedStatement statement = con.prepareStatement(sql)) {
+                statement.setObject(1, below);
+                return statement.executeUpdate();
+            } finally {
+                execute(con, "SET @disable_record_change_log = " + (recordChangeLog == null ? "NULL" : Long.parseLong(recordChangeLog)));
+                execute(con, "SET foreign_key_checks = " + foreignKeyChecks);
+            }
+        });
+    }
+
+    @Override
     public int emptyTable(String schema, String table) {
         identifier(schema);
         identifier(table);

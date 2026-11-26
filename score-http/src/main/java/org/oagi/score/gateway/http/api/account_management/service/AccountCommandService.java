@@ -1,16 +1,11 @@
 package org.oagi.score.gateway.http.api.account_management.service;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.binary.Hex;
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.AccountCreateRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateAccountRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateEmailRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdatePasswordRequest;
 import org.oagi.score.gateway.http.api.account_management.model.AccountDetailsRecord;
-import org.oagi.score.gateway.http.api.account_management.model.EmailValidationInfo;
 import org.oagi.score.gateway.http.api.account_management.model.OAuth2UserRecord;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -24,8 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.SpringSecurityMessageSource;
-import org.springframework.security.crypto.encrypt.AesGcmBytesEncryptor;
-import org.springframework.security.crypto.encrypt.BytesEncryptor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,9 +27,8 @@ import org.springframework.util.StringUtils;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
+import java.time.Duration;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 import static org.springframework.util.StringUtils.hasLength;
 
@@ -44,7 +36,7 @@ import static org.springframework.util.StringUtils.hasLength;
 @Transactional
 public class AccountCommandService {
 
-    private static long EMAIL_VALIDATION_EXPIRATION_TIME_IN_MINUTES = 10;
+    private static final Duration EMAIL_VALIDATION_VALIDITY = Duration.ofMinutes(10);
 
     private final MessageSourceAccessor messages = SpringSecurityMessageSource.getAccessor();
 
@@ -62,6 +54,9 @@ public class AccountCommandService {
 
     @Autowired
     private MailService mailService;
+
+    @Autowired
+    private EmailValidationTokenStore emailValidationTokens;
 
     public UserId create(ScoreUser requester, AccountCreateRequest request) {
         if (!requester.isAdministrator()) {
@@ -174,28 +169,15 @@ public class AccountCommandService {
 
         var query = repositoryFactory.accountQueryRepository(requester);
         AccountDetailsRecord accountDetails = query.getAccountDetails(requester.userId());
-        OAuth2UserRecord oAuth2User = query.getOAuth2User(accountDetails.userId());
 
         SendMailRequest sendMailRequest = new SendMailRequest();
         sendMailRequest.setTemplateName("email-validation");
         sendMailRequest.setRecipient(requester);
         sendMailRequest.setParameters(request.parameters());
 
-        EmailValidationInfo validationInfo = new EmailValidationInfo(
-                accountDetails.userId(), request.email(), new Date());
-
-        byte[] bytes;
-        try {
-            bytes = JsonMapper.builder().build().writeValueAsBytes(validationInfo);
-        } catch (JacksonException e) {
-            throw new IllegalStateException("Failed to write an email validation info.", e);
-        }
-
-        BytesEncryptor encryptor = emailValidationEncryptor(
-                (oAuth2User != null) ? oAuth2User.sub() : query.getEncodedPassword(accountDetails.userId()),
-                accountDetails.loginId());
-        byte[] encryptedObj = encryptor.encrypt(bytes);
-        String q = Base64.encodeBase64String(encryptedObj);
+        // A random token that only the server knows, for any account: it has no password to key a link with, or has one that the user
+        // could know of (the login ID is not a secret either).
+        String q = emailValidationTokens.issue(accountDetails.userId(), request.email(), EMAIL_VALIDATION_VALIDITY);
 
         String emailValidationLink = (String) sendMailRequest.getParameters().get("email_validation_link");
         sendMailRequest.getParameters().put("email_validation_link",
@@ -203,56 +185,18 @@ public class AccountCommandService {
         mailService.sendMail(requester, sendMailRequest);
     }
 
-    /** AES-GCM, so a link that was changed on the way is refused when it is decrypted, not read as something else. */
-    private static BytesEncryptor emailValidationEncryptor(String password, String loginId) {
-        return AesGcmBytesEncryptor.withPassword(password, Hex.encodeHexString(loginId.getBytes())).build();
-    }
-
     public void verifyEmailValidation(ScoreUser requester, String q) {
 
         var query = repositoryFactory.accountQueryRepository(requester);
         AccountDetailsRecord accountDetails = query.getAccountDetails(requester.userId());
-        OAuth2UserRecord oAuth2User = query.getOAuth2User(accountDetails.userId());
-
-        byte[] decryptedObj;
-        try {
-            BytesEncryptor encryptor = emailValidationEncryptor(
-                    (oAuth2User != null) ? oAuth2User.sub() : query.getEncodedPassword(accountDetails.userId()),
-                    accountDetails.loginId());
-            byte[] decQ = Base64.decodeBase64(q);
-            decryptedObj = encryptor.decrypt(decQ);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("The request does not seem to be intended for the current user or contains incorrect information.", e);
-        }
-
-        EmailValidationInfo emailValidationInfo;
-        try {
-            emailValidationInfo = JsonMapper.builder().build().readValue(decryptedObj, EmailValidationInfo.class);
-        } catch (JacksonException e) {
-            throw new IllegalStateException("Failed to read an email validation info.", e);
-        }
-
-        if (!Objects.equals(emailValidationInfo.userId(), accountDetails.userId())) {
-            throw new IllegalArgumentException("This request is not for the current user.");
-        }
-
-        if (!Objects.equals(emailValidationInfo.email(), accountDetails.email())) {
-            throw new IllegalArgumentException("This request contains an invalid email.");
-        }
-
-        Date now = new Date();
-        if (emailValidationInfo.timestamp().after(now)) {
-            throw new IllegalArgumentException("This request is invalid.");
-        }
-
-        long diff = now.getTime() - emailValidationInfo.timestamp().getTime();
-        long minutes = TimeUnit.MILLISECONDS.toMinutes(diff);
-        if (minutes > EMAIL_VALIDATION_EXPIRATION_TIME_IN_MINUTES) {
-            throw new IllegalArgumentException("This request has been expired.");
-        }
 
         if (accountDetails.emailVerified()) {
             throw new IllegalArgumentException("The email address has already been verified.");
+        }
+
+        if (!emailValidationTokens.consume(accountDetails.userId(), accountDetails.email(), q)) {
+            throw new IllegalArgumentException("The request does not seem to be intended for the current user, contains "
+                    + "incorrect information, has been used, or has expired.");
         }
 
         var command = repositoryFactory.accountCommandRepository(requester, passwordEncoder);

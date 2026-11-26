@@ -298,7 +298,16 @@ Generate the migration script
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 After a new release has published, developers can download the migration script for the new release.
-The script contains all developer records, including core components, code lists, agency ID lists, modules, etc. To download the script,
+Only a developer can download it, and only for the latest published release.
+The script contains all developer records, including core components, code lists, agency ID lists, modules, etc.
+The accounts of the developers are in it because those records refer to them (who created and updated a core component),
+but without what lets anyone sign in as them: the password is empty, and the e-mail address, its verification, the organization and the
+administrator right are left out.
+When the script is applied through "Update from Release Package", a developer account that the database already has keeps its password, e-mail address, organization,
+administrator right and enabled state, and an account that is new to the database has to be given a password by an administrator before it can sign in with a password.
+Running the script directly against a database does not keep these values: it replaces the accounts numbered below 100000000 with the ones in the script.
+Scripts that were generated before this change still contain the password values of the database they came from.
+To download the script,
 
 1. `Open the detail page of the new release <#find-a-release>`__.
 

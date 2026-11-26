@@ -44,6 +44,9 @@ abstract class AbstractRoundTripTest {
 
     private static final ScoreUser ADMIN = new ScoreUser(new UserId(BigInteger.ONE), "admin", "Admin", "admin@example.com", true,
             List.of(ScoreRole.ADMINISTRATOR));
+    /** The migration script is for a developer; the package is loaded by an administrator. */
+    private static final ScoreUser DEVELOPER = new ScoreUser(new UserId(BigInteger.ONE), "developer", "Developer", "developer@example.com", true,
+            List.of(ScoreRole.DEVELOPER));
 
     @Autowired
     private ReleaseQueryService releaseQueryService;
@@ -105,7 +108,7 @@ abstract class AbstractRoundTripTest {
         ReleaseId release = new ReleaseId(new BigInteger(string(root,
                 "SELECT release_id FROM `release` WHERE release_num <> 'Working' ORDER BY release_id DESC LIMIT 1")));
         long started = System.currentTimeMillis();
-        GenerateMigrationScriptResponse written = releaseQueryService.generateMigrationScript(ADMIN, release, false);
+        GenerateMigrationScriptResponse written = releaseQueryService.generateMigrationScript(DEVELOPER, release, false);
         System.out.println("ROUNDTRIP package " + written.getFilename() + ": " + Files.size(written.getFile().toPath()) + " bytes, written in "
                 + (System.currentTimeMillis() - started) / 1000 + " s");
 
