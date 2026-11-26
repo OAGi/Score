@@ -8,6 +8,7 @@ import {ACCOUNT_TABLE} from '../domain/account.table';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {createTableColumns} from '../../common/score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
 import {AccountCompactSource, accountCompactRecord} from '../../account-management/domain/account-compact';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
 import {MatButton} from '@angular/material/button';
@@ -36,7 +37,8 @@ export class TransferOwnershipListComponent {
   /** While the ownership is being transferred. */
   readonly busy = signal(false);
 
-  readonly load = (params: HttpParams) => this.service.getAccountsListPage(params);
+  readonly load = (params: HttpParams) => this.service.getAccountsListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   transferOwnership(row: AccountListEntry): void {
     const dialogConfig = this.confirmDialogService.newConfig();

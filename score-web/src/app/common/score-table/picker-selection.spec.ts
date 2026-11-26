@@ -19,6 +19,8 @@ import {BiePackageBieDialogComponent} from '../../bie-management/bie-package/bie
 import {AssignBusinessTermBieComponent} from '../../business-term-management/assign-business-term/assign-business-term-bie.component';
 import {AssignedBusinessTermListComponent} from '../../business-term-management/assigned-business-term-list/assigned-business-term-list.component';
 import {OasDocAssignDialogComponent} from '../../bie-management/openapi-doc/oas-doc-assign-dialog/oas-doc-assign-dialog.component';
+import {TransferOwnershipDialogComponent} from '../transfer-ownership-dialog/transfer-ownership-dialog.component';
+import {TransferOwnershipListComponent} from '../../account-management/take-ownership-list/transfer-ownership-list.component';
 
 /** Stands in for whatever a picker injects: every property and call gives another one. */
 function anything(): any {
@@ -63,6 +65,8 @@ describe('pickers of one row, when the list loads', () => {
     ['BieCreateAsccpComponent', BieCreateAsccpComponent, 'ccListService'],
     ['CodeListUpliftComponent', CodeListUpliftComponent, 'service'],
     ['OasDocConfirmMessageDialogComponent', OasDocConfirmMessageDialogComponent, 'bieListService'],
+    ['TransferOwnershipDialogComponent', TransferOwnershipDialogComponent, 'accountService'],
+    ['TransferOwnershipListComponent', TransferOwnershipListComponent, 'service'],
   ])('%s clears the selection when a page arrives and when the load fails', (_, type, service) => {
     let answer: () => Observable<unknown> = page({id: 1});
     const component = picker(type, service, () => answer());

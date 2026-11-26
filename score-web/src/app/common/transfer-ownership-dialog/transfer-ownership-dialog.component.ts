@@ -10,6 +10,7 @@ import {createTableColumns, defineTable} from '../score-table';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {AccountCompactSource, accountCompactRecord} from '../../account-management/domain/account-compact';
 import { DialogPageComponent } from '../dialog-page/dialog-page.component';
+import {selectionClearedOnLoad} from '../score-table/selection-cleared-on-load';
 import { ScoreTableViewComponent } from '../score-table/score-table-view.component';
 import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../score-table/score-column-def.directive';
@@ -46,7 +47,8 @@ export class TransferOwnershipDialogComponent {
   /** Not the requester; and, of the roles and the business contexts that the dialog is opened for. */
   readonly extraParams: Record<string, string> = this.extraParamsOf();
 
-  readonly load = (params: HttpParams) => this.accountService.getAccountsListPage(params);
+  readonly load = (params: HttpParams) => this.accountService.getAccountsListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   private extraParamsOf(): Record<string, string> {
     const params: Record<string, string> = {excludeRequester: 'true'};
