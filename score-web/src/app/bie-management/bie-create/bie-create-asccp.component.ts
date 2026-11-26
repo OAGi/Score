@@ -38,6 +38,7 @@ import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-d
 import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
 import {MatButton} from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
+import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
 
 const STATE_LIST = ['Published', 'Production'];
 
@@ -92,7 +93,8 @@ export class BieCreateAsccpComponent {
   /** While the BIE is being made. */
   readonly busy = signal(false);
 
-  readonly load = (params: HttpParams) => this.ccListService.getCcListPage(params.delete('businessContextIdList'));
+  readonly load = (params: HttpParams) => this.ccListService.getCcListPage(params.delete('businessContextIdList'))
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   HIDE_UNUSED_PROPERTY_KEY = 'BIE-Settings-Hide-Unused';
 

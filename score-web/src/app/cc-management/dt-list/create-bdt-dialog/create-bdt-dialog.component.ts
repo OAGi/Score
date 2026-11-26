@@ -26,6 +26,7 @@ import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import { HighlightSearch, SeparatePipe } from '../../../common/utility';
+import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
 
 const CREATE_BDT_TABLE = defineTable({
   ...DT_DIALOG_TABLE,
@@ -57,7 +58,8 @@ export class CreateBdtDialogComponent implements OnInit {
   readonly extraParams = signal<Record<string, string>>({});
   readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({states: this.states});
 
-  readonly load = (params: HttpParams) => this.ccListService.getCcListPage(withPickableStates(params, this.pickable));
+  readonly load = (params: HttpParams) => this.ccListService.getCcListPage(withPickableStates(params, this.pickable))
+    .pipe(selectionClearedOnLoad(() => this.selection));
   private tagService = inject(TagService);
   private namespaceService = inject(NamespaceService);
   readonly columns = createTableColumns(CREATE_BDT_TABLE);

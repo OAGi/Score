@@ -25,6 +25,7 @@ import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.co
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import { PastTensePipe } from '../../../common/utility';
+import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
 
 export interface OasDocConfirmMessageDialogResult {
   topLevelAsbiepId: number;
@@ -95,7 +96,8 @@ export class OasDocConfirmMessageDialogComponent {
   // (per-op callers leave this empty, so the Branch field stays locked as before).
   selectableReleases: ReleaseSummary[];
 
-  readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params);
+  readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
   readonly rowKey = (row: BieListEntry) => row;
 
   constructor() {

@@ -42,7 +42,7 @@
   </ng-template>
 
   <ng-template #arrayIndicatorControl let-element>
-    <mat-checkbox [(ngModel)]="element.arrayIndicator" (ngModelChange)="propose()" (click)="$event.stopPropagation()"></mat-checkbox>
+    <mat-checkbox [(ngModel)]="element.arrayIndicator" (ngModelChange)="onArrayIndicatorChange(element)" (click)="$event.stopPropagation()"></mat-checkbox>
   </ng-template>
 
   <score-table-view emptyMessage="No Profile BIE" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"

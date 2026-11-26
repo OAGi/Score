@@ -34,6 +34,7 @@ import { ScoreCompactDefDirective } from '../../../common/score-table/score-comp
 import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
+import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
 
 @Component({
     selector: 'score-context-scheme-value-dialog',
@@ -73,7 +74,8 @@ export class CodelistListDialogComponent implements OnInit {
   readonly ready = signal(false);
   readonly extraParams = signal<Record<string, string>>({});
 
-  readonly load = (params: HttpParams) => this.service.getCodeListListPage(params);
+  readonly load = (params: HttpParams) => this.service.getCodeListListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   ngOnInit() {
     this.libraryService.getLibrarySummaryList().subscribe(libraries => {

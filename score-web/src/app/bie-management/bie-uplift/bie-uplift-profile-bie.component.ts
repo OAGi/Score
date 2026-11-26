@@ -33,6 +33,7 @@ import { ScoreCompactDefDirective } from '../../common/score-table/score-compact
 import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
 import {MatButton} from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
+import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
 
 const BIE_UPLIFT_TABLE = defineTable({
   ...BIE_TABLE,
@@ -70,7 +71,8 @@ export class BieUpliftProfileBieComponent {
   readonly ready = signal(false);
   readonly extraParams = signal<Record<string, string>>({});
 
-  readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params);
+  readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   releases: ReleaseSummary[] = [];
   sourceRelease: ReleaseSummary;

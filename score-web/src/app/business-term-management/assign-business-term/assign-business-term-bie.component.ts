@@ -54,7 +54,9 @@ export class AssignBusinessTermBieComponent {
   readonly libraryChoice = new LibraryChoice(this.auth);
   readonly columns = createTableColumns(ASSIGN_BUSINESS_TERM_BIE_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<AsbieBbieListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<AsbieBbieListEntry>(true, []);
+  /** Kept across pages, sorts and searches: a row is the same BIE by its type and ID, as every load makes new rows. */
+  selection = new SelectionModel<AsbieBbieListEntry>(true, [], true,
+    (a, b) => a.type === b.type && a.bieId === b.bieId);
 
   /** The list is of a library, and of the BIEs of all its branches: it waits for them. */
   readonly ready = signal(false);

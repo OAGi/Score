@@ -85,7 +85,9 @@ export class AssignedBusinessTermListComponent {
 
   readonly columns = createTableColumns(ASSIGNED_BUSINESS_TERM_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<AssignedBusinessTermListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<AssignedBusinessTermListEntry>(true, []);
+  /** Kept across pages, sorts and searches. ASBIE and BBIE assignments are numbered separately, hence the type. */
+  selection = new SelectionModel<AssignedBusinessTermListEntry>(true, [], true,
+    (a, b) => a.bieType === b.bieType && a.assignedBizTermId === b.assignedBizTermId);
 
   /** The list is loaded once the query has been completed with what the URL says about the BIE. */
   readonly ready = signal(false);
@@ -127,7 +129,8 @@ export class AssignedBusinessTermListComponent {
   saveSelectedBIEForSearch() {
     const assignedBizTermIds = this.selection.selected;
     if (assignedBizTermIds.length === 1) {
-      const selectedRow = this.view().dataSource.data.filter(row => assignedBizTermIds.includes(row))[0];
+      // The selected row may be of another page than the shown one.
+      const selectedRow = assignedBizTermIds[0];
       this.view().setFilter('bieId', '' + selectedRow.bieId);
       this.view().setFilter('bieDen', selectedRow.den);
       this.view().reload();

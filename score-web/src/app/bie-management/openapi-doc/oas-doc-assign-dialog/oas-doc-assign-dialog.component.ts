@@ -78,7 +78,8 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
   readonly releaseChoice = new ReleaseChoice(this.auth, 'BIE');
   readonly columns = createTableColumns(OAS_DOC_ASSIGN_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<BieForOasDoc>>(ScoreTableViewComponent);
-  selection = new SelectionModel<BieForOasDoc>(true, []);
+  /** Kept across pages, sorts and searches: a row is the same BIE by its ID, as every load makes new rows. */
+  selection = new SelectionModel<BieForOasDoc>(true, [], true, (a, b) => a.topLevelAsbiepId === b.topLevelAsbiepId);
 
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
   readonly ready = signal(false);
@@ -116,15 +117,21 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
       });
       list.forEach((elm: BieForOasDoc) => {
         this.businessContextSelection[elm.topLevelAsbiepId] = elm.businessContext;
-        this.verbSelection[elm.topLevelAsbiepId] = elm.verb;
-        this.messageBodySelection[elm.topLevelAsbiepId] = elm.messageBody;
+        // What has been chosen for a selected BIE stays as it was chosen.
+        const selected = this.selectedBie(elm.topLevelAsbiepId);
+        if (selected) {
+          elm.arrayIndicator = selected.arrayIndicator;
+        } else {
+          this.verbSelection[elm.topLevelAsbiepId] = elm.verb;
+          this.messageBodySelection[elm.topLevelAsbiepId] = elm.messageBody;
+        }
       });
       return {...resp, list};
     }),
     catchError(error => {
       this.businessContextSelection = {};
-      this.verbSelection = {};
-      this.messageBodySelection = {};
+      this.verbSelection = this.ofSelectedBies(this.verbSelection);
+      this.messageBodySelection = this.ofSelectedBies(this.messageBodySelection);
       throw error;
     })
   );
@@ -210,6 +217,23 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
       this.view().onSearch();
       this.applyLibrary();
     });
+  }
+
+  private selectedBie(topLevelAsbiepId: number): BieForOasDoc | undefined {
+    return this.selection.selected.find(row => row.topLevelAsbiepId === topLevelAsbiepId);
+  }
+
+  private ofSelectedBies(choices: {}): {} {
+    return Object.fromEntries(Object.entries(choices).filter(([id]) => !!this.selectedBie(Number(id))));
+  }
+
+  /** The shown row may be another object than the selected one of the same BIE, which is what is added. */
+  onArrayIndicatorChange(row: BieForOasDoc): void {
+    const selected = this.selectedBie(row.topLevelAsbiepId);
+    if (selected) {
+      selected.arrayIndicator = row.arrayIndicator;
+    }
+    this.propose();
   }
 
   /** The verb, the message body or the array indicator of a row was chosen: ask the server again. */

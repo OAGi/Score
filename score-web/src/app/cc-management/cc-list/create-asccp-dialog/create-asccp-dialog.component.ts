@@ -25,6 +25,7 @@ import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import { HighlightSearch, SeparatePipe } from '../../../common/utility';
+import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
 
 const CREATE_ASCCP_TABLE = defineTable({
   ...CC_WITHOUT_TYPE_TABLE,
@@ -58,7 +59,8 @@ export class CreateAsccpDialogComponent implements OnInit {
   readonly extraParams = signal<Record<string, string>>({});
   readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({states: this.states, tags: []});
 
-  readonly load = (params: HttpParams) => this.ccListService.getCcListPage(withPickableStates(params, this.pickable));
+  readonly load = (params: HttpParams) => this.ccListService.getCcListPage(withPickableStates(params, this.pickable))
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   ngOnInit() {
     this.action = this.data.action;

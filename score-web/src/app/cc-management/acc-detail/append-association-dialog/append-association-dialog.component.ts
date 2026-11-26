@@ -23,6 +23,7 @@ import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import { HighlightSearch, SeparatePipe } from '../../../common/utility';
+import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
 
 const APPEND_ASSOCIATION_TABLE = defineTable({
   ...CC_WITH_TYPE_TABLE,
@@ -55,7 +56,8 @@ export class AppendAssociationDialogComponent implements OnInit {
 
   readonly load = (params: HttpParams) => this.ccListService.getCcListPage(
     // Without a type chosen, every type that can be appended is asked for.
-    withPickableStates(params.has('types') ? params : params.set('types', this.typeList.map(e => e.toLowerCase()).join(',')), this.pickable));
+    withPickableStates(params.has('types') ? params : params.set('types', this.typeList.map(e => e.toLowerCase()).join(',')), this.pickable))
+    .pipe(selectionClearedOnLoad(() => this.selection));
   readonly columns = createTableColumns(APPEND_ASSOCIATION_TABLE);
   typeList: string[] = ['ASCCP', 'BCCP'];
   action: string;

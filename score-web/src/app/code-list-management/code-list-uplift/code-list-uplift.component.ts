@@ -41,6 +41,7 @@ import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 import {MatButton} from '@angular/material/button';
+import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
 
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
 const TRUE_FALSE = [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}];
@@ -97,7 +98,8 @@ export class CodeListUpliftComponent {
   /** While a code list is being uplifted. */
   readonly busy = signal(false);
 
-  readonly load = (params: HttpParams) => this.service.getCodeListListPage(params);
+  readonly load = (params: HttpParams) => this.service.getCodeListListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   releases: ReleaseSummary[] = [];
   sourceRelease: ReleaseSummary;

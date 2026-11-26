@@ -24,6 +24,7 @@ import { ScoreCompactDefDirective } from '../../../common/score-table/score-comp
 import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
+import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
 
 const BIE_PACKAGE_BIE_TABLE = defineTable({
   ...BIE_TABLE,
@@ -79,7 +80,8 @@ export class BiePackageBieDialogComponent {
   readonly extraParams: Record<string, string> = this.extraParamsOf();
   readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({});
 
-  readonly load = (params: HttpParams) => this.service.getBieListPage(params);
+  readonly load = (params: HttpParams) => this.service.getBieListPage(params).pipe(
+    selectionClearedOnLoad(() => this.selection.isMultipleSelection() ? null : this.selection));
   readonly rowKey = (row: BieListEntry) => row;
 
   constructor() {

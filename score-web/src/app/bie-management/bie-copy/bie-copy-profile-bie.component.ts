@@ -31,6 +31,7 @@ import { ScoreCompactDefDirective } from '../../common/score-table/score-compact
 import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
 import {MatButton} from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
+import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
 
 const BIE_COPY_TABLE = defineTable({
   ...BIE_TABLE,
@@ -78,7 +79,8 @@ export class BieCopyProfileBieComponent {
   readonly extraParams = signal<Record<string, string>>({});
 
   // The business contexts are only kept in the URL: the endpoint is not asked for them.
-  readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params.delete('bizCtxIds'));
+  readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params.delete('bizCtxIds'))
+    .pipe(selectionClearedOnLoad(() => this.selection));
 
   HIDE_UNUSED_PROPERTY_KEY = 'BIE-Settings-Hide-Unused';
 
