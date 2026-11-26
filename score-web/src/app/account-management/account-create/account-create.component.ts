@@ -77,12 +77,14 @@ export class AccountCreateComponent implements OnInit {
   changeLogin(loginId: string) {
     this.enable = false;
 
-    if (!loginId) {
+    if (!loginId?.trim()) {
       return;
     }
 
     this.service.getAccountNames().subscribe(resp => {
-      if (resp.indexOf(loginId) > -1) {
+      // Login IDs are not case-sensitive in the database.
+      const wanted = loginId.trim().toLowerCase();
+      if (resp.some(name => name.toLowerCase() === wanted)) {
         this.snackBar.open('This Login ID is already taken.', '', {
           duration: 3000,
         });

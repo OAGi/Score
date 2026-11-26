@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.account_management.service;
 
+import org.oagi.score.gateway.http.api.account_management.controller.payload.AccountCreateRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -50,6 +51,20 @@ class AccountCommandServiceTest {
         byte[] tampered = token.clone();
         tampered[tampered.length - 1] ^= 1;
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> same.decrypt(tampered));
+    }
+
+    @Test
+    void createRefusesABlankLoginId() {
+        AccountCommandService service = new AccountCommandService();
+        RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
+        ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        ScoreUser requester = mock(ScoreUser.class);
+        when(requester.isAdministrator()).thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(requester, new AccountCreateRequest(
+                "   ", "password", "User", "Org", false, false, null, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.mockito.Mockito.verifyNoInteractions(repositoryFactory);
     }
 
     @Test

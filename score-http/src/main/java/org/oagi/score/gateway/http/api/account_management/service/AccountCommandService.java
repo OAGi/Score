@@ -67,6 +67,9 @@ public class AccountCommandService {
         if (!requester.isAdministrator()) {
             throw new DataAccessForbiddenException("Only admin user can create a new account.");
         }
+        if (!StringUtils.hasText(request.loginId())) {
+            throw new IllegalArgumentException("Login ID must not be blank.");
+        }
 
         var command = repositoryFactory.accountCommandRepository(requester, passwordEncoder);
         UserId appUserId = command.create(request.loginId(),
