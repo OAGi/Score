@@ -21,6 +21,7 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
       biePackageSchemaValidationMessage: '',
       bieSchemaFilenameExpressionError: '',
       biePackageSchemaFilenameExpressionError: '',
+      sampleResetCount: 0,
       bieSchemaPreview$: {next: vi.fn()},
       biePackageSchemaPreview$: {next: vi.fn()},
       settingsService: {validateFilenameExpression: vi.fn()},
@@ -50,7 +51,7 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
 
     expect(c.getBieSchemaFilenamePreviewRequest()).toEqual({
       expression: '{BIE ID}', duplicateHandlerExpression: '-{Incremental}',
-      sampleValues: undefined, sampleBusinessContextNames: undefined
+      sampleValues: undefined, sampleBusinessContextNames: undefined, sampleResetCount: 0
     });
   });
 
@@ -130,6 +131,35 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
 
     expect(c.bieSchemaSamples).toBeNull();
     expect(c.bieSchemaPreview$.next).toHaveBeenCalledWith(expect.objectContaining({sampleValues: undefined}));
+  });
+
+  it('previews again after every reset, so that the default samples come back', () => {
+    vi.useFakeTimers();
+    try {
+      const preview$ = new Subject<any>();
+      const previewFilenameExpression = vi.fn().mockReturnValue(of({
+        sampleFilename: 'x', sampleDuplicateFilename: 'x-1', sampleValues: samples().values, sampleBusinessContextNames: ['A']
+      }));
+      const c = ctx({
+        bieSchemaSamples: null, bieSchemaPreview$: preview$, biePackageSchemaPreview$: new Subject<any>(),
+        destroy$: new Subject<void>(), settingsService: {previewFilenameExpression}
+      });
+      for (const name of ['initializeFilenamePreviewStreams', 'setFilenamePreview']) {
+        c[name] = proto[name];
+      }
+      c.initializeFilenamePreviewStreams();
+      // The first load previews without samples, as the preview after a reset does.
+      c.queuePreview('bie-schema');
+      vi.advanceTimersByTime(300);
+
+      c.resetSamples('bie-schema');
+      vi.advanceTimersByTime(300);
+
+      expect(previewFilenameExpression).toHaveBeenCalledTimes(2);
+      expect(c.bieSchemaSamples).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('clears the validation message and the error when the expression changes', () => {

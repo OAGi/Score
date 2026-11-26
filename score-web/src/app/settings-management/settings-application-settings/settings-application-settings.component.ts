@@ -86,6 +86,8 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     'BIE DEN', 'BIE Status', 'BIE Remark'];
   readonly packageSampleKeys = ['BIE Package Name', 'BIE Package Version ID', 'BIE Package Version Name'];
   private readonly destroy$ = new Subject<void>();
+  /** How often the samples have been reset: it makes the preview after a reset a new request, even if nothing else differs. */
+  private sampleResetCount = 0;
   private readonly bieSchemaPreview$ = new Subject<FilenameExpressionPreviewRequest>();
   private readonly biePackageSchemaPreview$ = new Subject<FilenameExpressionPreviewRequest>();
 
@@ -500,6 +502,8 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     } else {
       this.biePackageSchemaSamples = null;
     }
+    // The samples come back with the preview only.
+    this.sampleResetCount++;
     this.queuePreview(type);
   }
 
@@ -594,7 +598,8 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
       expression: this.applicationSettingsInfo?.bieSchemaFilenameExpression || '',
       duplicateHandlerExpression: this.applicationSettingsInfo?.bieSchemaFilenameDuplicateHandlerExpression || '',
       sampleValues: this.bieSchemaSamples ? {...this.bieSchemaSamples.values} : undefined,
-      sampleBusinessContextNames: this.bieSchemaSamples ? [...this.bieSchemaSamples.businessContextNames] : undefined
+      sampleBusinessContextNames: this.bieSchemaSamples ? [...this.bieSchemaSamples.businessContextNames] : undefined,
+      sampleResetCount: this.sampleResetCount
     };
   }
 
@@ -603,7 +608,8 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
       expression: this.applicationSettingsInfo?.biePackageSchemaFilenameExpression || '',
       duplicateHandlerExpression: this.applicationSettingsInfo?.biePackageSchemaFilenameDuplicateHandlerExpression || '',
       sampleValues: this.biePackageSchemaSamples ? {...this.biePackageSchemaSamples.values} : undefined,
-      sampleBusinessContextNames: this.biePackageSchemaSamples ? [...this.biePackageSchemaSamples.businessContextNames] : undefined
+      sampleBusinessContextNames: this.biePackageSchemaSamples ? [...this.biePackageSchemaSamples.businessContextNames] : undefined,
+      sampleResetCount: this.sampleResetCount
     };
   }
 
@@ -650,13 +656,15 @@ interface FilenameExpressionPreviewRequest {
   duplicateHandlerExpression: string;
   sampleValues?: Record<string, string>;
   sampleBusinessContextNames?: string[];
+  sampleResetCount: number;
 }
 
 function isSameFilenameExpressionPreviewRequest(
   previous: FilenameExpressionPreviewRequest,
   current: FilenameExpressionPreviewRequest
 ): boolean {
-  return previous.expression === current.expression
+  return previous.sampleResetCount === current.sampleResetCount
+    && previous.expression === current.expression
     && previous.duplicateHandlerExpression === current.duplicateHandlerExpression
     && JSON.stringify(previous.sampleValues) === JSON.stringify(current.sampleValues)
     && JSON.stringify(previous.sampleBusinessContextNames) === JSON.stringify(current.sampleBusinessContextNames);
