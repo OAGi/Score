@@ -49,7 +49,9 @@ export class EditTagsDialogComponent implements OnInit {
         duration: 3000,
       });
       this.tagService.getTags().subscribe(tagList => {
-        this.tagList = tagList;
+        // Append only what is new, so that the other cards keep their unsaved edits.
+        const tagIds = new Set(this.tagList.map(e => e.tagId));
+        this.tagList = this.tagList.concat(tagList.filter(e => !tagIds.has(e.tagId)));
         this.loading = false;
       });
     }, err => {
@@ -65,7 +67,8 @@ export class EditTagsDialogComponent implements OnInit {
         duration: 3000,
       });
       this.tagService.getTags().subscribe(tagList => {
-        this.tagList = tagList;
+        // Refresh only the saved tag, so that the other cards keep their unsaved edits.
+        Object.assign(tag, tagList.find(e => e.tagId === tag.tagId));
         this.loading = false;
       });
     }, err => {
@@ -88,10 +91,9 @@ export class EditTagsDialogComponent implements OnInit {
             this.snackBar.open('Discarded', '', {
               duration: 3000,
             });
-            this.tagService.getTags().subscribe(tagList => {
-              this.tagList = tagList;
-              this.loading = false;
-            });
+            // Remove only the discarded tag, so that the other cards keep their unsaved edits.
+            this.tagList = this.tagList.filter(e => e !== tag);
+            this.loading = false;
           }, err => {
             this.loading = false;
             throw err;
