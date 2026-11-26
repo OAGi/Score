@@ -1665,15 +1665,18 @@ public class BieEditService implements InitializingBean {
                         ASBIE.LAST_UPDATED_BY,
                         ASBIE.LAST_UPDATE_TIMESTAMP);
 
-                asbiep.setRemark(null);
-                asbiep.setBizTerm(null);
-                asbiep.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
-                asbiep.setLastUpdateTimestamp(LocalDateTime.now());
+                // The ASBIEP of a reused association belongs to the reused BIE: only the association is reset.
+                if (asbiep.getOwnerTopLevelAsbiepId().equals(ULong.valueOf(topLevelAsbiep.topLevelAsbiepId().value()))) {
+                    asbiep.setRemark(null);
+                    asbiep.setBizTerm(null);
+                    asbiep.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
+                    asbiep.setLastUpdateTimestamp(LocalDateTime.now());
 
-                asbiep.update(ASBIEP.BIZ_TERM,
-                        ASBIEP.REMARK,
-                        ASBIEP.LAST_UPDATED_BY,
-                        ASBIEP.LAST_UPDATE_TIMESTAMP);
+                    asbiep.update(ASBIEP.BIZ_TERM,
+                            ASBIEP.REMARK,
+                            ASBIEP.LAST_UPDATED_BY,
+                            ASBIEP.LAST_UPDATE_TIMESTAMP);
+                }
                 break;
 
             case "BBIEP":
