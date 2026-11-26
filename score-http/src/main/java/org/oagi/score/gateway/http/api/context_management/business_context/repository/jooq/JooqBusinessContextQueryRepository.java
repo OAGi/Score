@@ -3,6 +3,7 @@ package org.oagi.score.gateway.http.api.context_management.business_context.repo
 import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
+import org.jooq.impl.DSL;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.*;
 import org.oagi.score.gateway.http.api.context_management.business_context.repository.BusinessContextQueryRepository;
@@ -318,6 +319,14 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
 
                     case "lastUpdateTimestamp":
                         field = BIZ_CTX.LAST_UPDATE_TIMESTAMP;
+                        break;
+
+                    case "tenant":
+                        // By the first name of the connected tenants: a join would list a business context once per tenant.
+                        field = DSL.field(dslContext().select(DSL.min(TENANT.NAME))
+                                .from(TENANT_BUSINESS_CTX)
+                                .join(TENANT).on(TENANT_BUSINESS_CTX.TENANT_ID.eq(TENANT.TENANT_ID))
+                                .where(TENANT_BUSINESS_CTX.BIZ_CTX_ID.eq(BIZ_CTX.BIZ_CTX_ID)));
                         break;
 
                     default:
