@@ -98,10 +98,20 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   numberOfMyCCByStates: StateProgressBarItem[];
 
   numberOfCCsByUsersAndStates = new MatTableDataSource<UserStatesItem>();
-  @ViewChild('numberOfCCsByUsersAndStatesPaginator', {static: false})
-  numberOfCCsByUsersAndStatesPaginator: MatPaginator;
-  @ViewChild('numberOfCCsByUsersAndStatesSort', {static: false})
-  numberOfCCsByUsersAndStatesSort: MatSort;
+  // The sections are created and destroyed as the Overview is switched: each new paginator and sort is connected.
+  @ViewChild('numberOfCCsByUsersAndStatesPaginator')
+  set numberOfCCsByUsersAndStatesPaginator(paginator: MatPaginator | undefined) {
+    if (paginator) {
+      this.numberOfCCsByUsersAndStates.paginator = paginator;
+    }
+  }
+
+  @ViewChild('numberOfCCsByUsersAndStatesSort')
+  set numberOfCCsByUsersAndStatesSort(sort: MatSort | undefined) {
+    if (sort) {
+      this.numberOfCCsByUsersAndStates.sort = sort;
+    }
+  }
 
   numberOfCCsByUsers_usernameList: string[] = [];
   numberOfCCsByUsers_usernameListFilterCtrl: FormControl = new FormControl();
@@ -122,10 +132,19 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   numberOfMyBieByStates: StateProgressBarItem[];
 
   numberOfBiesByUsersAndStates = new MatTableDataSource<UserStatesItem>();
-  @ViewChild('numberOfBiesByUsersAndStatesPaginator', {static: false})
-  numberOfBiesByUsersAndStatesPaginator: MatPaginator;
-  @ViewChild('numberOfBiesByUsersAndStatesSort', {static: false})
-  numberOfBiesByUsersAndStatesSort: MatSort;
+  @ViewChild('numberOfBiesByUsersAndStatesPaginator')
+  set numberOfBiesByUsersAndStatesPaginator(paginator: MatPaginator | undefined) {
+    if (paginator) {
+      this.numberOfBiesByUsersAndStates.paginator = paginator;
+    }
+  }
+
+  @ViewChild('numberOfBiesByUsersAndStatesSort')
+  set numberOfBiesByUsersAndStatesSort(sort: MatSort | undefined) {
+    if (sort) {
+      this.numberOfBiesByUsersAndStates.sort = sort;
+    }
+  }
 
   numberOfBiesByUsers_usernameList: string[] = [];
   numberOfBiesByUsers_usernameListFilterCtrl: FormControl = new FormControl();
@@ -143,10 +162,19 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   myExtCards: WorkItemCard[] = [];
 
   numberOfCcExtsByUsersAndStates = new MatTableDataSource<UserStatesItem>();
-  @ViewChild('numberOfCcExtsByUsersAndStatesPaginator', {static: false})
-  numberOfCcExtsByUsersAndStatesPaginator: MatPaginator;
-  @ViewChild('numberOfCcExtsByUsersAndStatesSort', {static: false})
-  numberOfCcExtsByUsersAndStatesSort: MatSort;
+  @ViewChild('numberOfCcExtsByUsersAndStatesPaginator')
+  set numberOfCcExtsByUsersAndStatesPaginator(paginator: MatPaginator | undefined) {
+    if (paginator) {
+      this.numberOfCcExtsByUsersAndStates.paginator = paginator;
+    }
+  }
+
+  @ViewChild('numberOfCcExtsByUsersAndStatesSort')
+  set numberOfCcExtsByUsersAndStatesSort(sort: MatSort | undefined) {
+    if (sort) {
+      this.numberOfCcExtsByUsersAndStates.sort = sort;
+    }
+  }
 
   numberOfCcExtsByUsers_usernameList: string[] = [];
   numberOfCcExtsByUsers_usernameListFilterCtrl: FormControl = new FormControl();
@@ -585,23 +613,17 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.numberOfCCsByUsersAndStates.paginator = this.numberOfCCsByUsersAndStatesPaginator;
     this.numberOfCCsByUsersAndStates.filterPredicate = ((data: UserStatesItem, filter: string) => {
       return Array.from(filter.split(',')).includes(data.username);
     });
-    this.numberOfCCsByUsersAndStates.sort = this.numberOfCCsByUsersAndStatesSort;
 
-    this.numberOfBiesByUsersAndStates.paginator = this.numberOfBiesByUsersAndStatesPaginator;
     this.numberOfBiesByUsersAndStates.filterPredicate = ((data: UserStatesItem, filter: string) => {
       return Array.from(filter.split(',')).includes(data.username);
     });
-    this.numberOfBiesByUsersAndStates.sort = this.numberOfBiesByUsersAndStatesSort;
 
-    this.numberOfCcExtsByUsersAndStates.paginator = this.numberOfCcExtsByUsersAndStatesPaginator;
     this.numberOfCcExtsByUsersAndStates.filterPredicate = ((data: UserStatesItem, filter: string) => {
       return Array.from(filter.split(',')).includes(data.username);
     });
-    this.numberOfCcExtsByUsersAndStates.sort = this.numberOfCcExtsByUsersAndStatesSort;
 
   }
 

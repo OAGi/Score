@@ -40,21 +40,34 @@ describe('HomepageComponent', () => {
     expect(atob(HomepageComponent.prototype.ccQ.call(self, [{key: 'states', value: 'WIP'}]))).toBe('states=WIP');
   });
 
-  it('wires the paginator, multi-user filter and sort of the Core Components by users table', () => {
-    const paginator: any = {page: EMPTY, initialized: EMPTY};
-    const sort: any = {sortChange: EMPTY, initialized: EMPTY};
+  it.each(['numberOfCCsByUsersAndStates', 'numberOfBiesByUsersAndStates', 'numberOfCcExtsByUsersAndStates'])(
+    'connects every new paginator and sort of %s, also after its section was away', name => {
+      const component = Object.create(HomepageComponent.prototype) as any;
+      component[name] = new MatTableDataSource<any>();
+      const paginator = () => ({page: EMPTY, initialized: EMPTY});
+      const sort = () => ({sortChange: EMPTY, initialized: EMPTY});
+      component[name + 'Paginator'] = paginator();
+      component[name + 'Sort'] = sort();
+
+      // The section is destroyed, then created again.
+      component[name + 'Paginator'] = undefined;
+      component[name + 'Sort'] = undefined;
+      const newPaginator = paginator();
+      const newSort = sort();
+      component[name + 'Paginator'] = newPaginator;
+      component[name + 'Sort'] = newSort;
+
+      expect(component[name].paginator).toBe(newPaginator);
+      expect(component[name].sort).toBe(newSort);
+    });
+
+  it('filters the Core Components by users table by several users', () => {
     const self: any = {
-      numberOfBiesByUsersAndStates: new MatTableDataSource<any>(),
-      myRecentBIEs: new MatTableDataSource<any>(),
-      myRecentCCs: new MatTableDataSource<any>(),
-      numberOfCcExtsByUsersAndStates: new MatTableDataSource<any>(),
       numberOfCCsByUsersAndStates: new MatTableDataSource<any>(),
-      numberOfCCsByUsersAndStatesPaginator: paginator,
-      numberOfCCsByUsersAndStatesSort: sort,
+      numberOfBiesByUsersAndStates: new MatTableDataSource<any>(),
+      numberOfCcExtsByUsersAndStates: new MatTableDataSource<any>(),
     };
     HomepageComponent.prototype.ngAfterViewInit.call(self);
-    expect(self.numberOfCCsByUsersAndStates.paginator).toBe(paginator);
-    expect(self.numberOfCCsByUsersAndStates.sort).toBe(sort);
     const predicate = self.numberOfCCsByUsersAndStates.filterPredicate;
     expect(predicate({username: 'a'}, 'a,b')).toBe(true);
     expect(predicate({username: 'b'}, 'a,b')).toBe(true);
