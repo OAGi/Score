@@ -1115,6 +1115,12 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
     }
 
     public Element generateBDT(BbieSummaryRecord bbie, Element eNode, CodeListSummaryRecord codeList) {
+        AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
+        return generateBDT(bbie, eNode, getCodeListTypeName(codeList, agencyIdListValue));
+    }
+
+    /** A complex type of the BBIE whose simple content extends the named list type, to which attributes can be added. */
+    private Element generateBDT(BbieSummaryRecord bbie, Element eNode, String listTypeName) {
         BccSummaryRecord bcc = generationContext.queryBasedBCC(bbie);
         AccSummaryRecord fromAcc = generationContext.getAcc(bcc.fromAccManifestId());
         DtSummaryRecord bdt = generationContext.queryBDT(bbie);
@@ -1133,9 +1139,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         complexType.addContent(simpleContent);
         simpleContent.addContent(extNode);
 
-        AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
-        String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
-        extNode.setAttribute("base", qualified(codeListTypeName));
+        extNode.setAttribute("base", qualified(listTypeName));
         eNode.addContent(complexType);
         return eNode;
     }
@@ -1477,7 +1481,12 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
                     generateAgencyList(agencyIdList, agencyListTypeName);
                     if (StringUtils.hasLength(agencyListTypeName)) {
-                        eNode.setAttribute("type", qualified(agencyListTypeName));
+                        if (bbieScList.isEmpty()) {
+                            eNode.setAttribute("type", qualified(agencyListTypeName));
+                        } else {
+                            eNode = generateBDT(bbie, eNode, agencyListTypeName);
+                            eNode = generateSCs(bbie, eNode, bbieScList);
+                        }
                     }
                 } else {
                     if (bbie.primitiveRestriction().xbtManifestId() == null) {

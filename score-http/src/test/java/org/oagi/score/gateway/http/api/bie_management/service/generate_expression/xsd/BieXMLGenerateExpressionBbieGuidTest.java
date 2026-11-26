@@ -93,6 +93,20 @@ class BieXMLGenerateExpressionBbieGuidTest {
         return generate(bbie, entityType);
     }
 
+    @Test
+    void anElementRestrictedByAnAgencyIdListKeepsItsSupplementaryComponents() {
+        BbieScSummaryRecord bbieSc = bbieSc();
+        when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));
+        when(generationContext.getCodeList(bbieSc)).thenReturn(null);
+        when(generationContext.getAgencyIdList(bbieSc)).thenReturn(mock(AgencyIdListSummaryRecord.class, RETURNS_DEEP_STUBS));
+
+        Element element = generateWithAgencyIdList(EntityType.Element);
+
+        Element extension = element.getChild("complexType", XSD).getChild("simpleContent", XSD).getChild("extension", XSD);
+        assertEquals(1, extension.getChildren("attribute", XSD).size());
+        org.junit.jupiter.api.Assertions.assertNull(element.getAttribute("type"));
+    }
+
     private Element generate(BbieSummaryRecord bbie, EntityType entityType) {
         Element parent = new Element(entityType == EntityType.Element ? "sequence" : "complexType", XSD);
         generator.generateBBIE(bbie, mock(org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord.class, RETURNS_DEEP_STUBS), parent);
