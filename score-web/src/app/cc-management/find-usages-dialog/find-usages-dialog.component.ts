@@ -180,6 +180,7 @@ export class FindUsagesDialogComponent implements OnInit {
   }
 
   onClick(node: CcFlatNode, $event?: MouseEvent) {
+    this.cursorNode = node;
     if (!!$event) {
       $event.preventDefault();
       $event.stopPropagation();
@@ -195,11 +196,23 @@ export class FindUsagesDialogComponent implements OnInit {
     this.dataSource.toggle(node);
   }
 
-  keyNavigation($event: KeyboardEvent) {
-    if ($event.key === 'ArrowLeft' || $event.key === 'ArrowRight') {
-      this.dataSource.toggle(this.cursorNode);
+  /**
+   * Right expands the row and Left collapses it. The other keys, such as Tab and Escape, are left to the browser and the
+   * dialog, and the keys of the expand button are left to the button.
+   */
+  keyNavigation($event: KeyboardEvent, node: CcFlatNode) {
+    if ($event.target !== $event.currentTarget) {
+      return;
+    }
+    if ($event.key === 'ArrowRight' || $event.key === 'ArrowLeft') {
+      const expand = $event.key === 'ArrowRight';
+      if (this.dataSource.isExpandable(node) && this.dataSource.isExpanded(node) !== expand) {
+        this.dataSource.toggle(node);
+      }
     } else if ($event.key === 'Enter') {
-      this.onClick(this.cursorNode);
+      this.onClick(node);
+    } else {
+      return;
     }
     $event.preventDefault();
     $event.stopPropagation();
