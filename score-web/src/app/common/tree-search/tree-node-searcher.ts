@@ -134,13 +134,27 @@ export abstract class TreeNodeSearcher<N extends FlatNode, D extends TreeSearchD
   // ---- navigation ----------------------------------------------------------------------------------------------
 
   prev(node: N): N {
-    const index = this.getNodeIndex(node);
+    const index = this.cursorIndex(node);
     return index > 0 ? this.dataSource.data[index - 1] : node;
   }
 
   next(node: N): N {
-    const index = this.getNodeIndex(node);
+    const index = this.cursorIndex(node);
     return index < this.dataSource.data.length - 1 ? this.dataSource.data[index + 1] : node;
+  }
+
+  /**
+   * The row that the keyboard cursor is on. A collapsed node stays collapsed, so that it can be stepped over; only a node
+   * that is hidden under a collapsed ancestor has its ancestors opened.
+   */
+  private cursorIndex(node: N): number {
+    const index = this.visibleIndex(node);
+    const parent = node.parent as N | undefined;
+    if (index >= 0 || !parent) {
+      return index;
+    }
+    this.expandTo(parent);
+    return this.visibleIndex(node);
   }
 
   go(val: number): Observable<number> {
