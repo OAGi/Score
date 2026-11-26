@@ -589,7 +589,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
             Field<?>[] selectFields = forCount
                     ? new Field<?>[]{inline("ACC").as("type"), ACC_MANIFEST.ACC_MANIFEST_ID.as("manifest_id")}
                     : concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields());
-            SelectJoinStep<? extends org.jooq.Record> step = dslContext().select(selectFields)
+            SelectJoinStep<? extends org.jooq.Record> step = dslContext().selectDistinct(selectFields)
                     .from(ACC);
             step = step
                     .join(ACC_MANIFEST).on(ACC.ACC_ID.eq(ACC_MANIFEST.ACC_ID));
@@ -1159,7 +1159,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
             Field<?>[] selectFields = forCount
                     ? new Field<?>[]{inline("ASCCP").as("type"), ASCCP_MANIFEST.ASCCP_MANIFEST_ID.as("manifest_id")}
                     : concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields());
-            SelectJoinStep<? extends org.jooq.Record> step = dslContext().select(selectFields)
+            SelectJoinStep<? extends org.jooq.Record> step = dslContext().selectDistinct(selectFields)
                     .from(ASCCP);
             step = step
                     .join(ASCCP_MANIFEST).on(ASCCP.ASCCP_ID.eq(ASCCP_MANIFEST.ASCCP_ID));
@@ -1349,7 +1349,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
             Field<?>[] selectFields = forCount
                     ? new Field<?>[]{inline("BCCP").as("type"), BCCP_MANIFEST.BCCP_MANIFEST_ID.as("manifest_id")}
                     : concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields());
-            SelectJoinStep<? extends org.jooq.Record> step = dslContext().select(selectFields)
+            SelectJoinStep<? extends org.jooq.Record> step = dslContext().selectDistinct(selectFields)
                     .from(BCCP);
             step = step
                     .join(BCCP_MANIFEST).on(BCCP.BCCP_ID.eq(BCCP_MANIFEST.BCCP_ID));
