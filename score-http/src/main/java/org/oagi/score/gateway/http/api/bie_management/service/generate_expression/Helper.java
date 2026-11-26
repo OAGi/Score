@@ -87,7 +87,7 @@ public class Helper {
         sb.append(toTypeNamePart(codeList.versionId())).append('_');
         String name = codeList.name();
         if (StringUtils.hasLength(name)) {
-            sb.append(nameConverter.apply(name)).append("ContentType").append('_');
+            sb.append(toTypeNameOfList(nameConverter.apply(name))).append("ContentType").append('_');
         }
         sb.append(toTypeNamePart(codeList.listId()));
 
@@ -117,7 +117,7 @@ public class Helper {
         sb.append(toTypeNamePart(agencyIdList.versionId())).append('_');
         String name = agencyIdList.name();
         if (StringUtils.hasLength(name)) {
-            sb.append(nameConverter.apply(name)).append("ContentType").append('_');
+            sb.append(toTypeNameOfList(nameConverter.apply(name))).append("ContentType").append('_');
         }
         sb.append(toTypeNamePart(agencyIdList.listId()));
 
@@ -141,6 +141,26 @@ public class Helper {
             return value;
         }
         return notAllowed.replaceAll("_") + "_" + Integer.toHexString(value.hashCode());
+    }
+
+    /** As above, but for the name of a list, of which the letters and digits of any language stay as they are. */
+    private static final Pattern NOT_ALLOWED_IN_A_LIST_NAME = Pattern.compile("[^\\p{L}\\p{M}\\p{Nd}._ -]");
+
+    /**
+     * The converted name of a list, as a part of the name of a type. Like {@link #toTypeNamePart(String)}, but with no
+     * {@code _} doubled or at either end, because the name of an OpenAPI schema is split at each {@code _} and an empty
+     * part is refused.
+     */
+    private static String toTypeNameOfList(String name) {
+        Matcher notAllowed = NOT_ALLOWED_IN_A_LIST_NAME.matcher(name);
+        if (!notAllowed.find()) {
+            return name;
+        }
+        String replaced = notAllowed.replaceAll("_").replace(' ', '_');
+        return Stream.concat(
+                        Arrays.stream(replaced.split("_")).filter(StringUtils::hasLength),
+                        Stream.of(Integer.toHexString(name.hashCode())))
+                .collect(Collectors.joining("_"));
     }
 
     public static String convertIdentifierToId(String str) {
