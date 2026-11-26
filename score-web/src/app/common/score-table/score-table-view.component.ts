@@ -586,10 +586,28 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
       params = params.delete('expandTerms');
     }
 
+    let stepsBack = false;
     this.load()(params).pipe(
-      finalize(() => this.loading.set(false))
+      finalize(() => {
+        if (!stepsBack) {
+          this.loading.set(false);
+        }
+      })
     ).subscribe({
       next: resp => {
+        // The page may be gone, e.g. when all of its rows have been discarded: load the last page that is left.
+        if (!this.pageFromResponse() && resp.list.length === 0 && this.query.pageIndex > 0) {
+          const lastPageIndex = Math.max(Math.ceil(resp.length / this.query.pageSize) - 1, 0);
+          if (resp.length > 0 && lastPageIndex < this.query.pageIndex) {
+            stepsBack = true;
+            this.paginator().pageIndex = lastPageIndex;
+            this.reload(isInit);
+            return;
+          }
+          if (resp.length === 0) {
+            this.paginator().pageIndex = this.query.pageIndex = 0;
+          }
+        }
         this.paginator().length = resp.length;
         if (this.pageFromResponse()) {
           this.paginator().pageIndex = resp.page;

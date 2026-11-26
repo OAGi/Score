@@ -312,6 +312,36 @@ describe('ScoreTableViewComponent', () => {
     expect(fixture.componentInstance.requests).toEqual(['pageIndex=0&pageSize=10&orderBy=%2Bname']);
   });
 
+  it('loads the last page that is left when the page it asks for is gone', () => {
+    const fixture = TestBed.createComponent(PlainHostComponent);
+    let length = 12;
+    fixture.componentInstance.load = (params: HttpParams) => {
+      fixture.componentInstance.requests.push(params.toString());
+      const list = Number(params.get('pageIndex')) * 10 < length ? [{name: 'a', size: 1}] : [];
+      return of({length, list} as any);
+    };
+    fixture.detectChanges();
+    const view = fixture.debugElement.query(By.directive(ScoreTableViewComponent)).componentInstance as ScoreTableViewComponent;
+    view.paginator().pageIndex = 1;
+    view.reload();
+    fixture.componentInstance.requests.length = 0;
+
+    length = 10;
+    view.reload();
+
+    expect(fixture.componentInstance.requests.map(r => new HttpParams({fromString: r}).get('pageIndex'))).toEqual(['1', '0']);
+    expect(view.paginator().pageIndex).toBe(0);
+    expect(view.paginator().length).toBe(10);
+    expect(view.dataSource.data.length).toBe(1);
+
+    view.paginator().pageIndex = 1;
+    length = 0;
+    view.reload();
+
+    expect(view.paginator().pageIndex).toBe(0);
+    expect(view.dataSource.data).toEqual([]);
+  });
+
   it('is shown by score-list-page in place of its own table region', () => {
     const fixture = TestBed.createComponent(ListPageHostComponent);
     fixture.detectChanges();
