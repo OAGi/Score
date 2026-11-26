@@ -1,3 +1,6 @@
+import {TestBed} from '@angular/core/testing';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {OpenAPIService} from '../../openapi-doc/domain/openapi.service';
 import {BieOasDocAddDialogComponent} from './bie-oas-doc-add-dialog.component';
 
 /**
@@ -58,5 +61,17 @@ describe('BieOasDocAddDialogComponent.candidate', () => {
     expect(component.candidate()).toEqual({
       topLevelAsbiepId: 9, propertyTerm: 'Order', verb: 'POST', messageBody: 'Request', arrayIndicator: true
     });
+  });
+});
+
+describe('BieOasDocAddDialogComponent defaults', () => {
+  it('adds a BIE with Suppress Root on, as the OpenAPI Document screen does', () => {
+    TestBed.configureTestingModule({
+      providers: [{provide: OpenAPIService, useValue: {}}, {provide: MatDialogRef, useValue: {}}, {provide: MAT_DIALOG_DATA, useValue: {}}]
+    });
+
+    const dialog = TestBed.runInInjectionContext(() => new BieOasDocAddDialogComponent());
+
+    expect(dialog.suppressRootIndicator).toBe(true);
   });
 });

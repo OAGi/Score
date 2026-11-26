@@ -51,7 +51,8 @@ export class BieOasDocAddDialogComponent implements OnInit, OnDestroy {
   verb = 'GET';
   messageBody = 'Response';
   arrayIndicator = false;
-  suppressRootIndicator = false;
+  /** Suppress Root is the default when a BIE is added to an OpenAPI Document (Issue #1492). */
+  suppressRootIndicator = true;
 
   ngOnInit(): void {
     this.loading = true;
