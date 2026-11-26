@@ -220,10 +220,15 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
 
   ngOnDestroy() {
     this.eventSubscription?.unsubscribe();
+    this.commentControl?.stopWatching();
   }
 
   ngOnInit() {
-    this.commentControl = new CommentControl(this.sidenav, this.service);
+    this.commentControl = new CommentControl(this.sidenav, this.service, {
+      watch: destination => this.stompService.watch(destination),
+      pageTopic: () => '/topic/acc/' + this.manifestId,
+      currentUser: () => this.currentUser,
+    });
     this.hasBasedAcc = false;
 
     this.isUpdating = true;

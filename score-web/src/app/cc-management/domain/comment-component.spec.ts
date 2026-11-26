@@ -1,5 +1,5 @@
-import {of} from 'rxjs';
-import {CommentControl} from './comment-component';
+import {of, Subject} from 'rxjs';
+import {CommentControl, commentTopic} from './comment-component';
 
 /** A comment, reply or edit with nothing but white space is not posted. */
 describe('CommentControl blank text', () => {
@@ -58,5 +58,87 @@ describe('CommentControl reopened after an outside click', () => {
     expect(control.replyOpened).toBe(false);
     expect([control.commentMessage, control.replyCommentId, control.replyMessage]).toEqual([null, null, null]);
     expect(sidenav.open).toHaveBeenCalled();
+  });
+});
+
+/** The comments that other users post to the thread of a child node while its panel is open. */
+describe('CommentControl live comments of a child node', () => {
+  const event = (reference: string, commentId: number, actor = 'bob') => ({
+    body: JSON.stringify({action: 'AddComment', properties: {reference, commentId, text: 'hi', actor, timestamp: 1}})
+  });
+
+  const create = (pageTopic = '/topic/acc/1') => {
+    const topics = new Map<string, Subject<{ body: string }>>();
+    const unsubscribed: string[] = [];
+    const closedStart = new Subject<void>();
+    const sidenav = {opened: false, open: vi.fn(() => sidenav.opened = true), close: vi.fn(() => sidenav.opened = false), closedStart};
+    const watch = vi.fn((destination: string) => {
+      const subject = new Subject<{ body: string }>();
+      topics.set(destination, subject);
+      return new (class {
+        subscribe(next: (m: { body: string }) => void) {
+          const subscription = subject.subscribe(next);
+          return {unsubscribe: () => { unsubscribed.push(destination); subscription.unsubscribe(); }};
+        }
+      })();
+    });
+    const control = new CommentControl(sidenav as never, {getComments: () => of([])} as never,
+      {watch: watch as never, pageTopic: () => pageTopic, currentUser: () => 'alice'});
+    return {control, topics, watch, sidenav, unsubscribed, closedStart};
+  };
+
+  it('names the topic as the server does', () => {
+    expect(commentTopic('BCCP-12')).toBe('/topic/bccp/12');
+    expect(commentTopic('DT_SC-5')).toBe('/topic/dt_sc/5');
+    expect(commentTopic('ASCC-7')).toBe('/topic/ascc/7');
+  });
+
+  it('shows a comment of another user in the open panel of a child node', () => {
+    const {control, topics, watch} = create();
+    control.toggleCommentSlide('BCCP', {type: 'BCCP', bccp: {manifestId: 7}} as never);
+
+    expect(watch).toHaveBeenCalledWith('/topic/bccp/7');
+    topics.get('/topic/bccp/7').next(event('BCCP-7', 100));
+    expect(control.comments.map(c => c.commentId)).toEqual([100]);
+    expect(control.comments[0].isNew).toBe(true);
+  });
+
+  it('shows a comment once, and not the one of the user or of another thread', () => {
+    const {control, topics} = create();
+    control.toggleCommentSlide('BCCP', {type: 'BCCP', bccp: {manifestId: 7}} as never);
+
+    const topic = topics.get('/topic/bccp/7');
+    topic.next(event('BCCP-7', 100));
+    topic.next(event('BCCP-7', 100));
+    topic.next(event('BCCP-7', 101, 'alice'));
+    topic.next(event('BCCP-8', 102));
+    expect(control.comments.map(c => c.commentId)).toEqual([100]);
+  });
+
+  it('does not subscribe to the thread of the root component, which the page handles', () => {
+    const {control, watch} = create('/topic/acc/1');
+    control.toggleCommentSlide('ACC', {type: 'ACC', manifestId: 1} as never);
+
+    expect(watch).not.toHaveBeenCalled();
+  });
+
+  it('stops listening when the panel is closed, also by a click outside of it', () => {
+    const {control, sidenav, unsubscribed, closedStart} = create();
+    control.toggleCommentSlide('BCCP', {type: 'BCCP', bccp: {manifestId: 7}} as never);
+    control.toggleCommentSlide('BCCP', {type: 'BCCP', bccp: {manifestId: 7}} as never);
+    expect(sidenav.close).toHaveBeenCalled();
+    expect(unsubscribed).toEqual(['/topic/bccp/7']);
+
+    control.toggleCommentSlide('ASCCP', {type: 'ASCCP', asccp: {manifestId: 3}} as never);
+    closedStart.next();
+    expect(unsubscribed).toEqual(['/topic/bccp/7', '/topic/asccp/3']);
+  });
+
+  it('stops listening when the page is left', () => {
+    const {control, unsubscribed} = create();
+    control.toggleCommentSlide('DT_SC', {type: 'DT_SC', manifestId: 9} as never);
+    control.stopWatching();
+
+    expect(unsubscribed).toEqual(['/topic/dt_sc/9']);
   });
 });
