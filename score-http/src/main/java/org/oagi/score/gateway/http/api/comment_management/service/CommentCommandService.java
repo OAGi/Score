@@ -54,7 +54,8 @@ public class CommentCommandService {
 
         var query = repositoryFactory.commentQueryRepository(requester);
         CommentRecord comment = query.getCommentByCommentId(commentId);
-        if (comment == null) {
+        if (comment == null || comment.hidden()) {
+            // A hidden comment is a deleted one for the user: it cannot be edited.
             throw new EmptyResultDataAccessException(1);
         }
 
