@@ -94,6 +94,27 @@ class BieXMLGenerateExpressionBbieGuidTest {
     }
 
     @Test
+    void anAttributeWithSupplementaryComponentsIsStillDeclared() {
+        BbieScSummaryRecord bbieSc = bbieSc();
+        when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));
+
+        Element attribute = generateWithAgencyIdList(EntityType.Attribute);
+
+        assertEquals("attribute", attribute.getName());
+        org.junit.jupiter.api.Assertions.assertTrue(attribute.getChildren().stream().noneMatch(child -> child.getName().equals("complexType")));
+    }
+
+    @Test
+    void anAttributeWithACodeListAndSupplementaryComponentsKeepsTheCodeListType() {
+        BbieScSummaryRecord bbieSc = bbieSc();
+        when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));
+
+        Element attribute = generateWithCodeList(EntityType.Attribute);
+
+        org.junit.jupiter.api.Assertions.assertFalse(attribute.getAttributeValue("type").startsWith("xsd:"));
+    }
+
+    @Test
     void anElementRestrictedByAnAgencyIdListKeepsItsSupplementaryComponents() {
         BbieScSummaryRecord bbieSc = bbieSc();
         when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));

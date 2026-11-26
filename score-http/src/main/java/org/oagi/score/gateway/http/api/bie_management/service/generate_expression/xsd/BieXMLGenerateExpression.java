@@ -1517,13 +1517,25 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
                 }
             }
         } else {
-            List<BbieScSummaryRecord> bbieScList = generationContext.queryBBIESCs(bbie);
+            // An XML attribute has a simple type only: it cannot carry the supplementary components as attributes of its own.
+            if (generationContext.queryBBIESCs(bbie).stream().anyMatch(bbieSc -> bbieSc.cardinality().max() != 0)) {
+                logger.warn("The supplementary components of the BBIE {} are not in the schema, because it is an XML attribute.",
+                        bbie.getGuid());
+            }
+            eNode = createAttributeNodeForBBIE(bbie, parent);
+
             CodeListSummaryRecord codeList = generationContext.getCodeList(bbie.primitiveRestriction().codeListManifestId());
-            if (codeList == null) {
+            if (codeList != null) {
+                generateCodeList(codeList, bbie);
+
+                AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
+                String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
+                if (StringUtils.hasLength(codeListTypeName)) {
+                    eNode.setAttribute("type", qualified(codeListTypeName));
+                }
+            } else {
                 AgencyIdListSummaryRecord agencyIdList = generationContext.getAgencyIdList(bbie);
                 if (agencyIdList != null) {
-                    eNode = createAttributeNodeForBBIE(bbie, parent);
-
                     AgencyIdListValueSummaryRecord agencyIdListValue =
                             generationContext.findAgencyIdListValue(agencyIdList.agencyIdListValueManifestId());
                     String agencyListTypeName = getAgencyListTypeName(agencyIdList, agencyIdListValue);
@@ -1532,45 +1544,10 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
                     if (StringUtils.hasLength(agencyListTypeName)) {
                         eNode.setAttribute("type", qualified(agencyListTypeName));
                     }
+                } else if (bbie.primitiveRestriction().xbtManifestId() == null) {
+                    eNode = setBBIE_Attr_Type(bdt, eNode);
                 } else {
-                    if (bbie.primitiveRestriction().xbtManifestId() == null) {
-                        if (bbieScList.isEmpty()) {
-                            eNode = createAttributeNodeForBBIE(bbie, parent);
-                            eNode = setBBIE_Attr_Type(bdt, eNode);
-                        } else {
-                            eNode = generateBDT(bbie, eNode);
-                        }
-                    } else {
-                        if (bbieScList.isEmpty()) {
-                            eNode = createAttributeNodeForBBIE(bbie, parent);
-                            eNode = setBBIE_Attr_Type(bbie, bdt, eNode);
-                        } else {
-                            eNode = generateBDT(bbie, eNode);
-                        }
-                    }
-                }
-            } else {
-                eNode = createAttributeNodeForBBIE(bbie, parent);
-
-                generateCodeList(codeList, bbie);
-
-                if (bbieScList.isEmpty()) {
-                    AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
-                    String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
-                    if (StringUtils.hasLength(codeListTypeName)) {
-                        eNode.setAttribute("type", qualified(codeListTypeName));
-                    }
-                    return eNode;
-                } else {
-                    if (bbie.primitiveRestriction().xbtManifestId() == null) {
-                        eNode = setBBIE_Attr_Type(bdt, eNode);
-                    } else {
-                        AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
-                        String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
-                        if (StringUtils.hasLength(codeListTypeName)) {
-                            eNode.setAttribute("type", qualified(codeListTypeName));
-                        }
-                    }
+                    eNode = setBBIE_Attr_Type(bbie, bdt, eNode);
                 }
             }
         }
