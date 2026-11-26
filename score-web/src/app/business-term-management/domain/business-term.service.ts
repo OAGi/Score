@@ -306,6 +306,8 @@ export class BusinessTermService {
     return this.http.put('/api/business-terms/' + businessTerm.businessTermId, {
       businessTermId: businessTerm.businessTermId,
       businessTerm: businessTerm.businessTerm,
+      // The page does not edit it, but the server writes what it receives: without it the definition would be erased.
+      definition: businessTerm.definition,
       comment: businessTerm.comment,
       externalReferenceUri: businessTerm.externalReferenceUri,
       externalReferenceId: businessTerm.externalReferenceId
