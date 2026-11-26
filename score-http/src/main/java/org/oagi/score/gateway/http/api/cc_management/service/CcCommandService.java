@@ -1371,7 +1371,11 @@ public class CcCommandService {
         }
 
         var command = repositoryFactory.accCommandRepository(requester);
-        return command.updateBasedAccManifestId(accManifestId, basedAccManifestId);
+        boolean updated = command.updateBasedAccManifestId(accManifestId, basedAccManifestId);
+        if (updated) {
+            makeLog(requester, accManifestId, LogAction.Modified);
+        }
+        return updated;
     }
 
     /**
