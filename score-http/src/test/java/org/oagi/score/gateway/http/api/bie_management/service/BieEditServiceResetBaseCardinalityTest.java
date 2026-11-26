@@ -61,7 +61,20 @@ class BieEditServiceResetBaseCardinalityTest {
         verify(bbie, times(2)).setCardinalityMax(1);
     }
 
+    @Test
+    void keepsTheLengthsOfTheBaseBie() {
+        BbieRecord bbie = reset(new Cardinality(0, 1), new Cardinality(0, 1), ULong.valueOf(2), ULong.valueOf(10));
+
+        verify(bbie).setFacetMinLength(ULong.valueOf(2));
+        verify(bbie).setFacetMaxLength(ULong.valueOf(10));
+    }
+
     private BbieRecord reset(Cardinality ccCardinality, Cardinality baseCardinality) {
+        return reset(ccCardinality, baseCardinality, null, null);
+    }
+
+    private BbieRecord reset(Cardinality ccCardinality, Cardinality baseCardinality,
+                             ULong baseMinLength, ULong baseMaxLength) {
         DSLContext dsl = mock(DSLContext.class);
 
         BbieRecord bbie = mock(BbieRecord.class);
@@ -72,6 +85,8 @@ class BieEditServiceResetBaseCardinalityTest {
         BbieRecord baseBbie = mock(BbieRecord.class);
         when(baseBbie.getCardinalityMin()).thenReturn(baseCardinality.min());
         when(baseBbie.getCardinalityMax()).thenReturn(baseCardinality.max());
+        when(baseBbie.getFacetMinLength()).thenReturn(baseMinLength);
+        when(baseBbie.getFacetMaxLength()).thenReturn(baseMaxLength);
 
         @SuppressWarnings("unchecked")
         SelectWhereStep<BbieRecord> bbieFrom = mock(SelectWhereStep.class);
