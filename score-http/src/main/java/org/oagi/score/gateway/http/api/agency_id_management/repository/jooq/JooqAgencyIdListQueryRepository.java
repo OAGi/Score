@@ -1234,6 +1234,35 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
     }
 
     @Override
+    public List<String> getComponentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId) {
+        var valueManifestIds = dslContext().select(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID)
+                .from(AGENCY_ID_LIST_VALUE_MANIFEST)
+                .where(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)));
+        var valueIds = dslContext().select(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_ID)
+                .from(AGENCY_ID_LIST_VALUE_MANIFEST)
+                .where(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)));
+
+        List<String> users = new ArrayList<>();
+        dslContext().select(CODE_LIST.NAME)
+                .from(CODE_LIST_MANIFEST)
+                .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                .where(CODE_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds))
+                .orderBy(CODE_LIST.NAME)
+                .fetch(CODE_LIST.NAME)
+                .forEach(name -> users.add("Code List '" + name + "'"));
+        dslContext().select(AGENCY_ID_LIST.NAME)
+                .from(AGENCY_ID_LIST_MANIFEST)
+                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .where(and(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.ne(valueOf(agencyIdListManifestId)),
+                        or(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds),
+                                AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID.in(valueIds))))
+                .orderBy(AGENCY_ID_LIST.NAME)
+                .fetch(AGENCY_ID_LIST.NAME)
+                .forEach(name -> users.add("Agency ID List '" + name + "'"));
+        return users;
+    }
+
+    @Override
     public int countActiveAgencyIdLists(AgencyIdListManifestId excludedAgencyIdListManifestId) {
         var releaseIdToCheck = dslContext()
                 .select(AGENCY_ID_LIST_MANIFEST.RELEASE_ID)

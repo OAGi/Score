@@ -93,6 +93,12 @@ public interface AgencyIdListQueryRepository {
 
     boolean hasRecordsByNamespaceId(NamespaceId namespaceId);
 
+    /**
+     * The Code Lists, and the other Agency ID Lists, that use a value of the given Agency ID List, each told by its kind
+     * and name.
+     */
+    List<String> getComponentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId);
+
     int countActiveAgencyIdLists(AgencyIdListManifestId excludedAgencyIdListManifestId);
 
     /** How many Agency ID Lists of the release are not deleted, with no filter of a list page. */

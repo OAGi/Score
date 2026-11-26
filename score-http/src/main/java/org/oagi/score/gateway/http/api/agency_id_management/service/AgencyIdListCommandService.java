@@ -406,6 +406,12 @@ public class AgencyIdListCommandService {
                 throw new IllegalArgumentException("Only end-users can purge this Agency ID List.");
             }
         }
+        java.util.List<String> users = query(requester).getComponentsUsingValuesOf(agencyIdListManifestId);
+        if (!users.isEmpty()) {
+            throw new IllegalArgumentException("The Agency ID List cannot be purged while its values are in use by " +
+                    String.join(", ", users.subList(0, Math.min(users.size(), 10))) +
+                    ((users.size() > 10) ? " and " + (users.size() - 10) + " more" : "") + ".");
+        }
 
         boolean result = command(requester).delete(agencyIdListManifestId);
         if (result) {

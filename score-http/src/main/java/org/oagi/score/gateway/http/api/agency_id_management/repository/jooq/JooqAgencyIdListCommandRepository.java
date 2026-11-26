@@ -300,32 +300,16 @@ public class JooqAgencyIdListCommandRepository
         }
 
         if (!agencyIdListDetails.valueList().isEmpty()) {
-            // Remove foreign key references.
+            // Remove the references of the list to its own value. What others refer to is not cleared: the foreign keys keep
+            // a list that is in use from being deleted.
             dslContext().update(AGENCY_ID_LIST_MANIFEST)
                     .setNull(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID)
-                    .where(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(
-                            agencyIdListDetails.valueList().stream()
-                                    .map(e -> valueOf(e.agencyIdListValueManifestId()))
-                                    .collect(Collectors.toSet())
-                    ))
-                    .execute();
-
-            dslContext().update(CODE_LIST_MANIFEST)
-                    .setNull(CODE_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID)
-                    .where(CODE_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(
-                            agencyIdListDetails.valueList().stream()
-                                    .map(e -> valueOf(e.agencyIdListValueManifestId()))
-                                    .collect(Collectors.toSet())
-                    ))
+                    .where(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListDetails.agencyIdListManifestId())))
                     .execute();
 
             dslContext().update(AGENCY_ID_LIST)
                     .setNull(AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID)
-                    .where(AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID.in(
-                            agencyIdListDetails.valueList().stream()
-                                    .map(e -> valueOf(e.agencyIdListValueId()))
-                                    .collect(Collectors.toSet())
-                    ))
+                    .where(AGENCY_ID_LIST.AGENCY_ID_LIST_ID.eq(valueOf(agencyIdListDetails.agencyIdListId())))
                     .execute();
 
             // Delete records.

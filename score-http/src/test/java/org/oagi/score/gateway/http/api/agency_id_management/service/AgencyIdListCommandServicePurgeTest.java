@@ -73,6 +73,17 @@ class AgencyIdListCommandServicePurgeTest {
     }
 
     @Test
+    void refusesToPurgeAListWhoseValuesAreInUseAndNamesWhatUsesThem() {
+        existing(CcState.Deleted, ScoreRole.DEVELOPER);
+        when(query.getComponentsUsingValuesOf(manifestId)).thenReturn(List.of("Code List 'Currency'"));
+
+        assertThatThrownBy(() -> service.purge(user(ScoreRole.DEVELOPER), manifestId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Code List 'Currency'");
+        verifyNoInteractions(command, logCommand);
+    }
+
+    @Test
     void purgesADeletedListOfTheSameRole() {
         existing(CcState.Deleted, ScoreRole.DEVELOPER);
         when(command.delete(manifestId)).thenReturn(true);
