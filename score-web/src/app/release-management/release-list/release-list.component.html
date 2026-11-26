@@ -5,6 +5,9 @@
       (libraryChange)="onLibraryChange($event)"/>
   </ng-container>
   <ng-container ngProjectAs="[listActions]">
+    @if (userToken.roles.includes('developer')) {
+      <score-responsive-button label="Discard" icon="delete" color="warn" [hidden]="selection.selected.length === 0" (pressed)="discard()"/>
+    }
     @if (isAdmin) {
       <score-responsive-button label="Update from Release Package" icon="cloud_upload" (pressed)="loadReleasePackage()"/>
     }

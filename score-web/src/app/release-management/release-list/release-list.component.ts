@@ -5,13 +5,14 @@ import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import {debounceTime, filter, finalize, map, takeUntil} from 'rxjs/operators';
+import {debounceTime, filter, finalize, map, takeUntil, tap} from 'rxjs/operators';
 import {Message} from '@stomp/stompjs';
 import {AuthService} from '../../authentication/auth.service';
 import {messageTopicOf} from '../../basis/navbar/navbar.component';
 import {RxStompService} from '../../common/score-rx-stomp';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
+import {selectionClearedOnNewSearch} from '../../common/score-table/selection-on-new-search';
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
@@ -119,7 +120,11 @@ export class ReleaseListComponent implements OnInit {
   /** While a release is being updated. */
   readonly busy = signal(false);
 
-  readonly load = (params: HttpParams) => this.service.getReleaseListPage(params);
+  private readonly clearSelectionOnNewSearch = selectionClearedOnNewSearch(this.selection);
+  readonly load = (params: HttpParams) => {
+    this.clearSelectionOnNewSearch(params);
+    return this.service.getReleaseListPage(params).pipe(tap(page => this.deselectUnselectable(page.list)));
+  };
   readonly rowKey = (row: ReleaseListEntry) => row.releaseId;
   readonly rowSelectable = (row: ReleaseListEntry) => this.isSelectable(row);
 
@@ -225,6 +230,11 @@ export class ReleaseListComponent implements OnInit {
     });
   }
 
+  /** A selected release that is no longer 'Initialized' (moved on by someone else) is not to be discarded: it leaves the selection. */
+  private deselectUnselectable(rows: ReleaseListEntry[]) {
+    this.selection.deselect(...rows.filter(row => !this.isSelectable(row)).map(row => row.releaseId));
+  }
+
   isSelectable(row: ReleaseListEntry) {
     return (row.state === 'Initialized');
   }
@@ -279,11 +289,12 @@ export class ReleaseListComponent implements OnInit {
     this.confirmDialogService.open(dialogConfig).afterClosed()
       .subscribe(result => {
         if (result) {
-          const releaseIds = (release) ? [release.releaseId, ] : this.selection.selected;
+          const releaseIds = (release) ? [release.releaseId, ] : [...this.selection.selected];
           this.service.discard(releaseIds).subscribe(_ => {
             this.snackBar.open('Discarded', '', {
               duration: 3000,
             });
+            this.selection.deselect(...releaseIds);
             this.view().reload();
           });
         }
