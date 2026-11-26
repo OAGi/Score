@@ -76,6 +76,8 @@ export class LogCompareDialogComponent implements OnInit {
       this.pair = new SnapshotPair(before, after);
       if (this.pair.component.toUpperCase() === 'ACC') {
         this.setAssociationColor(this.asAcc(this.pair.before), this.asAcc(this.pair.after));
+      } else if (this.pair.component.toUpperCase() === 'DT') {
+        this.setDtScColor(this.asDt(this.pair.before), this.asDt(this.pair.after));
       }
     });
   }
@@ -154,37 +156,32 @@ export class LogCompareDialogComponent implements OnInit {
   }
 
   setAssociationColor(before: AccSnapshot, after: AccSnapshot) {
-    let isExist = false;
-    after.associations.filter(a => {
-      isExist = false;
-      for (const b of before.associations) {
-        if (a.guid === b.guid) {
-          isExist = true;
-          if (JSON.stringify(a) !== JSON.stringify(b)) {
-            a.color = 'Modified';
-            b.color = 'Modified';
-          }
-        }
-      }
-      if (!isExist) {
-        a.color = 'Added';
-      }
-    });
+    this.markChanges(before.associations, after.associations,
+      (a, b) => JSON.stringify(a) !== JSON.stringify(b));
+  }
 
-    before.associations.filter(b => {
-      isExist = false;
-      for (const a of after.associations) {
-        if (a.guid === b.guid) {
-          isExist = true;
-          if (JSON.stringify(a) !== JSON.stringify(b)) {
-            a.color = 'Modified';
-            b.color = 'Modified';
-          }
-        }
+  /** Marks the supplementary components that were added, deleted or modified, as the associations of an ACC are. */
+  setDtScColor(before: DtSnapshot, after: DtSnapshot) {
+    // The index is the position in the list, and the color is this mark: neither is a change of the component.
+    const content = (sc: DtScSnapshot) => JSON.stringify({...sc, index: undefined, color: undefined});
+    this.markChanges(before.dtScList, after.dtScList, (a, b) => content(a) !== content(b));
+  }
+
+  private markChanges<T extends { guid: string; color: string }>(
+    beforeList: T[], afterList: T[], differs: (a: T, b: T) => boolean) {
+    for (const a of afterList) {
+      const b = beforeList.find(candidate => candidate.guid === a.guid);
+      if (!b) {
+        a.color = 'Added';
+      } else if (differs(a, b)) {
+        a.color = 'Modified';
+        b.color = 'Modified';
       }
-      if (!isExist) {
+    }
+    for (const b of beforeList) {
+      if (!afterList.some(a => a.guid === b.guid)) {
         b.color = 'Deleted';
       }
-    });
+    }
   }
 }
