@@ -434,6 +434,11 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
     return (node !== undefined) && (node.ccType.toUpperCase() === 'BCCP');
   }
 
+  /** A root BCCP has no BCC above it, so the BCC-bound parts of the detail panel do not apply. */
+  hasBcc(): boolean {
+    return !!(this.selectedNode as ModelBrowserBccpNode).bccNode;
+  }
+
   asBccpDetail(node?: ModelBrowserNode): ModelBrowserBccpNodeDetail {
     if (!node) {
       node = this.selectedNode;
