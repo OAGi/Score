@@ -236,7 +236,8 @@
                       [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
                     </mat-option>
                     @for (value of valueFilteredList | async; track value) {
-                      <mat-option [value]="value.agencyIdListValueManifestId">
+                      <!-- A value that is not saved yet cannot be chosen: it has no ID. -->
+                      <mat-option [value]="value.agencyIdListValueManifestId" [disabled]="!value.agencyIdListValueManifestId">
                         {{ value.name }} ({{ value.value }})
                       </mat-option>
                     }

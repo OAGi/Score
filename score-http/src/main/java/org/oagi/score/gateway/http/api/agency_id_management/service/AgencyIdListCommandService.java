@@ -122,6 +122,12 @@ public class AgencyIdListCommandService {
             }
         }
 
+        if (request.agencyIdListValueManifestId() != null && request.valueList() != null
+                && request.valueList().stream().noneMatch(value ->
+                request.agencyIdListValueManifestId().equals(value.agencyIdListValueManifestId()))) {
+            throw new IllegalArgumentException("The chosen Agency ID List Value is not one of the values of the list.");
+        }
+
         var command = command(requester);
 
         // Update the main agency ID list details

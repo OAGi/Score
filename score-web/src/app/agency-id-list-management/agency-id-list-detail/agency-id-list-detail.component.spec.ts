@@ -51,6 +51,33 @@ describe('AgencyIdListDetailComponent', () => {
     });
   });
 
+  describe('_updateDataSource', () => {
+    const value = (manifestId: number, name: string) => {
+      const v = new AgencyIdListValueDetails();
+      v.agencyIdListValueManifestId = manifestId;
+      v.name = name;
+      return v;
+    };
+
+    it.each([
+      ['drops the Agency ID List Value that was removed from the table', 2, null],
+      ['keeps the Agency ID List Value that is still in the table', 1, 1],
+    ])('refreshes the choices and %s', (_, chosen, expected) => {
+      const component = Object.create(AgencyIdListDetailComponent.prototype) as any;
+      component.agencyIdList = new AgencyIdListDetails();
+      component.agencyIdList.agencyIdListValue.agencyIdListValueManifestId = chosen;
+      component.valueFilterCtrl = {value: ''};
+      component.valueFilteredList = {next: vi.fn()};
+      component.view = () => undefined;
+      const remaining = [value(1, 'One')];
+
+      component._updateDataSource(remaining);
+
+      expect(component.valueFilteredList.next).toHaveBeenCalledWith(remaining);
+      expect(component.agencyIdList.agencyIdListValue.agencyIdListValueManifestId).toBe(expected);
+    });
+  });
+
   describe('openDialog', () => {
     const create = (result: AgencyIdListValueDetails, existing: AgencyIdListValueDetails[]) => {
       const component = Object.create(AgencyIdListDetailComponent.prototype) as AgencyIdListDetailComponent;

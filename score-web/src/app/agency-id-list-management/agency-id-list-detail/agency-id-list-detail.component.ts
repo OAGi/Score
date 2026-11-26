@@ -246,6 +246,15 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
     this.isUpdating = false;
   }
 
+  /** A value that is no longer in the list cannot stay chosen as the Agency ID List Value. */
+  private dropRemovedValueChoice() {
+    const chosen = this.agencyIdList.agencyIdListValue;
+    if (chosen?.agencyIdListValueManifestId &&
+      !this.values.some(value => value.agencyIdListValueManifestId === chosen.agencyIdListValueManifestId)) {
+      chosen.agencyIdListValueManifestId = null;
+    }
+  }
+
   filterValueList() {
     let search = this.valueFilterCtrl.value;
     if (!search) {
@@ -355,6 +364,8 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
   _updateDataSource(data: AgencyIdListValueDetails[]) {
     this.values = data;
     this.agencyIdList.valueList = data;
+    this.dropRemovedValueChoice();
+    this.filterValueList();
     this.view()?.reload();
   }
 

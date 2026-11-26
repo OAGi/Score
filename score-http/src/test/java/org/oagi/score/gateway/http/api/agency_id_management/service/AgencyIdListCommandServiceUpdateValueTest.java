@@ -189,6 +189,18 @@ class AgencyIdListCommandServiceUpdateValueTest {
         verify(command, never()).updateValue(any(), any(), any(), any(), any(), any(), any());
     }
 
+    @Test
+    void update_rejects_a_chosen_value_that_is_not_in_the_value_list() {
+        UpdateAgencyIdListValueRequest valueA = new UpdateAgencyIdListValueRequest(
+                valueAId, "A", "Name A", null, false, false, false);
+        UpdateAgencyIdListRequest request = new UpdateAgencyIdListRequest(manifestId,
+                "Custom agency list", "1", "custom-list", valueBId,
+                null, null, namespaceId, false, List.of(valueA));
+
+        assertThrows(IllegalArgumentException.class, () -> service.update(requester, request));
+        verify(command, never()).update(any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
     private UpdateAgencyIdListRequest updateRequest(List<UpdateAgencyIdListValueRequest> valueList) {
         return updateRequest("Custom agency list", "1", "custom-list", valueList);
     }
