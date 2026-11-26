@@ -59,7 +59,8 @@ public class Zip {
             for (File targetFile : targetFiles) {
                 logger.info("Adding: " + targetFile);
                 URI relativePath = currentPath.relativize(targetFile.toURI());
-                zipFile(targetFile, relativePath.toString(), out);
+                // The path, not the URI: a URI has spaces and other characters of file names percent-encoded.
+                zipFile(targetFile, relativePath.getPath(), out);
             }
         }
         return file;
@@ -70,16 +71,12 @@ public class Zip {
             return;
         }
         if (fileToZip.isDirectory()) {
-            if (fileName.endsWith("/")) {
-                zipOut.putNextEntry(new ZipEntry(fileName));
-                zipOut.closeEntry();
-            } else {
-                zipOut.putNextEntry(new ZipEntry(fileName + "/"));
-                zipOut.closeEntry();
-            }
+            String directoryName = fileName.endsWith("/") ? fileName : fileName + "/";
+            zipOut.putNextEntry(new ZipEntry(directoryName));
+            zipOut.closeEntry();
             File[] children = fileToZip.listFiles();
             for (File childFile : children) {
-                zipFile(childFile, fileName + "/" + childFile.getName(), zipOut);
+                zipFile(childFile, directoryName + childFile.getName(), zipOut);
             }
             return;
         }
