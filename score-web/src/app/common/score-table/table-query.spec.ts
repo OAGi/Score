@@ -1,3 +1,4 @@
+import {DefaultUrlSerializer} from '@angular/router';
 import {defineTable} from './table-def';
 import {emptyQuery, queryFromUrl, queryToHttpParams, queryToUrl} from './table-query';
 import {base64Decode, base64Encode} from '../utility';
@@ -21,6 +22,22 @@ const TABLE = defineTable({
 const http = (q: ReturnType<typeof emptyQuery>, def = TABLE) => queryToHttpParams(def, q).toString();
 
 describe('table query', () => {
+  it('restores a search whose base64 has a "+", which the router reads as a space', () => {
+    const serializer = new DefaultUrlSerializer();
+    // Whether a '~' puts a '+' into the base64 depends on its position: try a few.
+    const terms = ['a~', 'aa~', 'aaa~'];
+    const urls = terms.map(term => {
+      const q = emptyQuery(TABLE);
+      q.values['name'] = term;
+      return queryToUrl(TABLE, q);
+    });
+    expect(urls.some(url => url.includes('+'))).toBe(true);
+
+    const restored = urls.map(url => queryFromUrl(TABLE, serializer.parse('/list?' + url).queryParamMap.get('q')).values['name']);
+
+    expect(restored).toEqual(terms);
+  });
+
   it('starts from the default sort, page 0 and size 10', () => {
     const q = emptyQuery(TABLE);
     expect(http(q)).toBe('pageIndex=0&pageSize=10&orderBy=-lastUpdateTimestamp');

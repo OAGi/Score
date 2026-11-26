@@ -13,8 +13,11 @@ export function base64Encode(str): string {
   return Base64.stringify(Utf8.parse(str));
 }
 
+/**
+ * Base64 has no space: a space in `str` is a '+' of a URL that the router read as a space.
+ */
 export function base64Decode(str): string {
-  return Base64.parse(str).toString(Utf8);
+  return Base64.parse(str.replace(/ /g, '+')).toString(Utf8);
 }
 
 export function md5(str): string {

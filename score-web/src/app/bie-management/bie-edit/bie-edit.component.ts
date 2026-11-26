@@ -446,8 +446,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       return '';
     }
     try {
-      // The router reads a '+' that the link did not escape as a space.
-      return base64Decode(q.replace(/ /g, '+')).replace(/^\//, '');
+      return base64Decode(q).replace(/^\//, '');
     } catch (e) {
       return '';
     }
