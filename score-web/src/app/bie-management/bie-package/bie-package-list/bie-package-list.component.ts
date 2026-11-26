@@ -33,6 +33,7 @@ import {MatIcon} from '@angular/material/icon';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
 import { HighlightSearch, JoinPipe } from '../../../common/utility';
+import {selectionClearedOnNewSearch} from '../../../common/score-table/selection-on-new-search';
 
 const BIE_PACKAGE_TABLE = defineTable({
   storageKey: 'TableColumns-BiePackagePage',
@@ -107,7 +108,7 @@ export class BiePackageListComponent {
 
   readonly columns = createTableColumns(BIE_PACKAGE_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<BiePackageListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<number>(true, []);
+  readonly selection = new SelectionModel<number>(true, []);
 
   /** The list is of a library: it waits for it, and loads again when another one is chosen. */
   readonly ready = signal(false);
@@ -119,7 +120,11 @@ export class BiePackageListComponent {
   releases: ReleaseSummary[] = [];
   selectedReleases: ReleaseSummary[] = [];
 
-  readonly load = (params: HttpParams) => this.biePackageService.getBiePackageListPage(params);
+  private readonly clearSelectionOnNewSearch = selectionClearedOnNewSearch(this.selection);
+  readonly load = (params: HttpParams) => {
+    this.clearSelectionOnNewSearch(params);
+    return this.biePackageService.getBiePackageListPage(params);
+  };
   readonly rowKey = (row: BiePackageListEntry) => row.biePackageId;
 
   constructor() {

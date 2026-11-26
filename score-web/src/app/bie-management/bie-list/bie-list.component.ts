@@ -47,6 +47,7 @@ import { NgStyle, DatePipe } from '@angular/common';
 import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
+import {selectionClearedOnNewSearch} from '../../common/score-table/selection-on-new-search';
 
 const BIE_LIST_TABLE = defineTable({
   ...BIE_TABLE,
@@ -85,7 +86,7 @@ export class BieListComponent {
   readonly libraryChoice = new LibraryChoice(this.auth);
   readonly columns = createTableColumns(BIE_LIST_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<BieListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<BieListEntry>(true, [],
+  readonly selection = new SelectionModel<BieListEntry>(true, [],
     true, (a, b) => a.topLevelAsbiepId === b.topLevelAsbiepId);
 
   /** The list is of a library: it waits for it, and loads again when another one is chosen. */
@@ -100,9 +101,13 @@ export class BieListComponent {
 
   contextMenuItem: BieListEntry;
 
+  private readonly clearSelectionOnNewSearch = selectionClearedOnNewSearch(this.selection);
   /** A library that none of the BIEs belong to has nothing to ask for. */
-  readonly load = (params: HttpParams): Observable<PageResponse<BieListEntry>> => params.has('libraryId') ?
-    this.service.getBieListPage(params) : of({length: 0, page: 0, size: 0, list: []});
+  readonly load = (params: HttpParams): Observable<PageResponse<BieListEntry>> => {
+    this.clearSelectionOnNewSearch(params);
+    return params.has('libraryId') ?
+      this.service.getBieListPage(params) : of({length: 0, page: 0, size: 0, list: []});
+  };
   readonly rowSelectable = (row: BieListEntry) => this.isAdmin || row.owner.loginId === this.username;
 
   constructor() {
@@ -191,8 +196,7 @@ export class BieListComponent {
   }
 
   selectionClear() {
-    this.selection = new SelectionModel<BieListEntry>(true, [],
-      true, (a, b) => a.topLevelAsbiepId === b.topLevelAsbiepId);
+    this.selection.clear();
   }
 
   get username(): string {
