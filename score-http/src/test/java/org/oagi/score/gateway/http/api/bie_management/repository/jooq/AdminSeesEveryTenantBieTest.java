@@ -74,6 +74,21 @@ class AdminSeesEveryTenantBieTest {
     }
 
     @Test
+    void theBieListIsFilteredByWhetherTheOwnerIsADeveloperOnlyWhenAsked() {
+        for (Boolean ownedByDeveloper : new Boolean[]{true, false, null}) {
+            var repo = repository(user(ScoreRole.DEVELOPER));
+            try {
+                repo.getBieList(BieListFilterCriteria.builder(new LibraryId(BigInteger.ONE), List.of(new ReleaseId(BigInteger.ONE)))
+                        .ownedByDeveloper(ownedByDeveloper).build(), new PageRequest(-1, -1, List.of()));
+            } catch (RuntimeException ignored) {
+                // The mocked connection returns no rows; only the statements it received matter here.
+            }
+            org.junit.jupiter.api.Assertions.assertEquals(ownedByDeveloper != null,
+                    sql.stream().anyMatch(s -> s.contains("`owner`.`is_developer` = ?")), sql.toString());
+        }
+    }
+
+    @Test
     void theBieListOfAnEndUserOrADeveloperIsFilteredByTheirTenants() {
         assertTrue(listFiltersByTenant(user(ScoreRole.END_USER)), sql.toString());
         assertTrue(listFiltersByTenant(user(ScoreRole.DEVELOPER)), sql.toString());

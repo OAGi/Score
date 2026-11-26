@@ -345,6 +345,9 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
             if (filterCriteria.ownerLoginIdList() != null && !filterCriteria.ownerLoginIdList().isEmpty()) {
                 conditions.add(ownerTable().LOGIN_ID.in(filterCriteria.ownerLoginIdList()));
             }
+            if (filterCriteria.ownedByDeveloper() != null) {
+                conditions.add(ownerTable().IS_DEVELOPER.eq((byte) (filterCriteria.ownedByDeveloper() ? 1 : 0)));
+            }
             if (filterCriteria.updaterLoginIdList() != null && !filterCriteria.updaterLoginIdList().isEmpty()) {
                 conditions.add(updaterTable().LOGIN_ID.in(filterCriteria.updaterLoginIdList()));
             }
