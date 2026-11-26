@@ -845,6 +845,9 @@ public class JooqBusinessTermQueryRepository
             if (hasLength(filterCriteria.businessTerm())) {
                 conditions.addAll(contains(filterCriteria.businessTerm(), BUSINESS_TERM.BUSINESS_TERM_));
             }
+            if (hasLength(filterCriteria.externalReferenceUri())) {
+                conditions.addAll(contains(filterCriteria.externalReferenceUri(), BUSINESS_TERM.EXTERNAL_REF_URI));
+            }
             if (filterCriteria.bieId() != null) {
                 conditions.add(ASBIE.ASBIE_ID.eq(ULong.valueOf(filterCriteria.bieId())));
             }
@@ -928,6 +931,9 @@ public class JooqBusinessTermQueryRepository
             }
             if (hasLength(filterCriteria.businessTerm())) {
                 conditions.addAll(contains(filterCriteria.businessTerm(), BUSINESS_TERM.BUSINESS_TERM_));
+            }
+            if (hasLength(filterCriteria.externalReferenceUri())) {
+                conditions.addAll(contains(filterCriteria.externalReferenceUri(), BUSINESS_TERM.EXTERNAL_REF_URI));
             }
             if (filterCriteria.bieId() != null) {
                 conditions.add(BBIE.BBIE_ID.eq(ULong.valueOf(filterCriteria.bieId())));
