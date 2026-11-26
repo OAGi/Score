@@ -418,8 +418,15 @@ public class GitHubIntegrationService {
                 return null;
             }
 
-            GitHubApiClient.ProjectItem item = gitHubApiClient.findIssueProjectItem(token, issueNodeId,
-                    refs.projectNodeId(), refs.statusFieldName());
+            GitHubApiClient.ProjectItem item;
+            try {
+                item = gitHubApiClient.findIssueProjectItem(token, issueNodeId,
+                        refs.projectNodeId(), refs.statusFieldName());
+            } catch (IllegalStateException e) {
+                // The card may well be there: neither add nor change it.
+                logger.warn("The GitHub project card of {}/{}#{} was left as it is: {}", owner, repo, number, e.getMessage());
+                return null;
+            }
             String itemId;
             String currentFieldOption;
             if (item == null) {

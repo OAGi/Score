@@ -85,6 +85,9 @@ public interface GitHubApiClient {
      * Finds the issue's card on the project identified by {@code projectNodeId} (with its current option
      * for the field named {@code fieldName}), paging the issue's project memberships, or {@code null} if
      * the issue is not on that board.
+     *
+     * @throws IllegalStateException if it cannot be determined whether the issue is on the board, e.g.
+     *                               because a query failed. It must not be taken as "not on the board".
      */
     ProjectItem findIssueProjectItem(String token, String issueNodeId, String projectNodeId, String fieldName);
 

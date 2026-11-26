@@ -266,9 +266,12 @@ public class GitHubApiClientImpl implements GitHubApiClient {
             }
             JsonNode data = graphql(token, query, vars);
             if (data == null) {
-                return null;
+                throw new IllegalStateException("The query of the project cards of the issue failed.");
             }
             JsonNode projectItems = data.path("node").path("projectItems");
+            if (!projectItems.isObject()) {
+                throw new IllegalStateException("The project cards of the issue were not returned.");
+            }
             for (JsonNode itemNode : projectItems.path("nodes")) {
                 if (projectNodeId.equals(itemNode.path("project").path("id").asText(null))) {
                     String itemId = itemNode.path("id").asText(null);
@@ -282,10 +285,10 @@ public class GitHubApiClientImpl implements GitHubApiClient {
             }
             after = pageInfo.path("endCursor").asText(null);
             if (!hasText(after)) {
-                return null;
+                throw new IllegalStateException("The next page of the project cards of the issue is not given.");
             }
         }
-        return null;
+        throw new IllegalStateException("The issue has more project cards than are searched.");
     }
 
     @Override
@@ -360,6 +363,7 @@ public class GitHubApiClientImpl implements GitHubApiClient {
             }
             return body.get("data");
         } catch (Exception e) {
+            logger.warn("GitHub GraphQL request failed: {}", e.toString());
             return null;
         }
     }

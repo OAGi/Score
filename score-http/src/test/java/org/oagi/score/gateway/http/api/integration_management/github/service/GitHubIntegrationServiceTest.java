@@ -121,6 +121,22 @@ class GitHubIntegrationServiceTest {
     }
 
     @Test
+    void aFailedBoardLookupLeavesTheCardAsItIs() {
+        when(projectFieldOptions.getDefaultFieldOption()).thenReturn("New");
+        when(gitHubApiClient.findIssueProjectItem(
+                eq("token"), eq("issue-id"), eq("project-id"), eq("Status")))
+                .thenThrow(new IllegalStateException("query failed"));
+
+        String result = service.addIssueToProjectOnLink(
+                USER, "OAGi", "oagis", 1767, "{\"nodeId\":\"issue-id\"}");
+
+        assertThat(result).isNull();
+        verify(gitHubApiClient, never()).addProjectItem(anyString(), anyString(), anyString());
+        verify(gitHubApiClient, never()).setProjectItemFieldOption(
+                anyString(), anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
     void normalFieldOptionMovesStillUpdateAnExistingBoardCard() {
         when(gitHubApiClient.findIssueProjectItem(
                 eq("token"), eq("issue-id"), eq("project-id"), eq("Status")))
