@@ -1,3 +1,17 @@
+import {AuthService} from '../../../authentication/auth.service';
+import {TestBed} from '@angular/core/testing';
+import {ContextSchemeService} from '../domain/context-scheme.service';
+import {ContextCategoryService} from '../../context-category/domain/context-category.service';
+import {CodeListService} from '../../../code-list-management/domain/code-list.service';
+import {BusinessContextService} from '../../business-context/domain/business-context.service';
+import {Location} from '@angular/common';
+import {ActivatedRoute} from '@angular/router';
+import {Router} from '@angular/router';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatDialog} from '@angular/material/dialog';
+import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
+import {Title} from '@angular/platform-browser';
+import {SpellingCorrectionService} from '../../../common/list-search/spelling-correction';
 import {vi} from 'vitest';
 import {of} from 'rxjs';
 import {ContextSchemeDetailComponent} from './context-scheme-detail.component';
@@ -51,5 +65,28 @@ describe('ContextSchemeDetailComponent.isDisabled', () => {
     expect(disabledFor({schemeId: '   '})).toBe(true);
     expect(disabledFor({schemeAgencyId: '   '})).toBe(true);
     expect(disabledFor({schemeVersionId: '   '})).toBe(true);
+  });
+});
+
+/** The header checkbox selects what `allRows` gives, so it must not give the values that the search hides. */
+describe('ContextSchemeDetailComponent.allRows', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('gives only the values that the shown search finds', () => {
+    TestBed.configureTestingModule({
+      providers: [AuthService, ContextSchemeService, ContextCategoryService, CodeListService, BusinessContextService, Location,
+        ActivatedRoute, Router, MatSnackBar, MatDialog, ConfirmDialogService, Title, SpellingCorrectionService]
+        .map(provide => ({provide, useValue: {getUserToken: () => ({username: 'spec'})}}))
+    });
+    const component = TestBed.runInInjectionContext(() => new ContextSchemeDetailComponent()) as any;
+    const maximum = {guid: '1', value: 'MAXIMUM', meaning: 'Maximum'};
+    const minimum = {guid: '2', value: 'MINIMUM', meaning: 'Minimum'};
+    component.values = [maximum, minimum];
+    let term = 'maximum';
+    Object.defineProperty(component, 'view', {value: () => ({shownSearchTerm: () => term})});
+
+    expect(component.allRows()).toEqual([maximum]);
+    term = '';
+    expect(component.allRows()).toEqual([maximum, minimum]);
   });
 });

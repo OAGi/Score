@@ -10,7 +10,7 @@ import {ContextSchemeValueDialogComponent} from '../context-scheme-value-dialog/
 import {SelectionModel} from '@angular/cdk/collections';
 import {CONTEXT_SCHEME_VALUE_SEARCH, CONTEXT_SCHEME_VALUE_TABLE} from '../domain/context-scheme-value.table';
 import {createTableColumns, ScoreTableViewComponent} from '../../../common/score-table';
-import {searchedInMemoryLoad} from '../../../common/list-search/searched-in-memory-load';
+import {searchRows, searchedInMemoryLoad} from '../../../common/list-search/searched-in-memory-load';
 import {SpellingCorrectionService} from '../../../common/list-search/spelling-correction';
 import {CodeList, CodeListDetails, CodeListListEntry, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
 import {v4 as uuid} from 'uuid';
@@ -88,7 +88,8 @@ export class ContextSchemeCreateComponent implements OnInit {
   values: ContextSchemeValue[] = [];
   readonly load = searchedInMemoryLoad(CONTEXT_SCHEME_VALUE_TABLE, (): ContextSchemeValue[] => this.values, undefined,
     CONTEXT_SCHEME_VALUE_SEARCH, inject(SpellingCorrectionService));
-  readonly allRows = () => this.values;
+  /** What the header checkbox selects: the values that the search finds, not the ones that it hides. */
+  readonly allRows = () => searchRows<ContextSchemeValue>(this.view().shownSearchTerm(), this.values, CONTEXT_SCHEME_VALUE_SEARCH);
   readonly rowKey = (row: ContextSchemeValue) => row.guid;
 
   ngOnInit() {

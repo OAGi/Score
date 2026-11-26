@@ -24,7 +24,7 @@ import {CodeListValueDialogComponent} from '../code-list-value-dialog/code-list-
 import {SelectionModel} from '@angular/cdk/collections';
 import {CODE_LIST_VALUE_SEARCH, CODE_LIST_VALUE_TABLE} from '../domain/code-list-value.table';
 import {createTableColumns, ScoreTableViewComponent} from '../../common/score-table';
-import {searchedInMemoryLoad} from '../../common/list-search/searched-in-memory-load';
+import {searchRows, searchedInMemoryLoad} from '../../common/list-search/searched-in-memory-load';
 import {SpellingCorrectionService} from '../../common/list-search/spelling-correction';
 import {catchError, finalize, switchMap, take} from 'rxjs/operators';
 import {v4 as uuid} from 'uuid';
@@ -136,7 +136,8 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
     definitionSource: row => row.definition?.source
   },
     CODE_LIST_VALUE_SEARCH, inject(SpellingCorrectionService));
-  readonly allRows = () => this.values;
+  /** What the header checkbox selects: the values that the search finds, not the ones that it hides. */
+  readonly allRows = () => searchRows(this.view().shownSearchTerm(), this.values, CODE_LIST_VALUE_SEARCH);
   readonly rowKey = (row: CodeListValueDetails) => row.guid;
   readonly rowSelectable = (row: CodeListValueDetails) => this.isAvailable(row) && !this.isRevisionValue(row as any);
   @ViewChild(SidenavPageComponent, {static: true}) sidenavPage: SidenavPageComponent;
