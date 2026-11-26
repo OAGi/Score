@@ -20,6 +20,8 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.util.Utility;
 import org.springframework.util.StringUtils;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -78,16 +80,16 @@ public class Helper {
 
         sb.append(CODE_LIST_NAME_PREFIX);
         if (agencyIdListValue != null) {
-            sb.append(agencyIdListValue.value()).append('_');
+            sb.append(toTypeNamePart(agencyIdListValue.value())).append('_');
         } else {
             sb.append('_');
         }
-        sb.append(codeList.versionId()).append('_');
+        sb.append(toTypeNamePart(codeList.versionId())).append('_');
         String name = codeList.name();
         if (StringUtils.hasLength(name)) {
             sb.append(nameConverter.apply(name)).append("ContentType").append('_');
         }
-        sb.append(codeList.listId());
+        sb.append(toTypeNamePart(codeList.listId()));
 
         return sb.toString().replaceAll(" ", "_");
     }
@@ -108,18 +110,37 @@ public class Helper {
          * Issue #589
          */
         if (agencyIdListValue != null) {
-            sb.append(agencyIdListValue.value()).append('_');
+            sb.append(toTypeNamePart(agencyIdListValue.value())).append('_');
         } else {
             sb.append('_');
         }
-        sb.append(agencyIdList.versionId()).append('_');
+        sb.append(toTypeNamePart(agencyIdList.versionId())).append('_');
         String name = agencyIdList.name();
         if (StringUtils.hasLength(name)) {
             sb.append(nameConverter.apply(name)).append("ContentType").append('_');
         }
-        sb.append(agencyIdList.listId());
+        sb.append(toTypeNamePart(agencyIdList.listId()));
 
         return sb.toString().replaceAll(" ", "_");
+    }
+
+    /** What both an XML name and an OpenAPI component name allow. A space becomes {@code _}, as it always has. */
+    private static final Pattern NOT_ALLOWED_IN_A_TYPE_NAME = Pattern.compile("[^A-Za-z0-9._ -]");
+
+    /**
+     * A value as typed by a user, as a part of the name of a type. A value that is allowed stays as it is. One that is not
+     * gets its other characters replaced, with a hash of what it was, so that two lists that differ only in those characters
+     * keep different names.
+     */
+    private static String toTypeNamePart(String value) {
+        if (value == null) {
+            return null;
+        }
+        Matcher notAllowed = NOT_ALLOWED_IN_A_TYPE_NAME.matcher(value);
+        if (!notAllowed.find()) {
+            return value;
+        }
+        return notAllowed.replaceAll("_") + "_" + Integer.toHexString(value.hashCode());
     }
 
     public static String convertIdentifierToId(String str) {
