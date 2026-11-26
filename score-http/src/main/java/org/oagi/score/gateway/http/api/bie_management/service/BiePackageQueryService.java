@@ -29,8 +29,10 @@ import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
 
@@ -162,21 +164,64 @@ public class BiePackageQueryService {
         List<File> files = generated.allFiles();
         files.add(manifestFile);
 
-        String filename = String.join("-", Arrays.asList(
-                        biePackage.name(),
-                        biePackage.versionName(),
-                        biePackage.versionId(),
-                        Long.toString(System.currentTimeMillis()))
-                .stream()
-                .map(e -> e.replaceAll("\\s+", ""))                      // remove whitespace
-                .map(e -> e.replaceAll("[\\\\/:*?\"<>|]", ""))           // remove invalid filename char
-                .collect(Collectors.toList()));
+        String filename = zipBaseName(System.currentTimeMillis(),
+                biePackage.name(), biePackage.versionName(), biePackage.versionId());
 
         File file = Zip.compression(files, filename);
         files.forEach(TempFiles::deleteQuietly);
 
         String contentType = "application/zip";
         return new BieGenerateExpressionResult(file.getName(), contentType, file);
+    }
+
+    /** The longest file name that file systems allow, in bytes. */
+    private static final int MAX_FILE_NAME_BYTES = 255;
+
+    private static final String ZIP_EXTENSION = ".zip";
+
+    /**
+     * Joins the parts of the package and the timestamp. The parts share what is left of the 255 bytes of a file name
+     * after the timestamp, the separators and the extension: a part shorter than its share keeps its whole text, and
+     * the bytes it leaves go to the longer ones, which are cut between two characters.
+     */
+    static String zipBaseName(long timestamp, String... parts) {
+        String time = Long.toString(timestamp);
+        int budget = MAX_FILE_NAME_BYTES - ZIP_EXTENSION.length() - time.length() - parts.length;
+
+        String[] names = Arrays.stream(parts)
+                .map(e -> e.replaceAll("\\s+", ""))                      // remove whitespace
+                .map(e -> e.replaceAll("[\\\\/:*?\"<>|]", ""))           // remove invalid filename char
+                .toArray(String[]::new);
+
+        Integer[] shortestFirst = new Integer[names.length];
+        Arrays.setAll(shortestFirst, i -> i);
+        Arrays.sort(shortestFirst, Comparator.comparingInt(i -> utf8Length(names[i])));
+
+        String[] cut = new String[names.length];
+        for (int rank = 0; rank < shortestFirst.length; rank++) {
+            int i = shortestFirst[rank];
+            cut[i] = truncate(names[i], budget / (shortestFirst.length - rank));
+            budget -= utf8Length(cut[i]);
+        }
+        return Stream.concat(Arrays.stream(cut), Stream.of(time)).collect(Collectors.joining("-"));
+    }
+
+    private static int utf8Length(String text) {
+        return text.getBytes(StandardCharsets.UTF_8).length;
+    }
+
+    /** Cuts a text at a number of UTF-8 bytes, between two characters. */
+    private static String truncate(String text, int maxBytes) {
+        int bytes = 0;
+        for (int index = 0; index < text.length(); ) {
+            int codePoint = text.codePointAt(index);
+            bytes += Character.toString(codePoint).getBytes(StandardCharsets.UTF_8).length;
+            if (bytes > maxBytes) {
+                return text.substring(0, index);
+            }
+            index += Character.charCount(codePoint);
+        }
+        return text;
     }
 
     public ResultAndCount<BieListEntryRecord> getBieListInBiePackage(
