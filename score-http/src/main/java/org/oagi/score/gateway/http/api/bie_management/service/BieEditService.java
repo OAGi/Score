@@ -1736,6 +1736,23 @@ public class BieEditService implements InitializingBean {
                                 maxWithinBase(bbieRecord.getCardinalityMax(), baseBbie.getCardinalityMax()));
                         bbieRecord.setFacetMinLength(baseBbie.getFacetMinLength());
                         bbieRecord.setFacetMaxLength(baseBbie.getFacetMaxLength());
+                        bbieRecord.setFacetPattern(baseBbie.getFacetPattern());
+                        // The value domain and the value constraint of the base BIE stay, as when the base BIE is inherited.
+                        bbieRecord.setXbtManifestId(baseBbie.getXbtManifestId());
+                        bbieRecord.setCodeListManifestId(baseBbie.getCodeListManifestId());
+                        bbieRecord.setAgencyIdListManifestId(baseBbie.getAgencyIdListManifestId());
+                        if (hasLength(baseBbie.getDefaultValue())) {
+                            bbieRecord.setDefaultValue(baseBbie.getDefaultValue());
+                            bbieRecord.setFixedValue(null);
+                        } else if (hasLength(baseBbie.getFixedValue())) {
+                            bbieRecord.setFixedValue(baseBbie.getFixedValue());
+                            bbieRecord.setDefaultValue(null);
+                        }
+                        // Nillable is never looser than the base BIE.
+                        bbieRecord.setIsNillable(baseBbie.getIsNillable() == (byte) 1 ? (byte) 1 : (byte) 0);
+                        if (baseBbie.getIsNull() == (byte) 1) {
+                            bbieRecord.setIsNull((byte) 1);
+                        }
                     }
                 }
                 bbieRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
@@ -1814,6 +1831,18 @@ public class BieEditService implements InitializingBean {
                                 maxWithinBase(bbieScRecord.getCardinalityMax(), baseBbieSc.getCardinalityMax()));
                         bbieScRecord.setFacetMinLength(baseBbieSc.getFacetMinLength());
                         bbieScRecord.setFacetMaxLength(baseBbieSc.getFacetMaxLength());
+                        bbieScRecord.setFacetPattern(baseBbieSc.getFacetPattern());
+                        // The value domain and the value constraint of the base BIE stay, as when the base BIE is inherited.
+                        bbieScRecord.setXbtManifestId(baseBbieSc.getXbtManifestId());
+                        bbieScRecord.setCodeListManifestId(baseBbieSc.getCodeListManifestId());
+                        bbieScRecord.setAgencyIdListManifestId(baseBbieSc.getAgencyIdListManifestId());
+                        if (hasLength(baseBbieSc.getDefaultValue())) {
+                            bbieScRecord.setDefaultValue(baseBbieSc.getDefaultValue());
+                            bbieScRecord.setFixedValue(null);
+                        } else if (hasLength(baseBbieSc.getFixedValue())) {
+                            bbieScRecord.setFixedValue(baseBbieSc.getFixedValue());
+                            bbieScRecord.setDefaultValue(null);
+                        }
                     }
                 }
                 bbieScRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
