@@ -1235,6 +1235,15 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
 
     @Override
     public List<String> getComponentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId) {
+        return componentsUsingValuesOf(agencyIdListManifestId, false);
+    }
+
+    @Override
+    public List<String> getComponentsBeyondWipUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId) {
+        return componentsUsingValuesOf(agencyIdListManifestId, true);
+    }
+
+    private List<String> componentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId, boolean beyondWipOnly) {
         var valueManifestIds = dslContext().select(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID)
                 .from(AGENCY_ID_LIST_VALUE_MANIFEST)
                 .where(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)));
@@ -1246,7 +1255,9 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
         dslContext().select(CODE_LIST.NAME)
                 .from(CODE_LIST_MANIFEST)
                 .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
-                .where(CODE_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds))
+                .where(and(CODE_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds),
+                        beyondWipOnly ? CODE_LIST.STATE.notIn(CcState.WIP.name(), CcState.Deleted.name())
+                                : noCondition()))
                 .orderBy(CODE_LIST.NAME)
                 .fetch(CODE_LIST.NAME)
                 .forEach(name -> users.add("Code List '" + name + "'"));
@@ -1254,6 +1265,8 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                 .from(AGENCY_ID_LIST_MANIFEST)
                 .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
                 .where(and(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.ne(valueOf(agencyIdListManifestId)),
+                        beyondWipOnly ? AGENCY_ID_LIST.STATE.notIn(CcState.WIP.name(), CcState.Deleted.name())
+                                : noCondition(),
                         or(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds),
                                 AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID.in(valueIds))))
                 .orderBy(AGENCY_ID_LIST.NAME)

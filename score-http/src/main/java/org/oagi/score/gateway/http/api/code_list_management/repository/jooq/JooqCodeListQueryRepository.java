@@ -132,6 +132,22 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
     }
 
     @Override
+    public String getDeletedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        if (agencyIdListValueManifestId == null) {
+            return null;
+        }
+        return dslContext().select(AGENCY_ID_LIST.NAME)
+                .from(AGENCY_ID_LIST_VALUE_MANIFEST)
+                .join(AGENCY_ID_LIST_MANIFEST).on(
+                        AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID))
+                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .where(and(
+                        AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.eq(valueOf(agencyIdListValueManifestId)),
+                        AGENCY_ID_LIST.STATE.eq(Deleted.name())))
+                .fetchOne(AGENCY_ID_LIST.NAME);
+    }
+
+    @Override
     public CodeListSummaryRecord getCodeListSummary(CodeListManifestId codeListManifestId) {
         if (codeListManifestId == null) {
             return null;

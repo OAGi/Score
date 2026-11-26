@@ -42,6 +42,85 @@ describe('CodeListDetailComponent', () => {
     expect(component.codeList.agencyIdListValue.agencyIdListValueManifestId).toBeUndefined();
   });
 
+  describe('a Code List whose Agency ID List Value belongs to an Agency ID List that cannot be selected', () => {
+    function pageOf(storedValueId: number) {
+      const component = Object.create(CodeListDetailComponent.prototype) as CodeListDetailComponent;
+      (component as any).titleService = {setTitle: vi.fn()};
+      (component as any).agencyListFilterCtrl = undefined;
+      component.isUpdating = true;
+      component.allAgencyIdListValues = [];
+      component.agencyIdLists = [];
+      component.filteredAgencyListValues = new ReplaySubject<AgencyIdListValueSummary[]>(1);
+      (component as any)._updateDataSource = vi.fn();
+      const codeList = new CodeListDetails();
+      codeList.name = 'Custom list';
+      codeList.listId = 'custom-list';
+      codeList.versionId = '1';
+      codeList.log = {revisionNum: 1} as any;
+      codeList.agencyIdListValue.agencyIdListValueManifestId = storedValueId;
+      codeList.agencyIdListValue.name = 'Euro';
+      codeList.agencyIdListValue.value = 'EUR';
+      codeList.valueList = [];
+      return {component, codeList};
+    }
+
+    it('is not changed by being opened, and keeps the stored value', () => {
+      const {component, codeList} = pageOf(11);
+
+      component._doInit(codeList);
+
+      expect(component.isChanged).toBe(false);
+      expect(component.codeList.agencyIdListValue.agencyIdListValueManifestId).toBe(11);
+      expect(component.hasUnavailableAgencyIdListValue).toBe(true);
+    });
+
+    it('can be saved with the stored value when something else is edited', () => {
+      const {component, codeList} = pageOf(11);
+      component._doInit(codeList);
+      component.isUpdating = false;
+
+      component.codeList.name = 'Renamed list';
+
+      expect(component.isChanged).toBe(true);
+      expect(component.isDisabled(component.codeList)).toBe(false);
+      expect(component.codeList.agencyIdListValue.agencyIdListValueManifestId).toBe(11);
+    });
+
+    it('drops the stored value only when the user clears it', () => {
+      const {component, codeList} = pageOf(11);
+      component._doInit(codeList);
+
+      component.clearUnavailableAgencyIdListValue();
+
+      expect(component.codeList.agencyIdListValue.agencyIdListValueManifestId).toBeUndefined();
+      expect(component.hasUnavailableAgencyIdListValue).toBe(false);
+      expect(component.isChanged).toBe(true);
+    });
+
+    it('drops the stored value when the user chooses another Agency ID List', () => {
+      const {component, codeList} = pageOf(11);
+      component._doInit(codeList);
+      const other = new AgencyIdListValueSummary();
+      other.agencyIdListValueManifestId = 12;
+      other.agencyIdListManifestId = 2;
+      component.allAgencyIdListValues = [other];
+
+      component.agencyIdList = new AgencyIdListSummary();
+      component.agencyIdList.agencyIdListManifestId = 2;
+      component.onAgencyIdListChange();
+
+      expect(component.codeList.agencyIdListValue.agencyIdListValueManifestId).toBeUndefined();
+      expect(component.hasUnavailableAgencyIdListValue).toBe(false);
+    });
+
+    it('does not report a reference when there is none', () => {
+      const {component, codeList} = pageOf(undefined as any);
+      component._doInit(codeList);
+
+      expect(component.hasUnavailableAgencyIdListValue).toBe(false);
+    });
+  });
+
   it('allows an empty Agency ID List pair but requires a value from the selected list', () => {
     const component = Object.create(CodeListDetailComponent.prototype) as CodeListDetailComponent;
     component.isUpdating = false;

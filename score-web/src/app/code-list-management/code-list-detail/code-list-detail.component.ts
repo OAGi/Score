@@ -265,7 +265,9 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
       }
     }
     this.codeList = codeList;
-    this.onAgencyIdListChange();
+    // Only what the user changes resets the Agency ID List Value. A value of an Agency ID List that is not selectable,
+    // such as a deleted one, stays as it is, so that the page is not changed by being opened and a save does not drop it.
+    this.filteredAgencyListValues.next(this.currentAgencyIdListValues.slice());
     setAppTitleIfPresent(this.titleService, codeList.name, 'Code List');
 
     this._updateDataSource(this.codeList.valueList);
@@ -282,6 +284,19 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
       agencyIdListValues = [];
     }
     return agencyIdListValues;
+  }
+
+  /**
+   * The Code List refers to a value of an Agency ID List that the page cannot offer, because the list is deleted or is
+   * not available in the release. The reference is kept and shown as it was stored, until the user chooses another
+   * Agency ID List or clears it.
+   */
+  get hasUnavailableAgencyIdListValue(): boolean {
+    return !this.agencyIdList && !!this.codeList?.agencyIdListValue?.agencyIdListValueManifestId;
+  }
+
+  clearUnavailableAgencyIdListValue() {
+    this.codeList.agencyIdListValue = new AgencyIdListValueSummary();
   }
 
   onAgencyIdListChange() {
@@ -331,9 +346,10 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
 
   isDisabled(codeList: CodeListDetails) {
     const selectedAgencyIdListValueId = codeList.agencyIdListValue?.agencyIdListValueManifestId;
+    // Without a selected Agency ID List, a value that is still set is a stored reference that cannot be selected.
     const isAgencyIdListSelectionValid = this.agencyIdList ?
       !!selectedAgencyIdListValueId && this.currentAgencyIdListValues.some(
-        value => value.agencyIdListValueManifestId === selectedAgencyIdListValueId) : !selectedAgencyIdListValueId;
+        value => value.agencyIdListValueManifestId === selectedAgencyIdListValueId) : true;
     return (this.isUpdating) ||
       !codeList.name?.trim() ||
       !codeList.listId?.trim() ||

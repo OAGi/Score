@@ -218,6 +218,18 @@ public class CodeListCommandService {
             throw new IllegalArgumentException("Namespace is required before changing the Code List state.");
         }
 
+        if (prevState == WIP && nextState != Deleted) {
+            // The Agency ID List can be deleted while this Code List is in WIP. The Code List has to drop or change the
+            // reference before it leaves WIP, or it would be published with a list that is gone.
+            String deletedAgencyIdListName =
+                    query.getDeletedAgencyIdListName(codeListSummary.agencyIdListValueManifestId());
+            if (deletedAgencyIdListName != null) {
+                throw new IllegalArgumentException("The code list cannot move to '" + nextState +
+                        "' state because its Agency ID List '" + deletedAgencyIdListName + "' is deleted. " +
+                        "Restore the Agency ID List, or change or clear the Agency ID List Value.");
+            }
+        }
+
         ensureBieDependenciesForChangingState(requester, codeListSummary, nextState);
 
         var command = command(requester);

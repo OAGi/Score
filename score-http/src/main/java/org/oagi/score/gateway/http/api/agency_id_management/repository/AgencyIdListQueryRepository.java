@@ -99,6 +99,12 @@ public interface AgencyIdListQueryRepository {
      */
     List<String> getComponentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId);
 
+    /**
+     * The same as {@link #getComponentsUsingValuesOf}, but only those that are neither in {@code WIP} nor
+     * {@code Deleted} state: a component that has left WIP must not lose the list it uses by the list being deleted.
+     */
+    List<String> getComponentsBeyondWipUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId);
+
     int countActiveAgencyIdLists(AgencyIdListManifestId excludedAgencyIdListManifestId);
 
     /** How many Agency ID Lists of the release are not deleted, with no filter of a list page. */

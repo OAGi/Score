@@ -262,6 +262,20 @@
                   </score-mat-select>
                 </mat-form-field>
               </div>
+              @if (hasUnavailableAgencyIdListValue) {
+                <div class="col-12" data-id="codeList.unavailableAgencyIdListValue">
+                  <small class="text-danger">
+                    This Code List refers to the Agency ID List Value
+                    {{ codeList.agencyIdListValue.name }} ({{ codeList.agencyIdListValue.value }}),
+                    whose Agency ID List is deleted or not available. It is kept as it is when you update.
+                    @if (access === 'CanEdit' && !hasRevision) {
+                      Choose another Agency ID List, or
+                      <a href="javascript:void(0)"
+                         (click)="clearUnavailableAgencyIdListValue()">clear the reference</a>.
+                    }
+                  </small>
+                </div>
+              }
             </div>
             <div class="row">
               <div class="col-6">

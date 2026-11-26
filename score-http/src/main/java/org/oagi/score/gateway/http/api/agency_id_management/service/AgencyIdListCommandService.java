@@ -254,6 +254,17 @@ public class AgencyIdListCommandService {
             throw new IllegalArgumentException("Namespace is required before changing the Agency ID List state.");
         }
 
+        if (nextState == Deleted) {
+            // A Code List, or another Agency ID List, that is no longer in WIP cannot be edited to drop the reference,
+            // so the list it uses has to stay. One in WIP can still be changed, and is told that the list is deleted.
+            java.util.List<String> users = query.getComponentsBeyondWipUsingValuesOf(agencyIdListManifestId);
+            if (!users.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "The Agency ID List cannot be deleted while its values are in use by " +
+                                namesOf(users) + ", which are not in WIP state.");
+            }
+        }
+
         var command = command(requester);
 
         boolean result = command.updateState(agencyIdListManifestId, nextState);
@@ -391,6 +402,12 @@ public class AgencyIdListCommandService {
         return updateState(requester, agencyIdListManifestId, Deleted);
     }
 
+    /** The first ten of the names, and how many are left out. */
+    private static String namesOf(java.util.List<String> users) {
+        return String.join(", ", users.subList(0, Math.min(users.size(), 10))) +
+                ((users.size() > 10) ? " and " + (users.size() - 10) + " more" : "");
+    }
+
     public boolean purge(ScoreUser requester, AgencyIdListManifestId agencyIdListManifestId) {
 
         AgencyIdListSummaryRecord agencyIdListSummary =
@@ -409,8 +426,7 @@ public class AgencyIdListCommandService {
         java.util.List<String> users = query(requester).getComponentsUsingValuesOf(agencyIdListManifestId);
         if (!users.isEmpty()) {
             throw new IllegalArgumentException("The Agency ID List cannot be purged while its values are in use by " +
-                    String.join(", ", users.subList(0, Math.min(users.size(), 10))) +
-                    ((users.size() > 10) ? " and " + (users.size() - 10) + " more" : "") + ".");
+                    namesOf(users) + ".");
         }
 
         boolean result = command(requester).delete(agencyIdListManifestId);
