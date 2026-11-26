@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.module_management.service;
 
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.common.util.TempFiles;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -76,6 +79,11 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ModuleSetReleaseQueryService implements InitializingBean {
 
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
+
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
@@ -131,6 +139,20 @@ public class ModuleSetReleaseQueryService implements InitializingBean {
             ScoreUser requester, ModuleSetReleaseListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         return moduleSetReleaseQuery(requester).getModuleSetReleaseList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getModuleSetReleaseList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<ModuleSetReleaseListEntryRecord> getModuleSetReleaseListCorrectingSpelling(
+            ScoreUser requester, ModuleSetReleaseListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getModuleSetReleaseList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getModuleSetReleaseList(requester, filterCriteria.withName(term), pageRequest),
+                () -> moduleSetReleaseQuery(requester).getDistinctModuleSetReleaseNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public boolean hasSameNameModuleSetRelease(

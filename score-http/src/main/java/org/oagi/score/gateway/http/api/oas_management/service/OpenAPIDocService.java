@@ -1,5 +1,10 @@
 package org.oagi.score.gateway.http.api.oas_management.service;
 
+import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.context_management.business_context.service.BusinessContextQueryService;
@@ -62,6 +67,15 @@ public class OpenAPIDocService {
     @Autowired
     private RepositoryFactory repositoryFactory;
 
+    private final SpellingCorrectingSearch documentSpellingCorrectingSearch = new SpellingCorrectingSearch();
+    private final SpellingCorrectingSearch bieSpellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
+
+    @Autowired
+    private BieQueryService bieQueryService;
+
     private OasDocCommandRepository command(ScoreUser requester) {
         return repositoryFactory.oasDocCommandRepository(requester);
     };
@@ -89,6 +103,28 @@ public class OpenAPIDocService {
     public GetOasDocListResponse getOasDocList(ScoreUser requester, GetOasDocListRequest request) {
         GetOasDocListResponse response = query(requester).getOasDocList(request);
         return response;
+    }
+
+    /**
+     * Like {@link #getOasDocList}, but when the title search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<OasDoc> getOasDocListCorrectingSpelling(
+            ScoreUser requester, GetOasDocListRequest request) {
+
+        return documentSpellingCorrectingSearch.search(
+                oasDocsOf(requester, request), request.getTitle(),
+                term -> {
+                    request.setTitle(term);
+                    return oasDocsOf(requester, request);
+                },
+                () -> query(requester).getDistinctOasDocTitleList(),
+                () -> componentWordDictionary.get(requester));
+    }
+
+    private ResultAndCount<OasDoc> oasDocsOf(ScoreUser requester, GetOasDocListRequest request) {
+        GetOasDocListResponse response = getOasDocList(requester, request);
+        return new ResultAndCount<>(response.getResults(), response.getLength());
     }
 
     @Transactional
@@ -190,6 +226,27 @@ public class OpenAPIDocService {
         response.setSize(pageRequest.pageSize());
         response.setLength(result.getLength());
         return response;
+    }
+
+    /**
+     * Like {@link #selectBieForOasDoc}, but when the DEN search finds nothing, the BIEs are searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BieForOasDoc> selectBieForOasDocCorrectingSpelling(
+            ScoreUser requester, BieForOasDocListRequest request) {
+
+        return bieSpellingCorrectingSearch.search(
+                selectableBiesOf(requester, request), request.getDen(),
+                term -> {
+                    request.setDen(term);
+                    return selectableBiesOf(requester, request);
+                },
+                () -> bieQueryService.getBieSearchNameList(requester));
+    }
+
+    private ResultAndCount<BieForOasDoc> selectableBiesOf(ScoreUser requester, BieForOasDocListRequest request) {
+        PageResponse<BieForOasDoc> page = selectBieForOasDoc(requester, request);
+        return new ResultAndCount<>(page.getList(), page.getLength());
     }
 
     @Transactional

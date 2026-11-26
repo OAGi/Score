@@ -89,6 +89,11 @@ public interface CodeListQueryRepository {
     ResultAndCount<CodeListListEntryRecord> getCodeListList(
             CodeListListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    /**
+     * The distinct names of the code lists of every release, which the list is searched by.
+     */
+    List<String> getDistinctCodeListNameList();
+
     boolean hasRecordsByNamespaceId(NamespaceId namespaceId);
 
     boolean hasSameCodeList(ReleaseId releaseId,

@@ -10,8 +10,10 @@ import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ContextSchemeValueDialogComponent} from '../context-scheme-value-dialog/context-scheme-value-dialog.component';
 import {SelectionModel} from '@angular/cdk/collections';
-import {CONTEXT_SCHEME_VALUE_TABLE, contextSchemeValueMatches} from '../domain/context-scheme-value.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
+import {CONTEXT_SCHEME_VALUE_SEARCH, CONTEXT_SCHEME_VALUE_TABLE} from '../domain/context-scheme-value.table';
+import {createTableColumns, ScoreTableViewComponent} from '../../../common/score-table';
+import {searchedInMemoryLoad} from '../../../common/list-search/searched-in-memory-load';
+import {SpellingCorrectionService} from '../../../common/list-search/spelling-correction';
 import { hashCode, HighlightSearch } from '../../../common/utility';
 import {CodeList, CodeListDetails, CodeListListEntry, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
 import {forkJoin, ReplaySubject} from 'rxjs';
@@ -96,8 +98,8 @@ export class ContextSchemeDetailComponent implements OnInit {
 
   /** The values that the table lists. */
   values: ContextSchemeValue[] = [];
-  readonly load = inMemoryLoad(CONTEXT_SCHEME_VALUE_TABLE, (): ContextSchemeValue[] => this.values, {},
-    (row, params) => contextSchemeValueMatches(row, params.get('search')));
+  readonly load = searchedInMemoryLoad(CONTEXT_SCHEME_VALUE_TABLE, (): ContextSchemeValue[] => this.values, undefined,
+    CONTEXT_SCHEME_VALUE_SEARCH, inject(SpellingCorrectionService));
   readonly allRows = () => this.values;
   readonly rowKey = (row: ContextSchemeValue) => row.guid;
   readonly rowSelectable = (row: ContextSchemeValue) => !row.used;

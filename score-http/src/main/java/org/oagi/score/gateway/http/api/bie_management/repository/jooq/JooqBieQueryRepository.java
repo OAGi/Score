@@ -3,6 +3,8 @@ package org.oagi.score.gateway.http.api.bie_management.repository.jooq;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.bie_management.model.*;
@@ -73,6 +75,15 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
         int count = dslContext().fetchCount(where);
         List<BieListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
         return new ResultAndCount(result, count);
+    }
+
+    @Override
+    public List<String> getDistinctDisplayNameList() {
+        return dslContext().selectDistinct(ASBIEP.DISPLAY_NAME)
+                .from(TOP_LEVEL_ASBIEP)
+                .join(ASBIEP).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(ASBIEP.ASBIEP_ID))
+                .where(ASBIEP.DISPLAY_NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
     @Override
@@ -152,14 +163,23 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                     RELEASE.as("based_release").STATE.as("based_top_level_asbiep_release_state"),
                     TOP_LEVEL_ASBIEP.as("based").LAST_UPDATE_TIMESTAMP));
             if (hasLength(filterCriteria.den())) {
-                fields.add(
-                        val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(ASCCP.PROPERTY_TERM), length(filterCriteria.den()))))
-                                .as("score")
-                );
+                fields.add(relevance(filterCriteria.den()).as("score"));
             }
 
             return joins(dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields())));
+        }
+
+        /**
+         * The score that orders the matches of a search. A BIE is found by the DEN of its ASCCP or by its display
+         * name, so the better of the two counts. A quoted query is matched as it is written, and its matches are
+         * ordered only by how close the property term is to it, and so are those of a plain text search.
+         */
+        private Field<?> relevance(String query) {
+            if (filterCriteria.plainTextSearch() || ContainsFilterBuilder.isQuoted(query.trim())) {
+                return val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(query.toLowerCase()))
+                        .div(greatest(length(ASCCP.PROPERTY_TERM), length(query))));
+            }
+            return NameMatchScore.bestOf(query, ASCCP_MANIFEST.DEN, ASCCP.PROPERTY_TERM, ASBIEP.DISPLAY_NAME);
         }
 
         /** The BIEs with the tables that the list shows and filters by. */
@@ -227,7 +247,9 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
 
             String den = filterCriteria.den();
             if (StringUtils.hasLength(den)) {
-                conditions.addAll(contains(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME));
+                conditions.addAll(filterCriteria.plainTextSearch()
+                        ? contains(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME)
+                        : ContainsFilterBuilder.containsName(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME));
             }
 
             if (StringUtils.hasLength(filterCriteria.propertyTerm())) {

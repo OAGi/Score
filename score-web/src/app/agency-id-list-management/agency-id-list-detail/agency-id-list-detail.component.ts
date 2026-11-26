@@ -22,8 +22,10 @@ import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {AgencyIdListValueDialogComponent} from '../agency-id-list-value-dialog/agency-id-list-value-dialog.component';
 import {SelectionModel} from '@angular/cdk/collections';
-import {AGENCY_ID_LIST_VALUE_TABLE, agencyIdListValueMatches} from '../domain/agency-id-list-value.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../common/score-table';
+import {AGENCY_ID_LIST_VALUE_SEARCH, AGENCY_ID_LIST_VALUE_TABLE} from '../domain/agency-id-list-value.table';
+import {createTableColumns, ScoreTableViewComponent} from '../../common/score-table';
+import {searchedInMemoryLoad, searchRows} from '../../common/list-search/searched-in-memory-load';
+import {SpellingCorrectionService} from '../../common/list-search/spelling-correction';
 import {catchError, finalize, switchMap, take} from 'rxjs/operators';
 import {v4 as uuid} from 'uuid';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -115,12 +117,13 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
 
   /** The values that the table lists. */
   values: AgencyIdListValueDetails[] = [];
-  readonly load = inMemoryLoad(AGENCY_ID_LIST_VALUE_TABLE, (): AgencyIdListValueDetails[] => this.values, {
+  readonly load = searchedInMemoryLoad(AGENCY_ID_LIST_VALUE_TABLE, (): AgencyIdListValueDetails[] => this.values, {
     definition: row => row.definition?.content,
     definitionSource: row => row.definition?.source
-  }, (row, params) => agencyIdListValueMatches(row, params.get('search')));
+  },
+    AGENCY_ID_LIST_VALUE_SEARCH, inject(SpellingCorrectionService));
   /** The values that the checkbox of the header selects: all that match the search. */
-  readonly allRows = () => this.values.filter(row => agencyIdListValueMatches(row, this.view().applied('search') as string));
+  readonly allRows = () => searchRows(this.view().shownSearchTerm(), this.values, AGENCY_ID_LIST_VALUE_SEARCH);
   readonly rowKey = (row: AgencyIdListValueDetails) => row.guid;
   readonly rowSelectable = (row: AgencyIdListValueDetails) => this.isAvailable(row) && !this.isRevisionValue(row as unknown as AgencyIdListValue);
   @ViewChild(SidenavPageComponent, {static: true}) sidenavPage: SidenavPageComponent;

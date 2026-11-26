@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.namespace_management.repository.criteria;
 
+import lombok.With;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 
@@ -15,7 +16,7 @@ import java.util.Collection;
  * @param lastUpdatedTimestampRange the date range for filtering by last update timestamp.
  */
 public record NamespaceListFilterCriteria(LibraryId libraryId,
-                                          String uri, String prefix,
+                                          @With String uri, String prefix,
                                           String description, Boolean standard,
                                           Collection<String> ownerLoginIdSet,
                                           Collection<String> updaterLoginIdSet,

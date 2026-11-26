@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.tenant_management.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
@@ -21,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder.contains;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
@@ -86,22 +87,22 @@ public class JooqTenantQueryRepository extends JooqBaseRepository implements Ten
 
         List<Condition> conditions = new ArrayList();
         if (StringUtils.hasLength(tenantRequest.getName())) {
-            conditions.addAll(contains(tenantRequest.getName(), TENANT.NAME));
+            conditions.addAll(ContainsFilterBuilder.containsName(tenantRequest.getName(), TENANT.NAME));
         }
         conditionStep = step.where(conditions);
         pageCount = dslContext().fetchCount(conditionStep);
-        SortField sortField = TENANT.NAME.asc();
+        // The closest names first when a search is not sorted by the user, and by name otherwise.
+        List<SortField<?>> sortFields = NameMatchScore.relevanceOrder(tenantRequest.getName(), TENANT.NAME);
+        if (sortFields.isEmpty()) {
+            sortFields = List.of(TENANT.NAME.asc());
+        }
 
         if (!tenantRequest.getPageRequest().sorts().isEmpty()) {
             Sort sort = tenantRequest.getPageRequest().sorts().iterator().next();
-            if (DESC == sort.direction()) {
-                sortField = TENANT.NAME.desc();
-            } else {
-                sortField = TENANT.NAME.asc();
-            }
+            sortFields = List.of((DESC == sort.direction()) ? TENANT.NAME.desc() : TENANT.NAME.asc());
         }
 
-        offsetStep = conditionStep.orderBy(sortField).limit(tenantRequest.getPageRequest().pageOffset(),
+        offsetStep = conditionStep.orderBy(sortFields).limit(tenantRequest.getPageRequest().pageOffset(),
                 tenantRequest.getPageRequest().pageSize());
 
         response.setList(
@@ -116,6 +117,14 @@ public class JooqTenantQueryRepository extends JooqBaseRepository implements Ten
         return record -> new Tenant(
                 new TenantId(record.get(TENANT.TENANT_ID).toBigInteger()),
                 record.get(TENANT.NAME));
+    }
+
+    @Override
+    public List<String> getDistinctTenantNameList() {
+        return dslContext().selectDistinct(TENANT.NAME)
+                .from(TENANT)
+                .where(TENANT.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

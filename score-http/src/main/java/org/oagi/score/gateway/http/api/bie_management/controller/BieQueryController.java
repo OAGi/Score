@@ -53,7 +53,7 @@ public class BieQueryController {
     private PlantUmlService plantUmlService;
 
     @GetMapping()
-    public PageResponse<BieListEntryRecord> getBieList(
+    public CorrectedPageResponse<BieListEntryRecord> getBieList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId", required = false)
             @Parameter(description = "Required unless 'topLevelAsbiepIds' is given.")
@@ -168,14 +168,10 @@ public class BieQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = bieQueryService.getBieList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = bieQueryService.getBieListCorrectingSpelling(
+                sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<BieListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/counts")

@@ -37,4 +37,8 @@ public interface LibraryQueryRepository {
     boolean hasDuplicateName(String name);
 
     boolean hasDuplicateNameExcludingCurrent(LibraryId libraryId, String name);
+
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctLibraryNameList();
+
 }

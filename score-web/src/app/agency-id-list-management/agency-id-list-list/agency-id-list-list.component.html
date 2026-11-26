@@ -31,7 +31,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Agency ID List" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
+  <score-table-view searchClearsSort emptyMessage="No Agency ID List" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
     [filterOptions]="filterOptions()" [selection]="selection" [rowSelectable]="rowSelectable" [busy]="busy()"
     sortStart="asc" rowHover advancedSearchOffset="14.5rem">
 

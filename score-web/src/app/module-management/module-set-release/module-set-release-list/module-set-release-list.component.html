@@ -10,7 +10,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Module Set Release" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
+  <score-table-view searchClearsSort emptyMessage="No Module Set Release" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
     [busy]="busy()" [hiddenColumns]="isDeveloper ? [] : ['more']" sortStart="asc">
 
     <ng-container scoreColumnDef="name">

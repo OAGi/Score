@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.context_management.business_context.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.*;
@@ -254,7 +256,8 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<BusinessContextListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<BusinessContextListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), BIZ_CTX.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -279,7 +282,7 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
             if (StringUtils.hasLength(filterCriteria.name())) {
                 conditions.add(or(Arrays.asList(filterCriteria.name().split(",")).stream().map(e -> e.trim())
                         .filter(e -> StringUtils.hasLength(e))
-                        .map(e -> and(contains(e, BIZ_CTX.NAME)))
+                        .map(e -> and(ContainsFilterBuilder.containsName(e, BIZ_CTX.NAME)))
                         .collect(Collectors.toList())));
             }
             if (filterCriteria.updaterLoginIdSet() != null && !filterCriteria.updaterLoginIdSet().isEmpty()) {
@@ -331,8 +334,11 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
             return sortFields;
         }
 
-        List<BusinessContextListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<BusinessContextListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends org.jooq.Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -397,4 +403,13 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
 
         return conditions;
     }
+
+    @Override
+    public List<String> getDistinctBusinessContextNameList() {
+        return dslContext().selectDistinct(BIZ_CTX.NAME)
+                .from(BIZ_CTX)
+                .where(BIZ_CTX.NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
 }

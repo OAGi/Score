@@ -68,4 +68,7 @@ public interface ModuleSetReleaseQueryRepository {
 
     List<ModuleBlobContentRecord> getModuleBlobContentList(ModuleSetReleaseId moduleSetReleaseId);
 
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctModuleSetReleaseNameList();
+
 }

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.business_term_management.repository.criteria;
 
+import lombok.With;
 import jakarta.annotation.Nullable;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
@@ -13,7 +14,7 @@ import java.util.Collection;
  * Represents filtering criteria for querying a list of business terms.
  */
 public record BusinessTermListFilterCriteria(
-        String businessTerm,
+        @With String businessTerm,
         String externalReferenceUri,
         String externalReferenceId,
         String definition,

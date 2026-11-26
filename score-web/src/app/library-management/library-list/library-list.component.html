@@ -5,7 +5,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Library" #tableView [table]="columns" [load]="load">
+  <score-table-view searchClearsSort emptyMessage="No Library" #tableView [table]="columns" [load]="load">
 
     <ng-container scoreColumnDef="type">
       <td score-cell *scoreCellDef="let element">

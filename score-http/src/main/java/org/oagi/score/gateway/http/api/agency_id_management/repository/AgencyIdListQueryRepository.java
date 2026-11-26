@@ -86,6 +86,11 @@ public interface AgencyIdListQueryRepository {
     ResultAndCount<AgencyIdListListEntryRecord> getAgencyIdListList(
             AgencyIdListListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    /**
+     * The distinct names of the agency ID lists of every release, which the list is searched by.
+     */
+    List<String> getDistinctAgencyIdListNameList();
+
     boolean hasRecordsByNamespaceId(NamespaceId namespaceId);
 
     int countActiveAgencyIdLists(AgencyIdListManifestId excludedAgencyIdListManifestId);

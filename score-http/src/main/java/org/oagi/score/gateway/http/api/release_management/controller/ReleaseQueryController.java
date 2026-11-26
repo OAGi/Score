@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.release_management.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -109,7 +110,7 @@ public class ReleaseQueryController {
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
     @GetMapping()
-    public PageResponse<ReleaseListEntryRecord> getReleaseList(
+    public CorrectedPageResponse<ReleaseListEntryRecord> getReleaseList(
             @AuthenticationPrincipal
             AuthenticatedPrincipal user,
 
@@ -229,14 +230,9 @@ public class ReleaseQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = releaseQueryService.getReleaseList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = releaseQueryService.getReleaseListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<ReleaseListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @Operation(summary = "Get Release Details", description = "Retrieves details of a specific release.")

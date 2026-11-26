@@ -42,4 +42,7 @@ public interface ContextCategoryQueryRepository {
     ResultAndCount<ContextCategoryListEntryRecord> getContextCategoryList(
             ContextCategoryListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctContextCategoryNameList();
+
 }

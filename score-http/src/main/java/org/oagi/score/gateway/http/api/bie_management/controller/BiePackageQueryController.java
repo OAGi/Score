@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -62,7 +63,7 @@ public class BiePackageQueryController {
     private BiePackageManifestService biePackageManifestService;
 
     @GetMapping()
-    public PageResponse<BiePackageListEntryRecord> getBiePackageList(
+    public CorrectedPageResponse<BiePackageListEntryRecord> getBiePackageList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "name", required = false) String name,
@@ -127,15 +128,10 @@ public class BiePackageQueryController {
                 (StringUtils.hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = biePackageQueryService.getBiePackageList(
+        var searchResult = biePackageQueryService.getBiePackageListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<BiePackageListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/{biePackageId:[\\d]+}")

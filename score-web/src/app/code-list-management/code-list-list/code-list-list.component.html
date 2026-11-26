@@ -51,7 +51,7 @@
 
   <score-table-view emptyMessage="No Code List" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
     [filterOptions]="filterOptions()" [selection]="selection" [busy]="busy()"
-    rowHover advancedSearchOffset="14.5rem">
+    searchClearsSort rowHover advancedSearchOffset="14.5rem">
 
     <div searchPrefix class="d-flex">
       <score-branch-selector [releases]="releaseChoice.releases" [selected]="releaseChoice.release"

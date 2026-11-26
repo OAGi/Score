@@ -150,7 +150,8 @@ public class ExternalBieController {
 
                                 separate(ownerLoginIdList).collect(toSet()),
                                 separate(updaterLoginIdList).collect(toSet()),
-                                hasLength(lastUpdatedOn) ? DateRangeCriteria.create(lastUpdatedOn) : null);
+                                hasLength(lastUpdatedOn) ? DateRangeCriteria.create(lastUpdatedOn) : null)
+                                .withPlainTextSearch(true);
 
                 PageRequest pageRequest = pageRequest(pageIndex, pageSize, orderBy);
                 PageResponse<BieListEntryRecord> response = new PageResponse<>();
@@ -208,7 +209,8 @@ public class ExternalBieController {
                                 separate(biePackageIds).map(e -> BiePackageId.from(e)).collect(toSet()),
                                 separate(ownerLoginIdList).collect(toSet()),
                                 separate(updaterLoginIdList).collect(toSet()),
-                                StringUtils.hasLength(lastUpdatedOn) ? DateRangeCriteria.create(lastUpdatedOn) : null);
+                                StringUtils.hasLength(lastUpdatedOn) ? DateRangeCriteria.create(lastUpdatedOn) : null)
+						.withPlainTextSearch(true);
 
                 PageRequest pageRequest = pageRequest(pageIndex, pageSize, orderBy);
 

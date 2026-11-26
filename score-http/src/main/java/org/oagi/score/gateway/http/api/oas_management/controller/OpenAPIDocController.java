@@ -57,7 +57,7 @@ public class OpenAPIDocController {
     private SessionService sessionService;
 
     @RequestMapping(value = "/oas_docs", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public PageResponse<OasDoc> getOasDocList(
+    public CorrectedPageResponse<OasDoc> getOasDocList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "openAPIVersion", required = false) String openAPIVersion,
             @RequestParam(name = "title", required = false) String title,
@@ -100,14 +100,8 @@ public class OpenAPIDocController {
         request.setSortDirections(!hasLength(sortDirections) ? Collections.emptyList() :
                 Arrays.asList(sortDirections.split(",")).stream().map(e -> e.trim()).filter(e -> hasLength(e)).map(e -> SortDirection.valueOf(e.toUpperCase())).collect(Collectors.toList()));
 
-        GetOasDocListResponse response = oasDocService.getOasDocList(sessionService.asScoreUser(user), request);
-        PageResponse<OasDoc> pageResponse = new PageResponse<>();
-        pageResponse.setList(response.getResults());
-        pageResponse.setPage(response.getPage());
-        pageResponse.setSize(response.getSize());
-        pageResponse.setLength(response.getLength());
-
-        return pageResponse;
+        var searchResult = oasDocService.getOasDocListCorrectingSpelling(sessionService.asScoreUser(user), request);
+        return CorrectedPageResponse.of(searchResult, new PageRequest(pageIndex, pageSize, Collections.emptyList()));
     }
 
     @RequestMapping(value = "/oas_docs/check_uniqueness", method = RequestMethod.POST,
@@ -158,7 +152,7 @@ public class OpenAPIDocController {
 
     @RequestMapping(value = "/oas_doc/{id:[\\d]+}/select_bie", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public PageResponse<BieForOasDoc> selectBieForOasDoc(
+    public CorrectedPageResponse<BieForOasDoc> selectBieForOasDoc(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @PathVariable("id") OasDocId oasDocId,
             @RequestParam(name = "den", required = false) String den,
@@ -249,7 +243,8 @@ public class OpenAPIDocController {
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
         request.setPageRequest(pageRequest);
-        return oasDocService.selectBieForOasDoc(sessionService.asScoreUser(user), request);
+        var searchResult = oasDocService.selectBieForOasDocCorrectingSpelling(sessionService.asScoreUser(user), request);
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @RequestMapping(value = "/oas_doc/{id:[\\d]+}/bie_list/delete", method = RequestMethod.POST)

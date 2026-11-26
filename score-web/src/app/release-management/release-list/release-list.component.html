@@ -13,7 +13,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Release" [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()" [filterOptions]="filterOptions()"
+  <score-table-view searchClearsSort emptyMessage="No Release" [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()" [filterOptions]="filterOptions()"
     [selection]="selection" [rowKey]="rowKey" [rowSelectable]="rowSelectable" [busy]="busy()"
     unselectableTooltip="This release cannot be modified.">
 

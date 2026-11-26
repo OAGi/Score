@@ -143,8 +143,9 @@ export function queryFromUrl(def: TableDef, q: string | null | undefined, multiS
   const params = q ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
 
   if (multiSort) {
-    if (params.get('sortActives')) {
-      const actives = params.get('sortActives').split(',');
+    if (params.has('sortActives')) {
+      // An empty one is a table that was left unsorted.
+      const actives = params.get('sortActives').split(',').filter(active => !!active);
       const directions = (params.get('sortDirections') ?? '').split(',');
       query.sorts = actives.map((active, i) => ({active, direction: directions[i] || 'asc'}));
     }

@@ -20,4 +20,21 @@ public record CodeListListFilterCriteria(
         Collection<String> ownerLoginIdSet,
         Collection<String> updaterLoginIdSet,
         DateRangeCriteria lastUpdatedTimestampRange) {
+
+    /**
+     * The same criteria with another name filter, which is what the code lists are searched by.
+     */
+    public CodeListListFilterCriteria withName(String name) {
+        return new CodeListListFilterCriteria(
+                libraryId, releaseId,
+                name, definition, module,
+                deprecated, extensible,
+                ownedByDeveloper, newComponent,
+                access,
+                states,
+                namespaces,
+                ownerLoginIdSet,
+                updaterLoginIdSet,
+                lastUpdatedTimestampRange);
+    }
 }

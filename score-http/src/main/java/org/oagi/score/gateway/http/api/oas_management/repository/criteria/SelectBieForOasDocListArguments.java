@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.oas_management.repository.criteria;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.SortField;
@@ -27,7 +29,6 @@ import java.util.stream.Collectors;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.bie_management.model.BieState.*;
 import static org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder.contains;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Routines.levenshtein;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 public class SelectBieForOasDocListArguments {
@@ -76,13 +77,13 @@ public class SelectBieForOasDocListArguments {
 
     public SelectBieForOasDocListArguments setDen(String den) {
         if (StringUtils.hasLength(den)) {
-            conditions.addAll(contains(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME));
-            selectFields.add(
-                    val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(den.toLowerCase()))
-                                    .div(greatest(length(ASCCP.PROPERTY_TERM), length(den))))
-                            .as("score")
-            );
-            sortFields.add(field("score").desc());
+            conditions.addAll(ContainsFilterBuilder.containsName(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME));
+            // The closest BIEs first, as in the BIE list. A quoted query is matched as it is written and has no score.
+            if (!ContainsFilterBuilder.isQuoted(den.trim())) {
+                selectFields.add(NameMatchScore.bestOf(den.trim(),
+                        ASCCP_MANIFEST.DEN, ASCCP.PROPERTY_TERM, ASBIEP.DISPLAY_NAME).as("score"));
+                sortFields.add(field("score").desc());
+            }
         }
         return this;
     }

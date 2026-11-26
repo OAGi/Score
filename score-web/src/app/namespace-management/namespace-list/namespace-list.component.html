@@ -10,7 +10,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Namespace" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()" [busy]="busy()">
+  <score-table-view searchClearsSort emptyMessage="No Namespace" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()" [busy]="busy()">
 
     <ng-container scoreColumnDef="uri">
       <td score-cell *scoreCellDef="let element">

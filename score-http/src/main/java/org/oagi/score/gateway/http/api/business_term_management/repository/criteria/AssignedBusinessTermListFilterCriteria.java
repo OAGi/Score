@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.business_term_management.repository.criteria;
 
+import lombok.With;
 import jakarta.annotation.Nullable;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 
@@ -10,7 +11,7 @@ public record AssignedBusinessTermListFilterCriteria(
         BigInteger assignedBusinessTermId,
         BigInteger bieId,
         Collection<String> bieTypeList,
-        String bieDen,
+        @With String bieDen,
         Boolean primaryIndicator,
         String typeCode,
         String businessTerm,

@@ -24,7 +24,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Business Term Assignment" #tableView [table]="columns" [load]="load" [selection]="selection" [ready]="ready()">
+  <score-table-view searchClearsSort emptyMessage="No Business Term Assignment" #tableView [table]="columns" [load]="load" [selection]="selection" [ready]="ready()">
 
     <ng-container scoreColumnDef="bieDen">
       <td score-cell *scoreCellDef="let element"

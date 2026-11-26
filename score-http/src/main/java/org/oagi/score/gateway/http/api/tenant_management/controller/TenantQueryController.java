@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.tenant_management.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -10,7 +11,6 @@ import org.oagi.score.gateway.http.api.tenant_management.model.TenantInfo;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +37,7 @@ public class TenantQueryController {
     private ApplicationConfigurationQueryService configService;
 
     @GetMapping()
-    public PageResponse<Tenant> getAllTenantRoles(
+    public CorrectedPageResponse<Tenant> getAllTenantRoles(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "name", required = false) String name,
@@ -82,7 +82,8 @@ public class TenantQueryController {
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
         tenantRequest.setPageRequest(pageRequest);
 
-        return tenantService.getAllTenantRoles(requester, tenantRequest);
+        var searchResult = tenantService.getAllTenantRolesCorrectingSpelling(requester, tenantRequest);
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/{tenantId:[\\d]+}")

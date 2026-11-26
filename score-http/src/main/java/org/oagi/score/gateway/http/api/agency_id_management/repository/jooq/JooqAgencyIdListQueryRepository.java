@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.agency_id_management.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.UInteger;
@@ -24,6 +25,7 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSumma
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -983,8 +985,17 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<AgencyIdListListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<AgencyIdListListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), AGENCY_ID_LIST.NAME));
         return new ResultAndCount(result, count);
+    }
+
+    @Override
+    public List<String> getDistinctAgencyIdListNameList() {
+        return dslContext().selectDistinct(AGENCY_ID_LIST.NAME)
+                .from(AGENCY_ID_LIST)
+                .where(AGENCY_ID_LIST.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
     private class GetAgencyIdListListQueryBuilder {
@@ -1042,7 +1053,7 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
             conditions.add(RELEASE.RELEASE_ID.eq(valueOf(filterCriteria.releaseId())));
 
             if (hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), AGENCY_ID_LIST.NAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), AGENCY_ID_LIST.NAME));
             }
             if (hasLength(filterCriteria.module())) {
                 conditions.addAll(contains(filterCriteria.module(), MODULE.PATH));
@@ -1135,8 +1146,12 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
             return sortFields;
         }
 
-        public List<AgencyIdListListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<AgencyIdListListEntryRecord> fetch(
+                SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {

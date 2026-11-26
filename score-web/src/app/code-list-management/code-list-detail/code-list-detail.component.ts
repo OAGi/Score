@@ -23,8 +23,10 @@ import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {CodeListValueDialogComponent} from '../code-list-value-dialog/code-list-value-dialog.component';
 import {SelectionModel} from '@angular/cdk/collections';
-import {CODE_LIST_VALUE_TABLE, codeListValueMatches} from '../domain/code-list-value.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../common/score-table';
+import {CODE_LIST_VALUE_SEARCH, CODE_LIST_VALUE_TABLE} from '../domain/code-list-value.table';
+import {createTableColumns, ScoreTableViewComponent} from '../../common/score-table';
+import {searchedInMemoryLoad} from '../../common/list-search/searched-in-memory-load';
+import {SpellingCorrectionService} from '../../common/list-search/spelling-correction';
 import {catchError, finalize, switchMap, take} from 'rxjs/operators';
 import {v4 as uuid} from 'uuid';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -129,10 +131,11 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
 
   /** The values that the table lists. */
   values: CodeListValueDetails[] = [];
-  readonly load = inMemoryLoad(CODE_LIST_VALUE_TABLE, (): CodeListValueDetails[] => this.values, {
+  readonly load = searchedInMemoryLoad(CODE_LIST_VALUE_TABLE, (): CodeListValueDetails[] => this.values, {
     definition: row => row.definition?.content,
     definitionSource: row => row.definition?.source
-  }, (row, params) => codeListValueMatches(row, params.get('search')));
+  },
+    CODE_LIST_VALUE_SEARCH, inject(SpellingCorrectionService));
   readonly allRows = () => this.values;
   readonly rowKey = (row: CodeListValueDetails) => row.guid;
   readonly rowSelectable = (row: CodeListValueDetails) => this.isAvailable(row) && !this.isRevisionValue(row as any);

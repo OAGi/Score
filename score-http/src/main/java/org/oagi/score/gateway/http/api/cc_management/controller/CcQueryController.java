@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.controller;
 
+import org.oagi.score.gateway.http.api.cc_management.controller.payload.SpellingSuggestionRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -110,6 +111,17 @@ public class CcQueryController {
     @Autowired
     private PlantUmlService plantUmlService;
 
+    @Operation(summary = "The search terms to try for a search that found nothing among rows that the browser has, "
+            + "the likeliest first; empty when there is nothing to correct.")
+    @PostMapping(value = "/spelling-suggestions", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<String> getSpellingSuggestions(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestBody SpellingSuggestionRequest request) {
+
+        return ccQueryService.getSpellingSuggestions(
+                sessionService.asScoreUser(user), request.query(), request.names());
+    }
+
     @Operation(
             summary = "Find the Core Components of a release by their text",
             description = "Answers the server-side predicates of a core component tree search (the definitions): "
@@ -125,7 +137,9 @@ public class CcQueryController {
     @Operation(
             summary = "Retrieve a paginated list of Core Components",
             description = "Returns a paginated list of Core Components based on the specified filter criteria. "
-                    + "Supports various filtering options including library, release, name, module, type, and state."
+                    + "Supports various filtering options including library, release, name, module, type, and state. "
+                    + "When a DEN or name search finds nothing, the list is of a spelling correction of it, "
+                    + "which `correctedQuery` tells."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successful retrieval of Core Component list"),
@@ -134,7 +148,7 @@ public class CcQueryController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping()
-    public PageResponse<CcListEntryRecord> getCcList(
+    public CorrectedPageResponse<CcListEntryRecord> getCcList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @Parameter(description = "Library ID to filter Core Components.")
@@ -270,14 +284,8 @@ public class CcQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = ccQueryService.getCcList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
-
-        PageResponse<CcListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        var searchResult = ccQueryService.getCcListCorrectingSpelling(requester, filterCriteria, pageRequest);
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     private Set<AsccpType> parseAsccpTypes(String asccpTypes) {

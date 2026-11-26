@@ -246,6 +246,42 @@ class DialogHostComponent extends Base {
   };
 }
 
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SCORE_TABLE],
+  template: `<score-table-view [table]="columns" [load]="load" searchClearsSort>${cells}</score-table-view>`
+})
+class SearchClearsSortHostComponent extends Base {}
+
+const MULTI_SEARCH_TABLE = defineTable({
+  ...MULTI_TABLE,
+  storageKey: 'TableColumns-ViewSpecMultiSearchPage',
+  search: {key: 'name', placeholder: 'Search by Name'},
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SCORE_TABLE],
+  template: `<score-table-view [table]="columns" [load]="load" multiSort searchClearsSort>${multiCells}</score-table-view>`
+})
+class MultiSortSearchClearsSortHostComponent extends Base {
+  override columns = new TableColumnsState(MULTI_SEARCH_TABLE, {username: 'view-spec'} as UserToken);
+}
+
+/** An endpoint that corrects the spelling of one search term. */
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SCORE_TABLE],
+  template: `<score-table-view [table]="columns" [load]="load">${cells}</score-table-view>`
+})
+class CorrectingHostComponent extends Base {
+  override load = (params: HttpParams) => {
+    this.requests.push(params.toString());
+    const correctedQuery = params.get('name') === 'idnetifier' ? 'Identifier' : undefined;
+    return of({length: 1, list: [{name: 'a', size: 1}], correctedQuery} as any);
+  };
+}
+
 describe('ScoreTableViewComponent', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -642,6 +678,109 @@ describe('ScoreTableViewComponent', () => {
       view.onSearch();
       expect(host.requests.at(-1)).toContain('ownerLoginIdList=x&updaterLoginIdList=y');
     });
+  });
+
+  describe('searchClearsSort', () => {
+    function open() {
+      const fixture = TestBed.createComponent(SearchClearsSortHostComponent);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+      return {
+        sortOfHeader: () => el.querySelector('th').getAttribute('aria-sort'),
+        header: () => el.querySelector('th') as HTMLElement,
+        async type(text: string) {
+          await fixture.whenStable();
+          input.value = text;
+          input.dispatchEvent(new Event('input'));
+          fixture.detectChanges();
+        },
+        search() {
+          input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+          fixture.detectChanges();
+          const requests = fixture.componentInstance.requests;
+          return new HttpParams({fromString: requests[requests.length - 1]});
+        }
+      };
+    }
+
+    it('leaves the table unsorted for a text, and brings the default sort back when the text is erased', async () => {
+      const page = open();
+      expect(page.sortOfHeader()).toBe('ascending');
+
+      await page.type('a');
+      expect(page.search().get('orderBy')).toBeNull();
+      expect(page.sortOfHeader()).toBe('none');
+
+      await page.type('');
+      expect(page.search().get('orderBy')).toBe('+name');
+      expect(page.sortOfHeader()).toBe('ascending');
+    });
+
+    it('clears every sort of a multiSort table for a text, with its chips, and brings the default sorts back', async () => {
+      const fixture = TestBed.createComponent(MultiSortSearchClearsSortHostComponent);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+      const requests = fixture.componentInstance.requests;
+      const chips = () => el.querySelectorAll('mat-chip-row').length;
+      const type = async (text: string) => {
+        await fixture.whenStable();
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+      };
+      const search = () => {
+        input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+        fixture.detectChanges();
+        return new HttpParams({fromString: requests[requests.length - 1]});
+      };
+      await fixture.whenStable();
+      const count = requests.length;
+
+      await type('a');
+      expect(requests.length).toBe(count);
+      expect(chips()).toBe(0);
+      expect(search().get('orderBy')).toBeNull();
+
+      await type('');
+      expect(chips()).toBe(1);
+      expect(search().get('orderBy')).toBe('+name');
+    });
+
+    it('keeps a column that was chosen after the search when the text is erased', async () => {
+      const page = open();
+      await page.type('a');
+      page.search();
+      page.header().click();
+
+      const chosen = page.search().get('orderBy');
+      await page.type('');
+      expect(chosen).not.toBeNull();
+      expect(page.search().get('orderBy')).toBe(chosen);
+    });
+  });
+
+  it('tells that the list is of a corrected search term, until a search that needed no correction', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const search = async (text: string) => {
+      await fixture.whenStable();
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+      fixture.detectChanges();
+    };
+    const notice = () => el.querySelector('.corrected-query')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    expect(notice()).toBeNull();
+
+    await search('idnetifier');
+    expect(notice()).toBe('No results for “idnetifier”. Showing results for “Identifier”.');
+
+    await search('Identifier');
+    expect(notice()).toBeNull();
   });
 
   it('marks the screen to be checked on every event in it, even one that is not let through to the view', () => {

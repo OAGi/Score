@@ -17,6 +17,7 @@ import {PageResponse} from '../../basis/basis';
 import {AccountListService} from '../../account-management/domain/account-list.service';
 
 import {SearchBarComponent} from '../search-bar/search-bar.component';
+import {CorrectedQueryComponent} from '../list-search/corrected-query.component';
 import {ScoreTableColumnResizeDirective} from '../score-table-column-resize/score-table-column-resize.directive';
 import {initFilter} from '../utility';
 import {ScoreTableViewRef} from './score-table-view.token';
@@ -24,7 +25,7 @@ import {ScoreColumnDefDirective, ScoreDefaultHeaderDirective, ScoreHeaderCellDir
 import {ScoreTableDirective} from './score-table.directive';
 import {ScoreCompactDefDirective} from './score-compact-def.directive';
 import {ScoreDetailDefDirective} from './score-detail-def.directive';
-import {DateRange, QuerySort, queryFromUrl, queryToHttpParams, queryToUrl, TableFilterValue, TableQuery} from './table-query';
+import {DateRange, emptyQuery, QuerySort, queryFromUrl, queryToHttpParams, queryToUrl, TableFilterValue, TableQuery} from './table-query';
 import {TableColumnsState} from './table-columns-state';
 import {TableDef, TableFilterDef, TableFilterOption} from './table-def';
 import {ColumnSelectorComponent} from '../column-selector/column-selector.component';
@@ -105,7 +106,7 @@ import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
   selector: 'score-table-view',
   templateUrl: './score-table-view.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule, 
+  imports: [CorrectedQueryComponent, A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule,
     AsyncPipe, NgClass, NgTemplateOutlet, ScoreDefaultHeaderDirective, ScoreHeaderCellDirective, ScoreTableDirective, FormsModule, ReactiveFormsModule,
     MatMultiSort,
     MatMultiSortHeaderComponent,
@@ -195,7 +196,10 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   readonly searchPrefixWide = input(false, {transform: booleanAttribute});
   /** `false` leaves out the column selector (and the `[toolbar]` content with it): the columns cannot be chosen. */
   readonly columnSelector = input(true, {transform: booleanAttribute});
-  /** A search by text has no order of its own to keep: typing in the search box leaves the table unsorted (a single sort only). */
+  /**
+   * A search by text has no order of its own to keep: typing in the search box leaves the table unsorted, so that the
+   * server lists the closest matches first, and erasing the text brings back the default sort.
+   */
   readonly searchClearsSort = input(false, {transform: booleanAttribute});
   /** The search box is read only: what it says is given by the screen (`setFilter`), and cannot be changed. */
   readonly searchDisabled = input(false, {transform: booleanAttribute});
@@ -230,6 +234,8 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   /** Rows of the table: `MatTableDataSource`, or for `multiSort` the one of `ngx-mat-multi-sort`. */
   dataSource: DataSource<T> & { data: T[] } = new MatTableDataSource<T>();
   readonly loading = signal(false);
+  /** Set when the list is of another search term than the requested one (`PageResponse.correctedQuery`). */
+  protected readonly correction = signal<{ requested: string; shown: string } | null>(null);
   /** The state of the sorts of a `multiSort`, which `mat-multi-sort-table-settings` works on. */
   readonly tableData = signal<TableData<T> | null>(null);
   private sort: MatSort;
@@ -358,16 +364,37 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   }
 
   protected onSearchModelChange(value: string) {
+    const erased = !value && !!this.query.values[this.def.search.key];
     this.query.values[this.def.search.key] = value;
-    if (this.searchClearsSort() && !!value && !this.multiSort()) {
-      this.setSort('', '');
+    if (!this.searchClearsSort()) {
+      return;
+    }
+    if (value) {
+      this.setSorts([]);
+    } else if (erased && this.currentSorts().length === 0) {
+      // The text has just been erased (the box also reports the empty value that it starts with), and no column
+      // has been chosen since: the table has its default order again.
+      this.setSorts(emptyQuery(this.def).sorts);
     }
   }
 
   /** Sorts the table by a column (none: `''`) from now on, without searching: the screen searches (`onSearch`). */
   setSort(active: string, direction: SortDirection) {
-    this.sort.active = active;
-    this.sort.direction = direction;
+    this.setSorts(active ? [{active, direction}] : []);
+  }
+
+  /** Like `setSort`, with all the sorts of a `multiSort`; a table of one sort takes the first. */
+  private setSorts(sorts: QuerySort[]) {
+    const tableData = this.tableData();
+    if (tableData) {
+      tableData.sortParams = sorts.map(s => s.active);
+      tableData.sortDirs = sorts.map(s => s.direction as SortDirection);
+      // The sort chips are drawn again when the columns are reported, which does not search.
+      tableData.onColumnsChange().next(tableData.columns);
+      return;
+    }
+    this.sort.active = sorts[0]?.active ?? '';
+    this.sort.direction = (sorts[0]?.direction ?? '') as SortDirection;
   }
 
   /** Whether there is anything to search with. */
@@ -488,6 +515,11 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
     return this.sort.active ? [{active: this.sort.active, direction: this.sort.direction}] : [];
   }
 
+  /** The search term that the shown list is of: the one of the last search, or its correction. */
+  shownSearchTerm(): string {
+    return this.correction()?.shown ?? (this.def.search ? this.applied(this.def.search.key) ?? '' : '');
+  }
+
   /** A filter value of the last search (not what is being typed). */
   applied(key: string): any {
     return this.appliedValues[key];
@@ -516,6 +548,8 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
       }
     }
 
+    const requestedQuery = this.def.search ? params.get(this.def.search.key) ?? '' : '';
+
     this.load()(params).pipe(
       finalize(() => this.loading.set(false))
     ).subscribe({
@@ -525,6 +559,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
           this.paginator().pageIndex = resp.page;
         }
         this.dataSource.data = resp.list;
+        this.correction.set(resp.correctedQuery ? {requested: requestedQuery, shown: resp.correctedQuery} : null);
         this.appliedValues = structuredClone(this.query.values);
 
         if (!isInit && this.syncUrl()) {
@@ -532,7 +567,10 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
             queryToUrl(this.def, this.query, this.multiSort()) + '&adv_ser=' + (this.searchBar()?.showAdvancedSearch ?? false));
         }
       },
-      error: () => this.dataSource.data = []
+      error: () => {
+        this.dataSource.data = [];
+        this.correction.set(null);
+      }
     });
   }
 

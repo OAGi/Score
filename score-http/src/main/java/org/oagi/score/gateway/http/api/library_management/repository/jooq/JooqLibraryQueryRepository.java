@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.library_management.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
@@ -116,7 +118,9 @@ public class JooqLibraryQueryRepository extends JooqBaseRepository implements Li
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<LibraryListEntry> result = queryBuilder.fetch(where, pageRequest);
+        List<LibraryListEntry> result = queryBuilder.fetch(where, pageRequest,
+                filterCriteria.plainTextSearch() ? List.of() :
+                        NameMatchScore.relevanceOrder(filterCriteria.name(), LIBRARY.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -140,7 +144,11 @@ public class JooqLibraryQueryRepository extends JooqBaseRepository implements Li
                 conditions.add(LIBRARY.TYPE.containsIgnoreCase(filterCriteria.type()));
             }
             if (hasLength(filterCriteria.name())) {
-                conditions.add(LIBRARY.NAME.containsIgnoreCase(filterCriteria.name()));
+                if (filterCriteria.plainTextSearch()) {
+                    conditions.add(LIBRARY.NAME.containsIgnoreCase(filterCriteria.name()));
+                } else {
+                    conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), LIBRARY.NAME));
+                }
             }
             if (hasLength(filterCriteria.organization())) {
                 conditions.add(LIBRARY.ORGANIZATION.containsIgnoreCase(filterCriteria.organization()));
@@ -218,8 +226,11 @@ public class JooqLibraryQueryRepository extends JooqBaseRepository implements Li
             return sortFields;
         }
 
-        public List<LibraryListEntry> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<LibraryListEntry> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -297,6 +308,14 @@ public class JooqLibraryQueryRepository extends JooqBaseRepository implements Li
                         LIBRARY.NAME.eq(name)
                 ))
                 .fetchOptionalInto(Integer.class).orElse(0) > 0;
+    }
+
+    @Override
+    public List<String> getDistinctLibraryNameList() {
+        return dslContext().selectDistinct(LIBRARY.NAME)
+                .from(LIBRARY)
+                .where(LIBRARY.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

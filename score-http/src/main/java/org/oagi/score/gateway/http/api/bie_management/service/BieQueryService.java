@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import java.util.stream.Stream;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.BieListEntryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
@@ -35,11 +38,37 @@ public class BieQueryService {
     @Autowired
     private TenantQueryService tenantService;
 
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
     public ResultAndCount<BieListEntryRecord> getBieList(
             ScoreUser requester, BieListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         var bieQuery = repositoryFactory.bieQueryRepository(requester);
         return bieQuery.getBieList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getBieList}, but when the DEN filter finds nothing, the list is searched again with its spelling
+     * corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BieListEntryRecord> getBieListCorrectingSpelling(
+            ScoreUser requester, BieListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getBieList(requester, filterCriteria, pageRequest), filterCriteria.den(),
+                term -> getBieList(requester, filterCriteria.withDen(term), pageRequest),
+                () -> getBieSearchNameList(requester));
+    }
+
+    /**
+     * The names whose words a search of BIEs by DEN is corrected with. The DENs of the components are among them,
+     * because a word of a component is a real word, even when no BIE has it.
+     */
+    public List<String> getBieSearchNameList(ScoreUser requester) {
+        return Stream.concat(
+                repositoryFactory.ccQueryRepository(requester).getDistinctDenList().stream(),
+                repositoryFactory.bieQueryRepository(requester).getDistinctDisplayNameList().stream()
+        ).toList();
     }
 
     /** @param criteria what the list of the screen always applies; the tenants of the requester are added here. */

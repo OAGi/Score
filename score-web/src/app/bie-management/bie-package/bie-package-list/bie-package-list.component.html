@@ -9,7 +9,7 @@
     <score-responsive-button label="Discard" icon="delete" color="warn" [disabled]="selection.selected.length === 0" (pressed)="discard()"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No BIE Package" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
+  <score-table-view searchClearsSort emptyMessage="No BIE Package" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
     [selection]="selection" [rowKey]="rowKey"
     [busy]="busy()" multiSort advancedSearchOffset="14.5rem">
 

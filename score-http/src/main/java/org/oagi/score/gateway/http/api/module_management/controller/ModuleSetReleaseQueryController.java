@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.module_management.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -19,7 +20,6 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -83,7 +83,7 @@ public class ModuleSetReleaseQueryController {
     }
 
     @GetMapping()
-    public PageResponse<ModuleSetReleaseListEntryRecord> getModuleSetReleaseList(
+    public CorrectedPageResponse<ModuleSetReleaseListEntryRecord> getModuleSetReleaseList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "libraryId", required = true)
@@ -142,15 +142,10 @@ public class ModuleSetReleaseQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = moduleSetReleaseQueryService.getModuleSetReleaseList(
+        var searchResult = moduleSetReleaseQueryService.getModuleSetReleaseListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<ModuleSetReleaseListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/check-name-uniqueness")

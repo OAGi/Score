@@ -27,6 +27,11 @@ public interface BieQueryRepository {
     ResultAndCount<BieListEntryRecord> getBieList(
             BieListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    /**
+     * The distinct display names that the BIEs of the list have, which the list is searched by besides the DEN.
+     */
+    List<String> getDistinctDisplayNameList();
+
     List<SummaryBie> getSummaryBieList(
             LibraryId libraryId, ReleaseId releaseId, boolean tenantEnabled, List<TenantId> userTenantIds);
 

@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.agency_id_management.service;
 
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.agency_id_management.model.*;
 import org.oagi.score.gateway.http.api.agency_id_management.repository.AgencyIdListQueryRepository;
 import org.oagi.score.gateway.http.api.agency_id_management.repository.criteria.AgencyIdListListFilterCriteria;
@@ -52,6 +55,11 @@ public class AgencyIdListQueryService {
 
     @Autowired
     private CcQueryService ccQueryService;
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     public List<AgencyIdListSummaryRecord> getAgencyIdListSummaryList(
             ScoreUser requester, ReleaseId releaseId) {
@@ -188,6 +196,20 @@ public class AgencyIdListQueryService {
             ScoreUser requester, AgencyIdListListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         return query(requester).getAgencyIdListList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getAgencyIdListList}, but when the name filter finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<AgencyIdListListEntryRecord> getAgencyIdListListCorrectingSpelling(
+            ScoreUser requester, AgencyIdListListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getAgencyIdListList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getAgencyIdListList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctAgencyIdListNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public boolean hasSameAgencyIdList(

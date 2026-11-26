@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.business_term_management.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,7 +21,6 @@ import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -59,7 +59,7 @@ public class BusinessTermQueryController {
     private ResourceLoader resourceLoader;
 
     @GetMapping()
-    public PageResponse<BusinessTermListEntryRecord> getBusinessTermList(
+    public CorrectedPageResponse<BusinessTermListEntryRecord> getBusinessTermList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "businessTerm", required = false) String term,
@@ -159,14 +159,9 @@ public class BusinessTermQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessTermQueryService.getBusinessTermList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = businessTermQueryService.getBusinessTermListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<BusinessTermListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/counts")
@@ -211,7 +206,7 @@ public class BusinessTermQueryController {
     }
 
     @GetMapping(value = "/assign")
-    public PageResponse<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
+    public CorrectedPageResponse<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "bieId", required = false) BigInteger bieId,
             @RequestParam(name = "bieDen", required = false) String bieDen,
@@ -292,15 +287,10 @@ public class BusinessTermQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessTermQueryService.getAssignedBusinessTermList(
+        var searchResult = businessTermQueryService.getAssignedBusinessTermListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<AssignedBusinessTermListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/assign/check-uniqueness")
@@ -356,7 +346,7 @@ public class BusinessTermQueryController {
     }
 
     @GetMapping(value = "/asbie-bbie")
-    public PageResponse<AsbieBbieListEntryRecord> getAsbieAndBbieList(
+    public CorrectedPageResponse<AsbieBbieListEntryRecord> getAsbieAndBbieList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "releaseIds", required = false) String releaseIds,
@@ -453,14 +443,9 @@ public class BusinessTermQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessTermQueryService.getAsbieBbieList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = businessTermQueryService.getAsbieBbieListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<AsbieBbieListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/asbie-bbie/confirm")

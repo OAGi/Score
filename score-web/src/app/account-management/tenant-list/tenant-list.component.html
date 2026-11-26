@@ -3,7 +3,7 @@
     <score-responsive-button label="New Tenant" link="create"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No Tenant" [table]="columns" [load]="load">
+  <score-table-view searchClearsSort emptyMessage="No Tenant" [table]="columns" [load]="load">
 
     <ng-container scoreColumnDef="name">
       <td score-cell *scoreCellDef="let element">

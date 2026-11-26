@@ -1,6 +1,6 @@
 import {SelectionModel} from '@angular/cdk/collections';
 import { Location, NgClass, NgStyle } from '@angular/common';
-import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import {Component, OnInit, ViewChild, inject, ChangeDetectionStrategy, DestroyRef} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatSort, MatSortHeader} from '@angular/material/sort';
@@ -30,13 +30,22 @@ import {MatCheckbox} from '@angular/material/checkbox';
 import {MatButton} from '@angular/material/button';
 import {MatTooltip} from '@angular/material/tooltip';
 import { DateAgoPipe, SeparatePipe } from '../../../common/utility';
+import {matchesName, rankByName, searchedDen} from '../../../common/list-search/name-search';
+import {SpellingCorrectionService} from '../../../common/list-search/spelling-correction';
+import {CorrectedQueryComponent, QueryCorrection} from '../../../common/list-search/corrected-query.component';
+import {Subject, timer} from 'rxjs';
+import {map as toResult, switchMap as switchTo} from 'rxjs/operators';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+
+/** How long the typing has to pause before the spelling of a DEN that finds nothing is corrected. */
+const SPELLING_CORRECTION_DELAY = 500;
 
 @Component({
     selector: 'score-module-set-assign',
     templateUrl: './module-set-release-assign.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-set-release-assign.component.css'],
-    imports: [MatProgressSpinner, MatToolbar, MatCard, MatCardContent, NgClass, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe]
+    imports: [CorrectedQueryComponent, MatProgressSpinner, MatToolbar, MatCard, MatCardContent, NgClass, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe]
 })
 export class ModuleSetReleaseAssignComponent implements OnInit {
   private moduleService = inject(ModuleService);
@@ -69,6 +78,15 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
   rightSelection = new SelectionModel<AssignableNode>(true, []);
   rightFilteredValues = {types: [], states: [], den: ''};
 
+  private readonly spellingCorrection = inject(SpellingCorrectionService);
+  private readonly destroyRef = inject(DestroyRef);
+  /** Set when a table is of another DEN than the typed one. */
+  leftCorrection: QueryCorrection | null = null;
+  rightCorrection: QueryCorrection | null = null;
+  /** A table has been filtered: its spelling is corrected once the typing pauses. */
+  private readonly leftFiltered = new Subject<void>();
+  private readonly rightFiltered = new Subject<void>();
+
   @ViewChild('leftSort', {static: true}) leftSort: MatSort;
   @ViewChild('leftPaginator', {static: true}) leftPaginator: MatPaginator;
   @ViewChild('rightSort', {static: true}) rightSort: MatSort;
@@ -84,6 +102,13 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
     this.rightDataSource.sort = this.rightSort;
     this.rightDataSource.paginator = this.rightPaginator;
     this.rightDataSource.filterPredicate = this.customFilterPredicate;
+
+    this.orderBySearch(this.leftDataSource);
+    this.orderBySearch(this.rightDataSource);
+    this.correctSpelling(this.leftFiltered, () => this.leftDataSource, () => this.leftFilteredValues,
+      correction => this.leftCorrection = correction);
+    this.correctSpelling(this.rightFiltered, () => this.rightDataSource, () => this.rightFilteredValues,
+      correction => this.rightCorrection = correction);
 
     this.isUpdating = true;
 
@@ -105,6 +130,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
             this.onClickElement(this.tiles[0], this.tiles[0].elements[0]);
           }
           this.leftDataSource.data = this.assignableMapToList(assignable);
+          this.filterLeft();
           this.isUpdating = false;
         }, err => this.onLoadError(err));
       }, err => this.onLoadError(err));
@@ -186,6 +212,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
           this.isUpdating = false;
         })).subscribe(resp => {
         this.rightDataSource.data = this.assignedMapToList(resp);
+        this.filterRight();
       });
     }
   }
@@ -253,32 +280,89 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
 
   updateLeftFilterTypes(value) {
     this.leftFilteredValues.types = value;
-    this.leftDataSource.filter = JSON.stringify(this.leftFilteredValues);
+    this.filterLeft();
   }
 
   updateLeftFilterStates(value) {
     this.leftFilteredValues.states = value;
-    this.leftDataSource.filter = JSON.stringify(this.leftFilteredValues);
+    this.filterLeft();
   }
 
   updateLeftFilterDen(value) {
     this.leftFilteredValues.den = value;
-    this.leftDataSource.filter = JSON.stringify(this.leftFilteredValues);
+    this.clearSortForSearch(this.leftSort, value);
+    this.filterLeft();
   }
 
   updateRightFilterTypes(value) {
     this.rightFilteredValues.types = value;
-    this.rightDataSource.filter = JSON.stringify(this.rightFilteredValues);
+    this.filterRight();
   }
 
   updateRightFilterStates(value) {
     this.rightFilteredValues.states = value;
-    this.rightDataSource.filter = JSON.stringify(this.rightFilteredValues);
+    this.filterRight();
   }
 
   updateRightFilterDen(value) {
     this.rightFilteredValues.den = value;
+    this.clearSortForSearch(this.rightSort, value);
+    this.filterRight();
+  }
+
+  private filterLeft() {
+    this.leftCorrection = null;
+    this.leftDataSource.filter = JSON.stringify(this.leftFilteredValues);
+    this.leftFiltered.next();
+  }
+
+  private filterRight() {
+    this.rightCorrection = null;
     this.rightDataSource.filter = JSON.stringify(this.rightFilteredValues);
+    this.rightFiltered.next();
+  }
+
+  /** A DEN search lists the closest DENs first, so it starts without the order of a column. */
+  private clearSortForSearch(sort: MatSort, den: string) {
+    if (den && sort) {
+      sort.active = '';
+      sort.direction = '';
+    }
+  }
+
+  /** Without a column to sort by, the rows of a DEN search are listed with the closest DENs first. */
+  private orderBySearch(dataSource: MatTableDataSource<AssignableNode>) {
+    const sortByColumn = dataSource.sortData;
+    dataSource.sortData = (rows, sort) => {
+      if (sort.active && sort.direction) {
+        return sortByColumn(rows, sort);
+      }
+      const den: string = dataSource.filter ? JSON.parse(dataSource.filter).den : '';
+      return den.trim() ? rankByName(den, rows, row => searchedDen(row.den)) : rows;
+    };
+  }
+
+  private correctSpelling(filtered: Subject<void>, dataSource: () => MatTableDataSource<AssignableNode>,
+                          values: () => { types: string[], states: string[], den: string },
+                          show: (correction: QueryCorrection | null) => void) {
+    filtered.pipe(
+      // A newer search also drops the correction of an older one that is on its way.
+      switchTo(() => timer(SPELLING_CORRECTION_DELAY).pipe(switchTo(() => {
+        const requested = values().den.trim();
+        const withDen = (den: string) => JSON.stringify({...values(), den});
+        return this.spellingCorrection.search(requested,
+          den => dataSource().data.filter(row => this.customFilterPredicate(row, withDen(den))),
+          found => found.length === 0,
+          () => dataSource().data.map(row => row.den)
+        ).pipe(toResult(search => ({requested, withDen, correctedQuery: search.correctedQuery})));
+      }))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({requested, withDen, correctedQuery}) => {
+      if (correctedQuery) {
+        dataSource().filter = withDen(correctedQuery);
+        show({requested, shown: correctedQuery});
+      }
+    });
   }
 
   public customFilterPredicate = (data: AssignableNode, filter: string): boolean => {
@@ -288,7 +372,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
     const filterValue = JSON.parse(filter);
 
     if (filterValue.den.length > 0) {
-      denFiltered = data.den.toLowerCase().indexOf(filterValue.den.trim().toLowerCase()) !== -1;
+      denFiltered = matchesName(filterValue.den, data.den);
     }
 
     if (filterValue.types.length > 0) {

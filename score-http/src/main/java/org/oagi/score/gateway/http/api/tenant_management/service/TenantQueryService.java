@@ -1,5 +1,9 @@
 package org.oagi.score.gateway.http.api.tenant_management.service;
 
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
 import org.oagi.score.gateway.http.api.tenant_management.controller.payload.TenantListRequest;
@@ -19,6 +23,11 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class TenantQueryService {
 
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
+
     @Autowired
     private RepositoryFactory repositoryFactory;
 
@@ -26,6 +35,28 @@ public class TenantQueryService {
             ScoreUser requester, TenantListRequest tenantRequest) {
         var query = repositoryFactory.tenantQueryRepository(requester);
         return query.getAllTenantsRole(tenantRequest);
+    }
+
+    /**
+     * Like {@link #getAllTenantRoles}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<Tenant> getAllTenantRolesCorrectingSpelling(
+            ScoreUser requester, TenantListRequest tenantRequest) {
+
+        return spellingCorrectingSearch.search(
+                tenantsOf(requester, tenantRequest), tenantRequest.getName(),
+                term -> {
+                    tenantRequest.setName(term);
+                    return tenantsOf(requester, tenantRequest);
+                },
+                () -> repositoryFactory.tenantQueryRepository(requester).getDistinctTenantNameList(),
+                () -> componentWordDictionary.get(requester));
+    }
+
+    private ResultAndCount<Tenant> tenantsOf(ScoreUser requester, TenantListRequest tenantRequest) {
+        PageResponse<Tenant> page = getAllTenantRoles(requester, tenantRequest);
+        return new ResultAndCount<>(page.getList(), page.getLength());
     }
 
     public TenantInfo getTenantById(

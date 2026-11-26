@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.release_management.service;
 
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.apache.commons.io.FileUtils;
 import org.jooq.DSLContext;
@@ -51,6 +54,11 @@ import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
 @Service
 @Transactional(readOnly = true)
 public class ReleaseQueryService {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -111,6 +119,20 @@ public class ReleaseQueryService {
                                                                  ReleaseListFilterCriteria filterCriteria,
                                                                  PageRequest pageRequest) {
         return query(requester).getReleaseList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getReleaseList}, but when the release number search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<ReleaseListEntryRecord> getReleaseListCorrectingSpelling(
+            ScoreUser requester, ReleaseListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getReleaseList(requester, filterCriteria, pageRequest), filterCriteria.releaseNum(),
+                term -> getReleaseList(requester, filterCriteria.withReleaseNum(term), pageRequest),
+                () -> query(requester).getDistinctReleaseNumList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     /**

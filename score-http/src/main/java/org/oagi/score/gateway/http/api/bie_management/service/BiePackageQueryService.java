@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.common.util.TempFiles;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
@@ -35,6 +38,11 @@ import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
 @Transactional(readOnly = true)
 public class BiePackageQueryService {
 
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
+
     @Autowired
     private RepositoryFactory repositoryFactory;
 
@@ -57,6 +65,20 @@ public class BiePackageQueryService {
             ScoreUser requester, BiePackageListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         return query(requester).getBiePackageList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getBiePackageList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BiePackageListEntryRecord> getBiePackageListCorrectingSpelling(
+            ScoreUser requester, BiePackageListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getBiePackageList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getBiePackageList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctBiePackageNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public BiePackageDetailsRecord getBiePackageDetails(ScoreUser requester, BiePackageId biePackageId) {

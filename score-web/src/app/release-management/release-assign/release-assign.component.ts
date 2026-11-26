@@ -33,6 +33,10 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {MatTooltip} from '@angular/material/tooltip';
 import { NgStyle, AsyncPipe } from '@angular/common';
 import {MatButton} from '@angular/material/button';
+import {Subscription} from 'rxjs';
+import {matchesName, rankByName, searchedDen} from '../../common/list-search/name-search';
+import {SpellingCorrectionService} from '../../common/list-search/spelling-correction';
+import {CorrectedQueryComponent, QueryCorrection} from '../../common/list-search/corrected-query.component';
 
 export const RELEASE_ASSIGN_TYPE_OPTIONS: { value: string, label: string }[] = [
   {value: 'ACC', label: 'ACC'},
@@ -53,7 +57,7 @@ export const RELEASE_ASSIGN_DEFAULT_STATES: string[] = ['WIP', 'Draft', 'Candida
     templateUrl: './release-assign.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./release-assign.component.css'],
-    imports: [BasePageComponent, MatCard, SearchBarComponent, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, FaIconComponent, MatTooltip, CdkDropList, CdkDrag, CdkDragPlaceholder, RouterLink, NgStyle, MatError, MatButton, AsyncPipe, DateAgoPipe, SeparatePipe]
+    imports: [CorrectedQueryComponent, BasePageComponent, MatCard, SearchBarComponent, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, FaIconComponent, MatTooltip, CdkDropList, CdkDrag, CdkDragPlaceholder, RouterLink, NgStyle, MatError, MatButton, AsyncPipe, DateAgoPipe, SeparatePipe]
 })
 export class ReleaseAssignComponent implements OnInit {
   private service = inject(ReleaseService);
@@ -90,6 +94,13 @@ export class ReleaseAssignComponent implements OnInit {
   };
 
   isValidated = false;
+
+  private readonly spellingCorrection = inject(SpellingCorrectionService);
+  /** Set when the lists are of another DEN than the searched one. */
+  denCorrection: QueryCorrection | null = null;
+  private filtering?: Subscription;
+  /** The lists are in the order of a DEN search, the closest first. */
+  private ranked = false;
 
   ngOnInit() {
     this.isLoading = true;
@@ -240,20 +251,39 @@ export class ReleaseAssignComponent implements OnInit {
   }
 
   filterList() {
-    for (const node of this.itemsList.assignableList) {
-      node.visible = this.isVisible(node);
-    }
+    const term = this.filter.den.trim();
+    const nodes = () => [...this.itemsList.assignableList, ...this.itemsList.assignedList];
+    this.filtering?.unsubscribe();
+    this.filtering = this.spellingCorrection.search(term,
+      den => nodes().filter(node => this.isVisible(node, den)),
+      found => found.length === 0,
+      () => nodes().map(node => node.den)
+    ).subscribe(({result, correctedQuery}) => {
+      const visible = new Set(result);
+      nodes().forEach(node => node.visible = visible.has(node));
+      this.denCorrection = correctedQuery ? {requested: term, shown: correctedQuery} : null;
+      this.orderBySearch(correctedQuery ?? term);
+    });
+  }
 
-    for (const node of this.itemsList.assignedList) {
-      node.visible = this.isVisible(node);
+  /** The closest DENs first while a DEN is searched, and the usual order again once it is erased. */
+  private orderBySearch(den: string) {
+    if (!den && !this.ranked) {
+      return;
+    }
+    this.ranked = !!den;
+    // The arrays stay the same ones, which the drop lists hold.
+    for (const list of [this.itemsList.assignableList, this.itemsList.assignedList]) {
+      this.sortList(list);
+      if (den) {
+        list.splice(0, list.length, ...rankByName(den, list, node => searchedDen(node.den)));
+      }
     }
   }
 
-  isVisible(node: AssignableNode) {
-    if (this.filter.den.length > 2) {
-      if (node.den.toLowerCase().indexOf(this.filter.den.toLowerCase()) === -1) {
-        return false;
-      }
+  isVisible(node: AssignableNode, den: string = this.filter.den) {
+    if (!matchesName(den, node.den)) {
+      return false;
     }
     if (this.filter.type.length > 0) {
       if (this.filter.type.indexOf(node.type) === -1) {

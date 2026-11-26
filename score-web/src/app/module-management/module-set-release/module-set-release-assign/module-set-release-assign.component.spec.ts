@@ -34,6 +34,7 @@ describe('ModuleSetReleaseAssignComponent', () => {
         moduleSetRelease: {moduleSetReleaseId: 1},
         moduleService: {getAssigned: () => of({})},
         assignedMapToList: () => [rowB],
+        filterRight: vi.fn(),
         isUpdating: false,
       };
 
@@ -41,6 +42,8 @@ describe('ModuleSetReleaseAssignComponent', () => {
 
       expect(component.rightSelection.selected).toEqual([]);
       expect(component.rightDataSource.data).toEqual([rowB]);
+      // The DEN search applies to the rows of this module, whose spelling may need another correction.
+      expect(component.filterRight).toHaveBeenCalled();
     });
 
     it('is not unassigned when the row is not in the shown module', () => {

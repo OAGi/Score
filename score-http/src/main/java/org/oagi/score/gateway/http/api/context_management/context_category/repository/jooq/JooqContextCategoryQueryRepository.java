@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.context_management.context_category.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.oagi.score.gateway.http.api.context_management.context_category.model.ContextCategoryDetailsRecord;
@@ -117,7 +119,8 @@ public class JooqContextCategoryQueryRepository extends JooqBaseRepository imple
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<ContextCategoryListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<ContextCategoryListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), CTX_CATEGORY.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -141,7 +144,7 @@ public class JooqContextCategoryQueryRepository extends JooqBaseRepository imple
             List<Condition> conditions = new ArrayList();
 
             if (StringUtils.hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), CTX_CATEGORY.NAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), CTX_CATEGORY.NAME));
             }
             if (StringUtils.hasLength(filterCriteria.description())) {
                 conditions.addAll(contains(filterCriteria.description(), CTX_CATEGORY.DESCRIPTION));
@@ -195,8 +198,11 @@ public class JooqContextCategoryQueryRepository extends JooqBaseRepository imple
             return sortFields;
         }
 
-        List<ContextCategoryListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<ContextCategoryListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -236,4 +242,13 @@ public class JooqContextCategoryQueryRepository extends JooqBaseRepository imple
             };
         }
     }
+
+    @Override
+    public List<String> getDistinctContextCategoryNameList() {
+        return dslContext().selectDistinct(CTX_CATEGORY.NAME)
+                .from(CTX_CATEGORY)
+                .where(CTX_CATEGORY.NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
 }

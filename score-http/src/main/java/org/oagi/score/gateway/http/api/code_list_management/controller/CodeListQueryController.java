@@ -19,7 +19,7 @@ import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -95,7 +95,7 @@ public class CodeListQueryController {
     }
 
     @GetMapping()
-    public PageResponse<CodeListListEntryRecord> getCodeListList(
+    public CorrectedPageResponse<CodeListListEntryRecord> getCodeListList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "releaseId") ReleaseId releaseId,
@@ -206,14 +206,10 @@ public class CodeListQueryController {
                 (StringUtils.hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = codeListQueryService.getCodeListList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = codeListQueryService.getCodeListListCorrectingSpelling(
+                sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<CodeListListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/check-uniqueness")

@@ -349,7 +349,7 @@
       }
     </mat-toolbar>
     <mat-card>
-      <score-table-view emptyMessage="No Code List Value" #tableView [table]="columns" [load]="load" [selection]="access === 'CanEdit' ? selection : undefined"
+      <score-table-view searchClearsSort emptyMessage="No Code List Value" #tableView [table]="columns" [load]="load" [selection]="access === 'CanEdit' ? selection : undefined"
         [rowKey]="rowKey" [rowSelectable]="rowSelectable" [allRows]="allRows"
         [syncUrl]="false" [selectOnRowClick]="false" rowHover pageFromResponse (rowClick)="openDialog($any($event))">
 

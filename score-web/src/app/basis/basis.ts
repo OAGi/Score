@@ -46,6 +46,8 @@ export class PageResponse<T> {
   page: number;
   size: number;
   length: number;
+  /** The search term that the list is of, when the requested one found nothing and its spelling was corrected. */
+  correctedQuery?: string;
 }
 
 export class PaginationResponse<T> {

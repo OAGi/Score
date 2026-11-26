@@ -99,7 +99,8 @@ public class ExternalComponentsController {
                                 type, name, organization, description,
                                 domain, state,
                                 separate(updaterLoginIdList).collect(toSet()),
-                                DateRangeCriteria.create(lastUpdatedOn));
+                                DateRangeCriteria.create(lastUpdatedOn))
+                                .withPlainTextSearch(true);
 
                 PageRequest pageRequest = pageRequest(pageIndex, pageSize, orderBy);
 
@@ -154,7 +155,8 @@ public class ExternalComponentsController {
                                 separate(updaterLoginIdList).collect(toSet()),
                                 DateRangeCriteria.create(lastUpdatedOn)
 
-                );
+                )
+                                .withPlainTextSearch(true);
 
                 PageRequest pageRequest = pageRequest(pageIndex, pageSize, orderBy);
                 ScoreUser requester = sessionService.getScoreSystemUser();
@@ -237,7 +239,8 @@ public class ExternalComponentsController {
                                 .ownerLoginIdList(separate(ownerLoginIdList).collect(toSet()))
                                 .updaterLoginIdList(separate(updaterLoginIdList).collect(toSet()))
                                 .lastUpdatedTimestampRange(DateRangeCriteria.create(lastUpdatedOn))
-                                .build();
+                                .build()
+                                .withPlainTextSearch(true);
 
                 PageRequest pageRequest = pageRequest(pageIndex, pageSize, orderBy);
 

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.context_management.business_context.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -127,7 +128,7 @@ public class BusinessContextQueryController {
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
     @GetMapping()
-    public PageResponse<BusinessContextListEntryRecord> getBusinessContextList(
+    public CorrectedPageResponse<BusinessContextListEntryRecord> getBusinessContextList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "name", required = false)
@@ -211,15 +212,10 @@ public class BusinessContextQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessContextQueryService.getBusinessContextList(
+        var searchResult = businessContextQueryService.getBusinessContextListCorrectingSpelling(
                 requester, filterCriteria, pageRequest);
 
-        PageResponse<BusinessContextListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
 }

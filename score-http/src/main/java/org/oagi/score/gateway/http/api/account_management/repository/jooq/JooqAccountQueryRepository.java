@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.account_management.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.oagi.score.gateway.http.api.account_management.model.*;
@@ -44,7 +46,8 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<AccountListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<AccountListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.loginId(), APP_USER.LOGIN_ID));
         return new ResultAndCount(result, count);
     }
 
@@ -70,7 +73,7 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             List<Condition> conditions = new ArrayList();
 
             if (hasLength(filterCriteria.loginId())) {
-                conditions.add(APP_USER.LOGIN_ID.containsIgnoreCase(filterCriteria.loginId().trim()));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.loginId(), APP_USER.LOGIN_ID));
             }
             if (hasLength(filterCriteria.name())) {
                 conditions.add(APP_USER.NAME.containsIgnoreCase(filterCriteria.name().trim()));
@@ -186,8 +189,11 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             return sortFields;
         }
 
-        List<AccountListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<AccountListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends org.jooq.Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -499,7 +505,8 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<AppOauth2User> result = queryBuilder.fetch(where, pageRequest);
+        List<AppOauth2User> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.preferredUsername(), APP_OAUTH2_USER.PREFERRED_USERNAME));
         return new ResultAndCount<>(result, count);
     }
 
@@ -553,7 +560,7 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             conditions.add(APP_OAUTH2_USER.APP_USER_ID.isNull());
 
             if (hasLength(filterCriteria.preferredUsername())) {
-                conditions.addAll(contains(filterCriteria.preferredUsername(), APP_OAUTH2_USER.PREFERRED_USERNAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.preferredUsername(), APP_OAUTH2_USER.PREFERRED_USERNAME));
             }
             if (hasLength(filterCriteria.email())) {
                 conditions.addAll(contains(filterCriteria.email(), APP_OAUTH2_USER.EMAIL));
@@ -640,8 +647,11 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             };
         }
 
-        List<AppOauth2User> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<AppOauth2User> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {

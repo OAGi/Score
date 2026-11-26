@@ -3,7 +3,7 @@
     <score-responsive-button label="New Account" link="create"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No Account" [table]="columns" [load]="load" pageFromResponse>
+  <score-table-view searchClearsSort emptyMessage="No Account" [table]="columns" [load]="load" pageFromResponse>
 
     <ng-container scoreColumnDef="loginId">
       <td score-cell *scoreCellDef="let element">

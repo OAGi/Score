@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.business_term_management.repository.criteria;
 
+import lombok.With;
 import jakarta.annotation.Nullable;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
@@ -22,7 +23,7 @@ public record AsbieBbieListFilterCriteria(
         @Nullable Collection<AsbieId> asbieIdList,
         @Nullable Collection<BbieId> bbieIdList,
 
-        @Nullable String den,
+        @With @Nullable String den,
         @Nullable String propertyTerm,
         @Nullable Collection<String> businessContextNameList,
         @Nullable String version,

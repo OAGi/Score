@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.message_management.repository;
 
+import java.util.List;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.message_management.model.MessageDetailsRecord;
 import org.oagi.score.gateway.http.api.message_management.model.MessageId;
@@ -19,5 +20,8 @@ public interface MessageQueryRepository {
     ResultAndCount<MessageListEntryRecord> getMessageList(UserId requesterId,
                                                           MessageListFilterCriteria filterCriteria,
                                                           PageRequest pageRequest);
+
+    /** The subjects of the list, for correcting the spelling of a search. */
+    List<String> getDistinctMessageSubjectList();
 
 }

@@ -49,4 +49,8 @@ public interface BiePackageQueryRepository {
     boolean exists(BiePackageId biePackageId, TopLevelAsbiepId topLevelAsbiepId);
 
     boolean hasDuplicateVersion(BiePackageId biePackageId, String versionId);
+
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctBiePackageNameList();
+
 }

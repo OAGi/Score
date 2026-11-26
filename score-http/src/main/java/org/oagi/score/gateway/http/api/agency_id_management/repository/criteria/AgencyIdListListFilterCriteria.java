@@ -20,4 +20,21 @@ public record AgencyIdListListFilterCriteria(
         Collection<String> ownerLoginIdSet,
         Collection<String> updaterLoginIdSet,
         DateRangeCriteria lastUpdatedTimestampRange) {
+
+    /**
+     * The same criteria with another name filter, which is what the agency ID lists are searched by.
+     */
+    public AgencyIdListListFilterCriteria withName(String name) {
+        return new AgencyIdListListFilterCriteria(
+                libraryId, releaseId,
+                name, definition, module,
+                deprecated,
+                ownedByDeveloper, newComponent,
+                access,
+                states,
+                namespaces,
+                ownerLoginIdSet,
+                updaterLoginIdSet,
+                lastUpdatedTimestampRange);
+    }
 }

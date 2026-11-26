@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.release_management.repository.criteria;
 
+import lombok.With;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
@@ -23,10 +24,36 @@ import java.util.Collection;
  * @param lastUpdatedTimestampRange the date range for filtering by last update timestamp.
  */
 public record ReleaseListFilterCriteria(LibraryId libraryId,
-                                        String releaseNum, Collection<String> excludeReleaseNumSet,
+                                        @With String releaseNum, Collection<String> excludeReleaseNumSet,
                                         Collection<ReleaseState> releaseStateSet,
                                         Collection<NamespaceId> namespaceIdSet,
                                         Collection<String> creatorLoginIdSet, DateRangeCriteria createdTimestampRange,
                                         Collection<String> updaterLoginIdSet,
-                                        DateRangeCriteria lastUpdatedTimestampRange) {
+                                        DateRangeCriteria lastUpdatedTimestampRange,
+                                        // The search of the external API, which is no screen: the term is looked for as it is written, and the matches
+                                        // are not ordered by how close they are to it.
+                                        @With boolean plainTextSearch) {
+
+    /** The criteria of a search of a screen. */
+    public ReleaseListFilterCriteria(LibraryId libraryId,
+            String releaseNum,
+            Collection<String> excludeReleaseNumSet,
+            Collection<ReleaseState> releaseStateSet,
+            Collection<NamespaceId> namespaceIdSet,
+            Collection<String> creatorLoginIdSet,
+            DateRangeCriteria createdTimestampRange,
+            Collection<String> updaterLoginIdSet,
+            DateRangeCriteria lastUpdatedTimestampRange) {
+        this(libraryId,
+                releaseNum,
+                excludeReleaseNumSet,
+                releaseStateSet,
+                namespaceIdSet,
+                creatorLoginIdSet,
+                createdTimestampRange,
+                updaterLoginIdSet,
+                lastUpdatedTimestampRange,
+                false);
+    }
+
 }

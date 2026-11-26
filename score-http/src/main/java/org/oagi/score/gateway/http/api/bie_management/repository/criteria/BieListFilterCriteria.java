@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.bie_management.repository.criteria;
 
 import jakarta.annotation.Nullable;
+import lombok.With;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
@@ -40,7 +41,71 @@ public record BieListFilterCriteria(
 
         @Nullable Collection<String> ownerLoginIdList,
         @Nullable Collection<String> updaterLoginIdList,
-        @Nullable DateRangeCriteria lastUpdatedTimestampRange) {
+        @Nullable DateRangeCriteria lastUpdatedTimestampRange,
+        // The search of the external API, which is no screen: a name has to contain the words of the term as they are
+        // written, and the matches are ordered by how close the text is to the term.
+        @With boolean plainTextSearch) {
+
+    /** The criteria of a search of a screen. */
+    public BieListFilterCriteria(
+            LibraryId libraryId,
+            Collection<ReleaseId> releaseIdList,
+            String den,
+            String propertyTerm,
+            Collection<String> businessContextNameList,
+            String version,
+            String remark,
+            AsccpManifestId asccpManifestId,
+            AccessPrivilege access,
+            Collection<BieState> states,
+            Collection<String> excludePropertyTermList,
+            Collection<TopLevelAsbiepId> topLevelAsbiepIdList,
+            Collection<TopLevelAsbiepId> basedTopLevelAsbiepIdList,
+            Collection<TopLevelAsbiepId> excludeTopLevelAsbiepIdList,
+            Collection<TopLevelAsbiepId> excludeDerivedFromTopLevelAsbiepIdList,
+            Boolean deprecated,
+            Boolean ownedByDeveloper,
+            Boolean tenantEnabled,
+            Collection<TenantId> userTenantIdList,
+            Collection<String> ownerLoginIdList,
+            Collection<String> updaterLoginIdList,
+            DateRangeCriteria lastUpdatedTimestampRange) {
+        this(libraryId,
+                releaseIdList,
+                den,
+                propertyTerm,
+                businessContextNameList,
+                version,
+                remark,
+                asccpManifestId,
+                access,
+                states,
+                excludePropertyTermList,
+                topLevelAsbiepIdList,
+                basedTopLevelAsbiepIdList,
+                excludeTopLevelAsbiepIdList,
+                excludeDerivedFromTopLevelAsbiepIdList,
+                deprecated,
+                ownedByDeveloper,
+                tenantEnabled,
+                userTenantIdList,
+                ownerLoginIdList,
+                updaterLoginIdList,
+                lastUpdatedTimestampRange,
+                false);
+    }
+
+    /**
+     * The same criteria with another DEN filter, which is what the BIEs are searched by.
+     */
+    public BieListFilterCriteria withDen(String den) {
+        return new BieListFilterCriteria(
+                libraryId, releaseIdList, den, propertyTerm, businessContextNameList, version, remark,
+                asccpManifestId, access, states, excludePropertyTermList, topLevelAsbiepIdList,
+                basedTopLevelAsbiepIdList, excludeTopLevelAsbiepIdList,
+                excludeDerivedFromTopLevelAsbiepIdList, deprecated, ownedByDeveloper, tenantEnabled,
+                userTenantIdList, ownerLoginIdList, updaterLoginIdList, lastUpdatedTimestampRange, plainTextSearch);
+    }
 
     public static Builder builder(LibraryId libraryId, Collection<ReleaseId> releaseIdList) {
         return new Builder(libraryId, releaseIdList);

@@ -1,4 +1,5 @@
 import {defineTable} from '../../common/score-table';
+import {RowSearch} from '../../common/list-search/searched-in-memory-load';
 
 /** The values of a code list, which its edit screen lists. */
 export const CODE_LIST_VALUE_TABLE = defineTable({
@@ -13,13 +14,10 @@ export const CODE_LIST_VALUE_TABLE = defineTable({
   search: {key: 'search', placeholder: 'Search'},
 });
 
-/** The values that contain the text of the search, in their value, meaning or definition. */
-export function codeListValueMatches(row: { value?: string; meaning?: string; definition?: { content?: string; source?: string } },
-                                     text: string | null): boolean {
-  const filter = (text ?? '').trim().toLowerCase();
-  return !filter
-    || (!!row.value && row.value.toLowerCase().includes(filter))
-    || (!!row.meaning && row.meaning.toLowerCase().includes(filter))
-    || (!!row.definition?.content && row.definition.content.toLowerCase().includes(filter))
-    || (!!row.definition?.source && row.definition.source.toLowerCase().includes(filter));
-}
+/** The search of the values looks in their value and meaning as names, and in their definition and its source. */
+export const CODE_LIST_VALUE_SEARCH: RowSearch<{
+  value?: string; meaning?: string; definition?: { content?: string; source?: string }
+}> = {
+  names: row => [row.value, row.meaning],
+  others: row => [row.definition?.content, row.definition?.source]
+};

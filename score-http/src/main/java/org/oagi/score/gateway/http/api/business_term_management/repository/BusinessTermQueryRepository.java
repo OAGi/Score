@@ -80,4 +80,7 @@ public interface BusinessTermQueryRepository {
     /** Issue #1312: resolves the owning top-level ASBIEP of a BBIE business-term assignment. */
     TopLevelAsbiepId getOwnerTopLevelAsbiepId(BbieBusinessTermId bbieBusinessTermId);
 
+    /** The business terms of the list, for correcting the spelling of a search. */
+    List<String> getDistinctBusinessTermNameList();
+
 }

@@ -23,6 +23,11 @@ public interface CcQueryRepository {
     ResultAndCount<CcListEntryRecord> getCcList(
             CcListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    /**
+     * The distinct DENs of the components of every release, whose words are what a component can be searched by.
+     */
+    List<String> getDistinctDenList();
+
     List<CcListEntryRecord> getBaseAccList(AccManifestId accManifestId);
 
     List<SummaryCc> getSummaryCcList(LibraryId libraryId);

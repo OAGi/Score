@@ -1,4 +1,5 @@
 import {defineTable} from '../../../common/score-table';
+import {RowSearch} from '../../../common/list-search/searched-in-memory-load';
 
 /** The values of a context scheme, which the create and the edit screen of it list. */
 export const CONTEXT_SCHEME_VALUE_TABLE = defineTable({
@@ -10,10 +11,7 @@ export const CONTEXT_SCHEME_VALUE_TABLE = defineTable({
   search: {key: 'search', placeholder: 'Search'},
 });
 
-/** The values that contain the text of the search, in their value or meaning. */
-export function contextSchemeValueMatches(row: { value?: string; meaning?: string }, text: string | null): boolean {
-  const filter = (text ?? '').trim().toLowerCase();
-  return !filter
-    || (!!row.value && row.value.toLowerCase().includes(filter))
-    || (!!row.meaning && row.meaning.toLowerCase().includes(filter));
-}
+/** The search of the values looks in their value and meaning, which are their names. */
+export const CONTEXT_SCHEME_VALUE_SEARCH: RowSearch<{ value?: string; meaning?: string }> = {
+  names: row => [row.value, row.meaning]
+};

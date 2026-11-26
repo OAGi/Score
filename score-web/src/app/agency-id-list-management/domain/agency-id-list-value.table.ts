@@ -1,4 +1,5 @@
 import {defineTable} from '../../common/score-table';
+import {RowSearch} from '../../common/list-search/searched-in-memory-load';
 
 /** The values of an agency ID list, which its edit screen lists. */
 export const AGENCY_ID_LIST_VALUE_TABLE = defineTable({
@@ -13,12 +14,8 @@ export const AGENCY_ID_LIST_VALUE_TABLE = defineTable({
   search: {key: 'search', placeholder: 'Search'},
 });
 
-/** The values that contain the text of the search, in their value, meaning or definition. */
-export function agencyIdListValueMatches(row: { value?: string; name?: string; definition?: { content?: string } },
-                                         text: string | null): boolean {
-  const filter = (text ?? '').trim().toLowerCase();
-  return !filter
-    || (!!row.value && row.value.toLowerCase().includes(filter))
-    || (!!row.name && row.name.toLowerCase().includes(filter))
-    || (!!row.definition?.content && row.definition.content.toLowerCase().includes(filter));
-}
+/** The search of the values looks in their value and name as names, and in their definition. */
+export const AGENCY_ID_LIST_VALUE_SEARCH: RowSearch<{ value?: string; name?: string; definition?: { content?: string } }> = {
+  names: row => [row.value, row.name],
+  others: row => [row.definition?.content]
+};

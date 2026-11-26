@@ -53,7 +53,7 @@
   </score-detail-card>
 
   <score-detail-card heading="Context Scheme Values">
-    <score-table-view emptyMessage="No Context Scheme Value" #tableView [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey" [allRows]="allRows" [rowSelectable]="rowSelectable" unselectableTooltip="It is currently in use by another component."
+    <score-table-view searchClearsSort emptyMessage="No Context Scheme Value" #tableView [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey" [allRows]="allRows" [rowSelectable]="rowSelectable" unselectableTooltip="It is currently in use by another component."
       [syncUrl]="false" [selectOnRowClick]="false" rowHover pageFromResponse (rowClick)="openDialog($event)">
 
       <ng-container scoreColumnDef="value">

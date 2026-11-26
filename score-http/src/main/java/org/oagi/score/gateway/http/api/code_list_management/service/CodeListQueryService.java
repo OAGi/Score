@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.code_list_management.service;
 
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
@@ -50,6 +53,11 @@ public class CodeListQueryService {
 
     @Autowired
     private CcQueryService ccQueryService;
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     public List<ReleaseCountRecord> getCodeListCountList(
             ScoreUser requester, LibraryId libraryId, AccessPrivilege access, Boolean ownedByDeveloper) {
@@ -164,6 +172,20 @@ public class CodeListQueryService {
             ScoreUser requester, CodeListListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         return query(requester).getCodeListList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getCodeListList}, but when the name filter finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<CodeListListEntryRecord> getCodeListListCorrectingSpelling(
+            ScoreUser requester, CodeListListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getCodeListList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getCodeListList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctCodeListNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public boolean hasSameCodeList(

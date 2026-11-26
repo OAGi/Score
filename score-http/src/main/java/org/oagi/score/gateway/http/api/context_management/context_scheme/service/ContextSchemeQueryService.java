@@ -1,5 +1,8 @@
 package org.oagi.score.gateway.http.api.context_management.context_scheme.service;
 
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.context_management.context_category.model.ContextCategoryId;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.*;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.ContextSchemeQueryRepository;
@@ -20,6 +23,11 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class ContextSchemeQueryService {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -73,6 +81,20 @@ public class ContextSchemeQueryService {
     public ResultAndCount<ContextSchemeListEntryRecord> getContextSchemeList(
             ScoreUser requester, ContextSchemeListFilterCriteria filterCriteria, PageRequest pageRequest) {
         return query(requester).getContextSchemeList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getContextSchemeList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<ContextSchemeListEntryRecord> getContextSchemeListCorrectingSpelling(
+            ScoreUser requester, ContextSchemeListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getContextSchemeList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getContextSchemeList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctContextSchemeNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     /**

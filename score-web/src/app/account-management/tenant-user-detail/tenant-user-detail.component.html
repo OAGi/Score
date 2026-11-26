@@ -12,7 +12,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Account" [table]="columns" [load]="load" [ready]="ready()" [busy]="busy()" [extraParams]="extraParams()"
+  <score-table-view searchClearsSort emptyMessage="No Account" [table]="columns" [load]="load" [ready]="ready()" [busy]="busy()" [extraParams]="extraParams()"
     pageFromResponse>
 
     <ng-container scoreColumnDef="loginId">

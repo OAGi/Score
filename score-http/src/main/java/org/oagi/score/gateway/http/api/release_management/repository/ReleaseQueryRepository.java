@@ -194,4 +194,8 @@ public interface ReleaseQueryRepository {
      * @return an {@link AssignComponents} object containing assigned component information.
      */
     AssignComponents getAssignComponents(ReleaseId releaseId);
+
+    /** The release numbers of the list, for correcting the spelling of a search. */
+    List<String> getDistinctReleaseNumList();
+
 }

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.context_management.context_scheme.controller;
 
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -88,7 +89,7 @@ public class ContextSchemeQueryController {
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
     @GetMapping()
-    public PageResponse<ContextSchemeListEntryRecord> getContextSchemeList(
+    public CorrectedPageResponse<ContextSchemeListEntryRecord> getContextSchemeList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "name", required = false)
@@ -162,15 +163,10 @@ public class ContextSchemeQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = contextSchemeQueryService.getContextSchemeList(
+        var searchResult = contextSchemeQueryService.getContextSchemeListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<ContextSchemeListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @Operation(summary = "Retrieve context scheme value list", description = "Fetches a list of context scheme values for a given context scheme ID.")

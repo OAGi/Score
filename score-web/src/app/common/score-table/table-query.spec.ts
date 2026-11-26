@@ -70,6 +70,13 @@ describe('table query', () => {
       {active: 'name', direction: 'desc'}, {active: 'lastUpdateTimestamp', direction: 'asc'}]);
   });
 
+  it('keeps a multiSort table that was left unsorted as it was', () => {
+    const q = emptyQuery(TABLE);
+    q.sorts = [];
+    const url = queryToUrl(TABLE, q, true);
+    expect(queryFromUrl(TABLE, url.substring(2), true).sorts).toEqual([]);
+  });
+
   it('can have several default sorts', () => {
     const multi = defineTable({...TABLE, defaultSort: [{active: 'name', direction: 'asc'}, {active: 'size', direction: 'desc'}]});
     expect(queryToHttpParams(multi, emptyQuery(multi)).get('orderBy')).toBe('+name,-size');

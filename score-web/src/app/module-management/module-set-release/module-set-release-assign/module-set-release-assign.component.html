@@ -126,6 +126,11 @@
             </div>
           </div>
         </div>
+        <div class="d-flex">
+          <score-corrected-query style="width: 47%;" [correction]="leftCorrection"/>
+          <div style="width: 6%;"></div>
+          <score-corrected-query style="width: 47%;" [correction]="rightCorrection"/>
+        </div>
         <div class="assign-cc-wrapper">
           <div class="assign-cc-table-wrapper">
             <table #leftSort="matSort" [dataSource]="leftDataSource" class="assign-cc-table-border" mat-table

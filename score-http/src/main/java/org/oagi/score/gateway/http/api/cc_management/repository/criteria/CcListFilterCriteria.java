@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.criteria;
 
 import jakarta.annotation.Nullable;
+import lombok.With;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
@@ -42,7 +43,38 @@ public record CcListFilterCriteria(
 
         @Nullable Collection<String> ownerLoginIdList,
         @Nullable Collection<String> updaterLoginIdList,
-        @Nullable DateRangeCriteria lastUpdatedTimestampRange) {
+        @Nullable DateRangeCriteria lastUpdatedTimestampRange,
+        // The search of the external API, which is no screen: a name has to contain the words of the term as they are
+        // written, and the matches are ordered by how close the text is to the term.
+        @With boolean plainTextSearch) {
+
+    /**
+     * The term that the components are searched by: the DEN filter, or the Name filter.
+     */
+    @Nullable
+    public String searchTerm() {
+        return (den != null && !den.isEmpty()) ? den : name;
+    }
+
+    /**
+     * The same criteria with another {@link #searchTerm()}.
+     */
+    public CcListFilterCriteria withSearchTerm(String searchTerm) {
+        boolean byDen = den != null && !den.isEmpty();
+        return new CcListFilterCriteria(
+                releaseId,
+                byDen ? name : searchTerm,
+                byDen ? searchTerm : den, definition,
+                module, types, states, tags,
+                namespaceIds,
+                componentTypes, asccpTypes,
+                asccpManifestIds, excludes,
+                deprecated, reusable, commonlyUsed, newComponent, isBIEUsable,
+                ownerLoginIdList,
+                updaterLoginIdList,
+                lastUpdatedTimestampRange,
+                plainTextSearch);
+    }
 
     public static Builder builder(ReleaseId releaseId) {
         return new Builder(releaseId);
@@ -187,7 +219,8 @@ public record CcListFilterCriteria(
                     deprecated, reusable, commonlyUsed, newComponent, isBIEUsable,
                     ownerLoginIdList,
                     updaterLoginIdList,
-                    lastUpdatedTimestampRange
+                    lastUpdatedTimestampRange,
+                    false
             );
         }
     }

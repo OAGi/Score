@@ -4,7 +4,7 @@
     <score-responsive-button label="Discard" icon="delete" color="warn" [disabled]="selection.selected.length === 0" (pressed)="discard()"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No Context Category" #tableView [table]="columns" [load]="load"
+  <score-table-view searchClearsSort emptyMessage="No Context Category" #tableView [table]="columns" [load]="load"
     [selection]="selection" [rowKey]="rowKey" [rowSelectable]="rowSelectable"
     unselectableTooltip="It is currently in use by another component.">
 

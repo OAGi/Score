@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
+import org.oagi.score.gateway.http.common.filter.NameWordDictionary;
 import com.google.common.collect.Streams;
 import org.apache.commons.lang3.tuple.Pair;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChangesResponse;
@@ -34,6 +35,7 @@ import org.oagi.score.gateway.http.api.cc_management.repository.AsccpQueryReposi
 import org.oagi.score.gateway.http.api.cc_management.repository.BccpQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.DtQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.criteria.CcListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.graph.model.CoreComponentGraphContext;
 import org.oagi.score.gateway.http.api.graph.model.Node;
 import org.oagi.score.gateway.http.api.graph.repository.GraphContextRepository;
@@ -41,6 +43,7 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,6 +69,11 @@ public class CcQueryService {
 
     @Autowired
     private GraphContextRepository graphContextRepository;
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     private AccQueryRepository accQueryRepository(ScoreUser requester) {
         return repositoryFactory.accQueryRepository(requester);
@@ -94,6 +102,33 @@ public class CcQueryService {
 
         var ccQuery = repositoryFactory.ccQueryRepository(requester);
         return ccQuery.getCcList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * The corrections of a search that found nothing among rows that the browser has, by the rules of the lists that
+     * the server searches: it is corrected to words of the given names only, and a word of a component is kept.
+     */
+    public List<String> getSpellingSuggestions(ScoreUser requester, String query, List<String> names) {
+        if (!hasLength(query) || names == null || names.isEmpty()) {
+            return List.of();
+        }
+        return new NameWordDictionary(names).suggest(query, componentWordDictionary.get(requester));
+    }
+
+    /**
+     * Like {@link #getCcList}, but when the search term finds nothing, the list is searched again with the spelling
+     * of the term corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<CcListEntryRecord> getCcListCorrectingSpelling(
+            ScoreUser requester, CcListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        String searchTerm = filterCriteria.searchTerm();
+        // An "AI:" search does not search for the words of its term.
+        boolean aiSearch = searchTerm != null && searchTerm.startsWith("AI:");
+        return spellingCorrectingSearch.search(
+                getCcList(requester, filterCriteria, pageRequest), aiSearch ? null : searchTerm,
+                term -> getCcList(requester, filterCriteria.withSearchTerm(term), pageRequest),
+                () -> repositoryFactory.ccQueryRepository(requester).getDistinctDenList());
     }
 
     public List<CcListEntryRecord> getBaseAccList(

@@ -5,7 +5,7 @@
       (libraryChange)="onLibraryChange($event)"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No Code List" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
+  <score-table-view searchClearsSort emptyMessage="No Code List" #tableView [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()"
     [filterOptions]="filterOptions()" [selection]="selection" [rowKey]="rowKey" singleSelect [syncUrl]="false" [columnSelector]="false"
     rowHover advancedSearchOffset="14.5rem">
 

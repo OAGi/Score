@@ -12,7 +12,7 @@
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Business Context" [table]="columns" [load]="load" [ready]="ready()" [busy]="busy()" [extraParams]="extraParams()">
+  <score-table-view searchClearsSort emptyMessage="No Business Context" [table]="columns" [load]="load" [ready]="ready()" [busy]="busy()" [extraParams]="extraParams()">
 
     <ng-container scoreColumnDef="name">
       <td score-cell *scoreCellDef="let element">

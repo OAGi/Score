@@ -4,6 +4,8 @@ import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.UInteger;
 import org.jooq.types.ULong;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.repository.AgencyIdListQueryRepository;
@@ -938,7 +940,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
     public ResultAndCount<CodeListListEntryRecord> getCodeListList(
             CodeListListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
-        var queryBuilder = new GetCodeListListQueryBuilder();
+        var queryBuilder = new GetCodeListListQueryBuilder(filterCriteria);
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
@@ -946,7 +948,33 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
         return new ResultAndCount(result, count);
     }
 
+    @Override
+    public List<String> getDistinctCodeListNameList() {
+        return dslContext().selectDistinct(CODE_LIST.NAME)
+                .from(CODE_LIST)
+                .where(CODE_LIST.NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
     private class GetCodeListListQueryBuilder {
+
+        private final CodeListListFilterCriteria filterCriteria;
+
+        GetCodeListListQueryBuilder(CodeListListFilterCriteria filterCriteria) {
+            this.filterCriteria = filterCriteria;
+        }
+
+        /** Whether the matches have a score. A quoted query is matched as it is written and has none. */
+        private boolean isRanked() {
+            return hasLength(filterCriteria.name())
+                    && !ContainsFilterBuilder.isQuoted(filterCriteria.name().trim());
+        }
+
+        private List<Field<?>> scoreFields() {
+            return isRanked()
+                    ? List.of(NameMatchScore.ofJoinedWords(filterCriteria.name(), CODE_LIST.NAME).toField().as("score"))
+                    : List.of();
+        }
 
         SelectOnConditionStep<? extends org.jooq.Record> select() {
             return dslContext().select(concat(fields(
@@ -980,7 +1008,8 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
 
                             CODE_LIST_MANIFEST.PREV_CODE_LIST_MANIFEST_ID,
                             CODE_LIST_MANIFEST.NEXT_CODE_LIST_MANIFEST_ID
-                    ), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields()))
+                    ), scoreFields().stream(), libraryFields(), releaseFields(), ownerFields(),
+                    creatorFields(), updaterFields()))
                     .from(CODE_LIST_MANIFEST)
                     .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
                     .join(releaseTable()).on(releaseTablePk().eq(CODE_LIST_MANIFEST.RELEASE_ID))
@@ -1007,7 +1036,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
             conditions.add(RELEASE.RELEASE_ID.eq(valueOf(filterCriteria.releaseId())));
 
             if (hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), CODE_LIST.NAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), CODE_LIST.NAME));
             }
             if (hasLength(filterCriteria.module())) {
                 conditions.addAll(contains(filterCriteria.module(), MODULE.PATH));
@@ -1115,6 +1144,17 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 } else {
                     sortFields.add(field.asc());
                 }
+            }
+
+            if (isRanked()) {
+                sortFields.add(field("score").desc());
+                // Rows with equal scores keep one order, so that every page of the list is the same.
+                sortFields.add(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.asc());
+            } else if (sortFields.isEmpty()) {
+                // The screen clears its sort when a text is typed, also for a quoted query, which has no score, and
+                // does not bring it back when the text is erased. The list has its usual order then.
+                sortFields.add(CODE_LIST.LAST_UPDATE_TIMESTAMP.desc());
+                sortFields.add(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.asc());
             }
 
             return sortFields;

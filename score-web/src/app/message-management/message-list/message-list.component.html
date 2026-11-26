@@ -3,7 +3,7 @@
     <score-responsive-button label="Discard" icon="delete" color="warn" [hidden]="selection.selected.length === 0" (pressed)="discard()"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No Message" [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey">
+  <score-table-view searchClearsSort emptyMessage="No Message" [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey">
 
     <ng-container scoreColumnDef="subject">
       <td score-cell *scoreCellDef="let element">

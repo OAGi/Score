@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.oagi.score.gateway.http.api.agency_id_management.repository.AgencyIdListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
@@ -26,7 +28,6 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -74,21 +75,52 @@ class CodeListListSortTest {
         assertEquals("`code_list`.`state` asc, `code_list`.`name` desc", orderBy(), sql.toString());
     }
 
+    private static final String USUAL_ORDER =
+            "`code_list`.`last_update_timestamp` desc, `code_list_manifest`.`code_list_manifest_id` asc";
+
     @Test
-    void doesNotSortByAColumnThatIsNotKnown() {
+    void hasTheUsualOrderWhenTheColumnIsNotKnown() {
         list(new Sort("unknown", SortDirection.ASC));
 
-        assertFalse(listSql().contains("order by"), sql.toString());
+        assertEquals(USUAL_ORDER, orderBy(), sql.toString());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "\"GenderCode\"")
+    void hasTheUsualOrderWithoutAColumnWhenTheSearchHasNoScore(String name) {
+        list(name);
+
+        assertEquals(USUAL_ORDER, orderBy(), sql.toString());
     }
 
     @Test
-    void doesNotSortWithoutAColumn() {
-        list();
+    void ordersARankedSearchByItsScore() {
+        list("GenderCode");
 
-        assertFalse(listSql().contains("order by"), sql.toString());
+        assertEquals("score desc, `code_list_manifest`.`code_list_manifest_id` asc", orderBy(), sql.toString());
+    }
+
+    @Test
+    void aColumnComesBeforeTheScore() {
+        list("GenderCode", new Sort("state", SortDirection.ASC));
+
+        assertEquals("`code_list`.`state` asc, score desc, `code_list_manifest`.`code_list_manifest_id` asc",
+                orderBy(), sql.toString());
+    }
+
+    @Test
+    void aQuotedSearchKeepsTheColumnThatIsAsked() {
+        list("\"GenderCode\"", new Sort("state", SortDirection.ASC));
+
+        assertEquals("`code_list`.`state` asc", orderBy(), sql.toString());
     }
 
     private void list(Sort... sorts) {
+        list((String) null, sorts);
+    }
+
+    private void list(String name, Sort... sorts) {
         MockDataProvider provider = (MockExecuteContext ctx) -> {
             sql.add(ctx.sql().toLowerCase(Locale.ROOT));
             var dsl = DSL.using(SQLDialect.MYSQL);
@@ -105,7 +137,7 @@ class CodeListListSortTest {
                 .getCodeListList(
                         new CodeListListFilterCriteria(
                                 new LibraryId(BigInteger.ONE), new ReleaseId(BigInteger.ONE),
-                                null, null, null, null, null, null, null, null,
+                                name, null, null, null, null, null, null, null,
                                 null, null, null, null, null),
                         new PageRequest(0, 10, List.of(sorts)));
     }

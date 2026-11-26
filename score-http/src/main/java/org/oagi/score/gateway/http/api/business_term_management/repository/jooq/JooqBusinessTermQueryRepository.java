@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.business_term_management.repository.jooq;
 
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
@@ -22,6 +23,7 @@ import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 
+import java.util.stream.Stream;
 import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -31,7 +33,6 @@ import java.util.stream.Collectors;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.bie_management.model.BieState.*;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Routines.levenshtein;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.ControllerUtils.pageRequest;
 import static org.oagi.score.gateway.http.common.util.DSLUtils.contains;
@@ -174,7 +175,8 @@ public class JooqBusinessTermQueryRepository
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<BusinessTermListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<BusinessTermListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.businessTerm(), BUSINESS_TERM.BUSINESS_TERM_));
         return new ResultAndCount(result, count);
     }
 
@@ -231,7 +233,7 @@ public class JooqBusinessTermQueryRepository
             List<Condition> conditions = new ArrayList();
 
             if (StringUtils.hasLength(filterCriteria.businessTerm())) {
-                conditions.addAll(contains(filterCriteria.businessTerm(), BUSINESS_TERM.BUSINESS_TERM_));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.businessTerm(), BUSINESS_TERM.BUSINESS_TERM_));
             }
             if (StringUtils.hasLength(filterCriteria.externalReferenceUri())) {
                 conditions.addAll(contains(filterCriteria.externalReferenceUri(), BUSINESS_TERM.EXTERNAL_REF_URI));
@@ -337,8 +339,11 @@ public class JooqBusinessTermQueryRepository
         }
 
         public List<BusinessTermListEntryRecord> fetch(
-                SelectOrderByStep<?> conditionStep, PageRequest pageRequest) {
+                SelectOrderByStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -408,7 +413,7 @@ public class JooqBusinessTermQueryRepository
             where = (where != null) ? where.union(bbieSelect) : bbieSelect;
         }
         int count = dslContext().fetchCount(where);
-        List<BusinessTermListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<BusinessTermListEntryRecord> result = queryBuilder.fetch(where, pageRequest, List.of());
         return new ResultAndCount(result, count);
     }
 
@@ -728,6 +733,10 @@ public class JooqBusinessTermQueryRepository
         public List<AssignedBusinessTermListEntryRecord> fetch(
                 SelectOrderByStep<?> conditionStep, PageRequest pageRequest) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty() && isRanked(filterCriteria.bieDen())) {
+                // The closest DENs first when a search is not sorted by the user.
+                sortFields = List.of(field("score").desc(), field("den").asc());
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -775,6 +784,13 @@ public class JooqBusinessTermQueryRepository
         }
     }
 
+    /** The score of a search of the assigned terms by DEN; no field when the matches have no score. */
+    private Stream<Field<?>> searchScoreFields(String query, Field<String> den, Field<String> propertyTerm) {
+        return isRanked(query)
+                ? Stream.of(NameMatchScore.of(query.trim(), den, propertyTerm).toField().as("score"))
+                : Stream.empty();
+    }
+
     private class AsbieAssignedBusinessTermListQueryBuilder {
 
         private AssignedBusinessTermListFilterCriteria filterCriteria;
@@ -801,7 +817,8 @@ public class JooqBusinessTermQueryRepository
                             RELEASE.RELEASE_NUM,
                             ASBIE_BIZTERM.CREATION_TIMESTAMP.as("creation_timestamp"),
                             ASBIE_BIZTERM.LAST_UPDATE_TIMESTAMP.as("last_update_timestamp")
-                    ), creatorFields(), updaterFields()))
+                    ), creatorFields(), updaterFields(),
+                            searchScoreFields(filterCriteria.bieDen(), ASCC_MANIFEST.DEN, ASCCP.PROPERTY_TERM)))
                     .from(ASBIE_BIZTERM)
                     .join(ASCC_BIZTERM).on(ASBIE_BIZTERM.ASCC_BIZTERM_ID.eq(ASCC_BIZTERM.ASCC_BIZTERM_ID))
                     .join(ASCC).on(ASCC_BIZTERM.ASCC_ID.eq(ASCC.ASCC_ID))
@@ -812,6 +829,8 @@ public class JooqBusinessTermQueryRepository
                     .join(ASBIE).on(ASBIE_BIZTERM.ASBIE_ID.eq(ASBIE.ASBIE_ID))
                     .join(ASCC_MANIFEST).on(ASBIE.BASED_ASCC_MANIFEST_ID.eq(ASCC_MANIFEST.ASCC_MANIFEST_ID))
                     .join(RELEASE).on(ASCC_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                    .join(ASCCP_MANIFEST).on(ASCC_MANIFEST.TO_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.ASCCP_MANIFEST_ID))
+                    .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
 //              next joins to get user information
                     .join(creatorTable()).on(ASBIE_BIZTERM.CREATED_BY.eq(creatorTablePk()))
                     .join(updaterTable()).on(ASBIE_BIZTERM.LAST_UPDATED_BY.eq(updaterTablePk()));
@@ -830,7 +849,7 @@ public class JooqBusinessTermQueryRepository
                 conditions.add(ASBIE.ASBIE_ID.eq(ULong.valueOf(filterCriteria.bieId())));
             }
             if (hasLength(filterCriteria.bieDen())) {
-                conditions.add(ASCC_MANIFEST.DEN.contains(filterCriteria.bieDen()));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.bieDen(), ASCC_MANIFEST.DEN));
             }
             if (filterCriteria.primaryIndicator() != null) {
                 conditions.add(ASBIE_BIZTERM.PRIMARY_INDICATOR.eq((byte) (filterCriteria.primaryIndicator() ? 1 : 0)));
@@ -882,7 +901,8 @@ public class JooqBusinessTermQueryRepository
                             RELEASE.RELEASE_NUM,
                             BBIE_BIZTERM.CREATION_TIMESTAMP.as("creation_timestamp"),
                             BBIE_BIZTERM.LAST_UPDATE_TIMESTAMP.as("last_update_timestamp")
-                    ), creatorFields(), updaterFields()))
+                    ), creatorFields(), updaterFields(),
+                            searchScoreFields(filterCriteria.bieDen(), BCC_MANIFEST.DEN, BCCP.PROPERTY_TERM)))
                     .from(BBIE_BIZTERM)
                     .join(BCC_BIZTERM).on(BBIE_BIZTERM.BCC_BIZTERM_ID.eq(BCC_BIZTERM.BCC_BIZTERM_ID))
                     .join(BCC).on(BCC_BIZTERM.BCC_ID.eq(BCC.BCC_ID))
@@ -893,6 +913,8 @@ public class JooqBusinessTermQueryRepository
                     .join(BBIE).on(BBIE_BIZTERM.BBIE_ID.eq(BBIE.BBIE_ID))
                     .join(BCC_MANIFEST).on(BBIE.BASED_BCC_MANIFEST_ID.eq(BCC_MANIFEST.BCC_MANIFEST_ID))
                     .join(RELEASE).on(BCC_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                    .join(BCCP_MANIFEST).on(BCC_MANIFEST.TO_BCCP_MANIFEST_ID.eq(BCCP_MANIFEST.BCCP_MANIFEST_ID))
+                    .join(BCCP).on(BCCP_MANIFEST.BCCP_ID.eq(BCCP.BCCP_ID))
 //              next joins to get user information
                     .join(creatorTable()).on(BBIE_BIZTERM.CREATED_BY.eq(creatorTablePk()))
                     .join(updaterTable()).on(BBIE_BIZTERM.LAST_UPDATED_BY.eq(updaterTablePk()));
@@ -911,7 +933,7 @@ public class JooqBusinessTermQueryRepository
                 conditions.add(BBIE.BBIE_ID.eq(ULong.valueOf(filterCriteria.bieId())));
             }
             if (hasLength(filterCriteria.bieDen())) {
-                conditions.add(BCC_MANIFEST.DEN.contains(filterCriteria.bieDen()));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.bieDen(), BCC_MANIFEST.DEN));
             }
             if (filterCriteria.primaryIndicator() != null) {
                 conditions.add(BBIE_BIZTERM.PRIMARY_INDICATOR.eq((byte) (filterCriteria.primaryIndicator() ? 1 : 0)));
@@ -1148,6 +1170,11 @@ public class JooqBusinessTermQueryRepository
         return result;
     }
 
+    /** Whether the matches of a search have a score. A quoted query is matched as it is written and has none. */
+    private static boolean isRanked(String query) {
+        return hasLength(query) && !ContainsFilterBuilder.isQuoted(query.trim());
+    }
+
     private class AsbieListQueryBuilder {
 
         private AsbieBbieListFilterCriteria filterCriteria;
@@ -1176,12 +1203,9 @@ public class JooqBusinessTermQueryRepository
 
                     ASBIE.CREATION_TIMESTAMP.as("creation_timestamp"),
                     ASBIE.LAST_UPDATE_TIMESTAMP.as("last_update_timestamp")));
-            if (hasLength(filterCriteria.den())) {
-                fields.add(
-                        val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(ASCCP.PROPERTY_TERM), length(filterCriteria.den()))))
-                                .as("score")
-                );
+            if (isRanked(filterCriteria.den())) {
+                fields.add(NameMatchScore.of(filterCriteria.den().trim(), ASCC_MANIFEST.DEN, ASCCP.PROPERTY_TERM)
+                        .toField().as("score"));
             }
 
             return dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields()))
@@ -1232,10 +1256,7 @@ public class JooqBusinessTermQueryRepository
 
             String den = filterCriteria.den();
             if (hasLength(den)) {
-                conditions.add(or(
-                        ASCC_MANIFEST.DEN.contains(den),
-                        ASCCP_MANIFEST.DEN.contains(den)
-                ));
+                conditions.addAll(ContainsFilterBuilder.containsName(den, ASCC_MANIFEST.DEN, ASCCP_MANIFEST.DEN));
             }
 
             if (hasLength(filterCriteria.propertyTerm())) {
@@ -1340,12 +1361,9 @@ public class JooqBusinessTermQueryRepository
 
                     BBIE.CREATION_TIMESTAMP.as("creation_timestamp"),
                     BBIE.LAST_UPDATE_TIMESTAMP.as("last_update_timestamp")));
-            if (hasLength(filterCriteria.den())) {
-                fields.add(
-                        val(1).minus(levenshtein(lower(BCCP.PROPERTY_TERM), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(BCCP.PROPERTY_TERM), length(filterCriteria.den()))))
-                                .as("score")
-                );
+            if (isRanked(filterCriteria.den())) {
+                fields.add(NameMatchScore.of(filterCriteria.den().trim(), BCC_MANIFEST.DEN, BCCP.PROPERTY_TERM)
+                        .toField().as("score"));
             }
 
             return dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields()))
@@ -1398,10 +1416,7 @@ public class JooqBusinessTermQueryRepository
 
             String den = filterCriteria.den();
             if (hasLength(den)) {
-                conditions.add(or(
-                        BCC_MANIFEST.DEN.contains(den),
-                        ASCCP_MANIFEST.DEN.contains(den)
-                ));
+                conditions.addAll(ContainsFilterBuilder.containsName(den, BCC_MANIFEST.DEN, ASCCP_MANIFEST.DEN));
             }
 
             if (hasLength(filterCriteria.propertyTerm())) {
@@ -1579,7 +1594,7 @@ public class JooqBusinessTermQueryRepository
                 }
             }
 
-            if (hasLength(filterCriteria.den())) {
+            if (isRanked(filterCriteria.den())) {
                 sortFields.add(field("score").desc());
             }
 
@@ -1689,6 +1704,14 @@ public class JooqBusinessTermQueryRepository
                 .where(BBIE_BIZTERM.BBIE_BIZTERM_ID.eq(valueOf(bbieBusinessTermId)))
                 .fetchOne(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID);
         return (ownerId != null) ? new TopLevelAsbiepId(ownerId.toBigInteger()) : null;
+    }
+
+    @Override
+    public List<String> getDistinctBusinessTermNameList() {
+        return dslContext().selectDistinct(BUSINESS_TERM.BUSINESS_TERM_)
+                .from(BUSINESS_TERM)
+                .where(BUSINESS_TERM.BUSINESS_TERM_.isNotNull())
+                .fetchInto(String.class);
     }
 
 }
