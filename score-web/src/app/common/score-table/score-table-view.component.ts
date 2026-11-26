@@ -539,9 +539,18 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
     return this.appliedValues[key];
   }
 
-  /** Searches again for the term as it is written, without the other terms that were searched as well. */
+  /**
+   * Searches again for the term that the list is of, as it is written, without the other terms that were searched as
+   * well. When the list is of the correction of the typed term, that is the term shown in the link and searched.
+   */
   protected onSearchOnly() {
     this.query.asWritten = true;
+    if (this.def.search) {
+      const shown = this.correction()?.shown;
+      if (shown) {
+        this.query.values[this.def.search.key] = shown;
+      }
+    }
     this.asWrittenTerm = this.def.search ? '' + (this.query.values[this.def.search.key] ?? '') : '';
     this.pushNextUrl = true;
     this.onSearch();

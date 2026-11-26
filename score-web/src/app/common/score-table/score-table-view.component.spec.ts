@@ -279,8 +279,10 @@ class MultiSortSearchClearsSortHostComponent extends Base {
 class CorrectingHostComponent extends Base {
   override load = (params: HttpParams) => {
     this.requests.push(params.toString());
-    const correctedQuery = params.get('name') === 'idnetifier' ? 'Identifier' : undefined;
+    const correctedQuery = params.get('name') === 'idnetifier' ? 'Identifier'
+      : params.get('name') === 'bil of materal' && params.get('expandTerms') !== 'false' ? 'Bill of Material' : undefined;
     const alsoSearchedAs = params.get('expandTerms') === 'false' ? undefined
+      : params.get('name') === 'bil of materal' ? [{query: 'BOM', type: 'ABBREVIATION'}]
       : params.get('name') === 'bill of material' ? [{query: 'BOM', type: 'ABBREVIATION'}]
       : params.get('name') === 'wgs84' ? [{query: 'WGS 84', type: 'ALIAS'}, {query: 'WGS', type: 'ALIAS'}, {query: 'EPSG:4326', type: 'ALIAS'}]
       : params.get('name') === 'epsg' ? [{query: 'European Petroleum Survey Group', type: 'FULL_FORM'}, {query: 'WGS84', type: 'ALIAS'},
@@ -839,6 +841,29 @@ describe('ScoreTableViewComponent', () => {
     fixture.detectChanges();
     expect(notice()).toBeNull();
     expect(fixture.componentInstance.requests.at(-1)).toContain('expandTerms=false');
+  });
+
+  it('searches the corrected term as it is written when "Search only for" names it', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'bil of materal';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “BOM”. Search only for “Bill of Material”');
+
+    (el.querySelector('.also-searched button.search-only') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const request = new URLSearchParams(fixture.componentInstance.requests.at(-1));
+    expect(request.get('name')).toBe('Bill of Material');
+    expect(request.get('expandTerms')).toBe('false');
+    expect(input.value).toBe('Bill of Material');
+    expect(notice()).toBeNull();
   });
 
   it('names the terms that were searched as well only when asked', async () => {
