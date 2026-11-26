@@ -249,10 +249,14 @@ public class ReleasePackageLoadWorker {
     private static List<String> reasonsOf(List<String> problems, List<ForeignKeyViolation> broken, ReleasePackageLoadJobId job) {
         Predicate<String> notCopied = p -> p.startsWith("not all copied");
         Predicate<String> written = p -> p.startsWith("something was written");
+        Predicate<String> changedColumn = p -> p.startsWith(ReleasePackageLoadStructureCheck.CHANGED_COLUMN);
         List<String> reasons = new ArrayList<>();
         // What is none of the others is a difference of the structure of the schemas.
-        if (problems.stream().anyMatch(notCopied.or(written).negate())) {
+        if (problems.stream().anyMatch(notCopied.or(written).or(changedColumn).negate())) {
             reasons.add(ReleasePackageLoadMessages.STRUCTURE_DIFFERS);
+        }
+        if (problems.stream().anyMatch(changedColumn)) {
+            reasons.add(ReleasePackageLoadMessages.COLUMN_DEFINITION_CHANGED);
         }
         List<ForeignKeyViolation> ofUsers = broken.stream().filter(violation -> violation.parentTable().equals("app_user")).toList();
         List<ForeignKeyViolation> ofOthers = broken.stream().filter(violation -> !violation.parentTable().equals("app_user")).toList();

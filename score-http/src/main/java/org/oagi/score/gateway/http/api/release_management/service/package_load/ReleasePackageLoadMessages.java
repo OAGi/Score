@@ -82,6 +82,7 @@ public final class ReleasePackageLoadMessages {
     }
 
     public static final String STRUCTURE_DIFFERS = "the structure of the loaded data does not match this application.";
+    public static final String COLUMN_DEFINITION_CHANGED = "the definition of a column has changed in a way that could lose data that is stored in it.";
     public static final String NOT_ALL_CARRIED_OVER = "some of the work of the users could not be carried over.";
     public static final String CHANGED_WHILE_COPIED = "data was changed by someone while it was being copied. Please try again.";
     /** What is said when someone is asked to pass the job on: its number is shown in the window of the update, and its progress details are there to be copied. */

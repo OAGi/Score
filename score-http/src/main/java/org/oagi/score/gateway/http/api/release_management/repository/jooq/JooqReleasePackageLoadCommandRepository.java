@@ -143,7 +143,8 @@ public class JooqReleasePackageLoadCommandRepository extends JooqBaseRepository 
             String sqlMode = single(con, "SELECT @@sql_mode");
             execute(con, "SET foreign_key_checks = 0");
             // A record numbered 0 (the system's account is) is given its number, not a new one, as a script of a package says too.
-            execute(con, "SET sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'NO_AUTO_VALUE_ON_ZERO')");
+            // Strict, so that a value that a column cannot take stops the copy instead of being changed.
+            execute(con, "SET sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'NO_AUTO_VALUE_ON_ZERO', 'STRICT_TRANS_TABLES')");
             // What is copied is not a change: the triggers that write what changed (for the cache) have nothing to say.
             execute(con, "SET @disable_record_change_log = 1");
             try (PreparedStatement statement = con.prepareStatement(sql)) {
@@ -235,7 +236,8 @@ public class JooqReleasePackageLoadCommandRepository extends JooqBaseRepository 
             String foreignKeyChecks = single(con, "SELECT @@foreign_key_checks");
             String sqlMode = single(con, "SELECT @@sql_mode");
             execute(con, "SET foreign_key_checks = 0");
-            execute(con, "SET sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'NO_AUTO_VALUE_ON_ZERO')");
+            // Strict, so that a value that a column cannot take stops the copy instead of being changed.
+            execute(con, "SET sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'NO_AUTO_VALUE_ON_ZERO', 'STRICT_TRANS_TABLES')");
             execute(con, "SET @disable_record_change_log = 1");
             try (Statement statement = con.createStatement()) {
                 return statement.executeUpdate(sql);
