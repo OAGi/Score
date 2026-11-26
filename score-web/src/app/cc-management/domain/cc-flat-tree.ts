@@ -382,8 +382,9 @@ export class AsccpFlatNode extends CcFlatNodeImpl {
     if (!this._path) {
       this._path = 'ASCCP-' + this.asccpNode.manifestId;
       if (!!this.parent) {
+        // The rows of Where Used have no association.
         this._path = [(this.parent as CcFlatNode).path,
-          ('ASCC-' + this.asccNode.manifestId), this._path].join('>');
+          this.asccNode ? 'ASCC-' + this.asccNode.manifestId : undefined, this._path].filter(Boolean).join('>');
       }
     }
     return this._path;
@@ -531,7 +532,7 @@ export class BccpFlatNode extends CcFlatNodeImpl {
       this._path = 'BCCP-' + this.bccpNode.manifestId;
       if (!!this.parent) {
         this._path = [(this.parent as CcFlatNode).path,
-          ('BCC-' + this.bccNode.manifestId), this._path].join('>');
+          this.bccNode ? 'BCC-' + this.bccNode.manifestId : undefined, this._path].filter(Boolean).join('>');
       }
     }
     return this._path;
