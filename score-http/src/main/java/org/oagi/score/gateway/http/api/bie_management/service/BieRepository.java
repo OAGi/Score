@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.jooq.*;
 import org.jooq.tools.StringUtils;
 import org.jooq.types.ULong;
@@ -268,11 +269,17 @@ public class BieRepository {
     }
 
     public List<BieReuseReport> getBieReuseReport(TopLevelAsbiepId reusedTopLevelAsbiepId) {
+        // The groups are left out of the path, as the BIE tree does not show them.
         List<Record2<String, String>> propertyTermList = dslContext.select(
                 concat("ASCCP-", ASCCP_MANIFEST.ASCCP_MANIFEST_ID.cast(String.class)),
                 ASCCP.PROPERTY_TERM)
                 .from(ASCCP_MANIFEST)
                 .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
+                .join(ACC_MANIFEST).on(ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
+                .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
+                .where(ACC.OAGIS_COMPONENT_TYPE.notIn(
+                        OagisComponentType.SemanticGroup.getValue(),
+                        OagisComponentType.UserExtensionGroup.getValue()))
                 .fetch();
         Map<String, String> propertyTermMap = new HashMap<>();
         for (Record2<String, String> item : propertyTermList) {
@@ -346,11 +353,12 @@ public class BieRepository {
         return reports;
     }
 
-    private String pathToDisplay(BieReuseReport report, Map<String, String> nameMap) {
+    /** The path of the reused BIE in the BIE tree; `nameMap` has the names of the ASCCPs that the tree shows. */
+    static String pathToDisplay(BieReuseReport report, Map<String, String> nameMap) {
         List<String> tokens = Arrays.stream(report.getPath().split(">")).filter(e -> e.startsWith("ASCCP-")).collect(Collectors.toList());
         StringBuilder displays = new StringBuilder();
         for (String token : tokens) {
-            if (nameMap.get(token) != null && !nameMap.get(token).contains("Group")) {
+            if (nameMap.get(token) != null) {
                 displays.append("/").append(nameMap.get(token)).append(" ");
             }
         }
