@@ -21,6 +21,8 @@ export interface TableQuery {
   pageSize: number;
   sorts: QuerySort[];
   values: Record<string, TableFilterValue>;
+  /** The search term is searched as it is written, without the terms that mean the same, such as its abbreviation. */
+  asWritten: boolean;
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -131,7 +133,7 @@ export function emptyQuery(def: TableDef): TableQuery {
   }
   const defaultSort = def.defaultSort ?? {active: def.columns[0].id, direction: 'asc'};
   const sorts = (Array.isArray(defaultSort) ? defaultSort : [defaultSort]).map(s => ({active: s.active, direction: s.direction as string}));
-  return {pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE, sorts, values};
+  return {pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE, sorts, values, asWritten: false};
 }
 
 /**
@@ -161,6 +163,7 @@ export function queryFromUrl(def: TableDef, q: string | null | undefined, multiS
   for (const f of filterDefs(def)) {
     query.values[f.key] = CODECS[f.type].fromUrl(f, params);
   }
+  query.asWritten = params.get('expandTerms') === 'false';
   return query;
 }
 
@@ -179,6 +182,9 @@ export function queryToUrl(def: TableDef, query: TableQuery, multiSort = false):
 
   for (const f of filterDefs(def)) {
     params = CODECS[f.type].toUrl(f, query.values[f.key], params);
+  }
+  if (query.asWritten) {
+    params = params.set('expandTerms', 'false');
   }
   return 'q=' + base64Encode(params.toString());
 }
@@ -203,6 +209,9 @@ export function queryToHttpParams(def: TableDef, query: TableQuery): HttpParams 
 
   for (const f of filterDefs(def)) {
     params = CODECS[f.type].toHttp(f, query.values[f.key], params);
+  }
+  if (query.asWritten) {
+    params = params.set('expandTerms', 'false');
   }
   return params;
 }

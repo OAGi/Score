@@ -249,7 +249,9 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
             if (StringUtils.hasLength(den)) {
                 conditions.addAll(filterCriteria.plainTextSearch()
                         ? contains(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME)
-                        : ContainsFilterBuilder.containsName(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME));
+                        : ContainsFilterBuilder.withAlternatives(
+                                den, abbreviations(filterCriteria.libraryId(), filterCriteria.expandTerms()),
+                                q -> ContainsFilterBuilder.containsName(q, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME)));
             }
 
             if (StringUtils.hasLength(filterCriteria.propertyTerm())) {

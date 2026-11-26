@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.code_list_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
@@ -185,7 +186,12 @@ public class CodeListQueryService {
                 getCodeListList(requester, filterCriteria, pageRequest), filterCriteria.name(),
                 term -> getCodeListList(requester, filterCriteria.withName(term), pageRequest),
                 () -> query(requester).getDistinctCodeListNameList(),
-                () -> componentWordDictionary.get(requester));
+                () -> componentWordDictionary.get(requester),
+                abbreviations(requester, filterCriteria.libraryId(), filterCriteria.expandTerms()));
+    }
+
+    private AbbreviationDictionary abbreviations(ScoreUser requester, LibraryId libraryId, boolean expandTerms) {
+        return expandTerms ? repositoryFactory.abbreviationDictionaryOf(requester, libraryId) : AbbreviationDictionary.EMPTY;
     }
 
     public boolean hasSameCodeList(

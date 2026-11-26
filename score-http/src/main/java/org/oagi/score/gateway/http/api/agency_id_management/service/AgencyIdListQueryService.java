@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.agency_id_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
@@ -209,7 +211,12 @@ public class AgencyIdListQueryService {
                 getAgencyIdListList(requester, filterCriteria, pageRequest), filterCriteria.name(),
                 term -> getAgencyIdListList(requester, filterCriteria.withName(term), pageRequest),
                 () -> query(requester).getDistinctAgencyIdListNameList(),
-                () -> componentWordDictionary.get(requester));
+                () -> componentWordDictionary.get(requester),
+                abbreviations(requester, filterCriteria.libraryId(), filterCriteria.expandTerms()));
+    }
+
+    private AbbreviationDictionary abbreviations(ScoreUser requester, LibraryId libraryId, boolean expandTerms) {
+        return expandTerms ? repositoryFactory.abbreviationDictionaryOf(requester, libraryId) : AbbreviationDictionary.EMPTY;
     }
 
     public boolean hasSameAgencyIdList(

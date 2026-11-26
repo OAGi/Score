@@ -8,7 +8,7 @@ import {
   normalizeBasedTopLevelAsbiepIds,
   SummaryBieInfo
 } from './bie-list';
-import {PageResponse} from '../../../basis/basis';
+import {CorrectedPageResponse, PageResponse} from '../../../basis/basis';
 import {SUPPRESS_ERROR_ALERT} from '../../../authentication/auth.service';
 import {StateDependencySelection, StateDependencyTarget} from '../../domain/state-dependency-target';
 
@@ -129,9 +129,9 @@ export class BieListService {
   }
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
-  getBieListPage(params: HttpParams): Observable<PageResponse<BieListEntry>> {
-    return this.http.get<PageResponse<BieListEntry>>('/api/bies', {params}).pipe(
-        map((res: PageResponse<BieListEntry>) => ({
+  getBieListPage(params: HttpParams): Observable<CorrectedPageResponse<BieListEntry>> {
+    return this.http.get<CorrectedPageResponse<BieListEntry>>('/api/bies', {params}).pipe(
+        map((res: CorrectedPageResponse<BieListEntry>) => ({
           ...res,
           list: res.list.map(elm => ({
             ...elm,

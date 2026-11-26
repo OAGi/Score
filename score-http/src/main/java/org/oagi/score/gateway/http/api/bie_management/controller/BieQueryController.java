@@ -117,6 +117,12 @@ public class BieQueryController {
                     "Example: `-releaseNum,+lastUpdateTimestamp,state` is equivalent to `releaseNum desc, lastUpdateTimestamp asc, state asc`.")
             String orderBy,
 
+            @RequestParam(name = "expandTerms", required = false)
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.")
+            Boolean expandTerms,
+
             @RequestParam(name = "pageIndex", required = false)
             @Parameter(description = "Index of the page to retrieve (zero-based). " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
@@ -162,7 +168,7 @@ public class BieQueryController {
                                 DateRangeCriteria.create(
                                         hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                         hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
-        );
+        ).withExpandTerms(!Boolean.FALSE.equals(expandTerms));
 
         PageRequest pageRequest =
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :

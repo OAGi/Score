@@ -38,6 +38,7 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
 import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
@@ -479,10 +480,30 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
         return NameMatchScore.of(query, text, name).toField();
     }
 
-    /** The conditions of a search of a name, see {@link CcListFilterCriteria#plainTextSearch()}. */
-    private static Collection<Condition> searchConditions(String query, Field<String> field, boolean plainTextSearch) {
-        return plainTextSearch ? ContainsFilterBuilder.contains(query, field)
-                : ContainsFilterBuilder.containsName(query, field);
+    /**
+     * The conditions of a search of a name, see {@link CcListFilterCriteria#plainTextSearch()}. A name search also
+     * finds what the abbreviations of the library of the release make of it, so that {@code bill of material}
+     * finds {@code BOM}.
+     */
+    private Collection<Condition> searchConditions(CcListFilterCriteria criteria, String query, Field<String> field,
+                                                   boolean plainTextSearch) {
+        if (plainTextSearch) {
+            return ContainsFilterBuilder.contains(query, field);
+        }
+        Collection<Condition> asWritten = ContainsFilterBuilder.containsName(query, field);
+        List<String> alternatives = abbreviationsOf(criteria).alternativeQueries(query);
+        if (alternatives.isEmpty()) {
+            return asWritten;
+        }
+        List<Condition> any = new ArrayList<>();
+        any.add(and(asWritten));
+        alternatives.forEach(alternative -> any.add(and(ContainsFilterBuilder.containsName(alternative, field))));
+        return List.of(or(any));
+    }
+
+    private AbbreviationDictionary abbreviationsOf(CcListFilterCriteria criteria) {
+        return !criteria.expandTerms() ? AbbreviationDictionary.EMPTY
+                : repositoryFactory().abbreviationDictionaryOf(requester(), criteria.releaseId());
     }
 
     /**
@@ -662,9 +683,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 ));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(searchConditions(filterCriteria.den(), ACC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), ACC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(searchConditions(filterCriteria.name(), ACC.OBJECT_CLASS_TERM, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), ACC.OBJECT_CLASS_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), ACC.DEFINITION));
@@ -896,7 +917,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 ));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(searchConditions(filterCriteria.den(), ASCC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), ASCC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
                 conditions.add(falseCondition());
             }
@@ -1062,7 +1083,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 conditions.add(BCC_MANIFEST.BCC_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(searchConditions(filterCriteria.den(), BCC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), BCC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
                 conditions.add(falseCondition());
             }
@@ -1240,9 +1261,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
             if (filterCriteria.asccpManifestIds() != null && !filterCriteria.asccpManifestIds().isEmpty()) {
                 conditions.add(ASCCP_MANIFEST.ASCCP_MANIFEST_ID.in(valueOf(filterCriteria.asccpManifestIds())));
             } else if (hasLength(filterCriteria.den())) {
-                conditions.addAll(searchConditions(filterCriteria.den(), ASCCP_MANIFEST.DEN, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), ASCCP_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(searchConditions(filterCriteria.name(), ASCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), ASCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), ASCCP.DEFINITION));
@@ -1418,9 +1439,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 conditions.add(BCCP_MANIFEST.BCCP_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(searchConditions(filterCriteria.den(), BCCP_MANIFEST.DEN, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), BCCP_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(searchConditions(filterCriteria.name(), BCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), BCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), BCCP.DEFINITION));
@@ -1599,9 +1620,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 conditions.add(DT_MANIFEST.DT_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(searchConditions(filterCriteria.den(), DT_MANIFEST.DEN, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), DT_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(searchConditions(filterCriteria.name(), DT.DATA_TYPE_TERM, filterCriteria.plainTextSearch()));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), DT.DATA_TYPE_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), DT.DEFINITION));

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.common.repository.jooq;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Record;
@@ -52,6 +53,11 @@ public abstract class JooqBaseRepository {
 
     public ScoreUser requester() {
         return requester;
+    }
+
+    /** The abbreviations that a search of the library uses: none when the search is of the terms as they are written. */
+    protected AbbreviationDictionary abbreviations(LibraryId libraryId, boolean expandTerms) {
+        return expandTerms ? repositoryFactory.abbreviationDictionaryOf(requester, libraryId) : AbbreviationDictionary.EMPTY;
     }
 
     public RepositoryFactory repositoryFactory() {

@@ -11,7 +11,7 @@ import {
   AgencyIdListValueSummary,
   withDefaultFlags
 } from './agency-id-list';
-import {PageResponse} from '../../basis/basis';
+import {CorrectedPageResponse} from '../../basis/basis';
 import {Comment} from '../../cc-management/domain/core-component-node';
 import {map} from 'rxjs/operators';
 import {NamespaceSummary} from '../../namespace-management/domain/namespace';
@@ -21,9 +21,9 @@ export class AgencyIdListService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
 
-  getAgencyIdListListPage(params: HttpParams): Observable<PageResponse<AgencyIdListListEntry>> {
-    return this.http.get<PageResponse<AgencyIdListListEntry>>('/api/agency-id-lists', {params}).pipe(
-        map((res: PageResponse<AgencyIdListListEntry>) => ({
+  getAgencyIdListListPage(params: HttpParams): Observable<CorrectedPageResponse<AgencyIdListListEntry>> {
+    return this.http.get<CorrectedPageResponse<AgencyIdListListEntry>>('/api/agency-id-lists', {params}).pipe(
+        map((res: CorrectedPageResponse<AgencyIdListListEntry>) => ({
           ...res,
           list: res.list.map(elm => ({
             ...elm,

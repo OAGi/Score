@@ -44,7 +44,9 @@ public record BieListFilterCriteria(
         @Nullable DateRangeCriteria lastUpdatedTimestampRange,
         // The search of the external API, which is no screen: a name has to contain the words of the term as they are
         // written, and the matches are ordered by how close the text is to the term.
-        @With boolean plainTextSearch) {
+        @With boolean plainTextSearch,
+        // Whether the DEN is also searched with the terms that mean the same, such as the abbreviations of the library.
+        @With boolean expandTerms) {
 
     /** The criteria of a search of a screen. */
     public BieListFilterCriteria(
@@ -92,7 +94,7 @@ public record BieListFilterCriteria(
                 ownerLoginIdList,
                 updaterLoginIdList,
                 lastUpdatedTimestampRange,
-                false);
+                false, true);
     }
 
     /**
@@ -104,7 +106,7 @@ public record BieListFilterCriteria(
                 asccpManifestId, access, states, excludePropertyTermList, topLevelAsbiepIdList,
                 basedTopLevelAsbiepIdList, excludeTopLevelAsbiepIdList,
                 excludeDerivedFromTopLevelAsbiepIdList, deprecated, ownedByDeveloper, tenantEnabled,
-                userTenantIdList, ownerLoginIdList, updaterLoginIdList, lastUpdatedTimestampRange, plainTextSearch);
+                userTenantIdList, ownerLoginIdList, updaterLoginIdList, lastUpdatedTimestampRange, plainTextSearch, expandTerms);
     }
 
     public static Builder builder(LibraryId libraryId, Collection<ReleaseId> releaseIdList) {

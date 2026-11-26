@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {Observable} from 'rxjs';
 import {askToWriteNewLog, logOptions} from '../../common/log-not-found/log-not-found';
 import {CodeListCreateResponse, CodeListDetails, CodeListListEntry, CodeListListEntryRequest, CodeListSummary} from './code-list';
-import {PageResponse} from '../../basis/basis';
+import {CorrectedPageResponse, PageResponse} from '../../basis/basis';
 import {Comment} from '../../cc-management/domain/core-component-node';
 import {map} from 'rxjs/operators';
 import {AgencyIdListValueSummary} from '../../agency-id-list-management/domain/agency-id-list';
@@ -80,9 +80,9 @@ export class CodeListService {
   }
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
-  getCodeListListPage(params: HttpParams): Observable<PageResponse<CodeListListEntry>> {
-    return this.http.get<PageResponse<CodeListListEntry>>('/api/code-lists', {params}).pipe(
-        map((res: PageResponse<CodeListListEntry>) => ({
+  getCodeListListPage(params: HttpParams): Observable<CorrectedPageResponse<CodeListListEntry>> {
+    return this.http.get<CorrectedPageResponse<CodeListListEntry>>('/api/code-lists', {params}).pipe(
+        map((res: CorrectedPageResponse<CodeListListEntry>) => ({
           ...res,
           list: res.list.map(elm => ({
             ...elm,

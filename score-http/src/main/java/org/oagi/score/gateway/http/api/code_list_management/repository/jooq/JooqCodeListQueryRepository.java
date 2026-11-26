@@ -1036,7 +1036,9 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
             conditions.add(RELEASE.RELEASE_ID.eq(valueOf(filterCriteria.releaseId())));
 
             if (hasLength(filterCriteria.name())) {
-                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), CODE_LIST.NAME));
+                conditions.addAll(ContainsFilterBuilder.withAlternatives(
+                        filterCriteria.name(), abbreviations(filterCriteria.libraryId(), filterCriteria.expandTerms()),
+                        q -> ContainsFilterBuilder.containsName(q, CODE_LIST.NAME)));
             }
             if (hasLength(filterCriteria.module())) {
                 conditions.addAll(contains(filterCriteria.module(), MODULE.PATH));

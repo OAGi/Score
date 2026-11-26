@@ -1,10 +1,14 @@
 package org.oagi.score.gateway.http.common.filter;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.springframework.util.StringUtils;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -39,11 +43,25 @@ public class SpellingCorrectingSearch {
             Function<String, ResultAndCount<T>> searchBy, Supplier<Collection<String>> names,
             Supplier<NameWordDictionary> otherRealWords) {
 
+        return search(requested, searchTerm, searchBy, names, otherRealWords, term -> List.of());
+    }
+
+    /**
+     * Like {@link #search(ResultAndCount, String, Function, Supplier, Supplier)}, but the terms of
+     * {@code otherSuggestions} are tried first, before those that correct the words of the term.
+     */
+    public <T> SpellingCorrectedResult<T> search(
+            ResultAndCount<T> requested, String searchTerm,
+            Function<String, ResultAndCount<T>> searchBy, Supplier<Collection<String>> names,
+            Supplier<NameWordDictionary> otherRealWords, Function<String, List<String>> otherSuggestions) {
+
         if (requested.count() > 0 || !StringUtils.hasLength(searchTerm)) {
             return new SpellingCorrectedResult<>(requested, null);
         }
 
-        for (String suggestion : dictionary.get(names).suggest(searchTerm, otherRealWords.get())) {
+        Set<String> suggestions = new LinkedHashSet<>(otherSuggestions.apply(searchTerm));
+        suggestions.addAll(dictionary.get(names).suggest(searchTerm, otherRealWords.get()));
+        for (String suggestion : suggestions) {
             // The other filters still apply, so a suggestion may find nothing either.
             ResultAndCount<T> suggested = searchBy.apply(suggestion);
             if (suggested.count() > 0) {
@@ -51,5 +69,24 @@ public class SpellingCorrectingSearch {
             }
         }
         return new SpellingCorrectedResult<>(requested, null);
+    }
+
+    /**
+     * Like {@link #search(ResultAndCount, String, Function, Supplier, Supplier)}, for a list whose library has
+     * abbreviations: a term that is close to what one is spelled out as is tried first, and the result tells which other
+     * terms the list was searched for as well, see {@link SpellingCorrectedResult#alsoSearchedAs()}.
+     */
+    public <T> SpellingCorrectedResult<T> search(
+            ResultAndCount<T> requested, String searchTerm,
+            Function<String, ResultAndCount<T>> searchBy, Supplier<Collection<String>> names,
+            Supplier<NameWordDictionary> otherRealWords, AbbreviationDictionary abbreviations) {
+
+        SpellingCorrectedResult<T> result = search(
+                requested, searchTerm, searchBy, names, otherRealWords, abbreviations::similarExpansions);
+        // What the list is of, with its abbreviations or what they stand for searched as well.
+        String searched = result.correctedQuery() != null ? result.correctedQuery() : searchTerm;
+        return StringUtils.hasLength(searched)
+                ? result.withAlsoSearchedAs(abbreviations.alternatives(searched))
+                : result;
     }
 }

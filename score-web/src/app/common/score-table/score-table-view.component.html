@@ -119,7 +119,8 @@
     </div>
   }
 
-  <score-corrected-query [correction]="correction()"/>
+  <score-corrected-query [correction]="correction()" [alsoSearched]="alsoSearched()"
+                       [searchedTerm]="shownSearchTerm()" (searchOnly)="onSearchOnly()"/>
 
   <div class="table-container">
     @if (multiSort()) {

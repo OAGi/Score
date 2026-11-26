@@ -171,6 +171,12 @@ public class CodeListQueryController {
                     "Example: `-releaseNum,+lastUpdateTimestamp,state` is equivalent to `releaseNum desc, lastUpdateTimestamp asc, state asc`.")
             String orderBy,
 
+            @RequestParam(name = "expandTerms", required = false)
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.")
+            Boolean expandTerms,
+
             @RequestParam(name = "pageIndex", required = false, defaultValue = "0")
             @Parameter(description = "Index of the page to retrieve (zero-based). " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
@@ -200,7 +206,7 @@ public class CodeListQueryController {
                                 DateRangeCriteria.create(
                                         StringUtils.hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                         StringUtils.hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
-        );
+        ).withExpandTerms(!Boolean.FALSE.equals(expandTerms));
 
         PageRequest pageRequest =
                 (StringUtils.hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :

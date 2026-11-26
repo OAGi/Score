@@ -46,15 +46,22 @@ export class PageResponse<T> {
   page: number;
   size: number;
   length: number;
-  /** The search term that the list is of, when the requested one found nothing and its spelling was corrected. */
-  correctedQuery?: string;
 }
 
-export class PaginationResponse<T> {
-  results: T[];
-  page: number;
-  size: number;
-  length: number;
+/** How a term that a list was searched for as well is related to the term that it was searched for. */
+export type RelatedQueryType = 'ABBREVIATION' | 'FULL_FORM' | 'ALIAS' | 'RELATED';
+
+export interface RelatedQuery {
+  query: string;
+  type: RelatedQueryType;
+}
+
+/** A page of a list whose search term may be corrected, or searched with the terms that mean the same. */
+export class CorrectedPageResponse<T> extends PageResponse<T> {
+  /** The search term that the list is of, when the requested one found nothing and its spelling was corrected. */
+  correctedQuery?: string;
+  /** The other terms that the list was searched for as well, because they mean the same, such as an abbreviation. */
+  alsoSearchedAs?: RelatedQuery[];
 }
 
 export class WhoAndWhen {

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import java.util.stream.Stream;
 import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
@@ -57,7 +58,10 @@ public class BieQueryService {
         return spellingCorrectingSearch.search(
                 getBieList(requester, filterCriteria, pageRequest), filterCriteria.den(),
                 term -> getBieList(requester, filterCriteria.withDen(term), pageRequest),
-                () -> getBieSearchNameList(requester));
+                () -> getBieSearchNameList(requester), () -> null,
+                filterCriteria.expandTerms()
+                        ? repositoryFactory.abbreviationDictionaryOf(requester, filterCriteria.libraryId())
+                        : AbbreviationDictionary.EMPTY);
     }
 
     /**

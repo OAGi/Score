@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.code_list_management.repository.jooq;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.tools.jdbc.MockConnection;
@@ -30,6 +31,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -132,6 +134,7 @@ class CodeListListSortTest {
         };
         RepositoryFactory repositories = mock(RepositoryFactory.class);
         when(repositories.agencyIdListQueryRepository(any())).thenReturn(mock(AgencyIdListQueryRepository.class));
+        when(repositories.abbreviationDictionaryOf(any(), nullable(LibraryId.class))).thenReturn(AbbreviationDictionary.EMPTY);
         new JooqCodeListQueryRepository(
                 DSL.using(new MockConnection(provider), SQLDialect.MYSQL), null, repositories)
                 .getCodeListList(

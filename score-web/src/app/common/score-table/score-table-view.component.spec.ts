@@ -9,6 +9,8 @@ import {SelectionModel} from '@angular/cdk/collections';
 import {of} from 'rxjs';
 import {By} from '@angular/platform-browser';
 import {Location} from '@angular/common';
+import {base64Decode} from '../utility';
+import {provideLocationMocks} from '@angular/common/testing';
 import {ChangeDetectorRef} from '@angular/core';
 import {AccountListService} from '../../account-management/domain/account-list.service';
 import {ListPageComponent} from '../list-page/list-page.component';
@@ -278,7 +280,13 @@ class CorrectingHostComponent extends Base {
   override load = (params: HttpParams) => {
     this.requests.push(params.toString());
     const correctedQuery = params.get('name') === 'idnetifier' ? 'Identifier' : undefined;
-    return of({length: 1, list: [{name: 'a', size: 1}], correctedQuery} as any);
+    const alsoSearchedAs = params.get('expandTerms') === 'false' ? undefined
+      : params.get('name') === 'bill of material' ? [{query: 'BOM', type: 'ABBREVIATION'}]
+      : params.get('name') === 'wgs84' ? [{query: 'WGS 84', type: 'ALIAS'}, {query: 'WGS', type: 'ALIAS'}, {query: 'EPSG:4326', type: 'ALIAS'}]
+      : params.get('name') === 'epsg' ? [{query: 'European Petroleum Survey Group', type: 'FULL_FORM'}, {query: 'WGS84', type: 'ALIAS'},
+        {query: 'WGS 84', type: 'ALIAS'}, {query: 'Well Known Text', type: 'RELATED'}, {query: 'Geometry', type: 'RELATED'}]
+      : undefined;
+    return of({length: 1, list: [{name: 'a', size: 1}], correctedQuery, alsoSearchedAs} as any);
   };
 }
 
@@ -287,7 +295,7 @@ describe('ScoreTableViewComponent', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([]), provideLocationMocks(), provideHttpClient(), provideHttpClientTesting()]
     });
   });
 
@@ -781,6 +789,100 @@ describe('ScoreTableViewComponent', () => {
 
     await search('Identifier');
     expect(notice()).toBeNull();
+  });
+
+  it('tells that an abbreviation was searched as well, and searches only the term as written on request', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'bill of material';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “BOM”. Search only for “bill of material”');
+
+    (el.querySelector('.also-searched button.search-only') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(notice()).toBeNull();
+    expect(fixture.componentInstance.requests.at(-1)).toContain('expandTerms=false');
+  });
+
+  it('names the terms that were searched as well only when asked', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'epsg';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “European Petroleum Survey Group” and 4 more. Search only for “epsg”');
+
+    (el.querySelector('.also-searched button[aria-expanded="false"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results with related terms (hide). Search only for “epsg” Full form: “European Petroleum Survey Group”Same meaning: “WGS84”, “WGS 84”Related components: “Well Known Text”, “Geometry”');
+    expect(Array.from(el.querySelectorAll('.related-terms li')).map(li => li.textContent.trim())).toEqual([
+      'Full form: “European Petroleum Survey Group”', 'Same meaning: “WGS84”, “WGS 84”', 'Related components: “Well Known Text”, “Geometry”']);
+
+    (el.querySelector('.also-searched button[aria-expanded="true"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “European Petroleum Survey Group” and 4 more. Search only for “epsg”');
+  });
+
+  it('names the first term and counts the others', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'wgs84';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “WGS 84” and 2 more. Search only for “wgs84”');
+
+    (el.querySelector('.also-searched button[aria-expanded="false"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(notice()).toContain('(hide)');
+    expect(el.querySelector('.related-terms li')?.textContent.trim()).toBe('Same meaning: “WGS 84”, “WGS”, “EPSG:4326”');
+  });
+
+  it('goes back to the list with the abbreviation after searching only the term as written', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const location = TestBed.inject(Location);
+    const go = vi.spyOn(location, 'go');
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'bill of material';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    fixture.detectChanges();
+    expect(notice()).not.toBeNull();
+    // A search replaces the entry of the history; only the choice of the term as written adds one.
+    expect(go).not.toHaveBeenCalled();
+
+    (el.querySelector('.also-searched button.search-only') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(notice()).toBeNull();
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(base64Decode(new URLSearchParams(go.mock.calls[0][1]).get('q'))).toContain('expandTerms=false');
+
+    location.back();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(notice()).not.toBeNull();
+    expect(fixture.componentInstance.requests.at(-1)).not.toContain('expandTerms');
   });
 
   it('marks the screen to be checked on every event in it, even one that is not let through to the view', () => {

@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.agency_id_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListListEntryRecord;
@@ -19,6 +21,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -36,6 +39,7 @@ class AgencyIdListListSpellingCorrectionTest {
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
         when(repositoryFactory.agencyIdListQueryRepository(any())).thenReturn(agencyIdListRepository);
         when(repositoryFactory.ccQueryRepository(any())).thenReturn(ccRepository);
+        when(repositoryFactory.abbreviationDictionaryOf(any(), nullable(LibraryId.class))).thenReturn(AbbreviationDictionary.EMPTY);
         ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
         ComponentWordDictionary componentWordDictionary = new ComponentWordDictionary();
         ReflectionTestUtils.setField(componentWordDictionary, "repositoryFactory", repositoryFactory);

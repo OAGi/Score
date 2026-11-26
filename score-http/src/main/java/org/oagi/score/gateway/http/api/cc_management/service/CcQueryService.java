@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.common.filter.NameWordDictionary;
 import com.google.common.collect.Streams;
 import org.apache.commons.lang3.tuple.Pair;
@@ -125,10 +126,14 @@ public class CcQueryService {
         String searchTerm = filterCriteria.searchTerm();
         // An "AI:" search does not search for the words of its term.
         boolean aiSearch = searchTerm != null && searchTerm.startsWith("AI:");
+        AbbreviationDictionary abbreviations = aiSearch || filterCriteria.plainTextSearch() || !filterCriteria.expandTerms()
+                ? AbbreviationDictionary.EMPTY
+                : repositoryFactory.abbreviationDictionaryOf(requester, filterCriteria.releaseId());
         return spellingCorrectingSearch.search(
                 getCcList(requester, filterCriteria, pageRequest), aiSearch ? null : searchTerm,
                 term -> getCcList(requester, filterCriteria.withSearchTerm(term), pageRequest),
-                () -> repositoryFactory.ccQueryRepository(requester).getDistinctDenList());
+                () -> repositoryFactory.ccQueryRepository(requester).getDistinctDenList(),
+                () -> null, abbreviations);
     }
 
     public List<CcListEntryRecord> getBaseAccList(

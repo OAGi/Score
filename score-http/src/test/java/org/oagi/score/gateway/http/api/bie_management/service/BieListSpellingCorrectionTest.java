@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.bie_management.model.BieListEntryRecord;
@@ -21,6 +22,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -38,6 +40,7 @@ class BieListSpellingCorrectionTest {
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
         when(repositoryFactory.bieQueryRepository(any())).thenReturn(bieRepository);
         when(repositoryFactory.ccQueryRepository(any())).thenReturn(ccRepository);
+        when(repositoryFactory.abbreviationDictionaryOf(any(), nullable(LibraryId.class))).thenReturn(AbbreviationDictionary.EMPTY);
         ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
         when(ccRepository.getDistinctDenList()).thenReturn(List.of("Lien. Details", "Purchase Order Line. Details"));
         when(bieRepository.getDistinctDisplayNameList()).thenReturn(List.of("Supplier Quote"));

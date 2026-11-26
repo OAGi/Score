@@ -1,7 +1,7 @@
 import {HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {map, switchMap} from 'rxjs/operators';
-import {PageResponse} from '../../basis/basis';
+import {CorrectedPageResponse, PageResponse} from '../../basis/basis';
 import {InMemorySortKeys, inMemoryLoad} from '../score-table/in-memory-load';
 import {TableDef} from '../score-table/table-def';
 import {matchesName, rankByName} from './name-search';
@@ -34,7 +34,7 @@ export function searchRows<T>(term: string, rows: readonly T[], search: RowSearc
  */
 export function searchedInMemoryLoad<T, const D extends TableDef>(
   table: D, rows: () => readonly T[], sortKeys: InMemorySortKeys<NoInfer<T>, D> | undefined, search: RowSearch<NoInfer<T>>,
-  correction: SpellingCorrectionService): (params: HttpParams) => Observable<PageResponse<T>> {
+  correction: SpellingCorrectionService): (params: HttpParams) => Observable<CorrectedPageResponse<T>> {
 
   return params => correction.search(
     params.get(table.search!.key) ?? '',

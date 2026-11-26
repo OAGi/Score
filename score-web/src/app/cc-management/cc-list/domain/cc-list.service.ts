@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {CcChangeResponse, CcListEntry, CcListRequest, SummaryCcExtInfo, SummaryCcInfo} from './cc-list';
-import {PageResponse} from '../../../basis/basis';
+import {CorrectedPageResponse, PageResponse} from '../../../basis/basis';
 import {BieEditAbieNode, BieEditNode} from '../../../bie-management/bie-edit/domain/bie-edit-node';
 import {CcDtNodeInfo, OagisComponentType, XbtSummary} from '../../domain/core-component-node';
 import {base64Encode} from '../../../common/utility';
@@ -147,9 +147,9 @@ export class CcListService {
   }
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
-  getCcListPage(params: HttpParams): Observable<PageResponse<CcListEntry>> {
-    return this.http.get<PageResponse<CcListEntry>>('/api/core-components', {params}).pipe(
-        map((res: PageResponse<CcListEntry>) => ({
+  getCcListPage(params: HttpParams): Observable<CorrectedPageResponse<CcListEntry>> {
+    return this.http.get<CorrectedPageResponse<CcListEntry>>('/api/core-components', {params}).pipe(
+        map((res: CorrectedPageResponse<CcListEntry>) => ({
           ...res,
           list: res.list.map(elm => ({
             ...elm,

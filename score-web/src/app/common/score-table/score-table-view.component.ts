@@ -13,7 +13,7 @@ import {MatTable, MatTableDataSource} from '@angular/material/table';
 import {MatMultiSort, MatMultiSortTableDataSource, TableData, MatMultiSortHeaderComponent, MatMultiSortTableSettingsComponent} from 'ngx-mat-multi-sort';
 import {Observable, ReplaySubject} from 'rxjs';
 import {finalize} from 'rxjs/operators';
-import {PageResponse} from '../../basis/basis';
+import {CorrectedPageResponse, RelatedQuery} from '../../basis/basis';
 import {AccountListService} from '../../account-management/domain/account-list.service';
 
 import {SearchBarComponent} from '../search-bar/search-bar.component';
@@ -137,7 +137,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   /** Column state (from `createTableColumns`) of the defined table. */
   readonly table = input.required<TableColumnsState<TableDef>>();
   /** Fetches a page. The parameters are already in the endpoint's convention (see the definition). */
-  readonly load = input.required<(params: HttpParams) => Observable<PageResponse<T>>>();
+  readonly load = input.required<(params: HttpParams) => Observable<CorrectedPageResponse<T>>>();
   /** Gives the table a checkbox column when set. */
   readonly selection = input<SelectionModel<any>>();
   readonly rowKey = input<(row: T) => any>(row => row);
@@ -234,8 +234,14 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   /** Rows of the table: `MatTableDataSource`, or for `multiSort` the one of `ngx-mat-multi-sort`. */
   dataSource: DataSource<T> & { data: T[] } = new MatTableDataSource<T>();
   readonly loading = signal(false);
-  /** Set when the list is of another search term than the requested one (`PageResponse.correctedQuery`). */
+  /** Set when the list is of another search term than the requested one (`CorrectedPageResponse.correctedQuery`). */
   protected readonly correction = signal<{ requested: string; shown: string } | null>(null);
+  /** The other terms that the list was searched for as well (`CorrectedPageResponse.alsoSearchedAs`), such as an abbreviation. */
+  protected readonly alsoSearched = signal<RelatedQuery[]>([]);
+  /** The search term that was chosen to be searched as it is written; another term is searched with the others again. */
+  private asWrittenTerm = '';
+  /** The next URL of the list is a new entry of the history, so that the browser goes back to the list as it was. */
+  private pushNextUrl = false;
   /** The state of the sorts of a `multiSort`, which `mat-multi-sort-table-settings` works on. */
   readonly tableData = signal<TableData<T> | null>(null);
   private sort: MatSort;
@@ -409,6 +415,14 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   ngOnInit() {
     const paramMap = this.syncUrl() ? this.route.snapshot.queryParamMap : null;
     this.query = queryFromUrl(this.def, paramMap?.get('q'), this.multiSort());
+    if (this.query.asWritten && this.def.search) {
+      this.asWrittenTerm = '' + (this.query.values[this.def.search.key] ?? '');
+    }
+    if (this.syncUrl()) {
+      // Back and forward in the history show the list as it was, with or without the terms that mean the same.
+      const subscription = this.location.subscribe(event => this.onHistoryChange(event.url ?? ''));
+      this.destroyRef.onDestroy(() => subscription.unsubscribe());
+    }
     const advancedSearch = paramMap?.get('adv_ser');
     this.initialAdvancedSearch = advancedSearch === 'true' || (this.advancedSearchOpen() && advancedSearch !== 'false');
 
@@ -525,6 +539,24 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
     return this.appliedValues[key];
   }
 
+  /** Searches again for the term as it is written, without the other terms that were searched as well. */
+  protected onSearchOnly() {
+    this.query.asWritten = true;
+    this.asWrittenTerm = this.def.search ? '' + (this.query.values[this.def.search.key] ?? '') : '';
+    this.pushNextUrl = true;
+    this.onSearch();
+  }
+
+  /** The browser went back or forward to another URL of this list: the list is of the term as written, or not, as that URL says. */
+  private onHistoryChange(url: string) {
+    const asWritten = queryFromUrl(this.def, this.router.parseUrl(url).queryParamMap.get('q'), this.multiSort()).asWritten;
+    if (this.started && asWritten !== this.query.asWritten) {
+      this.query.asWritten = asWritten;
+      this.pushNextUrl = false;
+      this.reload();
+    }
+  }
+
   onSearch() {
     this.paginator().pageIndex = 0;
     this.reload();
@@ -549,6 +581,10 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
     }
 
     const requestedQuery = this.def.search ? params.get(this.def.search.key) ?? '' : '';
+    if (this.query.asWritten && requestedQuery !== this.asWrittenTerm) {
+      this.query.asWritten = false;
+      params = params.delete('expandTerms');
+    }
 
     this.load()(params).pipe(
       finalize(() => this.loading.set(false))
@@ -560,16 +596,28 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
         }
         this.dataSource.data = resp.list;
         this.correction.set(resp.correctedQuery ? {requested: requestedQuery, shown: resp.correctedQuery} : null);
+        this.alsoSearched.set(resp.alsoSearchedAs ?? []);
         this.appliedValues = structuredClone(this.query.values);
+        if (isInit || !this.syncUrl()) {
+          this.pushNextUrl = false;
+        }
 
         if (!isInit && this.syncUrl()) {
-          this.location.replaceState(this.router.url.split('?')[0],
-            queryToUrl(this.def, this.query, this.multiSort()) + '&adv_ser=' + (this.searchBar()?.showAdvancedSearch ?? false));
+          const path = this.router.url.split('?')[0];
+          const url = queryToUrl(this.def, this.query, this.multiSort()) + '&adv_ser=' + (this.searchBar()?.showAdvancedSearch ?? false);
+          if (this.pushNextUrl) {
+            this.location.go(path, url);
+          } else {
+            this.location.replaceState(path, url);
+          }
+          this.pushNextUrl = false;
         }
       },
       error: () => {
+        this.pushNextUrl = false;
         this.dataSource.data = [];
         this.correction.set(null);
+        this.alsoSearched.set([]);
       }
     });
   }

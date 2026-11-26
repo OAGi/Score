@@ -101,6 +101,12 @@ import org.oagi.score.gateway.http.api.xbt_management.repository.jooq.JooqXbtQue
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationProvider;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -114,6 +120,9 @@ public class RepositoryFactory {
     @Autowired(required = false)
     private RecordCacheProperties recordCacheProperties;
 
+    @Autowired(required = false)
+    private AbbreviationProvider abbreviationProvider;
+
     /** The same connection and settings, without the log of every statement: the change watchdog asks twice a second. */
     private final DSLContext quietDslContext;
 
@@ -121,6 +130,33 @@ public class RepositoryFactory {
         this.dslContext = dslContext;
         this.quietDslContext = dslContext.configuration()
                 .derive(dslContext.settings().withExecuteLogging(false)).dsl();
+    }
+
+    /** The abbreviations of a library, none where there is no provider. */
+    public AbbreviationProvider abbreviationProvider() {
+        return abbreviationProvider != null ? abbreviationProvider : (libraryId, libraryName) -> AbbreviationDictionary.EMPTY;
+    }
+
+    /** The abbreviations of the library that has the release, none when it has none. */
+    public AbbreviationDictionary abbreviationDictionaryOf(ScoreUser requester, ReleaseId releaseId) {
+        if (releaseId == null) {
+            return AbbreviationDictionary.EMPTY;
+        }
+        ReleaseSummaryRecord release = releaseQueryRepository(requester).getReleaseSummary(releaseId);
+        if (release == null) {
+            return AbbreviationDictionary.EMPTY;
+        }
+        return abbreviationDictionaryOf(requester, release.libraryId());
+    }
+
+    /** The abbreviations of the library, none when it has none. Every list of the library shares them. */
+    public AbbreviationDictionary abbreviationDictionaryOf(ScoreUser requester, LibraryId libraryId) {
+        if (libraryId == null) {
+            return AbbreviationDictionary.EMPTY;
+        }
+        LibraryDetailsRecord library = libraryQueryRepository(requester).getLibraryDetails(libraryId);
+        return library == null ? AbbreviationDictionary.EMPTY
+                : abbreviationProvider().dictionaryOf(library.libraryId(), library.name());
     }
 
     public RecordChangeLogRepository recordChangeLogRepository() {

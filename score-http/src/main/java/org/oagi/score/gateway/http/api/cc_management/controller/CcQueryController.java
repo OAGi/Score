@@ -234,6 +234,11 @@ public class CcQueryController {
             @Parameter(description = "Sorting criteria for the results. Example: `-releaseNum,+lastUpdateTimestamp,state`.", required = false)
             @RequestParam(name = "orderBy", required = false) String orderBy,
 
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.", required = false)
+            @RequestParam(name = "expandTerms", required = false) Boolean expandTerms,
+
             @Parameter(description = "Index of the page to retrieve (zero-based). "
                     + "If negative, pagination is ignored and all results are returned.", required = false)
             @RequestParam(name = "pageIndex", required = false) Integer pageIndex,
@@ -278,6 +283,7 @@ public class CcQueryController {
                                                         hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                                         hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
                         )
+                        .expandTerms(!Boolean.FALSE.equals(expandTerms))
                         .build();
 
         PageRequest pageRequest =

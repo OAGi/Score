@@ -3,8 +3,10 @@ package org.oagi.score.gateway.http.common.filter;
 import org.apache.commons.lang3.stream.Streams;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.jooq.impl.DSL.and;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.or;
 import static org.jooq.impl.DSL.replace;
@@ -146,6 +149,27 @@ public class ContainsFilterBuilder {
     public static Field<String> compactXmlName(Field<String> field) {
         // REPLACE is case-sensitive, so the field must not be lower-cased before this.
         return compact(replace(field, inline("Identifier"), inline("ID")));
+    }
+
+    /**
+     * The conditions of a search of a name that also finds what the abbreviations of the library make of the query,
+     * so that {@code bill of material} finds {@code BOM}. Each alternative query is matched by the same rules as the
+     * query itself, and a name that is found by any of them is found.
+     *
+     * @param conditionsOf the conditions of one query, as the list searches by name, e.g. {@code q -> containsName(q, field)}
+     */
+    public static Collection<Condition> withAlternatives(
+            String query, AbbreviationDictionary abbreviations, Function<String, Collection<Condition>> conditionsOf) {
+
+        Collection<Condition> asWritten = conditionsOf.apply(query);
+        List<String> alternatives = abbreviations.alternativeQueries(query);
+        if (alternatives.isEmpty()) {
+            return asWritten;
+        }
+        List<Condition> any = new ArrayList<>();
+        any.add(and(asWritten));
+        alternatives.forEach(alternative -> any.add(and(conditionsOf.apply(alternative))));
+        return List.of(or(any));
     }
 
     public static Collection<Condition> contains(String s, Field<String>... fields) {

@@ -4,6 +4,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.model.RelatedQuery;
+
+import java.util.List;
+
 /**
  * A page of a search that may have corrected the spelling of what was searched for.
  */
@@ -18,6 +22,13 @@ public class CorrectedPageResponse<T> extends PageResponse<T> {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String correctedQuery;
 
+    /**
+     * The other terms that the list was searched for as well, because they mean the same as the term that it is of,
+     * such as {@code BOM} for {@code bill of material}, each with its type; absent when there are none.
+     */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<RelatedQuery> alsoSearchedAs;
+
     public static <T> CorrectedPageResponse<T> of(SpellingCorrectedResult<T> searchResult, PageRequest pageRequest) {
         CorrectedPageResponse<T> response = new CorrectedPageResponse<>();
         response.setList(searchResult.result().result());
@@ -25,6 +36,7 @@ public class CorrectedPageResponse<T> extends PageResponse<T> {
         response.setSize(pageRequest.pageSize());
         response.setLength(searchResult.result().count());
         response.setCorrectedQuery(searchResult.correctedQuery());
+        response.setAlsoSearchedAs(searchResult.alsoSearchedAs());
         return response;
     }
 

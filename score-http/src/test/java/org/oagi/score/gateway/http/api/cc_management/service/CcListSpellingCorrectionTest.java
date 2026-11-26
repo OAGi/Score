@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
@@ -19,6 +20,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.*;
 
 class CcListSpellingCorrectionTest {
@@ -35,6 +37,7 @@ class CcListSpellingCorrectionTest {
     void setUp() {
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
         when(repositoryFactory.ccQueryRepository(any())).thenReturn(repository);
+        when(repositoryFactory.abbreviationDictionaryOf(any(), nullable(ReleaseId.class))).thenReturn(AbbreviationDictionary.EMPTY);
         ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
         when(repository.getDistinctDenList()).thenReturn(List.of("Party. Details", "Party. Details", "Part. Details"));
         when(repository.getCcList(any(), any())).thenAnswer(invocation -> {

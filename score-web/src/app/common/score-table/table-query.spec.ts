@@ -195,4 +195,18 @@ describe('table query', () => {
     expect(queryToHttpParams(single, {...emptyQuery(single), sorts: []}).toString()).toBe('pageIndex=0&pageSize=10&sortActive=&sortDirection=');
     expect(queryToHttpParams(TABLE, {...emptyQuery(TABLE), sorts: []}).has('orderBy')).toBe(false);
   });
+
+  it('keeps the choice of searching the term as written in the URL and sends it to the endpoint', () => {
+    const q = emptyQuery(TABLE);
+    expect(q.asWritten).toBe(false);
+    expect(queryToHttpParams(TABLE, q).has('expandTerms')).toBe(false);
+
+    q.asWritten = true;
+    expect(queryToHttpParams(TABLE, q).get('expandTerms')).toBe('false');
+    const url = queryToUrl(TABLE, q);
+    expect(queryFromUrl(TABLE, url.substring('q='.length)).asWritten).toBe(true);
+
+    q.asWritten = false;
+    expect(queryFromUrl(TABLE, queryToUrl(TABLE, q).substring('q='.length)).asWritten).toBe(false);
+  });
 });

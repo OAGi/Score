@@ -46,7 +46,9 @@ public record CcListFilterCriteria(
         @Nullable DateRangeCriteria lastUpdatedTimestampRange,
         // The search of the external API, which is no screen: a name has to contain the words of the term as they are
         // written, and the matches are ordered by how close the text is to the term.
-        @With boolean plainTextSearch) {
+        @With boolean plainTextSearch,
+        // Whether a name is also searched with the terms that mean the same, such as the abbreviations of the library.
+        @With boolean expandTerms) {
 
     /**
      * The term that the components are searched by: the DEN filter, or the Name filter.
@@ -73,7 +75,7 @@ public record CcListFilterCriteria(
                 ownerLoginIdList,
                 updaterLoginIdList,
                 lastUpdatedTimestampRange,
-                plainTextSearch);
+                plainTextSearch, expandTerms);
     }
 
     public static Builder builder(ReleaseId releaseId) {
@@ -102,6 +104,7 @@ public record CcListFilterCriteria(
         private Collection<String> ownerLoginIdList = Collections.emptyList();
         private Collection<String> updaterLoginIdList = Collections.emptyList();
         private DateRangeCriteria lastUpdatedTimestampRange;
+        private boolean expandTerms = true;
 
         public Builder(ReleaseId releaseId) {
             this.releaseId = releaseId;
@@ -207,6 +210,11 @@ public record CcListFilterCriteria(
             return this;
         }
 
+        public Builder expandTerms(boolean expandTerms) {
+            this.expandTerms = expandTerms;
+            return this;
+        }
+
         public CcListFilterCriteria build() {
             return new CcListFilterCriteria(
                     releaseId,
@@ -220,7 +228,8 @@ public record CcListFilterCriteria(
                     ownerLoginIdList,
                     updaterLoginIdList,
                     lastUpdatedTimestampRange,
-                    false
+                    false,
+                    expandTerms
             );
         }
     }
