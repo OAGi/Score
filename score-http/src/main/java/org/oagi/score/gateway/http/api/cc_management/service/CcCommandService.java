@@ -53,6 +53,8 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 import org.oagi.score.gateway.http.common.util.Utility;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -71,6 +73,8 @@ import static org.springframework.util.StringUtils.hasLength;
 @Service
 @Transactional
 public class CcCommandService {
+
+    private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -1097,6 +1101,8 @@ public class CcCommandService {
             throw new IllegalArgumentException("At least one primitive value must be set as default.");
         }
 
+        List<DtAwdPriSummaryRecord> awdPriListBefore = query.getDtAwdPriSummaryList(dt.dtManifestId());
+
         var command = repositoryFactory.dtCommandRepository(requester);
         boolean updated = command.update(request.dtManifestId(),
                 request.qualifier(),
@@ -1108,8 +1114,7 @@ public class CcCommandService {
                         new Definition(request.definition(), request.definitionSource()) : null);
 
         // Fetch existing values as a map
-        Map<DtAwdPriId, DtAwdPriSummaryRecord> existingValues = query
-                .getDtAwdPriSummaryList(dt.dtManifestId())
+        Map<DtAwdPriId, DtAwdPriSummaryRecord> existingValues = awdPriListBefore
                 .stream()
                 .collect(Collectors.toMap(DtAwdPriSummaryRecord::dtAwdPriId, Function.identity()));
 
@@ -1143,35 +1148,72 @@ public class CcCommandService {
         if (updated) {
             makeLog(requester, dt.dtManifestId(), LogAction.Modified);
 
-            // propagate
-            for (DtSummaryRecord inheritedDt : query.getInheritedDtSummaryList(dt.dtManifestId())) {
-
-                DtUpdateRequest.Builder builder = DtUpdateRequest.builder(inheritedDt.dtManifestId())
-                        .qualifier(inheritedDt.qualifier())
-                        .sixDigitId(inheritedDt.sixDigitId())
-                        .deprecated(!inheritedDt.deprecated() ? request.deprecated() : null)
-                        .namespaceId(request.namespaceId())
-                        .dtAwdPriList(request.dtAwdPriList());
-                if (StringUtils.equals(dt.contentComponentDefinition(), inheritedDt.contentComponentDefinition())) {
-                    builder = builder.contentComponentDefinition(request.contentComponentDefinition());
-                }
-                if (dt.definition() != null && inheritedDt.definition() != null) {
-                    if (StringUtils.equals(dt.definition().content(), inheritedDt.definition().content())) {
-                        builder = builder.definition(request.definition());
-                    }
-                    if (StringUtils.equals(dt.definition().source(), inheritedDt.definition().source())) {
-                        builder = builder.definitionSource(request.definitionSource());
-                    }
-                } else {
-                    builder = builder.definition(request.definition())
-                            .definitionSource(request.definitionSource());
-                }
-
-                updateDt(requester, builder.build(), true);
-            }
+            propagateToInheritedDts(requester, query, dt, awdPriListBefore);
         }
 
         return updated;
+    }
+
+    /**
+     * Passes what the save changed on a Data Type on to the Data Types that are based on it. A Data Type that is not in WIP
+     * state cannot be edited. If the change reaches only what it can still decide itself (Namespace, Deprecated, the
+     * definitions), it is skipped together with the Data Types below it. If the change reaches its value domains, the save is
+     * refused, because the derived Data Type would otherwise not follow its base.
+     */
+    private void propagateToInheritedDts(ScoreUser requester, DtQueryRepository query,
+                                         DtSummaryRecord before, List<DtAwdPriSummaryRecord> awdPriListBefore) {
+
+        DtSummaryRecord after = query.getDtSummary(before.dtManifestId());
+        List<DtAwdPriSummaryRecord> awdPriListAfter = query.getDtAwdPriSummaryList(before.dtManifestId());
+
+        for (DtSummaryRecord inheritedDt : query.getInheritedDtSummaryList(before.dtManifestId())) {
+            List<DtAwdPriSummaryRecord> inheritedPris = query.getDtAwdPriSummaryList(inheritedDt.dtManifestId());
+            if (CcState.WIP != inheritedDt.state()) {
+                List<String> blocking = DtDerivedChanges.blockingForDt(awdPriListBefore, awdPriListAfter, inheritedPris);
+                if (!blocking.isEmpty()) {
+                    throw new IllegalArgumentException("The DT '" + before.den() + "' cannot be saved because the change of its "
+                            + String.join(", ", blocking) + " must be passed on to the DT '" + inheritedDt.den()
+                            + "', which is in the '" + inheritedDt.state() + "' state. Only DTs in the 'WIP' state can be updated.");
+                }
+                logger.info("The change of the DT '{}' was not passed on to the DT '{}' (and the DTs below it) " +
+                        "because it is in the '{}' state and the change does not reach what it must follow.",
+                        before.den(), inheritedDt.den(), inheritedDt.state());
+                continue;
+            }
+
+            DtDerivedChanges.forDt(before, awdPriListBefore, after, awdPriListAfter, inheritedDt, inheritedPris)
+                    .ifPresent(inheritedRequest -> updateDt(requester, inheritedRequest, true));
+        }
+    }
+
+    /** See {@link #propagateToInheritedDts}; the owner Data Type of a supplementary component is the one that must be in WIP state. */
+    private void propagateToInheritedDtScs(ScoreUser requester, DtQueryRepository query,
+                                           DtScSummaryRecord before, List<DtScAwdPriSummaryRecord> awdPriListBefore) {
+
+        DtScSummaryRecord after = query.getDtScSummary(before.dtScManifestId());
+        List<DtScAwdPriSummaryRecord> awdPriListAfter = query.getDtScAwdPriSummaryList(before.dtScManifestId());
+
+        for (DtScSummaryRecord inheritedDtSc : query.getInheritedDtScSummaryList(before.dtScManifestId())) {
+            List<DtScAwdPriSummaryRecord> inheritedPris = query.getDtScAwdPriSummaryList(inheritedDtSc.dtScManifestId());
+            DtSummaryRecord ownerDt = query.getDtSummary(inheritedDtSc.ownerDtManifestId());
+            if (ownerDt != null && CcState.WIP != ownerDt.state()) {
+                List<String> blocking = DtDerivedChanges.blockingForDtSc(
+                        before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris);
+                if (!blocking.isEmpty()) {
+                    throw new IllegalArgumentException("The supplementary component '" + before.den() + "' cannot be saved because "
+                            + "the change of its " + String.join(", ", blocking) + " must be passed on to '" + inheritedDtSc.den()
+                            + "' of the DT '" + ownerDt.den() + "', which is in the '" + ownerDt.state()
+                            + "' state. Only DTs in the 'WIP' state can be updated.");
+                }
+                logger.info("The change of the supplementary component '{}' was not passed on to '{}' of the DT '{}' " +
+                        "(and the DTs below it) because that DT is in the '{}' state and the change does not reach what it must follow.",
+                        before.den(), inheritedDtSc.den(), ownerDt.den(), ownerDt.state());
+                continue;
+            }
+
+            DtDerivedChanges.forDtSc(before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris)
+                    .ifPresent(inheritedRequest -> updateDtSc(requester, inheritedRequest, true));
+        }
     }
 
     public List<DtScManifestId> updateDtScList(ScoreUser requester, List<DtScUpdateRequest> requestList) {
@@ -1239,6 +1281,8 @@ public class CcCommandService {
                 request.propertyTerm(),
                 request.representationTerm());
 
+        List<DtScAwdPriSummaryRecord> awdPriListBefore = query.getDtScAwdPriSummaryList(dtSc.dtScManifestId());
+
         var command = repositoryFactory.dtCommandRepository(requester);
         boolean updated = command.updateDtSc(request.dtScManifestId(),
                 request.propertyTerm(),
@@ -1254,8 +1298,7 @@ public class CcCommandService {
 
 
         // Fetch existing values as a map
-        Map<DtScAwdPriId, DtScAwdPriSummaryRecord> existingValues = query
-                .getDtScAwdPriSummaryList(dtSc.dtScManifestId())
+        Map<DtScAwdPriId, DtScAwdPriSummaryRecord> existingValues = awdPriListBefore
                 .stream()
                 .collect(Collectors.toMap(DtScAwdPriSummaryRecord::dtScAwdPriId, Function.identity()));
 
@@ -1289,21 +1332,7 @@ public class CcCommandService {
         if (updated) {
             makeLog(requester, dt.dtManifestId(), LogAction.Modified);
 
-            for (DtScSummaryRecord inheritedDtSc : query.getInheritedDtScSummaryList(dtSc.dtScManifestId())) {
-                updateDtSc(requester, DtScUpdateRequest.builder(inheritedDtSc.dtScManifestId())
-                        .objectClassTerm(request.objectClassTerm())
-                        .propertyTerm(request.propertyTerm())
-                        .representationTerm(request.representationTerm())
-                        .cardinalityMin(request.cardinalityMin())
-                        .cardinalityMax(request.cardinalityMax())
-                        .definition(request.definition())
-                        .definitionSource(request.definitionSource())
-                        .deprecated(request.deprecated())
-                        .defaultValue(request.defaultValue())
-                        .fixedValue(request.fixedValue())
-                        .dtScAwdPriList(request.dtScAwdPriList())
-                        .build(), true);
-            }
+            propagateToInheritedDtScs(requester, query, dtSc, awdPriListBefore);
         }
 
         return updated;
