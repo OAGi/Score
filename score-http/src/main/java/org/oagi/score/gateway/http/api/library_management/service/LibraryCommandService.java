@@ -536,6 +536,16 @@ public class LibraryCommandService {
             return "This library cannot be discarded because other releases depend on it. Unlink the release dependencies first.";
         }
 
+        // The discard does not delete the components themselves, with their namespaces and tags.
+        Map<String, Integer> components = query(requester).countComponents(workingRelease.releaseId());
+        if (!components.isEmpty()) {
+            String remaining = components.entrySet().stream()
+                    .map(e -> e.getValue() + " " + e.getKey() + (e.getValue() > 1 ? "s" : ""))
+                    .collect(Collectors.joining(", "));
+            return "This library cannot be discarded because its Working branch still has " + remaining + ". " +
+                    "They have to be purged first: moving them to the 'Deleted' state is not enough.";
+        }
+
         return null;
     }
 

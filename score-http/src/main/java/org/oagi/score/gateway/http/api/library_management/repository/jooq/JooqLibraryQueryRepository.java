@@ -4,6 +4,8 @@ import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
+import org.jooq.types.ULong;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryListEntry;
@@ -16,11 +18,13 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 
 import static org.jooq.impl.DSL.and;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.LIBRARY;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.springframework.util.StringUtils.hasLength;
 
 public class JooqLibraryQueryRepository extends JooqBaseRepository implements LibraryQueryRepository {
@@ -316,6 +320,27 @@ public class JooqLibraryQueryRepository extends JooqBaseRepository implements Li
                 .from(LIBRARY)
                 .where(LIBRARY.NAME.isNotNull())
                 .fetchInto(String.class);
+    }
+
+
+    @Override
+    public Map<String, Integer> countComponents(ReleaseId releaseId) {
+        ULong id = valueOf(releaseId);
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        countComponents(counts, "ACC", ACC_MANIFEST, ACC_MANIFEST.RELEASE_ID.eq(id));
+        countComponents(counts, "ASCCP", ASCCP_MANIFEST, ASCCP_MANIFEST.RELEASE_ID.eq(id));
+        countComponents(counts, "BCCP", BCCP_MANIFEST, BCCP_MANIFEST.RELEASE_ID.eq(id));
+        countComponents(counts, "Data Type", DT_MANIFEST, DT_MANIFEST.RELEASE_ID.eq(id));
+        countComponents(counts, "Code List", CODE_LIST_MANIFEST, CODE_LIST_MANIFEST.RELEASE_ID.eq(id));
+        countComponents(counts, "Agency ID List", AGENCY_ID_LIST_MANIFEST, AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(id));
+        return counts;
+    }
+
+    private void countComponents(Map<String, Integer> counts, String kind, Table<?> manifest, Condition ofTheRelease) {
+        int count = dslContext().fetchCount(manifest, ofTheRelease);
+        if (count > 0) {
+            counts.put(kind, count);
+        }
     }
 
 }
