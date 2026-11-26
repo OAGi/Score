@@ -383,6 +383,8 @@ export class HomepageComponent implements OnInit, AfterViewInit {
         this.numberOfCCsByUsers_usernameList.push(username);
       }
       this.numberOfCCsByUsersAndStates.data = numberOfCCsByUsersAndStatesData;
+      this.numberOfCCsByUsers_usernameModel =
+        this.keepListedUsers(this.numberOfCCsByUsersAndStates, this.numberOfCCsByUsers_usernameModel, this.numberOfCCsByUsers_usernameList);
 
       initFilter(
         this.numberOfCCsByUsers_usernameListFilterCtrl,
@@ -498,6 +500,8 @@ export class HomepageComponent implements OnInit, AfterViewInit {
         this.numberOfBiesByUsers_usernameList.push(username);
       }
       this.numberOfBiesByUsersAndStates.data = numberOfBiesByUsersAndStatesData;
+      this.numberOfBiesByUsers_usernameModel =
+        this.keepListedUsers(this.numberOfBiesByUsersAndStates, this.numberOfBiesByUsers_usernameModel, this.numberOfBiesByUsers_usernameList);
 
       initFilter(
         this.numberOfBiesByUsers_usernameListFilterCtrl,
@@ -564,6 +568,8 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       }
 
       this.numberOfCcExtsByUsersAndStates.data = numberOfCcExtsByUsersAndStatesData;
+      this.numberOfCcExtsByUsers_usernameModel =
+        this.keepListedUsers(this.numberOfCcExtsByUsersAndStates, this.numberOfCcExtsByUsers_usernameModel, this.numberOfCcExtsByUsers_usernameList);
 
       initFilter(
         this.numberOfCcExtsByUsers_usernameListFilterCtrl,
@@ -625,6 +631,13 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       return Array.from(filter.split(',')).includes(data.username);
     });
 
+  }
+
+  /** Takes the users that new rows do not have, e.g. those of another library, out of the user filter of a table. */
+  private keepListedUsers(dataSource: MatTableDataSource<UserStatesItem>, model: string[], usernames: string[]): string[] {
+    const listed = model.filter(username => usernames.includes(username));
+    this.applyFilter(dataSource, listed);
+    return listed;
   }
 
   applyFilter(dataSource: MatTableDataSource<UserStatesItem>, model: string[]) {

@@ -74,6 +74,18 @@ describe('HomepageComponent', () => {
     expect(predicate({username: 'c'}, 'a,b')).toBe(false);
   });
 
+  it('takes the users that the new rows do not have out of the user filter', () => {
+    const component = Object.create(HomepageComponent.prototype) as any;
+    const table = new MatTableDataSource<any>();
+    table.filter = 'a,b';
+
+    expect(component.keepListedUsers(table, ['a', 'b'], ['b', 'c'])).toEqual(['b']);
+    expect(table.filter).toBe('b');
+
+    expect(component.keepListedUsers(table, ['b'], ['c'])).toEqual([]);
+    expect(table.filter).toBe('');
+  });
+
   it('lists the Core Components, Code Lists and Agency ID Lists the user worked on together, the latest first', () => {
     const cc = (n: number) => ({type: 'ACC', den: 'cc' + n, manifestId: n, state: 'WIP', namespaceId: 1, lastUpdated: {when: new Date(2026, 0, n)}});
     const listCard = (title: string, day: number) => ({type: 'Code List', title, link: '/x/' + title, state: 'WIP', stateClass: 'cc-state', meta: [], details: [], updatedWhen: new Date(2026, 0, day)});
