@@ -72,6 +72,39 @@ class ReleaseCommandServiceTest {
     }
 
     @Test
+    void trimsTheReleaseNumberBeforeTheDuplicateCheckAndTheSaveOfANewRelease() {
+        ScoreUser requester = user(ScoreRole.DEVELOPER);
+        LibraryId libraryId = new LibraryId(BigInteger.ONE);
+        ReleaseCommandRepository command = mock(ReleaseCommandRepository.class);
+        ReleaseQueryRepository query = mock(ReleaseQueryRepository.class);
+        ReleaseCommandService service = service(query, command);
+        ReflectionTestUtils.setField(service, "changeNotifier", mock(ReleaseChangeNotifier.class));
+
+        service.create(requester, new CreateReleaseRequest(libraryId, "  2.0  "));
+
+        verify(query).hasDuplicateReleaseNumber(libraryId, "2.0");
+        verify(command).create(libraryId, null, "2.0", null, null);
+    }
+
+    @Test
+    void rejectsAnUpdateToAPaddedFormOfAnExistingReleaseNumber() {
+        ScoreUser requester = user(ScoreRole.DEVELOPER);
+        ReleaseId releaseId = id(1);
+        ReleaseCommandRepository command = mock(ReleaseCommandRepository.class);
+        ReleaseQueryRepository query = mock(ReleaseQueryRepository.class);
+        when(query.getReleaseSummary(releaseId)).thenReturn(summary(releaseId, "1.0", ReleaseState.Initialized));
+        when(query.hasDuplicateReleaseNumberExcludingCurrent(releaseId, "2.0")).thenReturn(true);
+        ReleaseCommandService service = service(query, command);
+
+        UpdateReleaseRequest request = new UpdateReleaseRequest(releaseId, null, "    2.0", null, null);
+
+        assertThatThrownBy(() -> service.update(requester, request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("'2.0' already exists.");
+        verify(command, never()).update(any(), any(), any(), any(), any());
+    }
+
+    @Test
     void rejectsUpdateByANonDeveloper() {
         ScoreUser requester = user();
         ReleaseId releaseId = id(1);

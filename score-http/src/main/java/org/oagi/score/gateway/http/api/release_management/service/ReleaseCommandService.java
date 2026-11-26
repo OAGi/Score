@@ -138,13 +138,14 @@ public class ReleaseCommandService implements InitializingBean {
             throw new IllegalArgumentException("Only users with the '" + DEVELOPER + "' role can create a release.");
         }
 
-        if (!StringUtils.hasText(request.releaseNum())) {
+        String releaseNum = (request.releaseNum() == null) ? null : request.releaseNum().trim();
+        if (!StringUtils.hasText(releaseNum)) {
             throw new IllegalArgumentException("'releaseNum' must not be blank.");
         }
 
         var query = repositoryFactory.releaseQueryRepository(requester);
-        if (query.hasDuplicateReleaseNumber(request.libraryId(), request.releaseNum())) {
-            throw new IllegalArgumentException("'" + request.releaseNum() + "' already exists.");
+        if (query.hasDuplicateReleaseNumber(request.libraryId(), releaseNum)) {
+            throw new IllegalArgumentException("'" + releaseNum + "' already exists.");
         }
 
         requireNamespaceOfLibrary(requester, request.namespaceId(), request.libraryId());
@@ -153,7 +154,7 @@ public class ReleaseCommandService implements InitializingBean {
         ReleaseId created = command.create(
                 request.libraryId(),
                 request.namespaceId(),
-                request.releaseNum(),
+                releaseNum,
                 request.releaseNote(),
                 request.releaseLicense());
         changeNotifier.changed(request.libraryId(), created);
@@ -178,7 +179,8 @@ public class ReleaseCommandService implements InitializingBean {
         if (!requester.hasRole(DEVELOPER)) {
             throw new IllegalArgumentException("Only users with the '" + DEVELOPER + "' role can update a release.");
         }
-        if (!StringUtils.hasText(request.releaseNum())) {
+        String releaseNum = (request.releaseNum() == null) ? null : request.releaseNum().trim();
+        if (!StringUtils.hasText(releaseNum)) {
             throw new IllegalArgumentException("'releaseNum' must not be blank.");
         }
 
@@ -192,11 +194,11 @@ public class ReleaseCommandService implements InitializingBean {
                 || releaseSummary.state().inProgress()) {
             throw new IllegalArgumentException("The release in '" + releaseSummary.state() + "' state cannot be updated.");
         }
-        if (releaseSummary.isWorkingRelease() && !releaseSummary.releaseNum().equals(request.releaseNum())) {
+        if (releaseSummary.isWorkingRelease() && !releaseSummary.releaseNum().equals(releaseNum)) {
             throw new IllegalArgumentException("'" + releaseSummary.releaseNum() + "' release number cannot be changed.");
         }
-        if (query.hasDuplicateReleaseNumberExcludingCurrent(request.releaseId(), request.releaseNum())) {
-            throw new IllegalArgumentException("'" + request.releaseNum() + "' already exists.");
+        if (query.hasDuplicateReleaseNumberExcludingCurrent(request.releaseId(), releaseNum)) {
+            throw new IllegalArgumentException("'" + releaseNum + "' already exists.");
         }
 
         requireNamespaceOfLibrary(requester, request.namespaceId(), releaseSummary.libraryId());
@@ -205,7 +207,7 @@ public class ReleaseCommandService implements InitializingBean {
         command.update(
                 request.releaseId(),
                 request.namespaceId(),
-                request.releaseNum(),
+                releaseNum,
                 request.releaseNote(),
                 request.releaseLicense());
         changeNotifier.changed(releaseSummary.libraryId(), request.releaseId());
