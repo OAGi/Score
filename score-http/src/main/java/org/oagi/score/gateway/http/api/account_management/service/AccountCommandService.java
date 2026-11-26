@@ -104,6 +104,10 @@ public class AccountCommandService {
             throw new DataAccessForbiddenException("The password of your own account can only be changed with the current password.");
         }
 
+        if (request.loginId() != null && !StringUtils.hasText(request.loginId())) {
+            throw new IllegalArgumentException("Login ID must not be blank.");
+        }
+
         var command = repositoryFactory.accountCommandRepository(requester, passwordEncoder);
         Boolean admin = requester.isAdministrator() ? request.admin() : null;
         boolean updated = command.update(request.userId(),

@@ -11,7 +11,7 @@ import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
 import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
 import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
+import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
 import {MatCheckbox} from '@angular/material/checkbox';
@@ -24,7 +24,7 @@ import { AccountListComponent } from '../account-list/account-list.component';
     templateUrl: './account-detail.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account-detail.component.css'],
-    imports: [DetailPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatError, MatButton, MatTooltip]
+    imports: [DetailPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatError, MatButton, MatTooltip, MatHint]
 })
 export class AccountDetailComponent implements OnInit {
   private service = inject(AccountListService);
@@ -94,6 +94,9 @@ export class AccountDetailComponent implements OnInit {
   }
 
   isDisabled() {
+    if (this.account && !this.account.loginId?.trim()) {
+      return true;
+    }
     if ((this.newPassword === '') && (this.confirmPassword === '')) {
       return false;
     } else {

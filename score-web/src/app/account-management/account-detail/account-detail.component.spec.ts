@@ -31,6 +31,17 @@ describe('AccountDetailComponent', () => {
     expect(AccountDetailComponent).toBeTruthy();
   });
 
+  it.each(['', '   '])('disables Update while the Login ID is "%s"', loginId => {
+    const component = Object.create(AccountDetailComponent.prototype) as any;
+    component.account = {loginId};
+    component.newPassword = '';
+    component.confirmPassword = '';
+
+    expect(component.updateDisabled).toBe(true);
+    component.account.loginId = 'user';
+    expect(component.updateDisabled).toBe(false);
+  });
+
   it('renders without error before the account is loaded', () => {
     const fixture = setup(NEVER);
     expect(() => fixture.detectChanges()).not.toThrow();

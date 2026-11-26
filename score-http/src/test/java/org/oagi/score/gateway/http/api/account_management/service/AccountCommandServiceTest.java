@@ -90,6 +90,19 @@ class AccountCommandServiceTest {
     }
 
     @Test
+    void updateRefusesABlankLoginId() {
+        AccountCommandService service = new AccountCommandService();
+        RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
+        ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        UserId userId = new UserId(BigInteger.ONE);
+        ScoreUser requester = new ScoreUser(userId, "user", "User", null, false, List.of(ScoreRole.END_USER));
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> service.update(requester,
+                new UpdateAccountRequest(userId, "  ", true, "User", "Org", null)));
+        org.mockito.Mockito.verifyNoInteractions(repositoryFactory);
+    }
+
+    @Test
     void updateByAdminCanWriteAdminFlag() {
         AccountCommandService service = new AccountCommandService();
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
