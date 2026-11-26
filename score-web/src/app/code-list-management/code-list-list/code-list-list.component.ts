@@ -49,6 +49,7 @@ import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 import { HighlightSearch, SeparatePipe } from '../../common/utility';
+import {selectionClearedOnNewSearch} from '../../common/score-table/selection-on-new-search';
 
 const WORKING_STATE_LIST = ['WIP', 'Draft', 'Candidate', 'ReleaseDraft', 'Published', 'Deleted'];
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
@@ -101,7 +102,7 @@ export class CodeListListComponent {
 
   readonly columns = createTableColumns(CODE_LIST_LIST_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<CodeListListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<CodeListListEntry>(true, [],
+  readonly selection = new SelectionModel<CodeListListEntry>(true, [],
     true, (a, b) => a.codeListManifestId === b.codeListManifestId);
 
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
@@ -111,7 +112,11 @@ export class CodeListListComponent {
   /** While a code list is being created, or the state of the selected ones is being changed. */
   readonly busy = signal(false);
 
-  readonly load = (params: HttpParams) => this.service.getCodeListListPage(params);
+  private readonly clearSelectionOnNewSearch = selectionClearedOnNewSearch(this.selection);
+  readonly load = (params: HttpParams) => {
+    this.clearSelectionOnNewSearch(params);
+    return this.service.getCodeListListPage(params);
+  };
 
   constructor() {
     afterNextRender(() => this.start());
@@ -172,8 +177,7 @@ export class CodeListListComponent {
   }
 
   selectionClear() {
-    this.selection = new SelectionModel<CodeListListEntry>(true, [],
-      true, (a, b) => a.codeListManifestId === b.codeListManifestId);
+    this.selection.clear();
   }
 
   get currentUser(): string {

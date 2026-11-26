@@ -39,6 +39,7 @@ import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-d
 import {MatCard, MatCardContent} from '@angular/material/card';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import {selectionClearedOnNewSearch} from '../../common/score-table/selection-on-new-search';
 
 const WORKING_STATE_LIST = ['WIP', 'Draft', 'Candidate', 'ReleaseDraft', 'Published', 'Deleted'];
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
@@ -119,7 +120,7 @@ export class AgencyIdListListComponent {
 
   readonly columns = createTableColumns(AGENCY_ID_LIST_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<AgencyIdListListEntry>>(ScoreTableViewComponent);
-  selection = new SelectionModel<AgencyIdListListEntry>(true, [],
+  readonly selection = new SelectionModel<AgencyIdListListEntry>(true, [],
     true, (a, b) => a.agencyIdListManifestId === b.agencyIdListManifestId);
 
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
@@ -135,8 +136,10 @@ export class AgencyIdListListComponent {
    */
   readonly branchHasAgencyIdList = signal(true);
 
+  private readonly clearSelectionOnNewSearch = selectionClearedOnNewSearch(this.selection);
   /** Every load of the page (a search, a delete, a purge, a restore) asks again whether the branch has a list. */
   readonly load = (params: HttpParams) => {
+    this.clearSelectionOnNewSearch(params);
     this.refreshBranchHasAgencyIdList();
     return this.service.getAgencyIdListListPage(params);
   };
@@ -211,8 +214,7 @@ export class AgencyIdListListComponent {
   }
 
   selectionClear() {
-    this.selection = new SelectionModel<AgencyIdListListEntry>(true, [],
-      true, (a, b) => a.agencyIdListManifestId === b.agencyIdListManifestId);
+    this.selection.clear();
   }
 
   get currentUser(): string {
