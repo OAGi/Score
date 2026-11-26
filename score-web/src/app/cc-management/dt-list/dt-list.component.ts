@@ -568,17 +568,19 @@ export class DtListComponent {
       autoFocus: false
     });
 
-    dialogRef.afterClosed().pipe(finalize(() => {
-      this.busy.set(false);
-    })).subscribe(data => {
+    dialogRef.afterClosed().subscribe(data => {
       if (!data) {
+        this.busy.set(false);
         return;
       }
 
       this.busy.set(true);
-      this.nodeService.createDt(this.releaseChoice.release?.releaseId, data.manifestId).subscribe(resp => {
-        return this.router.navigateByUrl('/data_type/' + resp.manifestId);
-      });
+      this.nodeService.createDt(this.releaseChoice.release?.releaseId, data.manifestId)
+        .pipe(finalize(() => {
+          this.busy.set(false);
+        })).subscribe(resp => {
+          return this.router.navigateByUrl('/data_type/' + resp.manifestId);
+        });
     });
   }
 

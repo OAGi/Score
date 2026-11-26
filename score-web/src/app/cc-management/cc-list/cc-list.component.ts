@@ -844,10 +844,9 @@ export class CcListComponent {
       autoFocus: false
     });
 
-    dialogRef.afterClosed().pipe(finalize(() => {
-      this.busy.set(false);
-    })).subscribe(roleOfAcc => {
+    dialogRef.afterClosed().subscribe(roleOfAcc => {
       if (!roleOfAcc || !roleOfAcc.manifestId || !roleOfAcc.objectClassTerm) {
+        this.busy.set(false);
         return;
       }
 

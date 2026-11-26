@@ -265,12 +265,10 @@ export class BieListComponent {
             target.checked)
         }));
       }
-    }).pipe(
-      finalize(() => {
-        this.busy.set(false);
-      })
-    ).subscribe((selection?: StateDependencySelection) => {
+    }).subscribe((selection?: StateDependencySelection) => {
+      // Not by a finalize(): this observable completes as soon as the request below has been sent.
       if (selection === undefined) {
+        this.busy.set(false);
         return;
       }
       this.busy.set(true);
@@ -478,12 +476,10 @@ export class BieListComponent {
             target.checked)
         }));
       }
-    }).pipe(
-      finalize(() => {
-        this.busy.set(false);
-      })
-    ).subscribe((selection?: StateDependencySelection) => {
+    }).subscribe((selection?: StateDependencySelection) => {
+      // Not by a finalize(): this observable completes as soon as the request below has been sent.
       if (selection === undefined) {
+        this.busy.set(false);
         return;
       }
       this.busy.set(true);
