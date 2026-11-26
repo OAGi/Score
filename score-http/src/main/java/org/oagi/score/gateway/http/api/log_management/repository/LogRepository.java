@@ -63,6 +63,8 @@ public class LogRepository {
         PageResponse response = new PageResponse<Log>();
         List<Condition> conditions = new ArrayList();
         conditions.add(LOG.REFERENCE.eq(request.getReference()));
+        // Rows that only keep the log chain together are not changes of their own, so the history leaves them out.
+        conditions.add(LOG.LOG_ACTION.ne(LogAction.IGNORE.name()));
 
         int length = dslContext.selectCount()
                 .from(LOG)
