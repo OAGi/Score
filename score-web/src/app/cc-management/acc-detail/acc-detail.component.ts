@@ -777,6 +777,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
           this.entityTypeChanged.clear();
         } else {
           this.dataSource.resetChanged();
+          this.validation.markStale();
           if (this.selectedNode) {
             this.onClick(this.selectedNode);
           }

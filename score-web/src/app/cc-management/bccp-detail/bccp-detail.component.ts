@@ -528,6 +528,7 @@ export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationH
       }))
       .subscribe(_ => {
         this.dataSource.resetChanged();
+        this.validation.markStale();
         if (this.selectedNode) {
           this.onClick(this.selectedNode);
         }

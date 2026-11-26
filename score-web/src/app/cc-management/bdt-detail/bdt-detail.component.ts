@@ -662,6 +662,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
       }))
       .subscribe(_ => {
         this.dataSource.resetChanged();
+        this.validation.markStale();
 
         this.snackBar.open('Updated', '', {
           duration: 3000,

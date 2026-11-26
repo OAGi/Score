@@ -607,6 +607,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
         }))
       .subscribe(_ => {
         this.dataSource.resetChanged();
+        this.validation.markStale();
         if (this.selectedNode) {
           this.onClick(this.selectedNode);
         }

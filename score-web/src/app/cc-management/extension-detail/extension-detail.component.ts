@@ -638,6 +638,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
           this.entityTypeChanged.clear();
         } else {
           this.dataSource.resetChanged();
+          this.validation.markStale();
           if (this.selectedNode) {
             this.onClick(this.selectedNode);
           }
