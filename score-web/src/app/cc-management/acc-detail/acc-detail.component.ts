@@ -50,7 +50,6 @@ import {
   CcDtScNodeInfo,
   CcNodeInfo,
   CcSeqUpdateRequest,
-  Comment,
   Embedded,
   EntityType,
   Element as ElementEntityType,
@@ -112,6 +111,7 @@ import { BccpPanelComponent } from '../detail-panels/bccp-panel.component';
 import { DtPanelComponent } from '../detail-panels/dt-panel.component';
 import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
 import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
+import {receiveCommentEvent} from '../domain/receive-comment-event';
 
 @Component({
     selector: 'score-acc-detail',
@@ -281,7 +281,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
           } else if (data.action === 'ChangeState') {
             noti = 'State changed to \'' + data.properties.State + '\' by ' + data.properties.actor;
           } else if (data.action === 'AddComment' && this.sidenav.opened) {
-            this.receiveCommentEvent(data);
+            receiveCommentEvent(this.commentControl, data);
           } else {
             return;
           }
@@ -367,24 +367,6 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
 
     this.onClick(curNode);
     this.treeViewport.scrollToNode(curNode, 500);
-  }
-
-  receiveCommentEvent(evt) {
-    const comment = new Comment();
-    comment.commentId = evt.properties.commentId;
-    comment.prevCommentId = evt.properties.prevCommentId;
-    comment.text = evt.properties.text;
-    comment.created.who.loginId = evt.properties.actor;
-    comment.timestamp = evt.properties.timestamp;
-    comment.isNew = true;
-
-    if (comment.prevCommentId) {
-      const idx = this.commentControl.comments.findIndex(e => e.commentId === comment.prevCommentId);
-      const childrenCnt = this.commentControl.comments.filter(e => e.prevCommentId === comment.prevCommentId).length;
-      this.commentControl.comments.splice(idx + childrenCnt + 1, 0, comment);
-    } else {
-      this.commentControl.comments.push(comment);
-    }
   }
 
   getSelectableNamespaces(namespaceId?: number): NamespaceSummary[] {

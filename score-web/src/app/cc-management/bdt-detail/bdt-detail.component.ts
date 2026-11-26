@@ -47,7 +47,6 @@ import {
   CcDtNodeInfo,
   CcDtScNodeInfo,
   CcNodeInfo,
-  Comment,
   DtAwdPriDetails,
   DtDetails,
   DtPrimitiveAware,
@@ -91,6 +90,7 @@ import { BdtPanelComponent } from '../detail-panels/bdt-panel.component';
 import { ValueDomainComponent } from '../detail-panels/value-domain.component';
 import { BdtScPanelComponent } from '../detail-panels/bdt-sc-panel.component';
 import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
+import {receiveCommentEvent} from '../domain/receive-comment-event';
 
 @Component({
     selector: 'score-bccp-detail',
@@ -266,7 +266,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
           } else if (data.action === 'ChangeState') {
             noti = 'State changed to \'' + data.properties.State + '\' by ' + data.properties.actor;
           } else if (data.action === 'AddComment' && this.sidenav.opened) {
-            this.receiveCommentEvent(data);
+            receiveCommentEvent(this.commentControl, data);
           } else {
             return;
           }
@@ -357,24 +357,6 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
 
     this.onClick(curNode);
     this.treeViewport.scrollToNode(curNode, 500);
-  }
-
-  receiveCommentEvent(evt) {
-    const comment = new Comment();
-    comment.commentId = evt.properties.commentId;
-    comment.prevCommentId = evt.properties.prevCommentId;
-    comment.text = evt.properties.text;
-    comment.created.who.loginId = evt.properties.actor;
-    comment.timestamp = evt.properties.timestamp;
-    comment.isNew = true;
-
-    if (comment.prevCommentId) {
-      const idx = this.commentControl.comments.findIndex(e => e.commentId === comment.prevCommentId);
-      const childrenCnt = this.commentControl.comments.filter(e => e.prevCommentId === comment.prevCommentId).length;
-      this.commentControl.comments.splice(idx + childrenCnt + 1, 0, comment);
-    } else {
-      this.commentControl.comments.push(comment);
-    }
   }
 
   getSelectableNamespaces(namespaceId?: number): NamespaceSummary[] {

@@ -4,7 +4,6 @@ import {MatSidenav} from '@angular/material/sidenav';
 import {SidenavPageComponent} from '../../common/sidenav-page/sidenav-page.component';
 import {ActivatedRoute, ParamMap, Router} from '@angular/router';
 import {AuthService} from '../../authentication/auth.service';
-import {Comment} from '../../cc-management/domain/core-component-node';
 import {AgencyIdListService} from '../domain/agency-id-list.service';
 import {GithubIntegrationService, GithubStatus} from '../../cc-management/domain/github-integration.service';
 import {
@@ -60,6 +59,7 @@ import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } fr
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 import { AgencyIdListListComponent } from '../agency-id-list-list/agency-id-list-list.component';
+import {receiveCommentEvent} from '../../cc-management/domain/receive-comment-event';
 
 @Component({
     selector: 'score-agency-id-list-detail',
@@ -180,24 +180,6 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
       return;
     });
 
-  }
-
-  receiveCommentEvent(evt) {
-    const comment = new Comment();
-    comment.commentId = evt.properties.commentId;
-    comment.prevCommentId = evt.properties.prevCommentId;
-    comment.text = evt.properties.text;
-    comment.created.who.loginId = evt.properties.actor;
-    comment.timestamp = evt.properties.timestamp;
-    comment.isNew = true;
-
-    if (comment.prevCommentId) {
-      const idx = this.commentControl.comments.findIndex(e => e.commentId === comment.prevCommentId);
-      const childrenCnt = this.commentControl.comments.filter(e => e.prevCommentId === comment.prevCommentId).length;
-      this.commentControl.comments.splice(idx + childrenCnt + 1, 0, comment);
-    } else {
-      this.commentControl.comments.push(comment);
-    }
   }
 
   getSelectableNamespaces(namespaceId?: number): NamespaceSummary[] {
@@ -875,7 +857,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
         } else if (data.action === 'ChangeState') {
           noti = 'State changed to \'' + data.properties.State + '\' by ' + data.properties.actor;
         } else if (data.action === 'AddComment' && this.sidenav.opened) {
-          this.receiveCommentEvent(data);
+          receiveCommentEvent(this.commentControl, data);
         } else {
           return;
         }

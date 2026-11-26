@@ -38,6 +38,7 @@ public class CommentCommandService {
 
         CcEvent event = new CcEvent();
         event.setAction("AddComment");
+        event.addProperty("reference", reference);
         event.addProperty("actor", requester.username());
         event.addProperty("text", comment.text());
         event.addProperty("prevCommentId", comment.prevCommentId());
