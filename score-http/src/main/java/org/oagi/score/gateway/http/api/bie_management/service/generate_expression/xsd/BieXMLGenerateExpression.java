@@ -565,7 +565,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         boolean bieOagiScoreMetaData = option.isBieOagiScoreMetaData();
         boolean basedCcMetaData = option.isBasedCcMetaData();
 
-        if (!basedCcMetaData && !bieOagiScoreMetaData) {
+        if (!bieCctsMetaData && !basedCcMetaData && !bieOagiScoreMetaData) {
             return;
         }
 
