@@ -207,7 +207,13 @@ export class GithubIntegrationService {
 
   disconnect(): Observable<void> {
     return this.http.delete<void>('/api/integration/github/connection')
-      .pipe(tap(() => this.status$ = undefined));
+      .pipe(tap(() => this.clearStatus()));
+  }
+
+  /** Forgets the cached status. It is of the signed-in user, so signing out has to drop it. */
+  clearStatus(): void {
+    this.status$ = undefined;
+    this.enabledCache$ = undefined;
   }
 
   /**

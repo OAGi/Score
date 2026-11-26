@@ -31,6 +31,7 @@ import {ROLE} from './domain/role';
 import {MultiActionsSnackBarComponent} from '../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
 import {Clipboard} from '@angular/cdk/clipboard';
 import {RxStompService} from '../common/score-rx-stomp';
+import {GithubIntegrationService} from '../cc-management/domain/github-integration.service';
 
 @Injectable()
 export class AuthService implements OnInit, CanActivate {
@@ -244,6 +245,8 @@ export class AuthService implements OnInit, CanActivate {
   logout(url?) {
     this.logoutInProgress = true;
     localStorage.removeItem(this.USER_INFO_KEY);
+    // The next user may sign in without a page load: nothing cached of this one is kept.
+    this.injector.get(GithubIntegrationService).clearStatus();
     this.injector.get(RxStompService).deactivate();
 
     this.http.post('/api/' + environment.logoutPath, null)

@@ -7,6 +7,8 @@ import {Clipboard} from '@angular/cdk/clipboard';
 import {throwError} from 'rxjs';
 import {vi} from 'vitest';
 import {AuthService, ErrorAlertInterceptor} from './auth.service';
+import {GithubIntegrationService} from '../cc-management/domain/github-integration.service';
+import {RxStompService} from '../common/score-rx-stomp';
 
 describe('AuthService.canUsePasskeys', () => {
   let service: AuthService;
@@ -127,5 +129,23 @@ describe('AuthService.nextParam', () => {
   it('still drops a restricted page', () => {
     expect(service.nextParam('/login?next=%2Frelease')).toBeUndefined();
     expect(service.nextParam('/pending')).toBeUndefined();
+  });
+});
+
+describe('AuthService.logout', () => {
+  beforeEach(() => TestBed.configureTestingModule({
+    providers: [AuthService, provideHttpClient(), provideHttpClientTesting(), {provide: Router, useValue: {}},
+      {provide: RxStompService, useValue: {deactivate: vi.fn()}}]
+  }));
+
+  it('drops the cached GitHub connection status of the user who signs out', () => {
+    const github = TestBed.inject(GithubIntegrationService);
+    const before = github.getStatus();
+    const enabledBefore = github.enabled$();
+
+    TestBed.inject(AuthService).logout();
+
+    expect(github.getStatus()).not.toBe(before);
+    expect(github.enabled$()).not.toBe(enabledBefore);
   });
 });
