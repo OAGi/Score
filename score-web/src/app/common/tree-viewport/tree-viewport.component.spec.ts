@@ -191,3 +191,23 @@ describe('TreeViewportComponent', () => {
     });
   });
 });
+
+describe('TreeViewportComponent.scrollToNode before the searcher is bound', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('waits for the binding instead of failing, then scrolls to the node', () => {
+    vi.useFakeTimers();
+    const node = {id: 'target'};
+    const component = Object.create(TreeViewportComponent.prototype) as any;
+    Object.defineProperty(component, 'searcher', {value: undefined, writable: true});
+    component.scrollToIndex = vi.fn();
+    component.cursorNodeChange = {emit: vi.fn()};
+
+    component.scrollToNode(node, 500);
+    component.searcher = {getNodeIndex: () => 4};
+    vi.runAllTimers();
+
+    expect(component.scrollToIndex).toHaveBeenCalledWith(4, {delay: 500, smooth: true});
+    expect(component.cursorNodeChange.emit).toHaveBeenCalledWith(node);
+  });
+});

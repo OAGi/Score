@@ -222,6 +222,12 @@ export class TreeViewportComponent<N extends TreeViewportNode = TreeViewportNode
 
   /** Scroll to the node, expanding the tree down to it, and put the cursor on it. */
   scrollToNode(node: N, delay?: number) {
+    if (!this.searcher) {
+      // A page that opens on a node asks for this while it loads, before the `searcher` binding is set: that is done
+      // once the view has been checked.
+      setTimeout(() => this.searcher && this.scrollToNode(node, delay));
+      return;
+    }
     this.scrollToIndex(this.searcher.getNodeIndex(node), {delay, smooth: true});
     this.cursorNode = node;
     this.cursorNodeChange.emit(node);
