@@ -164,9 +164,13 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
 
   /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected(selection: SelectionModel<AssignableNode>, dataSource: MatTableDataSource<AssignableNode>) {
-    const numSelected = selection.selected.length;
-    const numRows = dataSource.filteredData.length;
-    return numSelected === numRows;
+    // By the rows themselves: the selection may hold rows that a filter hides.
+    return dataSource.filteredData.every(row => selection.isSelected(row));
+  }
+
+  /** The selected rows that the filters show: only these are assigned or unassigned. */
+  private shownSelection(selection: SelectionModel<AssignableNode>, dataSource: MatTableDataSource<AssignableNode>) {
+    return selection.selected.filter(row => dataSource.filteredData.includes(row));
   }
 
   /** Selects all rows if they are not all selected; otherwise clear selection. */
@@ -390,7 +394,10 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
     if (this.leftSelection.selected.length === 0 || this.selectedModuleElement === undefined) {
       return;
     }
-    const items = this.leftSelection.selected;
+    const items = this.shownSelection(this.leftSelection, this.leftDataSource);
+    if (items.length === 0) {
+      return;
+    }
     const leftItems = this.leftDataSource.data;
     const rightItems = this.rightDataSource.data;
 
@@ -424,7 +431,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
       return;
     }
     const rightItems = this.rightDataSource.data;
-    const items = this.rightSelection.selected.filter(e => rightItems.includes(e));
+    const items = this.shownSelection(this.rightSelection, this.rightDataSource);
     if (items.length === 0) {
       return;
     }
