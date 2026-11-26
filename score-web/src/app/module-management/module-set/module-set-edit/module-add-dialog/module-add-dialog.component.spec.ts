@@ -82,3 +82,41 @@ describe('ModuleAddDialogComponent copy into itself', () => {
     expect(component.selected).toBeUndefined();
   });
 });
+
+describe('ModuleAddDialogComponent names', () => {
+  function create(): ModuleAddDialogComponent {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {provide: ModuleService, useValue: {}},
+        {provide: NamespaceService, useValue: {}},
+        {provide: MatSnackBar, useValue: {open: () => {}}},
+        {provide: MatDialogRef, useValue: {close: () => {}}},
+        {provide: MAT_DIALOG_DATA, useValue: {moduleSetId: 10, libraryId: 1, parentModuleId: 1, parentDirName: 'x'}}
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new ModuleAddDialogComponent());
+    component.module = new ModuleElement();
+    component.moduleDir = new ModuleElement();
+    return component;
+  }
+
+  it('does not allow a file or a directory name that can name another path', () => {
+    const component = create();
+    for (const name of ['a/b', 'a\\b', '..', 'a:b']) {
+      component.module.name = name;
+      component.moduleDir.name = name;
+      expect(component.canCreateModule()).toBe(false);
+      expect(component.canCreateModuleDir()).toBe(false);
+      expect(component.nameError(name)).not.toBeNull();
+    }
+  });
+
+  it('allows an ordinary name', () => {
+    const component = create();
+    component.module.name = 'Item.xsd';
+    component.moduleDir.name = 'Nouns';
+    expect(component.canCreateModule()).toBe(true);
+    expect(component.canCreateModuleDir()).toBe(true);
+  });
+});

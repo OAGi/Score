@@ -4,6 +4,9 @@
       <mat-label>Name</mat-label>
       <input [(ngModel)]="moduleSet.name" data-id="moduleSet.name" matInput maxlength="100" required
         [disabled]="!roles.includes('developer')"/>
+      @if (nameError; as error) {
+        <mat-hint class="text-danger">{{ error }}</mat-hint>
+      }
     </mat-form-field>
 
     <mat-form-field>

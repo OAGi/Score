@@ -124,7 +124,7 @@ public class XMLExportSchemaModuleVisitor implements ExportSchemaModuleVisitor {
         this.document.addContent(schemaElement);
         this.rootElement = schemaElement;
 
-        moduleFile = new File(baseDir, schemaModule.getPath() + ".xsd").getCanonicalFile();
+        moduleFile = ExportFilePaths.moduleFile(baseDir, schemaModule.getPath(), ".xsd");
     }
 
     private Document createDocument() {

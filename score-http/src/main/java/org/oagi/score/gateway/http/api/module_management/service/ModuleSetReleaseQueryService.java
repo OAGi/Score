@@ -22,6 +22,7 @@ import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManife
 import org.oagi.score.gateway.http.api.export.ExportContext;
 import org.oagi.score.gateway.http.api.export.impl.DefaultExportContextBuilder;
 import org.oagi.score.gateway.http.api.export.impl.ExportSchemaModuleVisitor;
+import org.oagi.score.gateway.http.api.export.impl.ExportFilePaths;
 import org.oagi.score.gateway.http.api.export.impl.JSONExportSchemaModuleVisitor;
 import org.oagi.score.gateway.http.api.export.impl.XMLExportSchemaModuleVisitor;
 import org.oagi.score.gateway.http.api.export.model.JsonSchemaNamingStrategy;
@@ -491,10 +492,10 @@ public class ModuleSetReleaseQueryService implements InitializingBean {
 
         String fileName = moduleSet.name().replace(" ", "");
         File baseDirectory = TempFiles.newDirectory();
-        File rootDirectory = new File(baseDirectory, fileName);
-        FileUtils.forceMkdir(rootDirectory);
 
         try {
+            File rootDirectory = ExportFilePaths.moduleSetDirectory(baseDirectory, fileName, moduleSet.name());
+            FileUtils.forceMkdir(rootDirectory);
             List<File> files = exportModuleSetReleaseWithoutCompression(
                     requester, moduleSetReleaseId, rootDirectory, normalizedExpressionOption, expressionVersion);
             File zipFile = Zip.compressionHierarchy(baseDirectory, files);

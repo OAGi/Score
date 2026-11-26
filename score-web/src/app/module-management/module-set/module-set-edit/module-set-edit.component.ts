@@ -10,6 +10,7 @@ import {AuthService} from '../../../authentication/auth.service';
 import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
 import {hashCode} from '../../../common/utility';
 import {ModuleElement, ModuleSet, ModuleSetMetadata, Tile} from '../../domain/module';
+import {moduleNameError} from '../../domain/module-name';
 import {ModuleService} from '../../domain/module.service';
 import {ModuleAddDialogComponent} from './module-add-dialog/module-add-dialog.component';
 import {ModuleEditDialogComponent} from './module-edit-dialog/module-edit-dialog.component';
@@ -19,7 +20,7 @@ import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -33,7 +34,7 @@ import { ModuleSetListComponent } from '../module-set-list/module-set-list.compo
     templateUrl: './module-set-edit.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-set-edit.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent, NgClass, MatIcon]
+    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent, NgClass, MatIcon]
 })
 export class ModuleSetEditComponent implements OnInit {
   private service = inject(ModuleService);
@@ -60,8 +61,12 @@ export class ModuleSetEditComponent implements OnInit {
     this.title = (this.roles.includes('developer')) ? 'Edit Module Set' : 'View Module Set';
   }
 
+  get nameError(): string | null {
+    return moduleNameError(this.moduleSet?.name?.trim(), 'Module Set');
+  }
+
   get canUpdate(): boolean {
-    if (this.moduleSet && !this.moduleSet.name?.trim()) {
+    if (this.moduleSet && (!this.moduleSet.name?.trim() || this.nameError)) {
       return false;
     }
     return hashCode(this.moduleSet) !== this.$hashCode;

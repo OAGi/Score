@@ -9,6 +9,7 @@ import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialo
 import { hashCode, initFilter, loadLibrary, saveLibrary, SeparatePipe } from '../../../common/utility';
 import {ReleaseService} from '../../../release-management/domain/release.service';
 import {ModuleSet, ModuleSetReleaseListRequest, ModuleSetReleaseSummary} from '../../domain/module';
+import {moduleNameError} from '../../domain/module-name';
 import {ModuleService} from '../../domain/module.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {forkJoin, ReplaySubject} from 'rxjs';
@@ -18,7 +19,7 @@ import {LibraryService} from '../../../library-management/domain/library.service
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
 import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
 import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {MatSelect} from '@angular/material/select';
@@ -31,7 +32,7 @@ import {MatButton} from '@angular/material/button';
     templateUrl: './module-set-create.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-set-create.component.css'],
-    imports: [DetailPageComponent, TitleWithLibrarySelector, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, AsyncPipe, SeparatePipe]
+    imports: [DetailPageComponent, TitleWithLibrarySelector, DetailCardComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatCheckbox, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, AsyncPipe, SeparatePipe]
 })
 export class ModuleSetCreateComponent implements OnInit {
   private service = inject(ModuleService);
@@ -74,7 +75,11 @@ export class ModuleSetCreateComponent implements OnInit {
       }
     }
 
-    return !!this.moduleSet.name && this.moduleSet.name.trim().length > 0;
+    return !!this.moduleSet.name && this.moduleSet.name.trim().length > 0 && !this.nameError;
+  }
+
+  get nameError(): string | null {
+    return moduleNameError(this.moduleSet?.name?.trim(), 'Module Set');
   }
 
   ngOnInit(): void {

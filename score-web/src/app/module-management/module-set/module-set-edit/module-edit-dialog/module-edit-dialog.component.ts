@@ -7,12 +7,13 @@ import {initFilter, sha256} from '../../../../common/utility';
 import {NamespaceSummary} from '../../../../namespace-management/domain/namespace';
 import {NamespaceService} from '../../../../namespace-management/domain/namespace.service';
 import {ModuleElement, ModuleSet} from '../../../domain/module';
+import {moduleNameError} from '../../../domain/module-name';
 import {ModuleService} from '../../../domain/module.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ReplaySubject} from 'rxjs';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/autocomplete';
@@ -26,7 +27,7 @@ import { AsyncPipe } from '@angular/common';
     templateUrl: './module-edit-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-edit-dialog.component.css'],
-    imports: [MatProgressSpinner, DialogPageComponent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, AsyncPipe]
+    imports: [MatProgressSpinner, DialogPageComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, AsyncPipe]
 })
 export class ModuleEditDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleEditDialogComponent>>(MatDialogRef);
@@ -85,10 +86,14 @@ export class ModuleEditDialogComponent implements OnInit {
     if (!this.changed()) {
       return false;
     }
-    if (this.element.name.length === 0) {
+    if (this.element.name.length === 0 || this.nameError()) {
       return false;
     }
     return true;
+  }
+
+  nameError(): string | null {
+    return moduleNameError(this.element.name);
   }
 
   cancel() {

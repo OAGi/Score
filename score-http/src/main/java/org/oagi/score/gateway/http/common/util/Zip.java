@@ -56,7 +56,13 @@ public class Zip {
         FileOutputStream dest = new FileOutputStream(file);
         try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(dest))) {
             logger.info("Compressing files in Zip format... " + file);
+            File canonicalBase = baseDirectory.getCanonicalFile();
             for (File targetFile : targetFiles) {
+                // A file outside of the base directory would be named by its server path in the zip.
+                if (!targetFile.getCanonicalFile().toPath().startsWith(canonicalBase.toPath())) {
+                    throw new IllegalArgumentException("The file '" + targetFile.getName() + "' is outside of the directory"
+                            + " that is compressed.");
+                }
                 logger.info("Adding: " + targetFile);
                 URI relativePath = currentPath.relativize(targetFile.toURI());
                 // The path, not the URI: a URI has spaces and other characters of file names percent-encoded.

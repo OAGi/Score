@@ -5,6 +5,7 @@ import {finalize} from 'rxjs/operators';
 import {NamespaceSummary} from '../../../../namespace-management/domain/namespace';
 import {NamespaceService} from '../../../../namespace-management/domain/namespace.service';
 import {ModuleElement, ModuleSetSummary, Tile} from '../../../domain/module';
+import {moduleNameError} from '../../../domain/module-name';
 import {ModuleService} from '../../../domain/module.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {ReplaySubject, Subscription} from 'rxjs';
@@ -12,7 +13,7 @@ import {initFilter} from '../../../../common/utility';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
 import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/autocomplete';
@@ -27,7 +28,7 @@ import {MatCheckbox} from '@angular/material/checkbox';
     templateUrl: './module-add-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-add-dialog.component.css'],
-    imports: [MatProgressSpinner, DialogPageComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, NgClass, MatCheckbox, AsyncPipe]
+    imports: [MatProgressSpinner, DialogPageComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, NgClass, MatCheckbox, AsyncPipe]
 })
 export class ModuleAddDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleAddDialogComponent>>(MatDialogRef);
@@ -217,10 +218,14 @@ export class ModuleAddDialogComponent implements OnInit {
   }
 
   canCreateModule(): boolean {
-    return !!this.module.name;
+    return !!this.module.name && !this.nameError(this.module.name);
   }
 
   canCreateModuleDir(): boolean {
-    return !!this.moduleDir.name;
+    return !!this.moduleDir.name && !this.nameError(this.moduleDir.name);
+  }
+
+  nameError(name: string): string | null {
+    return moduleNameError(name);
   }
 }

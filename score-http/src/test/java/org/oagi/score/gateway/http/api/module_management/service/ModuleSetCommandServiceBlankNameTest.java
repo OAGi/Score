@@ -59,4 +59,15 @@ class ModuleSetCommandServiceBlankNameTest {
         service.update(requester, new UpdateModuleSetRequest(SET, "  Name ", "d"));
         verify(command).update(SET, "Name", "d");
     }
+
+    @Test
+    void rejectsANameThatCannotBeADirectoryNameOnCreateAndUpdate() {
+        for (String name : new String[]{"..", ". .", "a/b", "a\\b"}) {
+            assertThrows(IllegalArgumentException.class, () -> service.create(requester,
+                    new CreateModuleSetRequest(LIBRARY, name, null, false, null, null)));
+            assertThrows(IllegalArgumentException.class, () -> service.update(requester,
+                    new UpdateModuleSetRequest(SET, name, null)));
+        }
+        verifyNoInteractions(command);
+    }
 }

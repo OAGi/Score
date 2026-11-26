@@ -92,7 +92,7 @@ public class JSONExportSchemaModuleVisitor implements ExportSchemaModuleVisitor 
         this.definitions = new LinkedHashMap<>();
         this.globalElementProperties = new LinkedHashMap<>();
 
-        this.moduleFile = new File(baseDir, schemaModule.getPath() + ".json").getCanonicalFile();
+        this.moduleFile = ExportFilePaths.moduleFile(baseDir, schemaModule.getPath(), ".json");
 
         document.put("$schema", JSON_SCHEMA_URI);
         document.put("$id", FilenameUtils.separatorsToUnix(schemaModule.getPath()) + ".json");

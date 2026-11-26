@@ -63,6 +63,8 @@ public class ModuleSetCommandService {
             throw new IllegalArgumentException("Module set name cannot be empty.");
         }
 
+        ModuleNameRules.requireValidName(request.name().trim(), "Module Set");
+
         var command = command(requester);
 
         ModuleSetId moduleSetId = command.create(
@@ -103,6 +105,8 @@ public class ModuleSetCommandService {
         if (!hasText(request.name())) {
             throw new IllegalArgumentException("Module set name cannot be empty.");
         }
+
+        ModuleNameRules.requireValidName(request.name().trim(), "Module Set");
 
         return command(requester).update(
                 request.moduleSetId(), request.name().trim(), request.description());
