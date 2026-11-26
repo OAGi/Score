@@ -270,6 +270,11 @@ public class AccountCommandService {
         if (!requester.isAdministrator()) {
             throw new AccessControlException(requester);
         }
+        // Checked before anything is removed: some references have no foreign key, and would be left dangling.
+        if (repositoryFactory.accountQueryRepository(requester).hasData(userId)) {
+            throw new IllegalArgumentException("The account cannot be removed, because there is data that it created, " +
+                    "updated or owns, or a message that it sent. Disable the account instead.");
+        }
 
         // app_webauthn_user refers to app_user, and registering starts creating it before any passkey exists.
         repositoryFactory.passkeyCommandRepository(requester).deletePasskeyDataByUserId(userId);

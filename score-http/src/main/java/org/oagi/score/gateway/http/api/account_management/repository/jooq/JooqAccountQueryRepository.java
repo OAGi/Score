@@ -4,6 +4,8 @@ import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
+import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.*;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountQueryRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.criteria.AccountListFilterCriteria;
@@ -21,6 +23,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -307,97 +310,18 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
         }
     }
 
-    private boolean hasData(UserId appUserId) {
-        return (dslContext().selectCount()
-                .from(TOP_LEVEL_ASBIEP)
-                .where(TOP_LEVEL_ASBIEP.OWNER_USER_ID.eq(valueOf(appUserId)))
-                .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(ACC)
-                        .where(or(
-                                ACC.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                ACC.CREATED_BY.eq(valueOf(appUserId)),
-                                ACC.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(ASCC)
-                        .where(or(
-                                ASCC.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                ASCC.CREATED_BY.eq(valueOf(appUserId)),
-                                ASCC.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(BCC)
-                        .where(or(
-                                BCC.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                BCC.CREATED_BY.eq(valueOf(appUserId)),
-                                BCC.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(ASCCP)
-                        .where(or(
-                                ASCCP.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                ASCCP.CREATED_BY.eq(valueOf(appUserId)),
-                                ASCCP.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(BCCP)
-                        .where(or(
-                                BCCP.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                BCCP.CREATED_BY.eq(valueOf(appUserId)),
-                                BCCP.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(DT)
-                        .where(or(
-                                DT.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                DT.CREATED_BY.eq(valueOf(appUserId)),
-                                DT.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(CODE_LIST)
-                        .where(or(
-                                CODE_LIST.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                CODE_LIST.CREATED_BY.eq(valueOf(appUserId)),
-                                CODE_LIST.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(AGENCY_ID_LIST)
-                        .where(or(
-                                AGENCY_ID_LIST.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                AGENCY_ID_LIST.CREATED_BY.eq(valueOf(appUserId)),
-                                AGENCY_ID_LIST.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(CTX_CATEGORY)
-                        .where(or(
-                                CTX_CATEGORY.CREATED_BY.eq(valueOf(appUserId)),
-                                CTX_CATEGORY.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(CTX_SCHEME)
-                        .where(or(
-                                CTX_SCHEME.CREATED_BY.eq(valueOf(appUserId)),
-                                CTX_SCHEME.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(BIZ_CTX)
-                        .where(or(
-                                BIZ_CTX.CREATED_BY.eq(valueOf(appUserId)),
-                                BIZ_CTX.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0)
-        ) > 0;
+    @Override
+    public boolean hasData(UserId appUserId) {
+        ULong userId = valueOf(appUserId);
+        // One condition for each table, all asked for at once.
+        List<Condition> references = AccountReferences.blocking().stream()
+                .collect(Collectors.groupingBy(column -> column.getTable(), LinkedHashMap::new, Collectors.toList()))
+                .entrySet().stream()
+                .map(table -> DSL.exists(DSL.selectOne().from(table.getKey()).where(or(table.getValue().stream()
+                        .map(column -> ((Field<ULong>) column).eq(userId))
+                        .collect(Collectors.toList())))))
+                .collect(Collectors.toList());
+        return dslContext().fetchExists(dslContext().selectOne().where(or(references)));
     }
 
     @Override

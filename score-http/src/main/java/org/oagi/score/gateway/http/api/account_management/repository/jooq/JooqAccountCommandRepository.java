@@ -21,6 +21,7 @@ import java.util.function.Predicate;
 
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_OAUTH2_USER;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_USER;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.USER_TENANT;
 import static org.springframework.util.ReflectionUtils.getField;
 import static org.springframework.util.StringUtils.hasLength;
 
@@ -139,6 +140,9 @@ public class JooqAccountCommandRepository extends JooqBaseRepository implements 
     @Override
     public boolean delete(UserId userId) {
 
+        dslContext().deleteFrom(USER_TENANT)
+                .where(USER_TENANT.APP_USER_ID.eq(valueOf(userId)))
+                .execute();
         dslContext().deleteFrom(APP_OAUTH2_USER)
                 .where(APP_OAUTH2_USER.APP_USER_ID.eq(valueOf(userId)))
                 .execute();

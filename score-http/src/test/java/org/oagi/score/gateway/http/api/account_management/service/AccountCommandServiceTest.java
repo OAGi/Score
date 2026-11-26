@@ -168,6 +168,7 @@ class AccountCommandServiceTest {
         when(repositoryFactory.accountCommandRepository(admin, passwordEncoder)).thenReturn(command);
         when(repositoryFactory.passkeyCommandRepository(admin)).thenReturn(passkeyCommand);
         when(repositoryFactory.messageCommandRepository(admin)).thenReturn(messageCommand);
+        when(repositoryFactory.accountQueryRepository(admin)).thenReturn(mock(AccountQueryRepository.class));
         when(command.delete(target)).thenReturn(true);
 
         assertThat(service.discard(admin, target)).isTrue();
@@ -177,6 +178,25 @@ class AccountCommandServiceTest {
         inOrder.verify(passkeyCommand).deletePasskeyDataByUserId(target);
         inOrder.verify(messageCommand).deleteMessagesReceivedBy(target);
         inOrder.verify(command).delete(target);
+    }
+
+    @Test
+    void discardRefusesAnAccountThatDataRefersToBeforeItRemovesAnything() {
+        AccountCommandService service = new AccountCommandService();
+        RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
+        AccountQueryRepository query = mock(AccountQueryRepository.class);
+        UserId target = new UserId(BigInteger.TEN);
+        ScoreUser admin = new ScoreUser(new UserId(BigInteger.ONE), "admin", "Admin", null, true,
+                List.of(ScoreRole.ADMINISTRATOR));
+        ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        when(repositoryFactory.accountQueryRepository(admin)).thenReturn(query);
+        when(query.hasData(target)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.discard(admin, target))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("cannot be removed");
+        verify(repositoryFactory).accountQueryRepository(admin);
+        org.mockito.Mockito.verifyNoMoreInteractions(repositoryFactory);
     }
 
     @Test
