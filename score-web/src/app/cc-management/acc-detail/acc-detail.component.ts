@@ -1621,6 +1621,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
             } else {
               nodeDetail.bcc.entityType = Attribute.value;
             }
+            this.resetCardinalities(this.selectedNode);
           });
       } else {
         nodeDetail.bcc.defaultValue = '';
@@ -1636,6 +1637,8 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
         nodeDetail.bcc.cardinalityMax = 1;
       }
     }
+    // The inputs and their validators depend on the entity type: they are made again.
+    this.resetCardinalities(this.selectedNode);
   }
 
   isWorkingRelease(): boolean {

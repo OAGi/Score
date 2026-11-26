@@ -1286,6 +1286,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
             } else {
               nodeDetail.bcc.entityType = Attribute.value;
             }
+            this.resetCardinalities(this.selectedNode);
           });
       } else {
         nodeDetail.bcc.defaultValue = '';
@@ -1301,6 +1302,8 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
         nodeDetail.bcc.cardinalityMax = 1;
       }
     }
+    // The inputs and their validators depend on the entity type: they are made again.
+    this.resetCardinalities(this.selectedNode);
   }
 
   isWorkingRelease(): boolean {
