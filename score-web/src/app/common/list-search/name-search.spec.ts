@@ -12,6 +12,16 @@ describe('name search of the rows that the browser has', () => {
     expect(matchesName('DetailsParty', 'Details. Party')).toBe(false);
   });
 
+  it('does not look for a short word in the joined words of a name', () => {
+    // ASN is in AliasName only by chance, as the server search of the lists does not find it either.
+    expect(matchesName('ASN', 'Alias Name')).toBe(false);
+    expect(matchesName('ASN', 'Advance Ship Notice ASN')).toBe(true);
+    expect(matchesName('asn', 'ASN Open')).toBe(true);
+    // A word of five characters or more is still looked for in the joined words.
+    expect(matchesName('AliasName', 'Alias Name')).toBe(true);
+    expect(matchesName('Items', 'Item Master')).toBe(true);
+  });
+
   it('takes the singular and the plural of a word as one word, also from the list of exceptions', () => {
     expect(matchesName('Items', 'Item Master')).toBe(true);
     expect(matchesName('People', 'Person Name')).toBe(true);

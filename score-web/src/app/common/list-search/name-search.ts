@@ -9,6 +9,12 @@ export function isQuoted(query: string): boolean {
 }
 
 const compact = (s: string) => s.replace(/[ _-]/g, '');
+
+/**
+ * The shortest word that is also looked for in the words of a name joined: a short word is in the joined words by
+ * chance, such as `ASN` in `AliasName`. The same number as `ContainsFilterBuilder.MIN_JOINED_LENGTH` of the server.
+ */
+const MIN_JOINED_LENGTH = 5;
 /** The compact form with `Identifier` abbreviated to `ID`, as in XML names. */
 const compactXmlName = (s: string) => compact(s.replace(/Identifier/g, 'ID'));
 
@@ -19,7 +25,7 @@ function containsWord(word: string, name: string): boolean {
   const lowerName = name.toLowerCase();
   const asWrittenOrSingular = [word, ...regularSingulars(word)].some(form => {
     const compactForm = compact(form).toLowerCase();
-    return lowerName.includes(form.toLowerCase()) || (!!compactForm &&
+    return lowerName.includes(form.toLowerCase()) || (compactForm.length >= MIN_JOINED_LENGTH &&
       (compact(lowerName).includes(compactForm) || compactXmlName(name).toLowerCase().includes(compactForm)));
   });
   // The irregular forms match only where a word begins: "axes" is a part of "taxes".
