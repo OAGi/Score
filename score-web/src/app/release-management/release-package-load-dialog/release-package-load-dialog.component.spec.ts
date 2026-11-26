@@ -1,4 +1,5 @@
 import {TestBed} from '@angular/core/testing';
+import {Clipboard} from '@angular/cdk/clipboard';
 import {HttpErrorResponse, HttpEventType, HttpHeaders} from '@angular/common/http';
 import {MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -57,6 +58,22 @@ describe('ReleasePackageLoadDialogComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
     TestBed.resetTestingModule();
+  });
+
+  it('copies the GRANT statements without the clipboard API of a secure context, and says when it cannot', () => {
+    const dialog = create();
+    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: null, grantStatements: ['GRANT 1;', 'GRANT 2;']}));
+    dialog.ngOnInit();
+    const copy = vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(true);
+    const open = TestBed.inject(MatSnackBar).open as ReturnType<typeof vi.fn>;
+
+    dialog.copyGrantStatements();
+    expect(copy).toHaveBeenCalledWith(['GRANT 1;', 'GRANT 2;'].join('\n\n'));
+    expect(open).toHaveBeenLastCalledWith('Copied.', '', {duration: 2000});
+
+    copy.mockReturnValue(false);
+    dialog.copyGrantStatements();
+    expect(open).toHaveBeenLastCalledWith('Could not copy. Please select the text and copy it.', '', {duration: 3000});
   });
 
   it('starts at the choice of a package, with what the server tells of loads and of the size a package may be', () => {

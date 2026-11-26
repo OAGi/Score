@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse, HttpEventType} from '@angular/common/http';
+import {Clipboard} from '@angular/cdk/clipboard';
 import {MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {EMPTY, Observable, Subject, interval, of, timer} from 'rxjs';
@@ -79,6 +80,7 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
   private service = inject(ReleasePackageLoadService);
   private dialogRef = inject(MatDialogRef<ReleasePackageLoadDialogComponent>);
   private snackBar = inject(MatSnackBar);
+  private clipboard = inject(Clipboard);
   private confirmDialogService = inject(ConfirmDialogService);
   private destroyRef = inject(DestroyRef);
 
@@ -118,9 +120,12 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
   /** Puts the statements for the administrator of the database on the clipboard. */
   copyGrantStatements(): void {
     const text = (this.settings()?.grantStatements ?? []).join('\n\n');
-    navigator.clipboard.writeText(text).then(
-      () => this.snackBar.open('Copied.', '', {duration: 2000}),
-      () => this.snackBar.open('Could not copy. Please select the text and copy it.', '', {duration: 3000}));
+    // The CDK clipboard also works over plain HTTP, where the browser has no `navigator.clipboard`.
+    if (this.clipboard.copy(text)) {
+      this.snackBar.open('Copied.', '', {duration: 2000});
+    } else {
+      this.snackBar.open('Could not copy. Please select the text and copy it.', '', {duration: 3000});
+    }
   }
 
   ngOnInit() {
