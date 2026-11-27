@@ -1452,6 +1452,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     dialogRef.afterClosed().subscribe(_ => {
       this.tagService.getTags().subscribe(tags => {
         this.tags = tags;
+        this.dataSource.database.syncTags(tags);
       });
     });
   }

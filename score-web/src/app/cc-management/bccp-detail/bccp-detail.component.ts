@@ -942,6 +942,7 @@ export class BccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationH
     dialogRef.afterClosed().subscribe(_ => {
       this.tagService.getTags().subscribe(tags => {
         this.tags = tags;
+        this.dataSource.database.syncTags(tags);
       });
     });
   }

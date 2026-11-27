@@ -1114,6 +1114,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     dialogRef.afterClosed().subscribe(_ => {
       this.tagService.getTags().subscribe(tags => {
         this.tags = tags;
+        this.dataSource.database.syncTags(tags);
       });
     });
   }

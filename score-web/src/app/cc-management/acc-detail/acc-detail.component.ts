@@ -1787,6 +1787,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
     dialogRef.afterClosed().subscribe(_ => {
       this.tagService.getTags().subscribe(tags => {
         this.tags = tags;
+        this.dataSource.database.syncTags(tags);
       });
     });
   }

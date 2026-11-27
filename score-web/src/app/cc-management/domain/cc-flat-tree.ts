@@ -25,7 +25,7 @@ import {CcNodeService} from './core-component-node.service';
 import {CollectionViewer, DataSource} from '@angular/cdk/collections';
 import {BehaviorSubject, Observable} from 'rxjs';
 import {sha256} from '../../common/utility';
-import {ShortTag} from '../../tag-management/domain/tag';
+import {ShortTag, Tag} from '../../tag-management/domain/tag';
 
 export interface CcFlatNode extends FlatNode {
   type: string;
@@ -818,6 +818,24 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
 
   get key(): string {
     return this._type.toUpperCase() + '-' + this._manifestId;
+  }
+
+  /**
+   * Brings the tag chips up to date with `tags`, the tags that exist now: a discarded tag is removed from the
+   * components, and a renamed or recolored one is shown as it is now. The tree's nodes read their chips from the CC
+   * graph, so the graph is what is updated.
+   */
+  syncTags(tags: Tag[]) {
+    const tagsById = new Map(tags.map(tag => [tag.tagId, tag] as [number, Tag]));
+    Object.values(this._ccGraph.graph.nodes)
+      .filter(node => !!node.tagList)
+      .forEach(node => {
+        node.tagList = node.tagList.filter(shortTag => tagsById.has(shortTag.tagId));
+        node.tagList.forEach(shortTag => {
+          const {name, textColor, backgroundColor} = tagsById.get(shortTag.tagId);
+          Object.assign(shortTag, {name, textColor, backgroundColor});
+        });
+      });
   }
 
   get rootNode(): T {

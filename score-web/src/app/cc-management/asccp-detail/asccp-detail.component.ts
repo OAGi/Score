@@ -1019,6 +1019,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
     dialogRef.afterClosed().subscribe(_ => {
       this.tagService.getTags().subscribe(tags => {
         this.tags = tags;
+        this.dataSource.database.syncTags(tags);
       });
     });
   }
