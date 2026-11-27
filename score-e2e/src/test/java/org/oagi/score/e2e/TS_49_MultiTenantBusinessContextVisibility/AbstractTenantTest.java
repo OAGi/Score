@@ -129,10 +129,27 @@ abstract class AbstractTenantTest extends BaseTest {
         return page;
     }
 
+    /**
+     * The DENs that View/Edit BIE lists for the branch of the tests. The branches that it offers are those in which the user can
+     * view a BIE, so a user who sees none of them is not offered the branch, and nothing is listed.
+     */
+    private List<String> listedDENsOfTheTests(HomePage homePage) {
+        ViewEditBIEPage page = homePage.getBIEMenu().openViewEditBIESubMenu();
+        page.showAdvancedSearchPanel();
+        try {
+            page.setBranch(RELEASE_NUMBER);
+        } catch (org.openqa.selenium.TimeoutException branchIsNotOffered) {
+            return List.of();
+        }
+        page.setBusinessContext(businessContextPrefix);
+        page.hitSearchButton();
+        return page.getListedDENs();
+    }
+
     /** Which of the BIEs the View/Edit BIE page lists for the user, by the property terms. Signs out. */
     protected Set<String> biesListedFor(AppUserObject user, List<TopLevelASBIEPObject> bies) {
         HomePage homePage = loginPage().signIn(user.getLoginId(), user.getPassword());
-        List<String> listed = openBieListOfTheTests(homePage).getListedDENs();
+        List<String> listed = listedDENsOfTheTests(homePage);
         homePage.logout();
         Set<String> result = new java.util.HashSet<>();
         for (TopLevelASBIEPObject bie : bies) {

@@ -105,6 +105,7 @@ Tree expansion should reflect the nested reused BIE path in BIE uplift page if t
 1. Published releases in the `connectSpec` library are available for the uplift paths exercised by the suite, including older source releases (`10.8.6`, `10.8.7.1`, `10.8.8`) and newer target release `10.9`.
 2. The suite can create the developer and end-user accounts, business contexts, namespaces, BIEs, reused BIE hierarchies, local extensions, and code or agency lists needed to exercise system-map, manual-map, unmatched-node, and nested-reuse uplift scenarios.
 3. Nested reused-BIE uplift coverage in `TS_29` includes the `BOM -> BOM Item Data -> Party` shape, repeated use of the same child BIE, a base source parent, target-release base and inherited reuse candidates, and fresh test data for every test method. The inherited-BIE fixture uses the suite's established `10.8.7.1` to `10.9` uplift pair, which is also used by the existing TS_29 scenarios.
+4. The `Source Branch` of `Uplift BIE` offers the published branches in which the user can view a BIE (the user's own, or one that he may view), so a user who is to choose it has a BIE of his own in the branch. This holds for the assertions that a new user can choose only an older source release than the target, and that a non-owner cannot uplift another user's WIP BIE: the user first creates a BIE of his own in the branch.
 
 
 ### Test Step:

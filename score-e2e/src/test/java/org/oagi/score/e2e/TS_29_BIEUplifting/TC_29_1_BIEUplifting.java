@@ -91,6 +91,7 @@ public class TC_29_1_BIEUplifting extends BaseTest {
 
         AppUserObject usera = getAPIFactory().getAppUserAPI().createRandomEndUserAccount(false);
         thisAccountWillBeDeletedAfterTests(usera);
+        createOwnWipBie(usera, currRelease);
 
         HomePage homePage = loginPage().signIn(usera.getLoginId(), usera.getPassword());
         BIEMenu bieMenu = homePage.getBIEMenu();
@@ -111,6 +112,18 @@ public class TC_29_1_BIEUplifting extends BaseTest {
     @DisplayName("TC_29_1_TA_2 (QA, end user)")
     public void end_user_can_uplift_another_users_qa_bie_and_takes_ownership() {
         assertPublishedBieOwnershipTransfer("QA", false);
+    }
+
+    /**
+     * The source branches of Uplift BIE are the published branches in which the user can view a BIE, so a user who is to open
+     * the list of them needs a BIE of his own in the branch.
+     */
+    private void createOwnWipBie(AppUserObject user, String release) {
+        LibraryObject library = getAPIFactory().getLibraryAPI().getLibraryByName("connectSpec");
+        BusinessContextObject context = getAPIFactory().getBusinessContextAPI().createRandomBusinessContext(user);
+        ASCCPObject asccp = getAPIFactory().getCoreComponentAPI().getASCCPByDENAndReleaseNum(library, "Party. Party", release);
+        getAPIFactory().getBusinessInformationEntityAPI()
+                .generateRandomTopLevelASBIEP(Collections.singletonList(context), asccp, user, "WIP");
     }
 
     private void assertPublishedBieOwnershipTransfer(String sourceState, boolean developerUplifter) {
@@ -449,6 +462,7 @@ public class TC_29_1_BIEUplifting extends BaseTest {
         BigInteger topLevelAsbiepId = new BigInteger(currentUrl.substring(currentUrl.indexOf("/profile_bie/") + "/profile_bie/".length()));
         TopLevelASBIEPObject topLevelASBIEP = getAPIFactory().getBusinessInformationEntityAPI()
                 .getTopLevelASBIEPByID(topLevelAsbiepId);
+        createOwnWipBie(usera, prev_release);
         homePage.logout();
         homePage = loginPage().signIn(usera.getLoginId(), usera.getPassword());
         UpliftBIEPage upliftBIEPage = bieMenu.openUpliftBIESubMenu();

@@ -1708,9 +1708,10 @@ public class TC_5_5_OAGISDeveloperAuthorizedManagementBIE extends BaseTest {
         assertTrue(visibilityOfElementLocated(getDriver(), By.xpath(
                 "//mat-error[contains(text(), \"Cardinality Min must be greater than or equals to " + originalMin + "\")]")).isDisplayed());
 
+        // A maximum of zero is refused while the minimum is above zero.
         bbiePanel.setCardinalityMax(0);
         assertTrue(visibilityOfElementLocated(getDriver(), By.xpath(
-                "//mat-hint[contains(text(), \"Context Definition should define why Cardinality Max is zero (0)\")]")).isDisplayed());
+                "//mat-error[contains(text(), \"Cardinality Max must be greater than " + originalMin + "\")]")).isDisplayed());
     }
 
     @Test
@@ -2265,6 +2266,14 @@ public class TC_5_5_OAGISDeveloperAuthorizedManagementBIE extends BaseTest {
 
         AppUserObject developer = getAPIFactory().getAppUserAPI().createRandomDeveloperAccount(false);
         thisAccountWillBeDeletedAfterTests(developer);
+
+        // The branches to copy from are the published ones in which the developer can view a BIE: he needs a BIE of his own
+        // (of another property) in the branch to open the list of them.
+        BusinessContextObject ownBusinessContext = getAPIFactory().getBusinessContextAPI().createRandomBusinessContext(developer);
+        ASCCPObject ownAsccp = getAPIFactory().getCoreComponentAPI()
+                .getASCCPByDENAndReleaseNum(library, "Receiver. Receiver", release.getReleaseNumber());
+        getAPIFactory().getBusinessInformationEntityAPI()
+                .generateRandomTopLevelASBIEP(Arrays.asList(ownBusinessContext), ownAsccp, developer, "WIP");
 
         HomePage homePage = loginPage().signIn(developer.getLoginId(), developer.getPassword());
         CopyBIEForSelectBusinessContextsPage copyBIEForSelectBusinessContextsPage =
