@@ -194,10 +194,8 @@ export class CodeListUpliftComponent {
       initFilter(this.sourceReleaseListFilterCtrl, this.sourceReleaseFilteredList, this.sourceReleaseList, (e) => e.releaseNum);
       initFilter(this.targetReleaseListFilterCtrl, this.targetReleaseFilteredList, this.targetReleaseList, (e) => e.releaseNum);
 
-      const targetReleaseList = this.targetReleaseList;
-      if (targetReleaseList.length > 0) {
-        this.targetRelease = targetReleaseList[0];
-      }
+      // The Target Branch of the previous library must not stay when this library has no newer release.
+      this.targetRelease = this.targetReleaseList[0];
     }
     this.applySourceRelease();
   }

@@ -592,6 +592,14 @@ public class CodeListCommandService {
     public CodeListUpliftingResponse uplift(
             ScoreUser requester, CodeListManifestId codeListManifestId, ReleaseId targetReleaseId) {
 
+        // The target release must be a release of the library that the Code List is in.
+        var sourceLibraryId = query(requester).getCodeListDetails(codeListManifestId).release().libraryId();
+        var targetLibraryId = repositoryFactory.releaseQueryRepository(requester)
+                .getReleaseSummary(targetReleaseId).libraryId();
+        if (!sourceLibraryId.equals(targetLibraryId)) {
+            throw new IllegalArgumentException("The target release must be a release of the library of the Code List.");
+        }
+
         var command = command(requester);
         Pair<CodeListManifestId, List<String>> result =
                 command.uplift(requester, codeListManifestId, targetReleaseId);
