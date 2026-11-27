@@ -45,14 +45,7 @@ public class Zip {
     }
 
     public static File compressionHierarchy(File baseDirectory, Collection<File> targetFiles) throws IOException {
-        // If it's running on Mac OS X, target files are generated under '/private/var/folders'.
-        // But, the base directory is '/var/folders'. Since '/var' is a symlink of '/private/var' on Mac OS X,
-        // renaming the base directory impacts on nothing.
-        if (baseDirectory.getAbsolutePath().startsWith("/var/folders")) {
-            baseDirectory = new File("/private/" + baseDirectory.getAbsolutePath());
-        }
         File file = TempFiles.newFile("oagis.zip");
-        URI currentPath = baseDirectory.toURI();
         FileOutputStream dest = new FileOutputStream(file);
         try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(dest))) {
             logger.info("Compressing files in Zip format... " + file);
@@ -64,9 +57,11 @@ public class Zip {
                             + " that is compressed.");
                 }
                 logger.info("Adding: " + targetFile);
-                URI relativePath = currentPath.relativize(targetFile.toURI());
-                // The path, not the URI: a URI has spaces and other characters of file names percent-encoded.
-                zipFile(targetFile, relativePath.getPath(), out);
+                // Canonical on both sides: a base directory and its files may be named through a symbolic link
+                // (/var is one of /private/var on Mac OS X).
+                String relativePath = canonicalBase.toPath().relativize(targetFile.getCanonicalFile().toPath())
+                        .toString().replace(File.separatorChar, '/');
+                zipFile(targetFile, relativePath, out);
             }
         }
         return file;
