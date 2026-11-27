@@ -224,6 +224,14 @@ export class BieListComponent {
     return element.owner.loginId === this.username && element.state === 'WIP';
   }
 
+  /** The server refuses a request for a BIE that the requester already owns. */
+  isOwnershipTransferRequestable(element: BieListEntry): boolean {
+    if (!element) {
+      return false;
+    }
+    return element.owner.loginId !== this.username;
+  }
+
   isDeprecatable(element: BieListEntry): boolean {
     if (!element) {
       return false;
