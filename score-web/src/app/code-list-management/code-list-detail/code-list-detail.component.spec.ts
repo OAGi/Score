@@ -113,6 +113,27 @@ describe('CodeListDetailComponent', () => {
       expect(component.hasUnavailableAgencyIdListValue).toBe(false);
     });
 
+    it('does not select another Agency ID List that has a value with the same name', () => {
+      const {component, codeList} = pageOf(11);
+      const sameName = new AgencyIdListValueSummary();
+      sameName.agencyIdListValueManifestId = 22;
+      sameName.agencyIdListManifestId = 5;
+      sameName.name = 'Euro';
+      sameName.value = 'EURO';
+      component.allAgencyIdListValues = [sameName];
+      component.agencyIdLists = [{agencyIdListManifestId: 5, name: 'Other list'} as any];
+
+      component._doInit(codeList);
+
+      expect(component.agencyIdList).toBeUndefined();
+      expect(component.hasUnavailableAgencyIdListValue).toBe(true);
+      expect(component.isChanged).toBe(false);
+      component.isUpdating = false;
+      component.codeList.name = 'Renamed list';
+      expect(component.isDisabled(component.codeList)).toBe(false);
+      expect(component.codeList.agencyIdListValue.agencyIdListValueManifestId).toBe(11);
+    });
+
     it('does not report a reference when there is none', () => {
       const {component, codeList} = pageOf(undefined as any);
       component._doInit(codeList);

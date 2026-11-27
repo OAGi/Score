@@ -254,10 +254,9 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
     this.hashCode = hashCode(codeList);
     this.agencyIdList = undefined;
     if (!!codeList.agencyIdListValue) {
-      let matchedAgencyIdLists = this.allAgencyIdListValues.filter(e => e.agencyIdListValueManifestId === codeList.agencyIdListValue.agencyIdListValueManifestId);
-      if (matchedAgencyIdLists.length === 0) {
-        matchedAgencyIdLists = this.allAgencyIdListValues.filter(e => e.name === codeList.agencyIdListValue.name);
-      }
+      // Only the stored value itself identifies the Agency ID List. Value names are not unique across lists, so a
+      // value that is not offered (its list is deleted) must not be matched with another list's value by its name.
+      const matchedAgencyIdLists = this.allAgencyIdListValues.filter(e => e.agencyIdListValueManifestId === codeList.agencyIdListValue.agencyIdListValueManifestId);
 
       if (matchedAgencyIdLists.length > 0) {
         const matchedAgencyIdListManifestId = matchedAgencyIdLists[0].agencyIdListManifestId;
