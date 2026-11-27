@@ -148,10 +148,12 @@ final class DtDerivedChanges {
         return fields;
     }
 
+    // A value domain is told by the names of what it points to, not by their manifests: the same XBT, Code List or Agency ID List
+    // has a manifest in each release that has it, and a base and a derived one may point to the manifests of different releases.
     private static final Function<DtAwdPriSummaryRecord, Object> DT_PRI_KEY =
-            e -> Arrays.asList(e.cdtPriName(), e.xbtManifestId(), e.codeListManifestId(), e.agencyIdListManifestId());
+            e -> Arrays.asList(e.cdtPriName(), e.xbtName(), e.codeListName(), e.agencyIdListName());
     private static final Function<DtScAwdPriSummaryRecord, Object> DT_SC_PRI_KEY =
-            e -> Arrays.asList(e.cdtPriName(), e.xbtManifestId(), e.codeListManifestId(), e.agencyIdListManifestId());
+            e -> Arrays.asList(e.cdtPriName(), e.xbtName(), e.codeListName(), e.agencyIdListName());
 
     private static List<DtAwdPriSummaryRecord> dtPris(List<DtAwdPriSummaryRecord> before, List<DtAwdPriSummaryRecord> after,
                                                       List<DtAwdPriSummaryRecord> derived) {

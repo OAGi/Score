@@ -325,4 +325,25 @@ class DtDerivedChangesTest {
 
         assertTrue(forSc(base, base, sc(2, 0, 0, "own", "own", new ValueConstraint("own", null))).isEmpty());
     }
+
+    @Test
+    void theDefaultValueDomainOfASupplementaryComponentFollowsTheBaseWhenTheyPointToTheManifestsOfDifferentReleases() {
+        // The same XBTs (by name) have a manifest in each release that has them: the base points to the ones of one release and
+        // the derived one to the ones of another.
+        var string = "String";
+        var baseBefore = List.of(namedScPri(1, string, "string", 10, true), namedScPri(2, string, "token", 11, false));
+        var baseAfter = List.of(namedScPri(1, string, "string", 10, false), namedScPri(2, string, "token", 11, true));
+        var derived = List.of(namedScPri(21, string, "string", 910, true), namedScPri(22, string, "token", 911, false));
+
+        var request = DtDerivedChanges.forDtSc(sc(1, 0, 1, null, null, null), baseBefore, sc(1, 0, 1, null, null, null), baseAfter,
+                sc(2, 0, 1, null, null, null), derived).orElseThrow();
+
+        assertEquals(List.of("string:false", "token:true"), request.dtScAwdPriList().stream()
+                .map(e -> e.xbtName() + ":" + e.isDefault()).sorted().toList());
+    }
+
+    private static DtScAwdPriSummaryRecord namedScPri(long id, String primitive, String xbtName, long xbt, boolean isDefault) {
+        return new DtScAwdPriSummaryRecord(new DtScAwdPriId(n(id)), null, new DtScId(n(1)), primitive,
+                xbt(xbt), xbtName, null, null, null, null, isDefault);
+    }
 }

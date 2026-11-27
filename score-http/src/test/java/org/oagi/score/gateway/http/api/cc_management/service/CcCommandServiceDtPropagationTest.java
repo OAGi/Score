@@ -77,7 +77,7 @@ class CcCommandServiceDtPropagationTest {
 
     private static DtAwdPriSummaryRecord pri(long id, boolean isDefault) {
         return new DtAwdPriSummaryRecord(new DtAwdPriId(n(id)), null, new DtId(n(id)), "String",
-                new XbtManifestId(BigInteger.TEN), null, null, null, null, null, isDefault);
+                new XbtManifestId(BigInteger.TEN), "string", null, null, null, null, isDefault);
     }
 
     private DtUpdateRequest request(NamespaceId namespace) {
@@ -171,7 +171,7 @@ class CcCommandServiceDtPropagationTest {
         baseChangesNamespace(NS_OLD, NS_OLD, draft);
         // the base got a second value domain (another XBT) while it was saved
         var added = new DtAwdPriSummaryRecord(new DtAwdPriId(n(7)), null, new DtId(n(7)), "String",
-                new XbtManifestId(BigInteger.valueOf(11)), null, null, null, null, null, false);
+                new XbtManifestId(BigInteger.valueOf(11)), "token", null, null, null, null, false);
         when(query.getDtAwdPriSummaryList(BASE)).thenReturn(List.of(pri(1, true)), List.of(pri(1, true), added));
 
         var thrown = assertThrows(IllegalArgumentException.class,
@@ -211,7 +211,7 @@ class CcCommandServiceDtPropagationTest {
 
     private static DtScAwdPriSummaryRecord scPri(long id) {
         return new DtScAwdPriSummaryRecord(new DtScAwdPriId(n(id)), null, new DtScId(n(id)), "String",
-                new XbtManifestId(BigInteger.TEN), null, null, null, null, null, true);
+                new XbtManifestId(BigInteger.TEN), "string", null, null, null, null, true);
     }
 
     /** The base component is read before and after its save; one derived component is in a WIP DT, the other in a Draft DT. */
