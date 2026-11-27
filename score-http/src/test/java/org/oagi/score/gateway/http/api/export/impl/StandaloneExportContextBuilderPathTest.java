@@ -74,4 +74,15 @@ class StandaloneExportContextBuilderPathTest {
                 module -> module.getNamespace().getNamespaceUri(), SchemaModule::getPath));
         assertEquals(Map.of("urn:z-root", "Root", "urn:a-dependency", "Root_ns2"), pathByUri);
     }
+
+    @Test
+    void leavesOutOfThePathWhatAFileNameCannotHold() {
+        AsccpManifestId root = asccp(1, "In/Out \\ : * ? \"q\" <b> | \t\u0001End", namespace(1, "urn:root", null));
+
+        ExportContext context = new StandaloneExportContextBuilder(ccDocument, new ConcurrentHashMap<>())
+                .build(root);
+
+        assertEquals(List.of("InOutqbEnd"),
+                context.getSchemaModules().stream().map(SchemaModule::getPath).toList());
+    }
 }

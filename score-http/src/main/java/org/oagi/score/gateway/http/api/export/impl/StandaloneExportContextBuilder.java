@@ -163,7 +163,8 @@ public class StandaloneExportContextBuilder implements SchemaModuleTraversal {
         } else {
             term = asccp.propertyTerm() + roleOfAcc.objectClassTerm();
         }
-        String path = term.replaceAll(" ", "").replace("Identifier", "ID");
+        // the path is the name of one file, so leave out the spaces and what a file name cannot hold
+        String path = term.replaceAll("[ /\\\\:*?\"<>|\\p{Cntrl}]", "").replace("Identifier", "ID");
         synchronized (pathCounter) {
             int count = pathCounter.getOrDefault(path, 0);
             if (count > 0) {
