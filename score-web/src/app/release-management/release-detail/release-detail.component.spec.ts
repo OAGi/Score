@@ -1,5 +1,6 @@
 import {of, Subject} from 'rxjs';
 import {ReleaseDetailComponent} from './release-detail.component';
+import {hashCode} from '../../common/utility';
 
 describe('ReleaseDetailComponent', () => {
   it('should be defined', () => {
@@ -130,6 +131,35 @@ describe('ReleaseDetailComponent', () => {
       processing.c.isChanged = true;
       processing.announce(7);
       expect(processing.c.load).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('when the release has unsaved edits', () => {
+    function edited(state: string) {
+      const c = component(state);
+      c.releaseDetail.releaseNote = 'saved';
+      c.$hashCode = hashCode(c.releaseDetail);
+      return c;
+    }
+
+    it('lets Create Draft, Back to Initialized and Publish go on when nothing is edited', () => {
+      const c = edited('Draft');
+      expect(c.stateChangeDisabled).toBe(false);
+      expect(c.stateChangeTooltip).toBe('');
+    });
+
+    it('holds them back and asks to click Update first once Release Note is edited', () => {
+      const c = edited('Initialized');
+      c.releaseDetail.releaseNote = 'typed but not saved';
+      expect(c.stateChangeDisabled).toBe(true);
+      expect(c.stateChangeTooltip).toContain('Click Update first');
+    });
+
+    it('lets them go on again after the edit is saved', () => {
+      const c = edited('Draft');
+      c.releaseDetail.releaseNote = 'typed';
+      c.$hashCode = hashCode(c.releaseDetail);
+      expect(c.stateChangeDisabled).toBe(false);
     });
   });
 });

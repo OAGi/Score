@@ -221,6 +221,18 @@ export class ReleaseDetailComponent implements OnInit {
     }
   }
 
+  /**
+   * Create Draft, Back to Initialized and Publish do not save the edits of the page, and the page is left (or the
+   * release is moved on the server) without them. They wait until the edits are saved.
+   */
+  get stateChangeDisabled(): boolean {
+    return this.isChanged;
+  }
+
+  get stateChangeTooltip(): string {
+    return this.stateChangeDisabled ? 'Click Update first. The unsaved changes of the release would be lost.' : '';
+  }
+
   get updateDisabled(): boolean {
     return (this.releaseDetail.state !== 'Initialized' && this.releaseDetail.state !== 'Draft') || !this.isChanged || !this.canUpdate();
   }
