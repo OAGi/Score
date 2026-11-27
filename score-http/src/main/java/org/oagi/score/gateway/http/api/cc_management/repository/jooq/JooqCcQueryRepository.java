@@ -1616,6 +1616,11 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                             new Timestamp(filterCriteria.lastUpdatedTimestampRange().before().getTime()).toLocalDateTime()));
                 }
             }
+            if (filterCriteria.bdt() != null) {
+                conditions.add(filterCriteria.bdt()
+                        ? DT_MANIFEST.BASED_DT_MANIFEST_ID.isNotNull()
+                        : DT_MANIFEST.BASED_DT_MANIFEST_ID.isNull());
+            }
             if (filterCriteria.excludes() != null && !filterCriteria.excludes().isEmpty()) {
                 conditions.add(DT_MANIFEST.DT_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }

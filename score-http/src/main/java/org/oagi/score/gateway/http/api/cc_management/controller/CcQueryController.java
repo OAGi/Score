@@ -172,6 +172,10 @@ public class CcQueryController {
             @Parameter(description = "Component types filter (comma-separated). Example: `ACC,ASCCP`.", required = false)
             @RequestParam(name = "types", required = false) String types,
 
+            @Parameter(description = "Data type kinds filter (comma-separated). `BDT` or `CDT` alone narrows the data "
+                    + "types to that kind; other values are ignored.", required = false)
+            @RequestParam(name = "dtTypes", required = false) String dtTypes,
+
             @Parameter(description = "States filter (comma-separated). Example: `WIP,Published`.", required = false)
             @RequestParam(name = "states", required = false) String states,
 
@@ -273,6 +277,7 @@ public class CcQueryController {
                         .commonlyUsed(hasLength(commonlyUsed) ? ("true".equalsIgnoreCase(commonlyUsed) ? true : false) : null)
                         .newComponent(hasLength(newComponent) ? ("true".equalsIgnoreCase(newComponent) ? true : false) : null)
                         .isBIEUsable(hasLength(isBIEUsable) ? ("true".equalsIgnoreCase(isBIEUsable) ? true : false) : null)
+                        .bdt(parseBdt(dtTypes))
                         .ownerLoginIdList(separate(ownerLoginIdList).collect(toSet()))
                         .updaterLoginIdList(separate(updaterLoginIdList).collect(toSet()))
                         .lastUpdatedTimestampRange(
@@ -292,6 +297,15 @@ public class CcQueryController {
 
         var searchResult = ccQueryService.getCcListCorrectingSpelling(requester, filterCriteria, pageRequest);
         return CorrectedPageResponse.of(searchResult, pageRequest);
+    }
+
+    /** True for BDTs only, false for CDTs only, and null when `dtTypes` names both or neither. */
+    static Boolean parseBdt(String dtTypes) {
+        Set<String> kinds = separate(dtTypes)
+                .map(String::trim)
+                .filter(e -> "BDT".equals(e) || "CDT".equals(e))
+                .collect(toSet());
+        return (kinds.size() == 1) ? kinds.contains("BDT") : null;
     }
 
     private Set<AsccpType> parseAsccpTypes(String asccpTypes) {

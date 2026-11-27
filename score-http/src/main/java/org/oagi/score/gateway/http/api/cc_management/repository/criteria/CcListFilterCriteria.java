@@ -40,6 +40,8 @@ public record CcListFilterCriteria(
         @Nullable Boolean commonlyUsed,
         @Nullable Boolean newComponent,
         @Nullable Boolean isBIEUsable,
+        // Narrows the data types: true to the BDTs, false to the CDTs (the data types without a based one).
+        @Nullable Boolean bdt,
 
         @Nullable Collection<String> ownerLoginIdList,
         @Nullable Collection<String> updaterLoginIdList,
@@ -71,7 +73,7 @@ public record CcListFilterCriteria(
                 namespaceIds,
                 componentTypes, asccpTypes,
                 asccpManifestIds, excludes,
-                deprecated, reusable, commonlyUsed, newComponent, isBIEUsable,
+                deprecated, reusable, commonlyUsed, newComponent, isBIEUsable, bdt,
                 ownerLoginIdList,
                 updaterLoginIdList,
                 lastUpdatedTimestampRange,
@@ -101,6 +103,7 @@ public record CcListFilterCriteria(
         private Boolean commonlyUsed;
         private Boolean newComponent;
         private Boolean isBIEUsable;
+        private Boolean bdt;
         private Collection<String> ownerLoginIdList = Collections.emptyList();
         private Collection<String> updaterLoginIdList = Collections.emptyList();
         private DateRangeCriteria lastUpdatedTimestampRange;
@@ -195,6 +198,11 @@ public record CcListFilterCriteria(
             return this;
         }
 
+        public Builder bdt(Boolean bdt) {
+            this.bdt = bdt;
+            return this;
+        }
+
         public Builder ownerLoginIdList(Collection<String> ownerLoginIdList) {
             this.ownerLoginIdList = ownerLoginIdList;
             return this;
@@ -224,7 +232,7 @@ public record CcListFilterCriteria(
                     namespaceIds,
                     componentTypes, asccpTypes,
                     asccpManifestIds, excludes,
-                    deprecated, reusable, commonlyUsed, newComponent, isBIEUsable,
+                    deprecated, reusable, commonlyUsed, newComponent, isBIEUsable, bdt,
                     ownerLoginIdList,
                     updaterLoginIdList,
                     lastUpdatedTimestampRange,

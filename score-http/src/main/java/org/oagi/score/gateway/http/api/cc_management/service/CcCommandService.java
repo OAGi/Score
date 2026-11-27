@@ -573,6 +573,7 @@ public class CcCommandService {
                 "The target BDT",
                 "the target release",
                 "a BDT");
+        assertIsBdt(bdt);
 
         var command = repositoryFactory.bccpCommandRepository(requester);
 
@@ -1614,6 +1615,13 @@ public class CcCommandService {
         return updated;
     }
 
+    /** The data type of a BCCP is a BDT: one that is based on another data type, which a CDT is not. */
+    private static void assertIsBdt(DtSummaryRecord dt) {
+        if (dt.basedDtManifestId() == null) {
+            throw new IllegalArgumentException("A BCCP cannot use a CDT as its data type; choose a BDT.");
+        }
+    }
+
     public boolean updateBccpDt(ScoreUser requester, BccpManifestId bccpManifestId, DtManifestId dtManifestId) {
 
         if (requester == null) {
@@ -1650,6 +1658,7 @@ public class CcCommandService {
                 "The target BDT",
                 "the target BCCP",
                 "a BDT");
+        assertIsBdt(bdt);
 
         boolean updated = repositoryFactory.bccpCommandRepository(requester).updateDt(bccpManifestId, dtManifestId);
         if (updated) {
