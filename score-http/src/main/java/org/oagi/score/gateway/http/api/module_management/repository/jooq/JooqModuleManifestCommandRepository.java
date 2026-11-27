@@ -1,6 +1,9 @@
 package org.oagi.score.gateway.http.api.module_management.repository.jooq;
 
 import org.jooq.DSLContext;
+import org.jooq.Record2;
+import org.jooq.SelectConditionStep;
+import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
@@ -18,8 +21,10 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.jooq.impl.DSL.and;
 import static org.jooq.impl.DSL.inline;
@@ -67,17 +72,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                       Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(ACC_MANIFEST.as("acc_manifest_target").ACC_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_ACC_MANIFEST)
-                        .join(ACC_MANIFEST).on(MODULE_ACC_MANIFEST.ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
-                        .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
-                        .join(ACC.as("acc_target")).on(ACC.GUID.eq(ACC.as("acc_target").GUID))
-                        .join(ACC_MANIFEST.as("acc_manifest_target")).on(and(
-                                ACC.as("acc_target").ACC_ID.eq(ACC_MANIFEST.as("acc_manifest_target").ACC_ID),
-                                ACC_MANIFEST.as("acc_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_ACC_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_ACC_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                accSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_ACC_MANIFEST)
                                 .set(MODULE_ACC_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_ACC_MANIFEST.ACC_MANIFEST_ID, record.get(ACC_MANIFEST.as("acc_manifest_target").ACC_MANIFEST_ID))
@@ -121,17 +116,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                         Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(ASCCP_MANIFEST.as("asccp_manifest_target").ASCCP_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_ASCCP_MANIFEST)
-                        .join(ASCCP_MANIFEST).on(MODULE_ASCCP_MANIFEST.ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.ASCCP_MANIFEST_ID))
-                        .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
-                        .join(ASCCP.as("asccp_target")).on(ASCCP.GUID.eq(ASCCP.as("asccp_target").GUID))
-                        .join(ASCCP_MANIFEST.as("asccp_manifest_target")).on(and(
-                                ASCCP.as("asccp_target").ASCCP_ID.eq(ASCCP_MANIFEST.as("asccp_manifest_target").ASCCP_ID),
-                                ASCCP_MANIFEST.as("asccp_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_ASCCP_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_ASCCP_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                asccpSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_ASCCP_MANIFEST)
                                 .set(MODULE_ASCCP_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_ASCCP_MANIFEST.ASCCP_MANIFEST_ID, record.get(ASCCP_MANIFEST.as("asccp_manifest_target").ASCCP_MANIFEST_ID))
@@ -175,17 +160,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                        Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(BCCP_MANIFEST.as("bccp_manifest_target").BCCP_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_BCCP_MANIFEST)
-                        .join(BCCP_MANIFEST).on(MODULE_BCCP_MANIFEST.BCCP_MANIFEST_ID.eq(BCCP_MANIFEST.BCCP_MANIFEST_ID))
-                        .join(BCCP).on(BCCP_MANIFEST.BCCP_ID.eq(BCCP.BCCP_ID))
-                        .join(BCCP.as("bccp_target")).on(BCCP.GUID.eq(BCCP.as("bccp_target").GUID))
-                        .join(BCCP_MANIFEST.as("bccp_manifest_target")).on(and(
-                                BCCP.as("bccp_target").BCCP_ID.eq(BCCP_MANIFEST.as("bccp_manifest_target").BCCP_ID),
-                                BCCP_MANIFEST.as("bccp_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_BCCP_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_BCCP_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                bccpSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_BCCP_MANIFEST)
                                 .set(MODULE_BCCP_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_BCCP_MANIFEST.BCCP_MANIFEST_ID, record.get(BCCP_MANIFEST.as("bccp_manifest_target").BCCP_MANIFEST_ID))
@@ -229,17 +204,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                      Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(DT_MANIFEST.as("dt_manifest_target").DT_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_DT_MANIFEST)
-                        .join(DT_MANIFEST).on(MODULE_DT_MANIFEST.DT_MANIFEST_ID.eq(DT_MANIFEST.DT_MANIFEST_ID))
-                        .join(DT).on(DT_MANIFEST.DT_ID.eq(DT.DT_ID))
-                        .join(DT.as("dt_target")).on(DT.GUID.eq(DT.as("dt_target").GUID))
-                        .join(DT_MANIFEST.as("dt_manifest_target")).on(and(
-                                DT.as("dt_target").DT_ID.eq(DT_MANIFEST.as("dt_manifest_target").DT_ID),
-                                DT_MANIFEST.as("dt_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_DT_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_DT_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                dtSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_DT_MANIFEST)
                                 .set(MODULE_DT_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_DT_MANIFEST.DT_MANIFEST_ID, record.get(DT_MANIFEST.as("dt_manifest_target").DT_MANIFEST_ID))
@@ -283,17 +248,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                            Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(CODE_LIST_MANIFEST.as("code_list_manifest_target").CODE_LIST_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_CODE_LIST_MANIFEST)
-                        .join(CODE_LIST_MANIFEST).on(MODULE_CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID))
-                        .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
-                        .join(CODE_LIST.as("code_list_target")).on(CODE_LIST.GUID.eq(CODE_LIST.as("code_list_target").GUID))
-                        .join(CODE_LIST_MANIFEST.as("code_list_manifest_target")).on(and(
-                                CODE_LIST.as("code_list_target").CODE_LIST_ID.eq(CODE_LIST_MANIFEST.as("code_list_manifest_target").CODE_LIST_ID),
-                                CODE_LIST_MANIFEST.as("code_list_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_CODE_LIST_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_CODE_LIST_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                codeListSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_CODE_LIST_MANIFEST)
                                 .set(MODULE_CODE_LIST_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID, record.get(CODE_LIST_MANIFEST.as("code_list_manifest_target").CODE_LIST_MANIFEST_ID))
@@ -337,17 +292,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                                Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").AGENCY_ID_LIST_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_AGENCY_ID_LIST_MANIFEST)
-                        .join(AGENCY_ID_LIST_MANIFEST).on(MODULE_AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID))
-                        .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
-                        .join(AGENCY_ID_LIST.as("agency_id_list_target")).on(AGENCY_ID_LIST.GUID.eq(AGENCY_ID_LIST.as("agency_id_list_target").GUID))
-                        .join(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target")).on(and(
-                                AGENCY_ID_LIST.as("agency_id_list_target").AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").AGENCY_ID_LIST_ID),
-                                AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_AGENCY_ID_LIST_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_AGENCY_ID_LIST_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                agencyIdListSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_AGENCY_ID_LIST_MANIFEST)
                                 .set(MODULE_AGENCY_ID_LIST_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID, record.get(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").AGENCY_ID_LIST_MANIFEST_ID))
@@ -392,17 +337,7 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                                       Function<String, ModuleId> pathToModuleId) {
         LocalDateTime timestamp = LocalDateTime.now();
         dslContext().batch(
-                dslContext().select(XBT_MANIFEST.as("xbt_manifest_target").XBT_MANIFEST_ID,
-                                MODULE.PATH)
-                        .from(MODULE_XBT_MANIFEST)
-                        .join(XBT_MANIFEST).on(MODULE_XBT_MANIFEST.XBT_MANIFEST_ID.eq(XBT_MANIFEST.XBT_MANIFEST_ID))
-                        .join(XBT).on(XBT_MANIFEST.XBT_ID.eq(XBT.XBT_ID))
-                        .join(XBT.as("xbt_target")).on(XBT.GUID.eq(XBT.as("xbt_target").GUID))
-                        .join(XBT_MANIFEST.as("xbt_manifest_target")).on(and(
-                                XBT.as("xbt_target").XBT_ID.eq(XBT_MANIFEST.as("xbt_manifest_target").XBT_ID),
-                                XBT_MANIFEST.as("xbt_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
-                        .join(MODULE).on(MODULE_XBT_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
-                        .where(MODULE_XBT_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)))
+                xbtSource(baseModuleSetReleaseId, releaseId)
                         .fetchStream().map(record -> dslContext().insertInto(MODULE_XBT_MANIFEST)
                                 .set(MODULE_XBT_MANIFEST.MODULE_SET_RELEASE_ID, valueOf(moduleSetReleaseId))
                                 .set(MODULE_XBT_MANIFEST.XBT_MANIFEST_ID, record.get(XBT_MANIFEST.as("xbt_manifest_target").XBT_MANIFEST_ID))
@@ -437,6 +372,129 @@ public class JooqModuleManifestCommandRepository extends JooqBaseRepository impl
                         MODULE_XBT_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(moduleSetReleaseId)),
                         MODULE_XBT_MANIFEST.MODULE_ID.eq(valueOf(moduleId))))
                 .execute();
+    }
+
+    @Override
+    public List<String> getModulePathsToCopy(ModuleSetReleaseId baseModuleSetReleaseId, ReleaseId releaseId) {
+        return Stream.of(
+                        accSource(baseModuleSetReleaseId, releaseId),
+                        asccpSource(baseModuleSetReleaseId, releaseId),
+                        bccpSource(baseModuleSetReleaseId, releaseId),
+                        dtSource(baseModuleSetReleaseId, releaseId),
+                        codeListSource(baseModuleSetReleaseId, releaseId),
+                        agencyIdListSource(baseModuleSetReleaseId, releaseId),
+                        xbtSource(baseModuleSetReleaseId, releaseId))
+                .flatMap(source -> source.fetch(MODULE.PATH).stream())
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    // What the copy methods above copy: the module of each assignment of the base Module Set Release that the target
+    // release has a component for, by GUID, with the target manifest.
+    private SelectConditionStep<Record2<ULong, String>> accSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                  ReleaseId releaseId) {
+        return dslContext().select(ACC_MANIFEST.as("acc_manifest_target").ACC_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_ACC_MANIFEST)
+                .join(ACC_MANIFEST).on(MODULE_ACC_MANIFEST.ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
+                .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
+                .join(ACC.as("acc_target")).on(ACC.GUID.eq(ACC.as("acc_target").GUID))
+                .join(ACC_MANIFEST.as("acc_manifest_target")).on(and(
+                        ACC.as("acc_target").ACC_ID.eq(ACC_MANIFEST.as("acc_manifest_target").ACC_ID),
+                        ACC_MANIFEST.as("acc_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_ACC_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_ACC_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
+    }
+
+    private SelectConditionStep<Record2<ULong, String>> asccpSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                    ReleaseId releaseId) {
+        return dslContext().select(ASCCP_MANIFEST.as("asccp_manifest_target").ASCCP_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_ASCCP_MANIFEST)
+                .join(ASCCP_MANIFEST).on(MODULE_ASCCP_MANIFEST.ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.ASCCP_MANIFEST_ID))
+                .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
+                .join(ASCCP.as("asccp_target")).on(ASCCP.GUID.eq(ASCCP.as("asccp_target").GUID))
+                .join(ASCCP_MANIFEST.as("asccp_manifest_target")).on(and(
+                        ASCCP.as("asccp_target").ASCCP_ID.eq(ASCCP_MANIFEST.as("asccp_manifest_target").ASCCP_ID),
+                        ASCCP_MANIFEST.as("asccp_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_ASCCP_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_ASCCP_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
+    }
+
+    private SelectConditionStep<Record2<ULong, String>> bccpSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                   ReleaseId releaseId) {
+        return dslContext().select(BCCP_MANIFEST.as("bccp_manifest_target").BCCP_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_BCCP_MANIFEST)
+                .join(BCCP_MANIFEST).on(MODULE_BCCP_MANIFEST.BCCP_MANIFEST_ID.eq(BCCP_MANIFEST.BCCP_MANIFEST_ID))
+                .join(BCCP).on(BCCP_MANIFEST.BCCP_ID.eq(BCCP.BCCP_ID))
+                .join(BCCP.as("bccp_target")).on(BCCP.GUID.eq(BCCP.as("bccp_target").GUID))
+                .join(BCCP_MANIFEST.as("bccp_manifest_target")).on(and(
+                        BCCP.as("bccp_target").BCCP_ID.eq(BCCP_MANIFEST.as("bccp_manifest_target").BCCP_ID),
+                        BCCP_MANIFEST.as("bccp_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_BCCP_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_BCCP_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
+    }
+
+    private SelectConditionStep<Record2<ULong, String>> dtSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                 ReleaseId releaseId) {
+        return dslContext().select(DT_MANIFEST.as("dt_manifest_target").DT_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_DT_MANIFEST)
+                .join(DT_MANIFEST).on(MODULE_DT_MANIFEST.DT_MANIFEST_ID.eq(DT_MANIFEST.DT_MANIFEST_ID))
+                .join(DT).on(DT_MANIFEST.DT_ID.eq(DT.DT_ID))
+                .join(DT.as("dt_target")).on(DT.GUID.eq(DT.as("dt_target").GUID))
+                .join(DT_MANIFEST.as("dt_manifest_target")).on(and(
+                        DT.as("dt_target").DT_ID.eq(DT_MANIFEST.as("dt_manifest_target").DT_ID),
+                        DT_MANIFEST.as("dt_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_DT_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_DT_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
+    }
+
+    private SelectConditionStep<Record2<ULong, String>> codeListSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                       ReleaseId releaseId) {
+        return dslContext().select(CODE_LIST_MANIFEST.as("code_list_manifest_target").CODE_LIST_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_CODE_LIST_MANIFEST)
+                .join(CODE_LIST_MANIFEST).on(MODULE_CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID))
+                .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                .join(CODE_LIST.as("code_list_target")).on(CODE_LIST.GUID.eq(CODE_LIST.as("code_list_target").GUID))
+                .join(CODE_LIST_MANIFEST.as("code_list_manifest_target")).on(and(
+                        CODE_LIST.as("code_list_target").CODE_LIST_ID.eq(CODE_LIST_MANIFEST.as("code_list_manifest_target").CODE_LIST_ID),
+                        CODE_LIST_MANIFEST.as("code_list_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_CODE_LIST_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_CODE_LIST_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
+    }
+
+    private SelectConditionStep<Record2<ULong, String>> agencyIdListSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                           ReleaseId releaseId) {
+        return dslContext().select(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").AGENCY_ID_LIST_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_AGENCY_ID_LIST_MANIFEST)
+                .join(AGENCY_ID_LIST_MANIFEST).on(MODULE_AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID))
+                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .join(AGENCY_ID_LIST.as("agency_id_list_target")).on(AGENCY_ID_LIST.GUID.eq(AGENCY_ID_LIST.as("agency_id_list_target").GUID))
+                .join(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target")).on(and(
+                        AGENCY_ID_LIST.as("agency_id_list_target").AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").AGENCY_ID_LIST_ID),
+                        AGENCY_ID_LIST_MANIFEST.as("agency_id_list_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_AGENCY_ID_LIST_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_AGENCY_ID_LIST_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
+    }
+
+    private SelectConditionStep<Record2<ULong, String>> xbtSource(ModuleSetReleaseId baseModuleSetReleaseId,
+                                                                  ReleaseId releaseId) {
+        return dslContext().select(XBT_MANIFEST.as("xbt_manifest_target").XBT_MANIFEST_ID,
+                        MODULE.PATH)
+                .from(MODULE_XBT_MANIFEST)
+                .join(XBT_MANIFEST).on(MODULE_XBT_MANIFEST.XBT_MANIFEST_ID.eq(XBT_MANIFEST.XBT_MANIFEST_ID))
+                .join(XBT).on(XBT_MANIFEST.XBT_ID.eq(XBT.XBT_ID))
+                .join(XBT.as("xbt_target")).on(XBT.GUID.eq(XBT.as("xbt_target").GUID))
+                .join(XBT_MANIFEST.as("xbt_manifest_target")).on(and(
+                        XBT.as("xbt_target").XBT_ID.eq(XBT_MANIFEST.as("xbt_manifest_target").XBT_ID),
+                        XBT_MANIFEST.as("xbt_manifest_target").RELEASE_ID.eq(valueOf(releaseId))))
+                .join(MODULE).on(MODULE_XBT_MANIFEST.MODULE_ID.eq(MODULE.MODULE_ID))
+                .where(MODULE_XBT_MANIFEST.MODULE_SET_RELEASE_ID.eq(valueOf(baseModuleSetReleaseId)));
     }
 
     @Override

@@ -12,11 +12,19 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Function;
 
 public interface ModuleManifestCommandRepository {
 
     void deleteModuleManifests(Collection<ModuleSetReleaseId> moduleSetReleaseIdList);
+
+    /**
+     * The paths of the modules that {@link #copyAccModuleManifest} and the other copy methods, but the Blob Content one,
+     * take the module of: those of the assignments of the base Module Set Release for which the release has a component.
+     * Each is looked for, by its path, in the Module Set of the new Module Set Release.
+     */
+    List<String> getModulePathsToCopy(ModuleSetReleaseId baseModuleSetReleaseId, ReleaseId releaseId);
 
     void copyAccModuleManifest(ModuleSetReleaseId moduleSetReleaseId,
                                ModuleSetReleaseId baseModuleSetReleaseId,
