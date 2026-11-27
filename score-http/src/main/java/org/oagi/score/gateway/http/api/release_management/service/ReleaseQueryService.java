@@ -25,7 +25,6 @@ import org.oagi.score.gateway.http.api.release_management.controller.payload.Gen
 import org.oagi.score.gateway.http.api.release_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.criteria.ReleaseListFilterCriteria;
-import org.oagi.score.gateway.http.api.release_management.service.package_load.script.ReleasePackageReleases;
 import org.oagi.score.gateway.http.common.model.AccessControl;
 import org.oagi.score.gateway.http.common.model.ExportStandaloneSchemaResponse;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
@@ -203,15 +202,15 @@ public class ReleaseQueryService {
 
     /**
      * The script has the accounts of the developers in it, so only a developer may ask for it, and only for the release that the page
-     * offers it for: the latest release that is published.
+     * offers it for: the latest release that is published, whether or not a newer one that is not published yet exists.
      */
     @AccessControl(requiredAnyRole = {DEVELOPER})
     public GenerateMigrationScriptResponse generateMigrationScript(ScoreUser requester, ReleaseId releaseId,
                                                                    boolean includeBieViewOrder) throws IOException {
         ReleaseSummaryRecord release = requireReleaseSummary(requester, releaseId);
-        boolean latest = ReleasePackageReleases.latestOf(query(requester).getReleaseSummaryList(release.libraryId()))
+        boolean latest = latestPublishedRelease(query(requester), release.libraryId())
                 .filter(e -> e.releaseId().equals(releaseId)).isPresent();
-        if (release.state() != ReleaseState.Published || !latest) {
+        if (!latest) {
             throw new IllegalArgumentException("A migration script can only be generated for the latest release that is published.");
         }
 
@@ -221,6 +220,21 @@ public class ReleaseQueryService {
 
         String fileName = release.releaseNum().replace(".", "_") + ".zip";
         return new GenerateMigrationScriptResponse(fileName, file);
+    }
+
+    /**
+     * The latest release of a library that is published: the one before the working release, or the first one before it that is
+     * published, found by going back through the {@code prev} of each release. A release that is not published yet is not in the way.
+     */
+    private static Optional<ReleaseSummaryRecord> latestPublishedRelease(ReleaseQueryRepository query, LibraryId libraryId) {
+        ReleaseDetailsRecord working = query.getReleaseDetails(libraryId, "Working");
+        ReleaseSummaryRecord release = (working != null) ? working.prev() : null;
+        Set<ReleaseId> seen = new HashSet<>();
+        while (release != null && release.state() != ReleaseState.Published && seen.add(release.releaseId())) {
+            ReleaseDetailsRecord details = query.getReleaseDetails(release.releaseId());
+            release = (details != null) ? details.prev() : null;
+        }
+        return (release != null && release.state() == ReleaseState.Published) ? Optional.of(release) : Optional.empty();
     }
 
     public ExportStandaloneSchemaResponse exportStandaloneSchema(

@@ -299,6 +299,7 @@ Generate the migration script
 
 After a new release has published, developers can download the migration script for the new release.
 Only a developer can download it, and only for the latest published release.
+A newer release that is not published yet (*Initialized* or *Draft*) does not take its place: until the newer release is published, the script is still downloaded from the latest published one.
 The script contains all developer records, including core components, code lists, agency ID lists, modules, etc.
 The accounts of the developers are in it because those records refer to them (who created and updated a core component),
 but without what lets anyone sign in as them: the password is empty, and the e-mail address, its verification, the organization and the

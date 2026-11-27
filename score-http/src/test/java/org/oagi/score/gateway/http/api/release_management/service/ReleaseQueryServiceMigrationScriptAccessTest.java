@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseDetailsRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
@@ -58,11 +59,22 @@ class ReleaseQueryServiceMigrationScriptAccessTest {
         return new ReleaseSummaryRecord(new ReleaseId(BigInteger.valueOf(id)), LIBRARY, releaseNum, state);
     }
 
-    /** The releases of the library are the working one and the given ones. */
-    private void libraryHas(ReleaseSummaryRecord... others) {
-        List<ReleaseSummaryRecord> releases = new java.util.ArrayList<>(List.of(others));
-        releases.add(release(99, "Working", ReleaseState.Initialized));
-        when(query.getReleaseSummaryList(LIBRARY)).thenReturn(releases);
+    private static ReleaseDetailsRecord details(ReleaseSummaryRecord release, ReleaseSummaryRecord prev) {
+        return new ReleaseDetailsRecord(release.releaseId(), LIBRARY, null, release.releaseNum(), release.state(), null, null, null,
+                null, null, prev, null, false);
+    }
+
+    /**
+     * The releases of the library, from the first to the last, are chained by their {@code prev} as the application chains them
+     * (a release is put in the chain when it is published), and the working one comes after the last.
+     */
+    private void libraryHas(ReleaseSummaryRecord... chain) {
+        ReleaseSummaryRecord prev = null;
+        for (ReleaseSummaryRecord release : chain) {
+            when(query.getReleaseDetails(release.releaseId())).thenReturn(details(release, prev));
+            prev = release;
+        }
+        when(query.getReleaseDetails(LIBRARY, "Working")).thenReturn(details(release(99, "Working", ReleaseState.Initialized), prev));
     }
 
     @Test
@@ -76,14 +88,38 @@ class ReleaseQueryServiceMigrationScriptAccessTest {
     @Test
     void refusesAReleaseThatIsNotPublished() {
         when(query.getReleaseSummary(RELEASE)).thenReturn(release(10, "10.0", ReleaseState.Draft));
-        libraryHas(release(10, "10.0", ReleaseState.Draft));
+        libraryHas(release(10, "10.0", ReleaseState.Draft));   // even when it is in the chain
 
         assertThrows(IllegalArgumentException.class, () -> service.generateMigrationScript(userOf(ScoreRole.DEVELOPER), RELEASE, false));
     }
 
     @Test
-    void refusesAPublishedReleaseThatIsNotTheLatest() {
-        libraryHas(release(10, "10.0", ReleaseState.Published), release(11, "11.0", ReleaseState.Draft));
+    void letsADeveloperAskForTheLatestPublishedReleaseWhileANewerOneIsNotPublished() {
+        // The releases that are not published yet are not in the chain: the working release follows the published one.
+        libraryHas(release(9, "9.0", ReleaseState.Published), release(10, "10.0", ReleaseState.Published));
+
+        assertGetsPastTheChecks(RELEASE);
+    }
+
+    @Test
+    void goesBackThroughTheChainPastAReleaseThatIsNotPublished() {
+        libraryHas(release(10, "10.0", ReleaseState.Published), release(11, "11.0", ReleaseState.Draft), release(12, "12.0", ReleaseState.Initialized));
+
+        assertGetsPastTheChecks(RELEASE);
+    }
+
+    @Test
+    void refusesTheReleaseThatIsNotPublishedWhateverItsPlace() {
+        ReleaseId draft = new ReleaseId(BigInteger.valueOf(11));
+        when(query.getReleaseSummary(draft)).thenReturn(release(11, "11.0", ReleaseState.Draft));
+        libraryHas(release(10, "10.0", ReleaseState.Published));
+
+        assertThrows(IllegalArgumentException.class, () -> service.generateMigrationScript(userOf(ScoreRole.DEVELOPER), draft, false));
+    }
+
+    @Test
+    void refusesWhenTheLibraryHasNoPublishedRelease() {
+        libraryHas();
 
         assertThrows(IllegalArgumentException.class, () -> service.generateMigrationScript(userOf(ScoreRole.DEVELOPER), RELEASE, false));
     }
@@ -99,8 +135,12 @@ class ReleaseQueryServiceMigrationScriptAccessTest {
     void letsADeveloperAskForTheLatestPublishedRelease() {
         libraryHas(release(9, "9.0", ReleaseState.Published), release(10, "10.0", ReleaseState.Published));
 
-        // It gets past the checks and goes on to the generator, which has no database here.
-        Throwable thrown = assertThrows(Throwable.class, () -> service.generateMigrationScript(userOf(ScoreRole.DEVELOPER), RELEASE, false));
+        assertGetsPastTheChecks(RELEASE);
+    }
+
+    /** It gets past the checks and goes on to the generator, which has no database here. */
+    private void assertGetsPastTheChecks(ReleaseId releaseId) {
+        Throwable thrown = assertThrows(Throwable.class, () -> service.generateMigrationScript(userOf(ScoreRole.DEVELOPER), releaseId, false));
         org.junit.jupiter.api.Assertions.assertFalse(thrown instanceof AccessControlException || thrown instanceof IllegalArgumentException,
                 "was refused: " + thrown);
     }
