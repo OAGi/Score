@@ -148,6 +148,8 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
     }
   }
 
+  private dismissSubs = new Subscription();
+
   @ViewChild(MatStepper, {static: true}) private stepper: MatStepper;
 
   constructor() {
@@ -159,12 +161,23 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
     this.selectionSub = this.selection.changed.subscribe(() => {
       this.selectedCount = this.selection.selected.length;
     });
+    // Escape and a backdrop click would close the dialog with no result, so the list would not reload after an
+    // import. Take them over and close through close(), which hands the result to the list.
+    this.dialogRef.disableClose = true;
+    this.dismissSubs.add(this.dialogRef.keydownEvents().subscribe(event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.dismiss();
+      }
+    }));
+    this.dismissSubs.add(this.dialogRef.backdropClick().subscribe(() => this.dismiss()));
   }
 
   ngOnDestroy() {
     this.selectionSub?.unsubscribe();
     this.importSub?.unsubscribe();
     this.parseSub?.unsubscribe();
+    this.dismissSubs.unsubscribe();
   }
 
   get currentPhaseIndex(): number {
@@ -564,6 +577,13 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
       const data: Blob = new Blob([buffer], {type: 'text/csv;charset=utf-8'});
       saveAs(data, 'businessTermTemplateWithExample.csv');
     });
+  }
+
+  /** Escape and a backdrop click: ignored while the import runs, so that its result is not lost. */
+  dismiss() {
+    if (!this.importing) {
+      this.close();
+    }
   }
 
   close() {

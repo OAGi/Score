@@ -86,3 +86,20 @@ describe('BusinessTermImportDialogComponent navigation during an import', () => 
     expect([0, 1].map(i => isStepEditable.call({importing: false, result: null, currentPhaseIndex: 2}, i))).toEqual([true, true]);
   });
 });
+
+/** Escape and a backdrop click close through close(), so that the list gets the import result (#749). */
+describe('BusinessTermImportDialogComponent dismiss by Escape or backdrop', () => {
+  const dismiss: () => void = (BusinessTermImportDialogComponent.prototype as any).dismiss;
+
+  it('closes through close() when no import runs', () => {
+    const close = vi.fn();
+    dismiss.call({importing: false, close});
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the dialog open while the import runs', () => {
+    const close = vi.fn();
+    dismiss.call({importing: true, close});
+    expect(close).not.toHaveBeenCalled();
+  });
+});
