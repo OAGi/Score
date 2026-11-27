@@ -885,6 +885,16 @@ public class CcCommandService {
             throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
         }
 
+        // A non-reusable ASCCP may be referenced by one ASCC at most, so it cannot become one while more refer to it.
+        if (asccp.reusable() && Boolean.FALSE.equals(request.reusable())) {
+            int numOfReferences = repositoryFactory.accQueryRepository(requester)
+                    .getAsccSummaryList(request.asccpManifestId()).size();
+            if (numOfReferences > 1) {
+                throw new IllegalArgumentException("The ASCCP '" + asccp.den() + "' cannot be set to non-reusable "
+                        + "because it has " + numOfReferences + " ASCC reference(s).");
+            }
+        }
+
         var command = repositoryFactory.asccpCommandRepository(requester);
         boolean updated = command.update(request.asccpManifestId(),
                 request.propertyTerm(),
@@ -3087,6 +3097,10 @@ public class CcCommandService {
 
         var accCommand = repositoryFactory.accCommandRepository(requester);
 
+        // The group association goes first: while it exists it is a reference to every non-reusable ASCCP
+        // below the group, and appending those to this ACC would be refused.
+        discard(requester, asccManifestId, false, LogAction.Ungrouped, logHash);
+
         while (!accManifestRecordStack.isEmpty()) {
             roleOfAcc = accManifestRecordStack.pop();
 
@@ -3123,7 +3137,5 @@ public class CcCommandService {
                 pos++;
             }
         }
-
-        discard(requester, asccManifestId, false, LogAction.Ungrouped, logHash);
     }
 }
