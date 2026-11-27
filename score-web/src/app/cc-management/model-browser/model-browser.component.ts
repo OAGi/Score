@@ -61,6 +61,7 @@ import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/autocomplete';
 import { UnboundedPipe } from '../../common/utility';
+import {buildNodeLink} from '../../common/node-link';
 
 @Component({
     selector: 'score-model-browser',
@@ -384,10 +385,7 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
       return;
     }
 
-    const url = window.location.href;
-    const manifestId = this.manifestId.toString();
-    const idIdx = url.indexOf(manifestId);
-    const queryPath = url.substring(0, idIdx + manifestId.length) + '/' + node.queryPath;
+    const queryPath = buildNodeLink(window.location, this.manifestId, node.queryPath);
 
     this.clipboard.copy(queryPath);
     this.snackBar.open('Copied to clipboard', '', {

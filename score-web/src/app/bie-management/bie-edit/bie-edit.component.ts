@@ -116,6 +116,7 @@ import {MatSelect} from '@angular/material/select';
 import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
 import {MatSelectSearchComponent} from 'ngx-mat-select-search';
 import { BieCreateBizCtxComponent } from '../bie-create/bie-create-biz-ctx.component';
+import {buildNodeLink} from '../../common/node-link';
 
 /**
  * Adding or removing a binding is saved at once when the server says that it can be (as it always was). Set to `false` to leave saving
@@ -962,10 +963,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       return;
     }
 
-    const url = window.location.href;
-    const topLevelAsbiepId = this.topLevelAsbiepId.toString();
-    const idIdx = url.indexOf(topLevelAsbiepId);
-    const queryPath = url.substring(0, idIdx + topLevelAsbiepId.length) + '/' + node.queryPath;
+    const queryPath = buildNodeLink(window.location, this.topLevelAsbiepId, node.queryPath);
 
     this.clipboard.copy(queryPath);
     this.snackBar.open('Copied to clipboard', '', {

@@ -83,6 +83,7 @@ import { DtPanelComponent } from '../detail-panels/dt-panel.component';
 import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
 import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
 import {receiveCommentEvent} from '../domain/receive-comment-event';
+import {buildNodeLink} from '../../common/node-link';
 
 @Component({
     selector: 'score-asccp-detail',
@@ -365,10 +366,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
       return;
     }
 
-    const url = window.location.href;
-    const manifestId = this.manifestId.toString();
-    const idIdx = url.indexOf(manifestId);
-    const queryPath = url.substring(0, idIdx + manifestId.length) + '/' + node.queryPath;
+    const queryPath = buildNodeLink(window.location, this.manifestId, node.queryPath);
 
     this.clipboard.copy(queryPath);
     this.snackBar.open('Copied to clipboard', '', {
