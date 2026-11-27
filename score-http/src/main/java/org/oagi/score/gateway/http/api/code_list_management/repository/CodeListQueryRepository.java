@@ -40,6 +40,12 @@ public interface CodeListQueryRepository {
     String getDeletedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId);
 
     /**
+     * The name of the Agency ID List that the value belongs to when that list is in neither {@code Production} nor
+     * {@code Published} state, or {@code null} when the value is {@code null}, or its list is in one of them.
+     */
+    String getUnfinishedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId);
+
+    /**
      * Counts the code lists of each release of the library; a release that has none is left out.
      *
      * @param access           keeps what the list keeps for it; {@code null} for all.

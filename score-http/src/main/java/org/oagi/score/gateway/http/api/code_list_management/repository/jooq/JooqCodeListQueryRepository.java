@@ -133,6 +133,17 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
 
     @Override
     public String getDeletedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return agencyIdListNameOfValue(agencyIdListValueManifestId, AGENCY_ID_LIST.STATE.eq(Deleted.name()));
+    }
+
+    @Override
+    public String getUnfinishedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return agencyIdListNameOfValue(agencyIdListValueManifestId,
+                AGENCY_ID_LIST.STATE.notIn(Production.name(), Published.name()));
+    }
+
+    private String agencyIdListNameOfValue(AgencyIdListValueManifestId agencyIdListValueManifestId,
+                                           Condition stateCondition) {
         if (agencyIdListValueManifestId == null) {
             return null;
         }
@@ -143,7 +154,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
                 .where(and(
                         AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.eq(valueOf(agencyIdListValueManifestId)),
-                        AGENCY_ID_LIST.STATE.eq(Deleted.name())))
+                        stateCondition))
                 .fetchOne(AGENCY_ID_LIST.NAME);
     }
 

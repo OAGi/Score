@@ -230,6 +230,17 @@ public class CodeListCommandService {
             }
         }
 
+        if (nextState == Production) {
+            // A finished Code List must not depend on a list that can still change or be deleted.
+            String unfinishedAgencyIdListName =
+                    query.getUnfinishedAgencyIdListName(codeListSummary.agencyIdListValueManifestId());
+            if (unfinishedAgencyIdListName != null) {
+                throw new IllegalArgumentException("The code list cannot move to '" + nextState +
+                        "' state because its Agency ID List '" + unfinishedAgencyIdListName + "' is not in '" +
+                        Production + "' or '" + Published + "' state yet.");
+            }
+        }
+
         ensureBieDependenciesForChangingState(requester, codeListSummary, nextState);
 
         var command = command(requester);
