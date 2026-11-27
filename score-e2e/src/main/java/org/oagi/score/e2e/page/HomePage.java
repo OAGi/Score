@@ -93,20 +93,6 @@ public interface HomePage extends Page {
     WebElement getNISTOAGiLogo();
 
     /**
-     * Return the UI element of the 'BIEs' tab.
-     *
-     * @return the UI element of the 'BIEs' tab
-     */
-    WebElement getBIEsTab();
-
-    /**
-     * Return the UI element of the 'User Extensions' tab.
-     *
-     * @return the UI element of the 'User Extensions' tab
-     */
-    WebElement getUserExtensionsTab();
-
-    /**
      * Return the UI element of the 'Browse Standard' menu.
      *
      * @return the UI element of the 'Browse Standard' menu
@@ -187,250 +173,99 @@ public interface HomePage extends Page {
 
     void setLibrary(String library);
 
-    WebElement getBranchSelectField();
+    /**
+     * The tab of 'My work' that holds the cards of a kind: 'Core Components', 'BIEs' or 'User Extensions'.
+     */
+    WebElement getMyWorkTab(String kind);
 
-    void setBranch(String branch);
+    /**
+     * How many items the tab of a kind of 'My work' says it has: the number in its label (a label that gives more than it shows,
+     * such as '100+', gives the number it shows).
+     */
+    int getNumberOfMyWork(String kind);
 
-    TotalBIEsByStatesPanel openTotalBIEsByStatesPanel();
+    /**
+     * Open the tab of a kind of 'My work' and return the cards that it shows.
+     */
+    List<WebElement> getMyWorkCards(String kind);
 
-    MyBIEsByStatesPanel openMyBIEsByStatesPanel();
+    /**
+     * Open the tab of a kind of 'My work' and return the card with the title.
+     */
+    WebElement getMyWorkCard(String kind, String title);
 
-    BIEsByUsersAndStatesPanel openBIEsByUsersAndStatesPanel();
+    /**
+     * Open the page that the title of a card of 'My work' links to.
+     */
+    void clickMyWorkCard(String kind, String title);
 
-    MyRecentBIEsPanel openMyRecentBIEsPanel();
+    /**
+     * Move the 'Overview' to the figure with the title: 'Core Components in Progress', 'BIEs' or 'User Extensions'. The panel
+     * of the users of that figure is the one that is shown below it.
+     */
+    void showOverview(String overview);
 
-    TotalUEsByStatesPanel openTotalUEsByStatesPanel();
+    /**
+     * The chip of a state in the figure of the 'Overview': it has the name of the state and its number, and there is none for a
+     * state that has no item.
+     */
+    WebElement getStateChip(String overview, String state);
 
-    UEsByUsersAndStatesPanel openUEsByUsersAndStatesPanel();
+    /**
+     * The number that the chip of a state in the figure of the 'Overview' gives, 0 when there is no chip.
+     */
+    int getNumberOfStateChip(String overview, String state);
 
-    MyUEsByStatesPanel openMyUEsByStatesPanel();
+    /**
+     * Click the chip of a state in the figure of the 'Overview'; the list that it opens is the one of the figure.
+     */
+    void clickStateChip(String overview, String state);
 
-    MyUnusedUEsInBIEsPanel openMyUnusedUEsInBIEsPanel();
+    /**
+     * Click the chip of a state when its number opens a menu of the lists to choose from (a list for each kind of Core Component,
+     * or for each release that has User Extensions): the item whose text starts with {@code destination} is chosen.
+     */
+    void clickStateChip(String overview, String state, String destination);
 
-    interface TotalBIEsByStatesPanel {
-        WebElement getStateProgressBarByState(String state);
+    /**
+     * The View/Edit BIE page that a chip or a number of the Home page has opened.
+     */
+    ViewEditBIEPage getViewEditBIEPage();
 
-        ViewEditBIEPage clickStateProgressBar(String state);
-    }
+    /**
+     * The View/Edit Core Component page that a chip or a number of the Home page has opened.
+     */
+    ViewEditCoreComponentPage getViewEditCoreComponentPage();
 
-    interface MyBIEsByStatesPanel {
-        WebElement getStateProgressBarByState(String state);
+    /**
+     * Show the panel of the users of a figure of the 'Overview' (the one that {@link #showOverview(String)} moved to).
+     *
+     * @param title 'Core Components by users', 'BIEs by users' or 'User Extensions by users'
+     */
+    UsersPanel openUsersPanel(String title);
 
-        ViewEditBIEPage clickStateProgressBar(String state);
-    }
+    interface UsersPanel {
 
-    interface BIEsByUsersAndStatesPanel {
+        /** Show the numbers as a table, which the ranking chart is the other view of. */
+        void showTable();
 
-        /**
-         * Return the UI element of the 'User' select field.
-         *
-         * @return the UI element of the 'User' select field
-         */
-        WebElement getUsernameSelectField();
+        /** Narrow the panel down to the user, as the 'User' filter does. */
+        void selectUser(String loginId);
 
-        /**
-         * Set the username to the 'User' select field.
-         *
-         * @param username the username
-         */
-        void setUsername(String username);
+        /** Whether the table has a row of the user. */
+        boolean hasUser(String loginId);
 
-        /**
-         * Return a list of the UI elements of the table records.
-         *
-         * @return a list of the UI elements of the table records
-         */
-        List<WebElement> getTableRecords();
+        /** The number that the table gives for the user in a column: a state (WIP, QA, Production, ...) or 'total'. */
+        int getNumber(String loginId, String column);
 
-        /**
-         * Return the UI element of the table record at the given index, which starts from 1.
-         *
-         * @param idx The index of the table record.
-         * @return the UI element of the table record at the given index
-         */
-        WebElement getTableRecordAtIndex(int idx);
-
-        /**
-         * Return the UI element of the table record containing the given value.
-         *
-         * @param value value
-         * @return the UI element of the table record
-         */
-        WebElement getTableRecordByValue(String value);
-
-        /**
-         * Return the UI element of the column of the given table record with the column name.
-         *
-         * @param tableRecord the table record
-         * @param columnName  the column name
-         * @return the UI element of the column
-         */
-        WebElement getColumnByName(WebElement tableRecord, String columnName);
-
-        /**
-         * Set the size of items to the 'Items per page' select field.
-         *
-         * @param items the size of items; 5, 10, 20
-         */
-        void setItemsPerPage(int items);
-
-        /**
-         * Open the 'View/Edit BIE' page by clicking the cell in the table based on the username and the column name.
-         *
-         * @param user       the username
-         * @param columnName "WIP", "QA", "Production", and "total"
-         * @return the 'View/Edit BIE' page object
-         */
-        ViewEditBIEPage openViewEditBIEPageByUsernameAndColumnName(String user, String columnName);
-
-    }
-
-    interface MyRecentBIEsPanel {
+        /** Click the number of the user in a column; the list that it opens is of the user and the state. */
+        void clickNumber(String loginId, String column);
 
         /**
-         * Return a list of the UI elements of the table records.
-         *
-         * @return a list of the UI elements of the table records
+         * Click the number of the user in a column when it opens a menu of the lists to choose from: the item whose text starts
+         * with {@code destination} is chosen.
          */
-        List<WebElement> getTableRecords();
-
-        /**
-         * Return the UI element of the table record at the given index, which starts from 1.
-         *
-         * @param idx The index of the table record.
-         * @return the UI element of the table record at the given index
-         */
-        WebElement getTableRecordAtIndex(int idx);
-
-        /**
-         * Return the UI element of the table record containing the given value.
-         *
-         * @param value value
-         * @return the UI element of the table record
-         */
-        WebElement getTableRecordByValue(String value);
-
-        /**
-         * Return the UI element of the column of the given table record with the column name.
-         *
-         * @param tableRecord the table record
-         * @param columnName  the column name
-         * @return the UI element of the column
-         */
-        WebElement getColumnByName(WebElement tableRecord, String columnName);
-
-        /**
-         * Open the 'Edit BIE' page by clicking the cell in the table based on the DEN.
-         *
-         * @param den DEN in the "My recent BIEs" panel
-         * @return the 'View/Edit BIE' page object
-         */
-        EditBIEPage openEditBIEPageByDEN(String den);
-
-    }
-
-    interface TotalUEsByStatesPanel {
-
-        WebElement getStateProgressBarByState(String state);
-
-        ViewEditCoreComponentPage clickStateProgressBar(String state);
-
-    }
-
-    interface UEsByUsersAndStatesPanel {
-
-        /**
-         * Return the UI element of the 'User' select field.
-         *
-         * @return the UI element of the 'User' select field
-         */
-        WebElement getUsernameSelectField();
-
-        /**
-         * Set the username to the 'User' select field.
-         *
-         * @param username the username
-         */
-        void setUsername(String username);
-
-        /**
-         * Return a list of the UI elements of the table records.
-         *
-         * @return a list of the UI elements of the table records
-         */
-        List<WebElement> getTableRecords();
-
-        /**
-         * Return the UI element of the table record at the given index, which starts from 1.
-         *
-         * @param idx The index of the table record.
-         * @return the UI element of the table record at the given index
-         */
-        WebElement getTableRecordAtIndex(int idx);
-
-        /**
-         * Return the UI element of the table record containing the given value.
-         *
-         * @param value value
-         * @return the UI element of the table record
-         */
-        WebElement getTableRecordByValue(String value);
-
-        /**
-         * Return the UI element of the column of the given table record with the column name.
-         *
-         * @param tableRecord the table record
-         * @param columnName  the column name
-         * @return the UI element of the column
-         */
-        WebElement getColumnByName(WebElement tableRecord, String columnName);
-
-        /**
-         * Set the size of items to the 'Items per page' select field.
-         *
-         * @param items the size of items; 5, 10, 20
-         */
-        void setItemsPerPage(int items);
-
-        /**
-         * Open the 'View/Edit Core Component' page by clicking the cell in the table based on the username and the column name.
-         *
-         * @param user       the username
-         * @param columnName "WIP", "QA", "Production", "Deleted" and "total"
-         * @return the 'View/Edit Core Component' page object
-         */
-        ViewEditCoreComponentPage openViewEditCCPageByUsernameAndColumnName(String user, String columnName);
-
-    }
-
-    interface MyUEsByStatesPanel {
-
-        WebElement getStateProgressBarByState(String state);
-
-        ViewEditCoreComponentPage clickStateProgressBar(String state);
-
-    }
-
-    interface MyUnusedUEsInBIEsPanel {
-
-        /**
-         * Return the table record in the table based on the user extension name and association DEN
-         *
-         * @param ueName   user extension name
-         * @param assocDEN Association DEN
-         * @return the table record UI element
-         */
-        WebElement getTableRecordByUEAndDEN(String ueName, String assocDEN);
-
-        /**
-         * Open the 'View/Edit Core Component' page by clicking the cell in the table based on the user extension and association DEN
-         *
-         * @param ueName   user extension name
-         * @param assocDEN Association DEN
-         * @return the 'View/Edit Core Component' page object
-         */
-        ViewEditCoreComponentPage openViewEditCCPageByUEAndDEN(String ueName, String assocDEN);
-
+        void clickNumber(String loginId, String column, String destination);
     }
 
 }

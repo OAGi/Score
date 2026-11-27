@@ -145,16 +145,6 @@ public class HomePageImpl extends BasePageImpl implements HomePage {
     }
 
     @Override
-    public WebElement getBIEsTab() {
-        return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath("//div[contains(@class, \"mat-mdc-tab\")]//span[contains(text(), \"BIEs\")]"));
-    }
-
-    @Override
-    public WebElement getUserExtensionsTab() {
-        return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath("//div[contains(@class, \"mat-mdc-tab\")]//span[contains(text(), \"User Extensions\")]"));
-    }
-
-    @Override
     public WebElement getBrowseStandardMenu() {
         return elementToBeClickable(getDriver(), BROWSE_STANDARD_MENU_LOCATOR);
     }
@@ -237,415 +227,198 @@ public class HomePageImpl extends BasePageImpl implements HomePage {
         });
     }
 
-    @Override
-    public WebElement getBranchSelectField() {
-        return elementToBeClickable(getDriver(), BRANCH_SELECT_FIELD_LOCATOR);
+    private static final String MY_WORK = "//section[contains(@class, \"my-work\")]";
+
+    private static String overviewBox(String overview) {
+        return "//score-carousel//div[contains(@class, \"box\")][div[contains(@class, \"header\")]/p[normalize-space(.) = \""
+                + overview + "\"]]";
     }
 
     @Override
-    public void setBranch(String branch) {
+    public WebElement getMyWorkTab(String kind) {
+        return visibilityOfElementLocated(defaultWait(getDriver()),
+                By.xpath(MY_WORK + "//*[@role=\"tab\"][starts-with(normalize-space(.), \"" + kind + " (\")]"));
+    }
+
+    @Override
+    public int getNumberOfMyWork(String kind) {
+        String label = getText(getMyWorkTab(kind));
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\\((\\d+)\\+?\\)").matcher(label);
+        if (!matcher.find()) {
+            throw new IllegalStateException("The tab of " + kind + " has no number: " + label);
+        }
+        return Integer.parseInt(matcher.group(1));
+    }
+
+    @Override
+    public List<WebElement> getMyWorkCards(String kind) {
+        click(getMyWorkTab(kind));
+        return visibilityOfAllElementsLocatedBy(getDriver(), By.xpath(MY_WORK + "//mat-card[contains(@class, \"work-item\")]"));
+    }
+
+    @Override
+    public WebElement getMyWorkCard(String kind, String title) {
+        click(getMyWorkTab(kind));
+        return visibilityOfElementLocated(getDriver(), By.xpath(MY_WORK + "//mat-card[contains(@class, \"work-item\")]"
+                + "[.//a[contains(@class, \"card-name\")][normalize-space(.) = \"" + title + "\"]]"));
+    }
+
+    @Override
+    public void clickMyWorkCard(String kind, String title) {
+        click(getMyWorkCard(kind, title).findElement(By.cssSelector("a.card-name")));
+        invisibilityOfLoadingContainerElement(getDriver());
+    }
+
+    @Override
+    public void showOverview(String overview) {
         retry(() -> {
-            click(getDriver(), getBranchSelectField());
-            sendKeys(visibilityOfElementLocated(getDriver(), DROPDOWN_SEARCH_FIELD_LOCATOR), branch);
-            WebElement optionField = visibilityOfElementLocated(getDriver(),
-                    By.xpath("//mat-option//span[text() = \"" + branch + "\"]"));
-            click(getDriver(), optionField);
-            escape(getDriver());
+            WebElement box = visibilityOfElementLocated(defaultWait(getDriver()), By.xpath(overviewBox(overview)));
+            Long index = (Long) ((JavascriptExecutor) getDriver()).executeScript(
+                    "return Array.from(arguments[0].parentElement.children).indexOf(arguments[0]);", box);
+            if (index == 0) {
+                return;
+            }
+            // The carousel of the overview, not the ones of the cards of My work, which have dots of their own. The dots that move
+            // to the other figures come with the carousel's layout.
+            WebElement carousel = box.findElement(By.xpath("./ancestor::score-carousel[1]"));
+            By dot = By.xpath(".//button[contains(@class, \"dot\")][@aria-label = \"Show page " + (index + 1) + "\"]");
+            defaultWait(getDriver()).until(driver -> !carousel.findElements(dot).isEmpty());
+            click(carousel.findElement(dot));
+            defaultWait(getDriver()).until(driver -> carousel.findElement(dot).getAttribute("class").contains("active"));
         });
     }
 
-    @Override
-    public TotalBIEsByStatesPanel openTotalBIEsByStatesPanel() {
-        click(getBIEsTab());
-        return new TotalBIEsByStatesPanelImpl(this);
+    private WebElement stateChip(String overview, String state) {
+        return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath(overviewBox(overview)
+                + "//mat-chip[starts-with(normalize-space(.), \"" + state + " \")]"));
     }
 
     @Override
-    public MyBIEsByStatesPanel openMyBIEsByStatesPanel() {
-        click(getBIEsTab());
-        return new MyBIEsByStatesPanelImpl(this);
+    public WebElement getStateChip(String overview, String state) {
+        showOverview(overview);
+        return stateChip(overview, state);
     }
 
     @Override
-    public BIEsByUsersAndStatesPanel openBIEsByUsersAndStatesPanel() {
-        click(getBIEsTab());
-        return new BIEsByUsersAndStatesPanelImpl(this);
+    public int getNumberOfStateChip(String overview, String state) {
+        showOverview(overview);
+        List<WebElement> chips = getDriver().findElements(By.xpath(overviewBox(overview)
+                + "//mat-chip[starts-with(normalize-space(.), \"" + state + " \")]"));
+        if (chips.isEmpty()) {
+            return 0;
+        }
+        String text = chips.get(0).getText().trim();
+        return Integer.parseInt(text.substring(text.lastIndexOf(' ') + 1));
     }
 
     @Override
-    public MyRecentBIEsPanelImpl openMyRecentBIEsPanel() {
-        click(getBIEsTab());
-        return new MyRecentBIEsPanelImpl(this);
+    public void clickStateChip(String overview, String state) {
+        clickStateChip(overview, state, null);
     }
 
     @Override
-    public TotalUEsByStatesPanel openTotalUEsByStatesPanel() {
-        click(getUserExtensionsTab());
-        return new TotalUEsByStatesPanelImpl(this);
+    public void clickStateChip(String overview, String state, String destination) {
+        openDestination(() -> click(getStateChip(overview, state)), destination);
     }
 
-    @Override
-    public MyUEsByStatesPanel openMyUEsByStatesPanel() {
-        click(getUserExtensionsTab());
-        return new MyUEsByStatesPanelImpl(this);
-    }
-
-    @Override
-    public UEsByUsersAndStatesPanel openUEsByUsersAndStatesPanel() {
-        click(getUserExtensionsTab());
-        return new UEsByUsersAndStatesPanelImpl(this);
-    }
-
-    @Override
-    public MyUnusedUEsInBIEsPanel openMyUnusedUEsInBIEsPanel() {
-        click(getUserExtensionsTab());
-        return new MyUnusedUEsInBIEsPanelImpl(this);
-    }
-
-    private class TotalBIEsByStatesPanelImpl implements TotalBIEsByStatesPanel {
-
-        private BasePage parent;
-
-        TotalBIEsByStatesPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public WebElement getStateProgressBarByState(String state) {
-            return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath("//mat-tab-body/div[1]/div[1]/div[1]//div[contains(text(), \"" + state + "\")]"));
-        }
-
-        @Override
-        public ViewEditBIEPage clickStateProgressBar(String state) {
-            return retry(() -> {
-                WebElement stateProgressBar = getStateProgressBarByState(state);
-                click(stateProgressBar);
-                invisibilityOfLoadingContainerElement(getDriver());
-                ViewEditBIEPage viewEditBIEPage = new ViewEditBIEPageImpl(this.parent);
-                assert viewEditBIEPage.isOpened();
-                return viewEditBIEPage;
-            });
-        }
-    }
-
-    private class MyBIEsByStatesPanelImpl implements MyBIEsByStatesPanel {
-        private BasePage parent;
-
-        MyBIEsByStatesPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public WebElement getStateProgressBarByState(String state) {
-            return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath("//mat-tab-body/div[1]/div[1]/div[2]//div[contains(text(), \"" + state + "\")]"));
-
-        }
-
-        @Override
-        public ViewEditBIEPage clickStateProgressBar(String state) {
-            return retry(() -> {
-                WebElement stateProgressBar = getStateProgressBarByState(state);
-                click(stateProgressBar);
-                invisibilityOfLoadingContainerElement(getDriver());
-
-                ViewEditBIEPage viewEditBIEPage = new ViewEditBIEPageImpl(this.parent);
-                assert viewEditBIEPage.isOpened();
-                return viewEditBIEPage;
-            });
-        }
-    }
-
-    private class MyRecentBIEsPanelImpl implements MyRecentBIEsPanel {
-
-        private BasePage parent;
-
-        MyRecentBIEsPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public List<WebElement> getTableRecords() {
-            return visibilityOfAllElementsLocatedBy(getDriver(),
-                    By.xpath("//div[contains(@class, \"my-recent-bies\")]//tbody/tr"));
-        }
-
-        @Override
-        public WebElement getTableRecordAtIndex(int idx) {
-            return visibilityOfElementLocated(getDriver(), By.xpath("//div[contains(@class, \"my-recent-bies\")]//tbody/tr[" + idx + "]"));
-        }
-
-        @Override
-        public WebElement getTableRecordByValue(String value) {
-            return visibilityOfElementLocated(getDriver(), By.xpath("//div[contains(@class, \"my-recent-bies\")]//td//*[contains(text(), \"" + value + "\")]/ancestor::tr"));
-        }
-
-        @Override
-        public WebElement getColumnByName(WebElement tableRecord, String columnName) {
-            return tableRecord.findElement(By.className("mat-column-" + columnName));
-        }
-
-        @Override
-        public EditBIEPage openEditBIEPageByDEN(String den) {
-            WebElement tr = getTableRecordByValue(den);
-            WebElement td = getColumnByName(tr, "den");
-            WebElement link = td.findElement(By.tagName("a"));
-
-            String href = link.getAttribute("href");
-            String topLevelAsbiepId = href.substring(href.indexOf("/profile_bie/") + "/profile_bie/".length());
-            TopLevelASBIEPObject topLevelASBIEP = getAPIFactory().getBusinessInformationEntityAPI().getTopLevelASBIEPByID(new BigInteger(topLevelAsbiepId));
-
+    /**
+     * What a number does when it is clicked: it opens its list at once, or, when it has several lists, asks which one in a menu
+     * at the place of the click. Waits for whichever comes first, chooses from the menu, and waits for the list to be opened.
+     * A number whose lists are not known yet (the page is still counting) does nothing, so it is clicked again.
+     */
+    private void openDestination(Runnable click, String destination) {
+        String before = getDriver().getCurrentUrl();
+        By item = By.xpath("//div[contains(@class, \"mat-mdc-menu-panel\")]//*[@role = \"menuitem\"]"
+                + (destination == null ? "" : "[starts-with(normalize-space(.), \"" + destination + "\")]"));
+        for (int attempt = 1; ; ++attempt) {
+            click.run();
             try {
-                click(link);
-            } catch (ElementClickInterceptedException e) {
-                getDriver().get(href);
+                new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), Duration.ofSeconds(5))
+                        .until(driver -> !driver.getCurrentUrl().equals(before) || !driver.findElements(item).isEmpty());
+                break;
+            } catch (TimeoutException nothingHappened) {
+                if (attempt == 4) {
+                    throw nothingHappened;
+                }
             }
-            defaultWait(getDriver()).until(driver -> driver.getCurrentUrl().startsWith(href));
-            invisibilityOfLoadingContainerElement(getDriver());
-
-            EditBIEPage editBIEPage = new EditBIEPageImpl(this.parent, topLevelASBIEP);
-            assert editBIEPage.isOpened();
-            return editBIEPage;
         }
+        if (getDriver().getCurrentUrl().equals(before)) {
+            click(visibilityOfElementLocated(getDriver(), item));
+            defaultWait(getDriver()).until(driver -> !driver.getCurrentUrl().equals(before));
+        }
+        invisibilityOfLoadingContainerElement(getDriver());
     }
 
-    private class BIEsByUsersAndStatesPanelImpl implements BIEsByUsersAndStatesPanel {
+    @Override
+    public ViewEditCoreComponentPage getViewEditCoreComponentPage() {
+        ViewEditCoreComponentPage viewEditCoreComponentPage = new ViewEditCoreComponentPageImpl(this);
+        assert viewEditCoreComponentPage.isOpened();
+        return viewEditCoreComponentPage;
+    }
 
-        private BasePage parent;
+    @Override
+    public ViewEditBIEPage getViewEditBIEPage() {
+        ViewEditBIEPage viewEditBIEPage = new ViewEditBIEPageImpl(this);
+        assert viewEditBIEPage.isOpened();
+        return viewEditBIEPage;
+    }
 
-        BIEsByUsersAndStatesPanelImpl(BasePage parent) {
-            this.parent = parent;
+    @Override
+    public UsersPanel openUsersPanel(String title) {
+        return new UsersPanelImpl(title);
+    }
+
+    private class UsersPanelImpl implements UsersPanel {
+
+        private final String panel;
+
+        UsersPanelImpl(String title) {
+            this.panel = "//section[contains(@class, \"dash-section\")][.//div[contains(@class, \"panel-head\")]/p[normalize-space(.) = \""
+                    + title + "\"]]";
+            visibilityOfElementLocated(defaultWait(getDriver()), By.xpath(panel));
         }
 
         @Override
-        public WebElement getUsernameSelectField() {
-            return elementToBeClickable(getDriver(), USER_SELECT_FIELD_LOCATOR);
+        public void showTable() {
+            WebElement toggle = visibilityOfElementLocated(getDriver(), By.xpath(panel + "//mat-button-toggle//button[@aria-label = \"Table\"]"));
+            click(toggle);
+            visibilityOfElementLocated(getDriver(), By.xpath(panel + "//table"));
         }
 
         @Override
-        public void setUsername(String username) {
+        public void selectUser(String loginId) {
             retry(() -> {
-                click(getDriver(), getUsernameSelectField());
-                sendKeys(visibilityOfElementLocated(getDriver(), DROPDOWN_SEARCH_FIELD_LOCATOR), username);
-                WebElement searchedSelectField = visibilityOfElementLocated(getDriver(),
-                        By.xpath("//mat-option//span[contains(text(), \"" + username + "\")]"));
-                click(getDriver(), searchedSelectField);
+                WebElement select = openMatSelect(getDriver(), By.xpath(panel + "//div[contains(@class, \"users-filter\")]//mat-select"));
+                sendKeys(matSelectSearchField(getDriver(), select), loginId);
+                click(matSelectOption(getDriver(), select, loginId));
                 escape(getDriver());
             });
         }
 
-        @Override
-        public List<WebElement> getTableRecords() {
-            return visibilityOfAllElementsLocatedBy(getDriver(),
-                    By.xpath("//div[contains(@class, \"bies-by-users-and-states\")]//tbody/tr"));
+        private By row(String loginId) {
+            return By.xpath(panel + "//table//tr[td[contains(@class, \"mat-column-username\")][normalize-space(.) = \"" + loginId + "\"]]");
         }
 
         @Override
-        public WebElement getTableRecordAtIndex(int idx) {
-            return visibilityOfElementLocated(getDriver(), By.xpath("//div[contains(@class, \"bies-by-users-and-states\")]//tbody/tr[" + idx + "]"));
+        public boolean hasUser(String loginId) {
+            return !getDriver().findElements(row(loginId)).isEmpty();
         }
 
         @Override
-        public WebElement getTableRecordByValue(String value) {
-            return visibilityOfElementLocated(getDriver(), By.xpath("//div[contains(@class, \"bies-by-users-and-states\")]//*[contains(text(), \"" + value + "\")]/ancestor::tr"));
+        public int getNumber(String loginId, String column) {
+            WebElement cell = visibilityOfElementLocated(getDriver(), row(loginId)).findElement(By.className("mat-column-" + column));
+            return Integer.parseInt(cell.getText().trim());
         }
 
         @Override
-        public WebElement getColumnByName(WebElement tableRecord, String columnName) {
-            return tableRecord.findElement(By.className("mat-column-" + columnName));
+        public void clickNumber(String loginId, String column) {
+            clickNumber(loginId, column, null);
         }
 
         @Override
-        public void setItemsPerPage(int items) {
-            try {
-                retry(() -> {
-                    WebElement itemsPerPageField = elementToBeClickable(getDriver(),
-                            By.xpath("//div[contains(@class, \"bies-by-users-and-states\")]//div[.=\" Items per page: \"]/following::mat-form-field//mat-select"));
-                    click(getDriver(), itemsPerPageField);
-                    waitFor(Duration.ofMillis(500L));
-                    WebElement itemField = elementToBeClickable(getDriver(),
-                            By.xpath("//div[contains(@class, \"bies-by-users-and-states\")]//span[contains(text(), \"" + items + "\")]//ancestor::mat-option//div[1]//preceding-sibling::span"));
-                    click(getDriver(), itemField);
-                    waitFor(Duration.ofMillis(500L));
-                });
-            } catch (WebDriverException e) {
-                // ignore
-            }
-        }
-
-        @Override
-        public ViewEditBIEPage openViewEditBIEPageByUsernameAndColumnName(String user, String columnName) {
-            return retry(() -> {
-                WebElement tr = getTableRecordByValue(user);
-                WebElement td = getColumnByName(tr, columnName);
-                click(getDriver(), td.findElement(By.tagName("a")));
-                invisibilityOfLoadingContainerElement(getDriver());
-
-                ViewEditBIEPage viewEditBIEPage = new ViewEditBIEPageImpl(this.parent);
-                assert viewEditBIEPage.isOpened();
-                return viewEditBIEPage;
-            });
-        }
-    }
-
-    private class TotalUEsByStatesPanelImpl implements TotalUEsByStatesPanel {
-
-        private BasePage parent;
-
-        TotalUEsByStatesPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public WebElement getStateProgressBarByState(String state) {
-            return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath("//mat-tab-body/div[1]/div[1]/div[1]//div[contains(text(), \"" + state + "\")]"));
-        }
-
-        @Override
-        public ViewEditCoreComponentPage clickStateProgressBar(String state) {
-            return retry(() -> {
-                WebElement stateProgressBar = getStateProgressBarByState(state);
-                click(stateProgressBar);
-                invisibilityOfLoadingContainerElement(getDriver());
-                ViewEditCoreComponentPage viewEditCoreComponentPage = new ViewEditCoreComponentPageImpl(this.parent);
-                assert viewEditCoreComponentPage.isOpened();
-                return viewEditCoreComponentPage;
-            });
-        }
-    }
-
-    private class MyUEsByStatesPanelImpl implements MyUEsByStatesPanel {
-
-        private BasePage parent;
-
-        MyUEsByStatesPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public WebElement getStateProgressBarByState(String state) {
-            return visibilityOfElementLocated(defaultWait(getDriver()), By.xpath("//mat-tab-body/div[1]/div[1]/div[2]//div[contains(text(), \"" + state + "\")]"));
-        }
-
-        @Override
-        public ViewEditCoreComponentPage clickStateProgressBar(String state) {
-            return retry(() -> {
-                WebElement stateProgressBar = getStateProgressBarByState(state);
-                click(stateProgressBar);
-                invisibilityOfLoadingContainerElement(getDriver());
-                ViewEditCoreComponentPage viewEditCoreComponentPage = new ViewEditCoreComponentPageImpl(this.parent);
-                assert viewEditCoreComponentPage.isOpened();
-                return viewEditCoreComponentPage;
-            });
-        }
-    }
-
-    private class UEsByUsersAndStatesPanelImpl implements UEsByUsersAndStatesPanel {
-
-        private BasePage parent;
-
-        UEsByUsersAndStatesPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public WebElement getUsernameSelectField() {
-            return visibilityOfElementLocated(getDriver(), USER_SELECT_FIELD_LOCATOR);
-        }
-
-        @Override
-        public void setUsername(String username) {
-            retry(() -> {
-                click(getUsernameSelectField());
-                sendKeys(visibilityOfElementLocated(getDriver(), DROPDOWN_SEARCH_FIELD_LOCATOR), username);
-                WebElement searchedSelectField = visibilityOfElementLocated(getDriver(),
-                        By.xpath("//mat-option//span[contains(text(), \"" + username + "\")]"));
-                click(searchedSelectField);
-                escape(getDriver());
-            });
-        }
-
-        @Override
-        public List<WebElement> getTableRecords() {
-            return visibilityOfAllElementsLocatedBy(getDriver(),
-                    By.xpath("//div[contains(@class, \"cc-exts-by-users-and-states\")]//tbody/tr"));
-        }
-
-        @Override
-        public WebElement getTableRecordAtIndex(int idx) {
-            return visibilityOfElementLocated(getDriver(), By.xpath("//div[contains(@class, \"cc-exts-by-users-and-states\")]//tbody/tr[" + idx + "]"));
-        }
-
-        @Override
-        public WebElement getTableRecordByValue(String value) {
-            return visibilityOfElementLocated(getDriver(), By.xpath("//div[contains(@class, \"cc-exts-by-users-and-states\")]//*[contains(text(), \"" + value + "\")]/ancestor::tr"));
-        }
-
-        @Override
-        public WebElement getColumnByName(WebElement tableRecord, String columnName) {
-            return tableRecord.findElement(By.className("mat-column-" + columnName));
-        }
-
-        @Override
-        public void setItemsPerPage(int items) {
-            try {
-                retry(() -> {
-                    WebElement itemsPerPageField = elementToBeClickable(getDriver(),
-                            By.xpath("//div[contains(@class, \"cc-exts-by-users-and-states\")]//div[.=\" Items per page: \"]/following::mat-form-field//mat-select"));
-                    click(getDriver(), itemsPerPageField);
-                    waitFor(Duration.ofMillis(500L));
-                    WebElement itemField = elementToBeClickable(getDriver(),
-                            By.xpath("//div[contains(@class, \"cc-exts-by-users-and-states\")]//span[contains(text(), \"" + items + "\")]//ancestor::mat-option//div[1]//preceding-sibling::span"));
-                    click(getDriver(), itemField);
-                    waitFor(Duration.ofMillis(500L));
-                });
-            } catch (WebDriverException e) {
-                // ignore
-            }
-        }
-
-        @Override
-        public ViewEditCoreComponentPage openViewEditCCPageByUsernameAndColumnName(String user, String columnName) {
-            return retry(() -> {
-                WebElement tr = getTableRecordByValue(user);
-                WebElement td = getColumnByName(tr, columnName);
-                click(td.findElement(By.tagName("a")));
-                invisibilityOfLoadingContainerElement(getDriver());
-
-                ViewEditCoreComponentPage viewEditCoreComponentPage = new ViewEditCoreComponentPageImpl(this.parent);
-                assert viewEditCoreComponentPage.isOpened();
-                return viewEditCoreComponentPage;
-            });
-        }
-    }
-
-    private class MyUnusedUEsInBIEsPanelImpl implements MyUnusedUEsInBIEsPanel {
-
-        private BasePage parent;
-
-        MyUnusedUEsInBIEsPanelImpl(BasePage parent) {
-            this.parent = parent;
-        }
-
-        @Override
-        public WebElement getTableRecordByUEAndDEN(String ueName, String assocDEN) {
-            return visibilityOfElementLocated(getDriver(), By.xpath(
-                    "//p[normalize-space() = 'My unused extensions in BIEs']" +
-                            "//ancestor::div[contains(@class, 'box')][1]" +
-                            "//tr[td[2]//span[contains(normalize-space(), \"" + ueName + "\")]" +
-                            " and td[6]//div[contains(normalize-space(), \"" + assocDEN + "\")]]"));
-        }
-
-        @Override
-        public ViewEditCoreComponentPage openViewEditCCPageByUEAndDEN(String ueName, String assocDEN) {
-            return retry(() -> {
-                WebElement td = getTableRecordByUEAndDEN(ueName, assocDEN);
-                click(td.findElement(By.tagName("a")));
-                invisibilityOfLoadingContainerElement(getDriver());
-
-                ViewEditCoreComponentPage viewEditCoreComponentPage = new ViewEditCoreComponentPageImpl(this.parent);
-                assert viewEditCoreComponentPage.isOpened();
-                return viewEditCoreComponentPage;
-            });
+        public void clickNumber(String loginId, String column, String destination) {
+            WebElement cell = visibilityOfElementLocated(getDriver(), row(loginId)).findElement(By.className("mat-column-" + column));
+            openDestination(() -> click(cell.findElement(By.tagName("a"))), destination);
         }
     }
 
