@@ -92,7 +92,8 @@ public class BusinessTermWhereUsedDialogImpl implements BusinessTermWhereUsedDia
 
     @Override
     public String getRelease(int bieIndex) {
-        return getBIEGroup(bieIndex).findElement(By.tagName("legend")).getText().trim();
+        // The legend also holds the business contexts of the BIE as badges: the release is the first of them.
+        return getBIEGroup(bieIndex).findElement(By.cssSelector("legend .bt-usage-release")).getText().trim();
     }
 
     @Override
@@ -173,7 +174,8 @@ public class BusinessTermWhereUsedDialogImpl implements BusinessTermWhereUsedDia
 
     @Override
     public void clickNode(int bieIndex, String nodeLabel) {
-        click(getDriver(), row(bieIndex, nodeLabel).findElement(By.cssSelector(".node-label")));
+        // The BIE is opened from the icon of the row, not from its text.
+        click(getDriver(), row(bieIndex, nodeLabel).findElement(By.cssSelector(".bt-usage-open")));
     }
 
     @Override

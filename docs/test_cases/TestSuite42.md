@@ -41,7 +41,7 @@ The end user can discard a Business Term after its existing assignments have bee
 The end user can save an `External Reference URI` longer than 45 characters on the `Edit Business Term` page, and the full value is persisted (regression guard for the edit-form URI truncation).
 
 #### Test Assertion #42.1.12
-The Business Term REST endpoints reject a developer-role user with HTTP 403 for both reads and writes; the server enforces the same gate the navbar applies and does not trust the UI.
+The Business Term REST endpoints that exist to create or assign a Business Term reject a developer-role user with HTTP 403 (a create request, and the lists and files that only creating or assigning needs, such as the import template); the server enforces the same gate the navbar applies and does not trust the UI. A developer-role user may still read the Business Terms and the assignments already made, so a plain read is not rejected.
 
 #### Test Assertion #42.1.13
 A list filter such as `External Reference URI` survives a page reload/bookmark: the filter round-trips through the URL, so both the filter value and the filtered result are preserved after reloading.
@@ -86,8 +86,8 @@ Catalog uniqueness is enforced server-side, not only in the UI. A Business Term 
 20. Verify that the `Discard` control reappears once the term is no longer assigned and the Business Term is removed successfully. (Assertion [#10](#test-assertion-42110))
 21. The end user opens a Business Term on the `Edit Business Term` page, enters an `External Reference URI` longer than 45 characters, and saves the record.
 22. Verify that the full URI is persisted when the record is reopened. (Assertion [#11](#test-assertion-42111))
-23. As a developer-role user, an authorized tester issues a direct API read and a direct API write to the Business Term endpoints.
-24. Verify that both the read and the write are rejected with HTTP 403. (Assertion [#12](#test-assertion-42112))
+23. As a developer-role user, an authorized tester issues a direct API read of a Business Term, a direct API read of the import template, and a direct API create request to the Business Term endpoints.
+24. Verify that the read of the Business Term is not rejected, and that the read of the import template and the create request are rejected with HTTP 403 and a message that names the developer role. (Assertion [#12](#test-assertion-42112))
 25. The end user applies an `External Reference URI` filter on the list, runs the search, and reloads the page.
 26. Verify that the filter value and the filtered result are preserved after the reload. (Assertion [#13](#test-assertion-42113))
 27. The end user creates a Business Term with a malformed `External Reference URI`.
@@ -475,9 +475,10 @@ that is not used is not listed, and it is listed once the node is used.
 
 Each row of the `Business Term` list has a row menu with `Where Used`. It opens a dialog with a bordered group for each BIE
 the Business Term is assigned to. A group has the release of the BIE as its legend, the state of the BIE, and when it was last
-updated and by whom. Its tree, loaded when the group is expanded, is drawn as in the BIE editor with only the nodes that have
-the term and the way to them, and a badge on each of those nodes with the term, its `Type Code`, and a star if it is the
-`Preferred` one. Clicking a node opens the BIE at that node in a new tab. Developer-role users can view the Business Terms
+updated and by whom. The legend has the release first, followed by the business contexts of the BIE as badges. Its tree, loaded
+when the group is expanded, is drawn as in the BIE editor with only the nodes that have the term and the way to them, and a
+badge on each of those nodes with the term, its `Type Code`, and a star if it is the `Preferred` one. The icon at the end of
+the row of such a node (not its text) opens the BIE at that node in a new tab. Developer-role users can view the Business Terms
 assigned in the BIE editor, but cannot assign, edit, or remove them.
 
 ### Test Assertion:
@@ -491,8 +492,8 @@ The tree of a BIE has only the nodes that have the Business Term and the way to 
 has a badge, and the nodes on the way have none.
 
 #### Test Assertion #42.6.3
-Clicking a node that has the Business Term opens the BIE at that node in a new tab, with the node selected. Clicking the
-top-level node opens the BIE itself.
+Clicking the open icon of a node that has the Business Term opens the BIE at that node in a new tab, with the node selected.
+Clicking the open icon of the top-level node opens the BIE itself. The text of a node is not the way to the BIE.
 
 #### Test Assertion #42.6.4
 The number of BIEs in the title is right: a BIE is one group however many of its nodes have the term. The number of badges is
