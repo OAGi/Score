@@ -12,6 +12,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.CcType;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.*;
 import org.oagi.score.gateway.http.api.cc_management.repository.AsccpCommandRepository;
 import org.oagi.score.gateway.http.api.log_management.model.LogAction;
@@ -455,6 +456,15 @@ public class JooqAsccpCommandRepository extends JooqBaseRepository implements As
                 .set(ASCC.TO_ASCCP_ID, valueOf(asccp.prevAsccpId()))
                 .where(ASCC.TO_ASCCP_ID.eq(valueOf(asccp.asccpId())))
                 .execute();
+
+        // the names of the ASCCs that point to the ASCCP are made of its name, and of its role, which are back to the
+        // previous revision
+        var accCommand = repositoryFactory().accCommandRepository(requester());
+        dslContext().select(ASCC_MANIFEST.ASCC_MANIFEST_ID)
+                .from(ASCC_MANIFEST)
+                .where(ASCC_MANIFEST.TO_ASCCP_MANIFEST_ID.eq(valueOf(asccp.asccpManifestId())))
+                .fetch(ASCC_MANIFEST.ASCC_MANIFEST_ID)
+                .forEach(asccManifestId -> accCommand.syncDen(new AsccManifestId(asccManifestId.toBigInteger())));
 
         // what refers to the ASCCP was marked as in conflict when it was revised; now that it refers to the
         // restored record again, it is not in conflict any more

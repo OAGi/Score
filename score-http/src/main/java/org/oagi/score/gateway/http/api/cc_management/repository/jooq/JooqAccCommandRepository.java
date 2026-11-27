@@ -864,12 +864,6 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
             denNeedsToUpdate = true;
             moreStep = ((moreStep != null) ? moreStep : firstStep)
                     .set(ACC.OBJECT_CLASS_TERM, objectClassTerm);
-
-            String den = DenUtils.accDen(objectClassTerm);
-            dslContext().update(ACC_MANIFEST)
-                    .set(ACC_MANIFEST.DEN, den)
-                    .where(ACC_MANIFEST.ACC_MANIFEST_ID.eq(valueOf(acc.accManifestId())))
-                    .execute();
         }
         if (definition != null) {
             if (acc.definition() == null || compare(acc.definition().content(), definition.content()) != 0) {
@@ -922,59 +916,50 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
         }
 
         if (denNeedsToUpdate) {
-            for (AsccManifestRecord asccManifestRecord : dslContext().selectFrom(ASCC_MANIFEST)
-                    .where(ASCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(valueOf(acc.accManifestId())))
-                    .fetch()) {
-
-                String asccpDen = dslContext().select(ASCCP_MANIFEST.DEN)
-                        .from(ASCCP_MANIFEST)
-                        .where(ASCCP_MANIFEST.ASCCP_MANIFEST_ID.eq(asccManifestRecord.getToAsccpManifestId()))
-                        .fetchOneInto(String.class);
-
-                asccManifestRecord.setDen(DenUtils.asccDen(objectClassTerm, asccpDen));
-                asccManifestRecord.update(ASCC_MANIFEST.DEN);
-            }
-
-            for (BccManifestRecord bccManifestRecord : dslContext().selectFrom(BCC_MANIFEST)
-                    .where(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(valueOf(acc.accManifestId())))
-                    .fetch()) {
-
-                String bccpDen = dslContext().select(BCCP_MANIFEST.DEN)
-                        .from(BCCP_MANIFEST)
-                        .where(BCCP_MANIFEST.BCCP_MANIFEST_ID.eq(bccManifestRecord.getToBccpManifestId()))
-                        .fetchOneInto(String.class);
-
-                bccManifestRecord.setDen(DenUtils.bccDen(objectClassTerm, bccpDen));
-                bccManifestRecord.update(BCC_MANIFEST.DEN);
-            }
-
-            for (AsccpManifestRecord asccpManifestRecord : dslContext().selectFrom(ASCCP_MANIFEST)
-                    .where(ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(valueOf(acc.accManifestId())))
-                    .fetch()) {
-
-                AsccpRecord asccpRecord = dslContext().selectFrom(ASCCP)
-                        .where(ASCCP.ASCCP_ID.eq(asccpManifestRecord.getAsccpId()))
-                        .fetchOne();
-
-                asccpManifestRecord.setDen(DenUtils.asccpDen(asccpRecord.getPropertyTerm(), objectClassTerm));
-                asccpManifestRecord.update(ASCCP_MANIFEST.DEN);
-
-                for (AsccManifestRecord asccManifestRecord : dslContext().selectFrom(ASCC_MANIFEST)
-                        .where(ASCC_MANIFEST.TO_ASCCP_MANIFEST_ID.eq(asccpManifestRecord.getAsccpManifestId()))
-                        .fetch()) {
-
-                    String _objectClassTerm = dslContext().select(ACC.OBJECT_CLASS_TERM)
-                            .from(ACC)
-                            .join(ACC_MANIFEST).on(ACC.ACC_ID.eq(ACC_MANIFEST.ACC_ID))
-                            .where(ACC_MANIFEST.ACC_MANIFEST_ID.eq(asccManifestRecord.getFromAccManifestId()))
-                            .fetchOneInto(String.class);
-                    asccManifestRecord.setDen(DenUtils.asccDen(_objectClassTerm, asccpManifestRecord.getDen()));
-                    asccManifestRecord.update(ASCC_MANIFEST.DEN);
-                }
-            }
+            syncDensAfterTheObjectClassTerm(acc.accManifestId(), objectClassTerm);
         }
 
         return numOfUpdatedRecords == 1;
+    }
+
+    /**
+     * The names that are made of the Object Class Term of the ACC, written again for the term: the DEN of the ACC, the
+     * DENs of the ASCCPs that it is the role of, and the DENs of the ASCCs and BCCs that are made of those and of the
+     * term (by {@link #syncDen(AsccManifestId)} and {@link #syncDen(BccManifestId)}). A rename does it, and so does the
+     * cancel of a revision that renamed, which is back to the term of the previous revision.
+     */
+    private void syncDensAfterTheObjectClassTerm(AccManifestId accManifestId, String objectClassTerm) {
+        dslContext().update(ACC_MANIFEST)
+                .set(ACC_MANIFEST.DEN, DenUtils.accDen(objectClassTerm))
+                .where(ACC_MANIFEST.ACC_MANIFEST_ID.eq(valueOf(accManifestId)))
+                .execute();
+
+        // the ASCCs that point to an ASCCP are made of its DEN, so the ASCCPs come first
+        Set<AsccManifestId> asccManifestIds = new LinkedHashSet<>();
+        dslContext().select(ASCC_MANIFEST.ASCC_MANIFEST_ID).from(ASCC_MANIFEST)
+                .where(ASCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(valueOf(accManifestId)))
+                .fetch(ASCC_MANIFEST.ASCC_MANIFEST_ID)
+                .forEach(id -> asccManifestIds.add(new AsccManifestId(id.toBigInteger())));
+        for (Record2<ULong, String> asccp : dslContext().select(ASCCP_MANIFEST.ASCCP_MANIFEST_ID, ASCCP.PROPERTY_TERM)
+                .from(ASCCP_MANIFEST)
+                .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
+                .where(ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(valueOf(accManifestId)))
+                .fetch()) {
+            dslContext().update(ASCCP_MANIFEST)
+                    .set(ASCCP_MANIFEST.DEN, DenUtils.asccpDen(asccp.get(ASCCP.PROPERTY_TERM), objectClassTerm))
+                    .where(ASCCP_MANIFEST.ASCCP_MANIFEST_ID.eq(asccp.get(ASCCP_MANIFEST.ASCCP_MANIFEST_ID)))
+                    .execute();
+            dslContext().select(ASCC_MANIFEST.ASCC_MANIFEST_ID).from(ASCC_MANIFEST)
+                    .where(ASCC_MANIFEST.TO_ASCCP_MANIFEST_ID.eq(asccp.get(ASCCP_MANIFEST.ASCCP_MANIFEST_ID)))
+                    .fetch(ASCC_MANIFEST.ASCC_MANIFEST_ID)
+                    .forEach(id -> asccManifestIds.add(new AsccManifestId(id.toBigInteger())));
+        }
+        asccManifestIds.forEach(this::syncDen);
+
+        dslContext().select(BCC_MANIFEST.BCC_MANIFEST_ID).from(BCC_MANIFEST)
+                .where(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(valueOf(accManifestId)))
+                .fetch(BCC_MANIFEST.BCC_MANIFEST_ID)
+                .forEach(id -> syncDen(new BccManifestId(id.toBigInteger())));
     }
 
     @Override
@@ -1660,6 +1645,9 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
                 .execute();
 
         discardLogAssociations(acc);
+
+        // the names that are made of the term of the ACC go back to the term of the previous revision
+        syncDensAfterTheObjectClassTerm(acc.accManifestId(), prevAccRecord.getObjectClassTerm());
 
         // what refers to the ACC was marked as in conflict when it was revised; now that it refers to the
         // restored record again, it is not in conflict any more
