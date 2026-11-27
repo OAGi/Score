@@ -329,6 +329,11 @@ public class JooqAgencyIdListCommandRepository
                     .execute();
         }
 
+        // discard assigned Agency ID List in modules
+        dslContext().deleteFrom(MODULE_AGENCY_ID_LIST_MANIFEST)
+                .where(MODULE_AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListDetails.agencyIdListManifestId())))
+                .execute();
+
         // discard corresponding GitHub issue links (issue #1533)
         dslContext().deleteFrom(GITHUB_ISSUE_AGENCY_ID_LIST_MANIFEST)
                 .where(GITHUB_ISSUE_AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListDetails.agencyIdListManifestId())))
