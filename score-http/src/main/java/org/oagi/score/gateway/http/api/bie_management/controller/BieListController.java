@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 public class BieListController {
@@ -65,12 +66,18 @@ public class BieListController {
         event.addProperty("timestamp", LocalDateTime.now());
         bieService.fireBieEvent(event);
 
+        // The transfer is done. A notification that cannot be sent is reported next to the success, not as a failure.
         if (sendNotification != null && sendNotification) {
-            SendMailRequest sendMailRequest = new SendMailRequest();
-            sendMailRequest.setRecipient(sessionService.getScoreUserByUsername(targetLoginId));
-            sendMailRequest.setTemplateName("bie-ownership-transfer-acceptance");
-            sendMailRequest.setParameters((Map<String, Object>) requestBody.get("parameters"));
-            mailService.sendMail(sessionService.asScoreUser(user), sendMailRequest);
+            Optional<String> warning = mailService.sendNotification(sessionService.asScoreUser(user), () -> {
+                SendMailRequest sendMailRequest = new SendMailRequest();
+                sendMailRequest.setRecipient(sessionService.getScoreUserByUsername(targetLoginId));
+                sendMailRequest.setTemplateName("bie-ownership-transfer-acceptance");
+                sendMailRequest.setParameters((Map<String, Object>) requestBody.get("parameters"));
+                return sendMailRequest;
+            });
+            if (warning.isPresent()) {
+                return ResponseEntity.ok(Map.of("notificationWarning", warning.get()));
+            }
         }
 
         return ResponseEntity.noContent().build();

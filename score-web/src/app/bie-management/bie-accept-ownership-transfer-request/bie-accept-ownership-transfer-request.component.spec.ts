@@ -148,4 +148,25 @@ describe('BieAcceptOwnershipTransferRequestComponent', () => {
     expect(component.busy).toBe(false);
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
+
+  it('says that the BIE is transferred, and why the notification was not sent, when only the e-mail failed', () => {
+    const {component, service, router, snackBar} = pageOf();
+    component.ngOnInit();
+    service.transferOwnership.mockReturnValue(of({notificationWarning: 'No e-mail address.'}) as any);
+
+    component.accept();
+
+    expect(snackBar.open).toHaveBeenCalledWith(
+      'Transferred, but the notification e-mail was not sent: No e-mail address.', '', {duration: 8000});
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/profile_bie');
+  });
+
+  it('says only \'Transferred\' when the notification was sent', () => {
+    const {component, snackBar} = pageOf();
+    component.ngOnInit();
+
+    component.accept();
+
+    expect(snackBar.open).toHaveBeenCalledWith('Transferred', '', {duration: 3000});
+  });
 });

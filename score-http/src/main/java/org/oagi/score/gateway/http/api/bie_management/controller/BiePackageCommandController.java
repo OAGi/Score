@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @Tag(name = "BIE Package - Commands", description = "API for creating, updating, and deleting BIE packages")
@@ -82,7 +84,7 @@ public class BiePackageCommandController {
     }
 
     @PatchMapping(value = "/{biePackageId:[\\d]+}/transfer")
-    public void transferOwnership(
+    public ResponseEntity<Map<String, String>> transferOwnership(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @PathVariable("biePackageId") BiePackageId biePackageId,
             @RequestBody BiePackageTransferOwnershipRequest request) {
@@ -94,13 +96,20 @@ public class BiePackageCommandController {
 
         boolean transferred = biePackageCommandService.transferOwnership(
                 sessionService.asScoreUser(user), biePackageId, targetUser);
+        // The transfer is done. A notification that cannot be sent is reported next to the success, not as a failure.
         if (transferred && (request.sendNotification() != null && request.sendNotification())) {
-            SendMailRequest sendMailRequest = new SendMailRequest();
-            sendMailRequest.setRecipient(sessionService.getScoreUserByUsername(request.targetLoginId()));
-            sendMailRequest.setTemplateName("bie-package-ownership-transfer-acceptance");
-            sendMailRequest.setParameters(request.mailParameters());
-            mailService.sendMail(sessionService.asScoreUser(user), sendMailRequest);
+            Optional<String> warning = mailService.sendNotification(sessionService.asScoreUser(user), () -> {
+                SendMailRequest sendMailRequest = new SendMailRequest();
+                sendMailRequest.setRecipient(sessionService.getScoreUserByUsername(request.targetLoginId()));
+                sendMailRequest.setTemplateName("bie-package-ownership-transfer-acceptance");
+                sendMailRequest.setParameters(request.mailParameters());
+                return sendMailRequest;
+            });
+            if (warning.isPresent()) {
+                return ResponseEntity.ok(Map.of("notificationWarning", warning.get()));
+            }
         }
+        return ResponseEntity.ok().build();
     }
 
     @PatchMapping(value = "/{biePackageId:[\\d]+}/revise")

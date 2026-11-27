@@ -6,6 +6,8 @@ import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 import jakarta.mail.internet.PreencodedMimeBodyPart;
 import org.apache.commons.text.StringSubstitutor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.jooq.DSLContext;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
@@ -19,7 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Supplier;
 
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.TEXT_TEMPLATE;
 
@@ -32,6 +36,8 @@ public class MailService {
 
     @Autowired
     private DSLContext dslContext;
+
+    private static final Logger logger = LoggerFactory.getLogger(MailService.class);
 
     private Session createSession(ScoreUser requester) {
         Properties props = new Properties();
@@ -67,6 +73,29 @@ public class MailService {
             });
         } else {
             throw new IllegalStateException("Unsupported Mail Authentication Method: " + authenticationMethod);
+        }
+    }
+
+    /**
+     * Sends a notification of something that has already been done, as a best effort. Nothing is sent when no SMTP
+     * host is configured, since a deployment without a mail server is a normal one. A failure (a missing e-mail
+     * address, an unreachable mail server) is logged and returned instead of thrown, so that it does not make the
+     * request that did the work fail.
+     *
+     * @return the reason why the notification was not sent, or empty when it was sent or when no SMTP host is configured
+     */
+    public Optional<String> sendNotification(ScoreUser requester, Supplier<SendMailRequest> request) {
+        String smtpHost = applicationConfigurationService.getProperty(requester, "score.mail.smtp.host");
+        if (smtpHost == null || smtpHost.isBlank()) {
+            logger.debug("The notification e-mail was skipped: no SMTP host is configured.");
+            return Optional.empty();
+        }
+        try {
+            sendMail(requester, request.get());
+            return Optional.empty();
+        } catch (RuntimeException e) {
+            logger.warn("The notification e-mail was not sent: {}", e.getMessage(), e);
+            return Optional.of(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
         }
     }
 
