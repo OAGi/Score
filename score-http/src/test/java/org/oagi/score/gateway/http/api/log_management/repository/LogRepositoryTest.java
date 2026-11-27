@@ -65,8 +65,24 @@ class LogRepositoryTest {
     void ordersByTheRequestedColumn_insteadOfAlwaysLogIdDesc() {
         String generatedSql = sql(repository().orderFields(withSort("revisionNum", SortDirection.ASC)));
 
-        assertThat(generatedSql).contains("order by").contains("revision_num asc");
-        assertThat(generatedSql).doesNotContain("log_id desc");
+        assertThat(generatedSql).contains("order by log.revision_num asc");
+    }
+
+    @Test
+    void endsARequestedSortWithTheUniqueKey_soThatPagesNeitherRepeatNorSkipRows() {
+        for (String field : List.of("commit", "revisionNum", "revisionAction", "loginId", "creationTimestamp")) {
+            for (SortDirection direction : SortDirection.values()) {
+                assertThat(sql(repository().orderFields(withSort(field, direction)))).endsWith("log.log_id desc");
+            }
+        }
+    }
+
+    @Test
+    void ordersTheRowsOfARevisionByTheirTrackingNumber_inTheRequestedDirection() {
+        assertThat(sql(repository().orderFields(withSort("revisionNum", SortDirection.ASC))))
+                .contains("revision_num asc, log.revision_tracking_num asc, log.log_id desc");
+        assertThat(sql(repository().orderFields(withSort("revisionNum", SortDirection.DESC))))
+                .contains("revision_num desc, log.revision_tracking_num desc, log.log_id desc");
     }
 
     @Test

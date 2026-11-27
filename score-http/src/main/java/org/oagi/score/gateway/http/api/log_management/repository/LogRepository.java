@@ -101,6 +101,8 @@ public class LogRepository {
     /**
      * Maps the sort properties requested by the History list (issue #5) to their LOG/APP_USER columns,
      * defaulting to {@code LOG_ID desc} when no sort, or only unknown columns, were requested.
+     * {@code LOG_ID desc} is also the last key of a requested sort: many rows share a revision, action or user, and
+     * without a unique key the pages of such a sort can repeat some rows and leave out others.
      */
     List<SortField<?>> orderFields(PageRequest pageRequest) {
         List<SortField<?>> orderFields = new ArrayList<>();
@@ -132,11 +134,13 @@ public class LogRepository {
             }
 
             orderFields.add((sort.direction() == DESC) ? field.desc() : field.asc());
+            if (field == LOG.REVISION_NUM) {
+                orderFields.add((sort.direction() == DESC) ?
+                        LOG.REVISION_TRACKING_NUM.desc() : LOG.REVISION_TRACKING_NUM.asc());
+            }
         }
 
-        if (orderFields.isEmpty()) {
-            orderFields.add(LOG.LOG_ID.desc());
-        }
+        orderFields.add(LOG.LOG_ID.desc());
         return orderFields;
     }
 
