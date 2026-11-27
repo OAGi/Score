@@ -19,10 +19,7 @@
 
     <ng-container scoreColumnDef="openAPIVersion">
       <td score-cell *scoreCellDef="let element">
-        <a target="_blank" rel="noopener noreferrer"
-          href="{{ element.openAPIVersion }}">
-          <span class="score-line-clamp-2 score-break-word">{{ displayOpenApiVersion(element.openAPIVersion) }}</span>
-        </a>
+        <span class="score-line-clamp-2 score-break-word">{{ displayOpenApiVersion(element.openAPIVersion) }}</span>
       </td>
     </ng-container>
 
