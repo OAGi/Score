@@ -110,13 +110,13 @@ public class TC_18_1_CoreComponentAccess extends BaseTest {
         releaseAssignmentPage.hitAssignAllButton();
         releaseAssignmentPage.hitValidateButton();
         List<String> validationErrors = getDriver().findElements(By.cssSelector(".errors .message"))
-                .stream().map(WebElement::getText).toList();
+                .stream().map(e -> e.getAttribute("textContent").trim()).toList();
         assertEquals("All components are valid.", getSnackBarMessage(getDriver()),
                 "Only this test user's candidate components should be assigned: " + validationErrors);
         releaseAssignmentPage.hitCreateButton();
         if (getDriver().getCurrentUrl().contains("/assign")) {
             validationErrors = getDriver().findElements(By.cssSelector(".errors .message"))
-                    .stream().map(WebElement::getText).toList();
+                    .stream().map(e -> e.getAttribute("textContent").trim()).toList();
             fail("The release draft was rejected by validation: " + validationErrors);
         }
         ReleaseObject newDraftRelease = null;

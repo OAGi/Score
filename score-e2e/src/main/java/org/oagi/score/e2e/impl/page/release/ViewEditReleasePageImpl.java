@@ -56,8 +56,9 @@ public class ViewEditReleasePageImpl extends BaseSearchBarPageImpl implements Vi
 
     private static final By CONTINUE_UPDATE_BUTTON_IN_DIALOG_LOCATOR =
             By.xpath("//mat-dialog-container//span[contains(text(), \"Update\")]//ancestor::button");
+    // The Discard of the toolbar (for the selected releases) has the same text, and is hidden while none is selected.
     private static final By DISCARD_RELEASE_OPTION_LOCATOR =
-            By.xpath("//span[contains(text(), \"Discard\")]");
+            By.xpath("//span[contains(@class, \"context-menu-item\")][contains(text(), \"Discard\")]");
     private static final By CONTINUE_TO_DISCARD_BUTTON_IN_DIALOG_LOCATOR =
             By.xpath("//mat-dialog-container//span[contains(text(), \"Discard\")]//ancestor::button");
 

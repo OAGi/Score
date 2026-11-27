@@ -488,6 +488,9 @@ public class ACCViewEditPageImpl extends BasePageImpl implements ACCViewEditPage
 
         click(elementToBeClickable(getDriver(), By.xpath(
                 "//mat-dialog-container//span[contains(text(), \"Delete anyway\")]//ancestor::button[1]")));
+        // The base is gone once the page has loaded again: the next action must not meet the menu of the old tree.
+        invisibilityOfLoadingContainerElement(getDriver());
+        waitFor(ofMillis(1000L));
     }
 
     @Override

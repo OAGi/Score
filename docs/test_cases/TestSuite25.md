@@ -80,7 +80,8 @@ Retain all enabled properties under the reused BIE hierarchy when the user click
 
 ### Test Step Pre-condition:
 1. The latest release branch, developer-owned CCs, reusable top-level BIEs, and business-context data needed for developer BIE reuse are available in connectCenter.
-2. Assertions [#25.1.17](#test-assertion-25117) and [#25.1.19](#test-assertion-25119) are not currently automated in `TS_25`. The express-BIE assertion is present but disabled in the test class, and the global-schema assertion has a placeholder test method with no executable steps.
+2. For assertion [#25.1.20](#test-assertion-25120) the test turns Business Terms off in Application Settings and puts the setting back at the end, so that the node shows the `Business Term` text input that holds the retained value (with Business Terms on, the node shows the badges of the assigned terms instead).
+3. Assertions [#25.1.17](#test-assertion-25117) and [#25.1.19](#test-assertion-25119) are not currently automated in `TS_25`. The express-BIE assertion is present but disabled in the test class, and the global-schema assertion has a placeholder test method with no executable steps.
 
 ### Test Step:
 1. A developer signs in to connectCenter, opens developer-owned top-level BIEs for editing, and navigates to reusable descendant ASBIE nodes.

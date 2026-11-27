@@ -373,7 +373,8 @@ public class TC_38_8_EditingValueDomains extends BaseTest {
                 assertTrue(supplementaryComponentNode.isDisplayed());
                 dtViewEditPage.getSCPanel(supplementaryComponentNode);
                 dtViewEditPage.showValueDomain();
-                assertTrue(dtViewEditPage.getDefaultValueDomainFieldValue().contains(defaultDomainSC));
+                String scDefault = dtViewEditPage.getDefaultValueDomainFieldValue();
+                assertTrue(scDefault.contains(defaultDomainSC), "'" + scDefault + "' of " + derivedDT.getDen() + " should contain '" + defaultDomainSC + "'");
             }
 
         }

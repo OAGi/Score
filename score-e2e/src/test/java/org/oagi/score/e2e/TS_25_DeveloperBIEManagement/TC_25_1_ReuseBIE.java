@@ -1,6 +1,7 @@
 package org.oagi.score.e2e.TS_25_DeveloperBIEManagement;
 
 import org.junit.jupiter.api.AfterEach;
+import org.oagi.score.e2e.api.ApplicationSettingsAPI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -1479,6 +1480,19 @@ public class TC_25_1_ReuseBIE extends BaseTest {
     @Test
     @DisplayName("TC_25_1_TA_20")
     public void retain_all_enabled_properties_under_the_reused_bie_hierarchy_when_the_user_clicks_the_retain() {
+        // The retained Business Term is read from the Business Term input of the node. With Business Terms enabled the node shows
+        // the badges of the assigned terms in its place, so the test runs with them disabled and puts the setting back.
+        ApplicationSettingsAPI applicationSettings = getAPIFactory().getApplicationSettingsAPI();
+        boolean businessTermEnabled = applicationSettings.isBusinessTermEnabled();
+        applicationSettings.setBusinessTermEnable(false);
+        try {
+            retainAllEnabledPropertiesUnderTheReusedBieHierarchy();
+        } finally {
+            applicationSettings.setBusinessTermEnable(businessTermEnabled);
+        }
+    }
+
+    private void retainAllEnabledPropertiesUnderTheReusedBieHierarchy() {
         ASCCPObject asccp, asccp_for_devx;
         ACCObject acc, acc_association;
         AppUserObject devx, devy;
