@@ -1268,7 +1268,12 @@ public class CcCommandService {
         }
 
         // Issue #1240
-        ensureUniquenessOfPropertyTerm(requester, dtSc, request.propertyTerm());
+        // Only a Property Term that is given to the component is checked. Several components of a Data Type may already
+        // share one (List. Identifier and List. Name of a Code based Data Type), and editing something else of them,
+        // such as the Definition, must not be refused for it. The DEN check below catches an identical component.
+        if (!Objects.equals(request.propertyTerm(), dtSc.propertyTerm())) {
+            ensureUniquenessOfPropertyTerm(requester, dtSc, request.propertyTerm());
+        }
 
         ensureUniquenessOfDen(requester, dtSc,
                 dtSc.objectClassTerm(),

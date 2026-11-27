@@ -273,6 +273,54 @@ class CcCommandServiceDtPropagationTest {
         verify(command, never()).updateDtSc(eq(DRAFT_SC), any(), any(), any(), any(), any(), any());
     }
 
+    // ---- the Property Term check of a supplementary component (Issue #1240) ----
+
+    /** The component 'Property' of the base is read for the save; another component of the Data Type has the same Property Term. */
+    private void scSharesItsPropertyTermWithAnother() {
+        baseScChanges(sc(BASE_SC, WIP_OWNER, null, 5, "Text", new Definition("old", null)),
+                sc(BASE_SC, WIP_OWNER, null, 5, "Text", new Definition("new", null)));
+        when(query.getInheritedDtScSummaryList(BASE_SC)).thenReturn(List.of());
+        when(query.hasSamePropertyTerm(any(), any())).thenReturn(true);
+    }
+
+    @Test
+    void savesAComponentWhoseDefinitionChangesWhileAnotherComponentSharesItsPropertyTerm() {
+        scSharesItsPropertyTermWithAnother();
+
+        var request = DtScUpdateRequest.builder(BASE_SC).propertyTerm("Property").representationTerm("Text")
+                .cardinalityMin(0).cardinalityMax(5).definition("new").dtScAwdPriList(List.of(scPri(1))).build();
+
+        assertEquals(List.of(BASE_SC), service.updateDtScList(requester, List.of(request)));
+        verify(query, never()).hasSamePropertyTerm(any(), any());
+        verify(command).updateDtSc(eq(BASE_SC), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void refusesAPropertyTermThatIsGivenToAComponentWhenAnotherComponentHasIt() {
+        scSharesItsPropertyTermWithAnother();
+
+        var request = DtScUpdateRequest.builder(BASE_SC).propertyTerm("List").representationTerm("Text")
+                .cardinalityMin(0).cardinalityMax(5).dtScAwdPriList(List.of(scPri(1))).build();
+
+        var thrown = assertThrows(IllegalArgumentException.class, () -> service.updateDtScList(requester, List.of(request)));
+
+        assertEquals("There is an another supplementary component whose property term is same with the request: List",
+                thrown.getMessage());
+        verify(command, never()).updateDtSc(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void acceptsAPropertyTermThatIsGivenToAComponentWhenNoOtherComponentHasIt() {
+        scSharesItsPropertyTermWithAnother();
+        when(query.hasSamePropertyTerm(any(), any())).thenReturn(false);
+
+        var request = DtScUpdateRequest.builder(BASE_SC).propertyTerm("Renamed").representationTerm("Text")
+                .cardinalityMin(0).cardinalityMax(5).dtScAwdPriList(List.of(scPri(1))).build();
+
+        assertEquals(List.of(BASE_SC), service.updateDtScList(requester, List.of(request)));
+        verify(query).hasSamePropertyTerm(BASE_SC, "Renamed");
+    }
+
     // ---- clearing the Definition ----
 
     @Test
