@@ -14,6 +14,8 @@ import {Title} from '@angular/platform-browser';
 import {SpellingCorrectionService} from '../../../common/list-search/spelling-correction';
 import {vi} from 'vitest';
 import {of} from 'rxjs';
+import {SelectionModel} from '@angular/cdk/collections';
+import {hashCode} from '../../../common/utility';
 import {ContextSchemeDetailComponent} from './context-scheme-detail.component';
 
 describe('ContextSchemeDetailComponent', () => {
@@ -88,5 +90,29 @@ describe('ContextSchemeDetailComponent.allRows', () => {
     expect(component.allRows()).toEqual([maximum]);
     term = '';
     expect(component.allRows()).toEqual([maximum, minimum]);
+  });
+});
+
+describe('ContextSchemeDetailComponent.doUpdate', () => {
+  it('takes the saved values with their IDs, so that the next update keeps them', () => {
+    const saved = [{contextSchemeValueId: 23, guid: 'x', value: 'X', used: false}];
+    const component = Object.create(ContextSchemeDetailComponent.prototype) as any;
+    component.service = {
+      update: vi.fn(() => of(null)),
+      getContextSchemeValues: vi.fn(() => of(saved))
+    };
+    component.snackBar = {open: vi.fn()};
+    component.titleService = {setTitle: vi.fn()};
+    component.selection = new SelectionModel<string>(true, []);
+    component.view = () => ({reload: vi.fn()});
+    component.contextSchemeUpdateRequest = {contextSchemeId: 7, contextSchemeValueList: [{guid: 'x', value: 'X'}]};
+
+    component.doUpdate();
+
+    expect(component.service.getContextSchemeValues).toHaveBeenCalledWith(7);
+    expect(component.values).toBe(saved);
+    expect(component.contextSchemeUpdateRequest.contextSchemeValueList).toBe(saved);
+    expect(component.hashCode).toBe(hashCode(component.contextSchemeUpdateRequest));
+    expect(component.isUpdating).toBe(false);
   });
 });

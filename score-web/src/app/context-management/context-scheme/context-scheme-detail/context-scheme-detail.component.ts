@@ -342,9 +342,15 @@ export class ContextSchemeDetailComponent implements OnInit {
   doUpdate() {
     this.isUpdating = true;
 
-    this.service.update(this.contextSchemeUpdateRequest).pipe(finalize(() => {
-      this.isUpdating = false;
-    })).subscribe(_ => {
+    this.service.update(this.contextSchemeUpdateRequest).pipe(
+      // The server gives the new values their IDs: without them, the next update would replace those values.
+      switchMap(_ => this.service.getContextSchemeValues(this.contextSchemeUpdateRequest.contextSchemeId)),
+      finalize(() => {
+        this.isUpdating = false;
+      })
+    ).subscribe(values => {
+      this.selection.clear();
+      this._updateDataSource(values);
       this.hashCode = hashCode(this.contextSchemeUpdateRequest);
       setAppTitleIfPresent(this.titleService, this.contextSchemeUpdateRequest.schemeName, 'Context Scheme');
       this.snackBar.open('Updated', '', {
