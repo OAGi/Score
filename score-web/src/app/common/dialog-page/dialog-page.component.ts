@@ -39,6 +39,12 @@ export class DialogPageComponent implements AfterViewInit, OnDestroy {
   /** Stacked right under the title. */
   @Input() subtitle = '';
   @Input() closable = true;
+  /**
+   * The body is as tall as its content by default. A body that can outgrow the window (a list of cards that grows with
+   * the user's data) sets this, so that it is limited to the height of the window and scrolls, while the title and
+   * the action bar stay in reach.
+   */
+  @Input() scrollBody = false;
   /** Whether the action bar is shown on a screen narrower than a desktop (see above); `null`: always shown. */
   @Input() actionsShown: boolean | null = null;
 

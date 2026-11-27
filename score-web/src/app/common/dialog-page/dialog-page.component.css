@@ -47,6 +47,13 @@
   overflow: visible;
 }
 
+/* Room that the title, the action bar and the margins of the dialog take of the window. */
+.dialog-body.dialog-body-scroll {
+  max-height: calc(100vh - 200px);
+  max-height: calc(100dvh - 200px);
+  overflow-y: auto;
+}
+
 /* The search bar is a sibling of the table card, which has its own side padding; give the bar the same inset. */
 .dialog-body ::ng-deep score-search-bar {
   display: block;
