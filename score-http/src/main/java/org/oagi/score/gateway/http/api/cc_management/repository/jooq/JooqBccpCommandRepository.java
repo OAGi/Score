@@ -157,7 +157,7 @@ public class JooqBccpCommandRepository extends JooqBaseRepository implements Bcc
         }
 
         if (definition != null) {
-            if (bccp.definition() == null || compare(bccp.definition().content(), definition.content()) != 0) {
+            if (bccp.definition() == null ? hasLength(definition.content()) : compare(bccp.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(BCCP.DEFINITION, definition.content());
@@ -166,7 +166,7 @@ public class JooqBccpCommandRepository extends JooqBaseRepository implements Bcc
                             .setNull(BCCP.DEFINITION);
                 }
             }
-            if (bccp.definition() == null || compare(bccp.definition().source(), definition.source()) != 0) {
+            if (bccp.definition() == null ? hasLength(definition.source()) : compare(bccp.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(BCCP.DEFINITION_SOURCE, definition.source());

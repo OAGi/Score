@@ -757,8 +757,7 @@ public class CcCommandService {
                 request.isAbstract(),
                 request.deprecated(),
                 request.namespaceId(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, request.accManifestId(), LogAction.Modified);
 
@@ -855,8 +854,7 @@ public class CcCommandService {
                 (request.cardinalityMin() != null || request.cardinalityMax() != null) ?
                         new Cardinality(request.cardinalityMin(), request.cardinalityMax()) : null,
                 request.deprecated(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, acc.accManifestId(), LogAction.Modified);
         }
@@ -893,8 +891,7 @@ public class CcCommandService {
                 request.deprecated(),
                 request.nillable(),
                 request.namespaceId(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, asccp.asccpManifestId(), LogAction.Modified);
 
@@ -966,8 +963,7 @@ public class CcCommandService {
                 hasLength(request.fixedValue()) ?
                         new ValueConstraint(null, request.fixedValue()) :
                         (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, acc.accManifestId(), LogAction.Modified);
         }
@@ -1031,8 +1027,7 @@ public class CcCommandService {
                 hasLength(request.fixedValue()) ?
                         new ValueConstraint(null, request.fixedValue()) :
                         (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, bccp.bccpManifestId(), LogAction.Modified);
 
@@ -1110,8 +1105,7 @@ public class CcCommandService {
                 request.deprecated(),
                 request.namespaceId(),
                 request.contentComponentDefinition(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
 
         // Fetch existing values as a map
         Map<DtAwdPriId, DtAwdPriSummaryRecord> existingValues = awdPriListBefore
@@ -1293,8 +1287,7 @@ public class CcCommandService {
                 hasLength(request.fixedValue()) ?
                         new ValueConstraint(null, request.fixedValue()) :
                         (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
 
 
         // Fetch existing values as a map

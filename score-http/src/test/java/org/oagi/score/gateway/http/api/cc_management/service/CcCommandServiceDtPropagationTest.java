@@ -272,4 +272,26 @@ class CcCommandServiceDtPropagationTest {
         verify(command).updateDtSc(eq(WIP_SC), any(), any(), any(), any(), any(), any());
         verify(command, never()).updateDtSc(eq(DRAFT_SC), any(), any(), any(), any(), any(), any());
     }
+
+    // ---- clearing the Definition ----
+
+    @Test
+    void aSupplementaryComponentWithoutDefinitionAndSourceIsUpdatedWithAnEmptyDefinition() {
+        baseScChanges(sc(BASE_SC, WIP_OWNER, null, 5, "Text", new Definition("old", null)),
+                sc(BASE_SC, WIP_OWNER, null, 5, "Text", null));
+        when(query.getInheritedDtScSummaryList(BASE_SC)).thenReturn(List.of());
+
+        service.updateDtScList(requester, List.of(scRequest(5, "Text")));
+
+        verify(command).updateDtSc(eq(BASE_SC), any(), any(), any(), any(), any(), eq(new Definition(null, null)));
+    }
+
+    @Test
+    void aDataTypeWithoutDefinitionAndSourceIsUpdatedWithAnEmptyDefinition() {
+        baseChangesNamespace(NS_NEW, NS_NEW);
+
+        service.updateDtList(requester, List.of(request(NS_NEW)));
+
+        verify(command).update(eq(BASE), any(), any(), any(), any(), any(), eq(new Definition(null, null)));
+    }
 }

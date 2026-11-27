@@ -148,7 +148,7 @@ public class JooqAsccpCommandRepository extends JooqBaseRepository implements As
                     .execute();
         }
         if (definition != null) {
-            if (asccp.definition() == null || compare(asccp.definition().content(), definition.content()) != 0) {
+            if (asccp.definition() == null ? hasLength(definition.content()) : compare(asccp.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ASCCP.DEFINITION, definition.content());
@@ -157,7 +157,7 @@ public class JooqAsccpCommandRepository extends JooqBaseRepository implements As
                             .setNull(ASCCP.DEFINITION);
                 }
             }
-            if (asccp.definition() == null || compare(asccp.definition().source(), definition.source()) != 0) {
+            if (asccp.definition() == null ? hasLength(definition.source()) : compare(asccp.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ASCCP.DEFINITION_SOURCE, definition.source());

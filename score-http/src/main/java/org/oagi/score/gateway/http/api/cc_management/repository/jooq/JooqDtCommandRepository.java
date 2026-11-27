@@ -660,7 +660,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
             }
         }
         if (definition != null) {
-            if (dt.definition() == null || compare(dt.definition().content(), definition.content()) != 0) {
+            if (dt.definition() == null ? StringUtils.hasLength(definition.content()) : compare(dt.definition().content(), definition.content()) != 0) {
                 if (StringUtils.hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT.DEFINITION, definition.content());
@@ -669,7 +669,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
                             .setNull(DT.DEFINITION);
                 }
             }
-            if (dt.definition() == null || compare(dt.definition().source(), definition.source()) != 0) {
+            if (dt.definition() == null ? StringUtils.hasLength(definition.source()) : compare(dt.definition().source(), definition.source()) != 0) {
                 if (StringUtils.hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT.DEFINITION_SOURCE, definition.source());
@@ -869,7 +869,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
             }
         }
         if (definition != null) {
-            if (dtSc.definition() == null || compare(dtSc.definition().content(), definition.content()) != 0) {
+            if (dtSc.definition() == null ? StringUtils.hasLength(definition.content()) : compare(dtSc.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT_SC.DEFINITION, definition.content());
@@ -878,7 +878,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
                             .setNull(DT_SC.DEFINITION);
                 }
             }
-            if (dtSc.definition() == null || compare(dtSc.definition().source(), definition.source()) != 0) {
+            if (dtSc.definition() == null ? StringUtils.hasLength(definition.source()) : compare(dtSc.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT_SC.DEFINITION_SOURCE, definition.source());

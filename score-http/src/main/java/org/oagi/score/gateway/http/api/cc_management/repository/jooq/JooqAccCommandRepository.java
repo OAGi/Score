@@ -866,7 +866,7 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
                     .set(ACC.OBJECT_CLASS_TERM, objectClassTerm);
         }
         if (definition != null) {
-            if (acc.definition() == null || compare(acc.definition().content(), definition.content()) != 0) {
+            if (acc.definition() == null ? hasLength(definition.content()) : compare(acc.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ACC.DEFINITION, definition.content());
@@ -875,7 +875,7 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
                             .setNull(ACC.DEFINITION);
                 }
             }
-            if (acc.definition() == null || compare(acc.definition().source(), definition.source()) != 0) {
+            if (acc.definition() == null ? hasLength(definition.source()) : compare(acc.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ACC.DEFINITION_SOURCE, definition.source());
@@ -989,7 +989,7 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
         boolean denChanged = compare(ascc.den(), den) != 0;
 
         if (definition != null) {
-            if (ascc.definition() == null || compare(ascc.definition().content(), definition.content()) != 0) {
+            if (ascc.definition() == null ? hasLength(definition.content()) : compare(ascc.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ASCC.DEFINITION, definition.content());
@@ -998,7 +998,7 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
                             .setNull(ASCC.DEFINITION);
                 }
             }
-            if (ascc.definition() == null || compare(ascc.definition().source(), definition.source()) != 0) {
+            if (ascc.definition() == null ? hasLength(definition.source()) : compare(ascc.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ASCC.DEFINITION_SOURCE, definition.source());
@@ -1116,7 +1116,7 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
         boolean denChanged = compare(bcc.den(), den) != 0;
 
         if (definition != null) {
-            if (bcc.definition() == null || compare(bcc.definition().content(), definition.content()) != 0) {
+            if (bcc.definition() == null ? hasLength(definition.content()) : compare(bcc.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(BCC.DEFINITION, definition.content());
@@ -1125,7 +1125,7 @@ public class JooqAccCommandRepository extends JooqBaseRepository implements AccC
                             .setNull(BCC.DEFINITION);
                 }
             }
-            if (bcc.definition() == null || compare(bcc.definition().source(), definition.source()) != 0) {
+            if (bcc.definition() == null ? hasLength(definition.source()) : compare(bcc.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(BCC.DEFINITION_SOURCE, definition.source());
