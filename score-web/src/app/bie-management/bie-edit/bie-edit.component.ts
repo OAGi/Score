@@ -283,6 +283,12 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   @ViewChild(BieTreeViewportComponent, {static: true}) treeViewport: BieTreeViewportComponent;
 
   contextMenuItem: BieFlatNode;
+  /**
+   * Whether the base BIE of the inherited node of the context menu reuses a BIE there; {@code undefined} while that is not known
+   * (or when the node is not an inherited reuse). An inherited node whose base does not reuse one is a reuse that the base removed
+   * (or never had): it can only be removed, not overridden.
+   */
+  contextMenuBaseReuses?: boolean;
   @ViewChild('businessContextInput') businessContextInput: ElementRef<HTMLInputElement>;
   @ViewChild('matAutocomplete') matAutocomplete: MatAutocomplete;
   @ViewChildren('businessTermChipGrid') businessTermChipGrids: QueryList<MatChipGrid>;
@@ -926,6 +932,34 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     return this.canRemoveReusedBIE(node) && node.inherited;
   }
 
+  /** The node that its context menu opens for: what the menu offers for an inherited reuse depends on the base BIE. */
+  onContextMenuOpen(node: BieFlatNode): void {
+    this.contextMenuItem = node;
+    this.contextMenuBaseReuses = undefined;
+    if (!node || !this.canOverrideBaseReusedBIE(node)) {
+      return;
+    }
+    const asbiepNode = node as AsbiepFlatNode;
+    this.baseReuses(asbiepNode).subscribe(reuses => {
+      if (this.contextMenuItem === node) {
+        this.contextMenuBaseReuses = reuses;
+      }
+    });
+  }
+
+  /** Whether the base BIE of the inherited node reuses a BIE at the node (not a BIE of its own, nor nothing). */
+  private baseReuses(node: AsbiepFlatNode): Observable<boolean | undefined> {
+    return this.service.getAsbieDetailsByPath(node.parent.basedTopLevelAsbiepId, node.asccNode.manifestId, node.asbiePath).pipe(
+      switchMap(baseAsbie => {
+        if (!baseAsbie.toAsbiepId) {
+          return of(false);
+        }
+        return this.service.getAsbiepDetails(baseAsbie.toAsbiepId).pipe(
+          map(baseAsbiep => baseAsbiep.ownerTopLevelAsbiep.topLevelAsbiepId !== node.parent.basedTopLevelAsbiepId));
+      }),
+      catchError(() => of(undefined)));
+  }
+
   canChangeDisplayName(node: BieFlatNode): boolean {
     return !!node && this.canEdit && !node.reused && !node.locked && node.level === 0;
   }
@@ -1226,6 +1260,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     // Base.ASBIE -> ASBIEP.OwnerTopLevelAsbiepId = Base Reuse BIE
     this.service.getAsbieDetailsByPath((node.parent as AsbiepFlatNode).basedTopLevelAsbiepId,
         (node as AsbiepFlatNode).asccNode.manifestId, (node as AsbiepFlatNode).asbiePath).subscribe(baseAsbie => {
+      if (!baseAsbie.toAsbiepId) {
+        return; // the base has no reuse here, so there is nothing to override or to go back to
+      }
       this.service.getAsbiepDetails(baseAsbie.toAsbiepId).subscribe(baseAsbiep => {
         const baseReusedTopLevelAsbiepId = baseAsbiep.ownerTopLevelAsbiep.topLevelAsbiepId;
 
@@ -1260,6 +1297,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     // Base.ASBIE -> ASBIEP.OwnerTopLevelAsbiepId = Base Reuse BIE
     this.service.getAsbieDetailsByPath(asbiepNode.parent.basedTopLevelAsbiepId,
         (node as AsbiepFlatNode).asccNode.manifestId, (node as AsbiepFlatNode).asbiePath).subscribe(asbie => {
+      if (!asbie.toAsbiepId) {
+        return; // the base has no reuse here, so there is nothing to override
+      }
       this.service.getAsbiepDetails(asbie.toAsbiepId).subscribe(asbiep => {
         const baseReusedTopLevelAsbiepId = asbiep.ownerTopLevelAsbiep.topLevelAsbiepId;
 

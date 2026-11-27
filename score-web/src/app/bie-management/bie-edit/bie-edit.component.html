@@ -187,7 +187,7 @@
       <score-bie-tree-viewport #tree [dataSource]="dataSource" [decorators]="decorators" [searcher]="searcher" [host]="this" [(cursorNode)]="cursorNode"
                                [height]="treeDetail.treeHeight" [contextMenu]="contextMenu"
                                (nodeClick)="onClick($event)" (nodeKey)="onTreeKey($event)"
-                               (copyLink)="copyLink($event)" (contextMenuOpen)="contextMenuItem = $event">
+                               (copyLink)="copyLink($event)" (contextMenuOpen)="onContextMenuOpen($event)">
       </score-bie-tree-viewport>
 
       <!-- Context Menu Area -->
@@ -249,7 +249,7 @@
             <span class="context-menu-item">Find Reuses</span>
           </button>
         }
-        @if (canEdit && canRemoveReusedBIE(contextMenuItem) && !contextMenuItem.inherited) {
+        @if (canEdit && canRemoveReusedBIE(contextMenuItem) && (!contextMenuItem.inherited || contextMenuBaseReuses === false)) {
           <button mat-menu-item (click)="removeReusedBIE(contextMenuItem)">
             <span class="context-menu-item">Remove Reused BIE</span>
           </button>
@@ -259,12 +259,12 @@
             <span class="context-menu-item">Retain Reused BIE</span>
           </button>
         }
-        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem)) {
+        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem) && contextMenuBaseReuses !== false) {
           <button mat-menu-item (click)="overrideBaseReusedBIE(contextMenuItem)">
             <span class="context-menu-item">Override Base Reused BIE</span>
           </button>
         }
-        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem)) {
+        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem) && contextMenuBaseReuses !== false) {
           <button mat-menu-item (click)="removeOverrideReusedBIE(contextMenuItem)">
             <span class="context-menu-item">Remove Override Reused BIE</span>
           </button>
