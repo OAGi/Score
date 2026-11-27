@@ -101,4 +101,27 @@ class WebSocketAuthorizationInterceptorTest {
         assertThrows(MessagingException.class,
                 () -> starInterceptor.preSend(message(StompCommand.SUBSCRIBE, "/topic/message/axb", true), null));
     }
+
+    @Test
+    void aClientCannotSendAMessage() {
+        for (String destination : List.of("/topic/acc/1", "/topic/message/someone", "/topic/message/tester",
+                "/topic/webpage/info", "/app/anything", "/queue/x", "")) {
+            assertThrows(MessagingException.class,
+                    () -> interceptor.preSend(message(StompCommand.SEND, destination, true), null), "SEND " + destination);
+            assertThrows(MessagingException.class,
+                    () -> interceptor.preSend(message(StompCommand.MESSAGE, destination, true), null),
+                    "MESSAGE " + destination);
+        }
+        assertThrows(MessagingException.class, () -> interceptor.preSend(message(StompCommand.SEND, null, true), null));
+        assertThrows(MessagingException.class, () -> interceptor.preSend(message(StompCommand.SEND, null, false), null));
+    }
+
+    @Test
+    void theOtherCommandsOfASignedInClientStillPass() {
+        for (StompCommand command : List.of(StompCommand.CONNECT, StompCommand.STOMP, StompCommand.SUBSCRIBE,
+                StompCommand.UNSUBSCRIBE, StompCommand.DISCONNECT)) {
+            Message<?> message = message(command, command == StompCommand.SUBSCRIBE ? "/topic/acc/1" : null, true);
+            assertSame(message, interceptor.preSend(message, null), command.name());
+        }
+    }
 }
