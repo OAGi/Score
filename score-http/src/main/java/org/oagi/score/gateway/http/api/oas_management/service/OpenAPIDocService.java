@@ -600,6 +600,61 @@ public class OpenAPIDocService {
     }
 
     /**
+     * A verb or a Resource Name that is changed must not make an operation share its path and verb with another one: the
+     * document would hold two operations for one endpoint, each with its own Operation ID, Tag, Error Response and
+     * Security, of which only one can take effect. (Adding a Request or a Response to an endpoint shares its operation.)
+     * An endpoint that already has several operations, as an older or an imported document may, can still be saved: only
+     * an operation whose path or verb is changed here is refused, and only for the endpoint it moves to. An operation is
+     * refused once, for both of its rows (the violation has no Message Body).
+     *
+     * @param stored the operations of the document as they are saved
+     * @param rows   the rows being saved
+     */
+    static List<OasDocViolation> newSplitViolations(List<OasOperationEndpoint> stored, List<BieForOasDoc> rows) {
+        List<OasDocViolation> violations = new ArrayList<>();
+        if (stored == null || stored.isEmpty() || rows == null || rows.isEmpty()) {
+            return violations;
+        }
+        Map<OasOperationId, Endpoint> before = new LinkedHashMap<>();
+        for (OasOperationEndpoint operation : stored) {
+            Endpoint endpoint = Endpoint.of(operation.path(), operation.verb());
+            if (operation.oasOperationId() != null && endpoint != null) {
+                before.put(new OasOperationId(operation.oasOperationId()), endpoint);
+            }
+        }
+        // the Request row and the Response row of an operation may say different ones when only one was edited: the edit is the
+        // one that differs from what is saved
+        Map<OasOperationId, Endpoint> after = new LinkedHashMap<>(before);
+        for (BieForOasDoc row : rows) {
+            Endpoint endpoint = (row == null || row.getOasOperationId() == null)
+                    ? null : Endpoint.of(row.getResourceName(), row.getVerb());
+            if (endpoint != null && before.containsKey(row.getOasOperationId())
+                    && !endpoint.equals(before.get(row.getOasOperationId()))) {
+                after.put(row.getOasOperationId(), endpoint);
+            }
+        }
+        Map<Endpoint, Long> operationsAt = after.values().stream()
+                .collect(java.util.stream.Collectors.groupingBy(e -> e, java.util.stream.Collectors.counting()));
+        Set<OasOperationId> reported = new HashSet<>();
+        for (BieForOasDoc row : rows) {
+            if (row == null || row.getOasOperationId() == null || !before.containsKey(row.getOasOperationId())) {
+                continue;
+            }
+            Endpoint moved = after.get(row.getOasOperationId());
+            Endpoint from = before.get(row.getOasOperationId());
+            if (moved.equals(from) || operationsAt.get(moved) < 2 || !reported.add(row.getOasOperationId())) {
+                continue;
+            }
+            String field = moved.verb().equals(from.verb()) ? "resourceName" : "verb";
+            violations.add(new OasDocViolation(OasDocViolation.Scope.OPERATION, row.getOasOperationId().value(),
+                    null, field, "This Resource Name already has a " + moved.verb()
+                    + " operation. An endpoint has one operation, with one Operation ID, Tag, Error Response and Security: "
+                    + "delete or move the other one first."));
+        }
+        return violations;
+    }
+
+    /**
      * The (resource, verb) operation an add attaches to, plus whether that operation already existed.
      * Shared by {@link #addBieForOasDoc} (BIE-backed body) and {@link #addOperationForOasDoc}
      * (bodyless #1730), since both find-or-create the same (oasDocId, path) resource and
@@ -1012,6 +1067,8 @@ public class OpenAPIDocService {
         violations.addAll(operationIdViolations(command(requester), request.getOasDocId(), submittedOperationIds(request),
                 submittedEndpoints(request)));
         violations.addAll(bodySlotViolations(command(requester), request.getOasDocId(), request));
+        violations.addAll(newSplitViolations(command(requester).findOperationEndpoints(request.getOasDocId()),
+                request.getBieForOasDocList()));
         if (!violations.isEmpty()) {
             throw new OasDocViolationException(violations);
         }
