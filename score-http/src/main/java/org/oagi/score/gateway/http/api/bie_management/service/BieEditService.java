@@ -181,21 +181,25 @@ public class BieEditService implements InitializingBean {
     }
 
     /**
-     * Ensures only the BIE owner (or an administrator) may edit a WIP BIE.
+     * Ensures that the details of a BIE are saved only while the BIE is in WIP, and only by its owner
+     * (or an administrator).
      *
-     * <p>Issue #1312 lets non-owners open a WIP BIE read-only. Opening the edit-tree no longer
-     * throws for a non-owner, and this detail-save path has no ownership check of its own, so this
-     * guard keeps the read-only view read-only. It is scoped to WIP, leaving QA/Production
-     * behavior unchanged.</p>
+     * <p>Issue #1312 lets non-owners open a WIP BIE read-only, and the detail-save path has no ownership
+     * check of its own, so the owner check keeps the read-only view read-only. Only a WIP BIE is
+     * editable (Issue #753): an editor page that was opened while the BIE was in WIP must not change the
+     * BIE after it moved to QA or Production. The state check holds for an administrator as well.</p>
      */
     private void ensureRequesterMayEditWipBie(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId) {
-        if (requester.hasRole(ADMINISTRATOR)) {
-            return;
-        }
         TopLevelAsbiepSummaryRecord topLevelAsbiep =
                 repositoryFactory.topLevelAsbiepQueryRepository(requester).getTopLevelAsbiepSummary(topLevelAsbiepId);
-        if (topLevelAsbiep != null && topLevelAsbiep.state() == BieState.WIP
-                && !requester.userId().equals(topLevelAsbiep.owner().userId())) {
+        if (topLevelAsbiep == null) {
+            return;
+        }
+        if (topLevelAsbiep.state() != BieState.WIP) {
+            throw new IllegalArgumentException("The BIE is no longer in WIP, so it cannot be changed. " +
+                    "Reload the BIE to see its current state.");
+        }
+        if (!requester.hasRole(ADMINISTRATOR) && !requester.userId().equals(topLevelAsbiep.owner().userId())) {
             throw new DataAccessForbiddenException("Only the owner can edit the BIE.");
         }
     }
