@@ -1338,6 +1338,20 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         return gNode;
     }
 
+    /** The XML Schema built-in types that a length facet (minLength, maxLength) restricts: the string, binary and URI types. */
+    private static final Set<String> LENGTH_FACET_BUILT_IN_TYPES = Set.of(
+            "string", "normalizedString", "token", "language", "Name", "NCName", "NMTOKEN", "NMTOKENS",
+            "ID", "IDREF", "IDREFS", "ENTITY", "ENTITIES", "anyURI", "base64Binary", "hexBinary", "QName", "NOTATION");
+
+    /**
+     * @param builtInType the built-in type with its prefix, such as {@code xsd:integer}
+     * @return whether XML Schema allows the length facets on a restriction of the type
+     */
+    static boolean supportsLengthFacets(String builtInType) {
+        int colon = builtInType.indexOf(':');
+        return LENGTH_FACET_BUILT_IN_TYPES.contains(colon < 0 ? builtInType : builtInType.substring(colon + 1));
+    }
+
     public String addXbtSimpleType(XbtSummaryRecord xbt, Facet facet, String name) {
         if (xbt == null) {
             return null;
@@ -1360,12 +1374,14 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         restrictionNode.setAttribute("base", builtInType);
         xbtNode.addContent(restrictionNode);
 
-        if (facet.minLength() != null) {
+        // The length facets are not allowed on the numeric, date and time types, so an invalid schema is not written for them.
+        boolean lengthAllowed = supportsLengthFacets(builtInType);
+        if (lengthAllowed && facet.minLength() != null) {
             Element minLengthNode = newElement("minLength");
             minLengthNode.setAttribute("value", facet.minLength().toString());
             restrictionNode.addContent(minLengthNode);
         }
-        if (facet.maxLength() != null) {
+        if (lengthAllowed && facet.maxLength() != null) {
             Element maxLengthNode = newElement("maxLength");
             maxLengthNode.setAttribute("value", facet.maxLength().toString());
             restrictionNode.addContent(maxLengthNode);
