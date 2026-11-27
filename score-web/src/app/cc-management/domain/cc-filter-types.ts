@@ -37,6 +37,17 @@ export function loadCcFilterTypes(userToken: UserToken): CcFilterType[] {
   return loadFilterTypes(userToken, CC_FILTER_TYPES_KEY, defaultCcFilterTypes());
 }
 
+/**
+ * The types that the list shows when the URL names some, as a link to what was counted does: those ones, whatever the user
+ * chose before. Without any in the URL, the choice of the user.
+ */
+export function ccFilterTypesOfUrl(chosen: CcFilterType[], urlTypes: string[] | undefined): CcFilterType[] {
+  if (!urlTypes?.length) {
+    return chosen;
+  }
+  return chosen.map(type => ({name: type.name, selected: urlTypes.includes(type.name)}));
+}
+
 export function saveCcFilterTypes(userToken: UserToken, types: CcFilterType[]) {
   saveProperty(userToken, CC_FILTER_TYPES_KEY, JSON.stringify(types));
 }

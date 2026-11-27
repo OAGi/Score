@@ -37,7 +37,7 @@ import {NamespaceService} from '../../namespace-management/domain/namespace.serv
 import {WebPageInfoService} from '../../basis/basis.service';
 import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
 import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {CcFilterType, defaultCcFilterTypes, loadCcFilterTypes, saveCcFilterTypes} from '../domain/cc-filter-types';
+import {CcFilterType, ccFilterTypesOfUrl, defaultCcFilterTypes, loadCcFilterTypes, saveCcFilterTypes} from '../domain/cc-filter-types';
 import {LibrarySummary} from '../../library-management/domain/library';
 import {LibraryChoice} from '../../library-management/domain/library-choice';
 import {LibraryService} from '../../library-management/domain/library.service';
@@ -96,6 +96,8 @@ const CC_TABLE = defineTable({
     {type: 'select', key: 'tags', label: 'Tag'},
     // The branch is chosen beside the search box; it is part of the query.
     {type: 'text', key: 'releaseId', label: 'Branch', hidden: true},
+    // The types that a link asks for; they stay in the query until the user chooses in the Types menu.
+    {type: 'select', key: 'types', label: 'Types', hidden: true},
   ],
 });
 
@@ -227,6 +229,8 @@ export class CcListComponent {
   }
 
   onFilterTypesChange(updatedColumns: { name: string; selected: boolean }[]) {
+    // The user's choice takes the place of the types that a link asked for.
+    this.view().setFilter('types', []);
     if (this.browserMode) {
       const selectedMap = new Map(
         updatedColumns.map(e => [e.name.toUpperCase(), e.selected] as [string, boolean])
@@ -322,6 +326,8 @@ export class CcListComponent {
         this.fuzzySearch = this.isElasticsearchOn;
 
         this.releaseChoice.init(releases, requestedReleaseId);
+        // The Types menu shows the types that the list is of; the saved choice of the user is left as it is.
+        this.filterTypes = ccFilterTypesOfUrl(this.filterTypes, this.view().filterValue('types') as string[]);
         this.preferencesInfo = preferencesInfo;
         if (this.isBrowseStandardMode) {
           // Issue #1700: Browse Standards is browser-only.

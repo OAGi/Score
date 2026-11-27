@@ -67,8 +67,9 @@ describe('ccDestinations', () => {
     const destinations = ccDestinations(byKinds, [{key: 'releaseId', value: 7}], 'WIP', 'oagis');
     expect(destinations.map(d => d.label)).toEqual(['Core Components (2)', 'Data Types (1)', 'Code Lists (3)']);
     expect(destinations.map(d => d.route)).toEqual(['/core_component', '/data_type', '/code_list']);
-    expect(q(destinations[0])).toBe('states=WIP&ownerLoginIdList=oagis&releaseId=7');
-    expect(q(ccDestinations(byKinds, [], undefined, 'oagis')[0])).toBe('states=WIP,Draft,Candidate&ownerLoginIdList=oagis');
+    expect(q(destinations[0])).toBe('states=WIP&ownerLoginIdList=oagis&releaseId=7&types=ACC,ASCCP,BCCP');
+    expect(q(ccDestinations(byKinds, [], undefined, 'oagis')[0])).toBe('states=WIP,Draft,Candidate&ownerLoginIdList=oagis&types=ACC,ASCCP,BCCP');
+    expect(q(destinations[1])).toBe('states=WIP&ownerLoginIdList=oagis&releaseId=7');
   });
 
   it('has the one kind that a number is of, when it is of one', () => {

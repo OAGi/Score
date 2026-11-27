@@ -79,5 +79,10 @@ export function ccDestinations(
   return CC_KINDS
     .map(kind => ({kind, count: ccCountOfState(byKinds[kind.kind] ?? {}, state, username)}))
     .filter(e => e.count > 0)
-    .map(({kind, count}) => ({label: kind.label + ' (' + count + ')', route: kind.route, queryParams: {q: encodeListQuery(params)}}));
+    .map(({kind, count}) => ({
+      label: kind.label + ' (' + count + ')',
+      route: kind.route,
+      // The Core Component list would otherwise leave out the types that the user has unticked there.
+      queryParams: {q: encodeListQuery(kind.kind === 'cc' ? [...params, {key: 'types', value: kind.types.join(',')}] : params)}
+    }));
 }
