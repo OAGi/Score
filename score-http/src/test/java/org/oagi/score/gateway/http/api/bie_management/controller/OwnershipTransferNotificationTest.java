@@ -4,7 +4,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.BiePackageTransferOwnershipRequest;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.service.BiePackageQueryService;
+import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
 import org.oagi.score.gateway.http.api.bie_management.service.BieService;
 import org.oagi.score.gateway.http.api.bie_management.service.BiePackageCommandService;
 import org.oagi.score.gateway.http.api.mail.service.MailService;
@@ -23,6 +27,7 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -38,6 +43,7 @@ class OwnershipTransferNotificationTest {
 
     private BieService bieService;
     private BiePackageCommandService biePackageCommandService;
+    private BiePackageQueryService biePackageQueryService;
     private SessionService sessionService;
     private MailService mailService;
 
@@ -45,6 +51,7 @@ class OwnershipTransferNotificationTest {
     void setUp() {
         bieService = mock(BieService.class);
         biePackageCommandService = mock(BiePackageCommandService.class);
+        biePackageQueryService = mock(BiePackageQueryService.class);
         sessionService = mock(SessionService.class);
         mailService = mock(MailService.class);
         when(sessionService.asScoreUser(any(AuthenticatedPrincipal.class))).thenReturn(requester);
@@ -63,6 +70,7 @@ class OwnershipTransferNotificationTest {
     private BiePackageCommandController biePackageController() {
         BiePackageCommandController controller = new BiePackageCommandController();
         ReflectionTestUtils.setField(controller, "biePackageCommandService", biePackageCommandService);
+        ReflectionTestUtils.setField(controller, "biePackageQueryService", biePackageQueryService);
         ReflectionTestUtils.setField(controller, "sessionService", sessionService);
         ReflectionTestUtils.setField(controller, "mailService", mailService);
         return controller;
@@ -70,12 +78,12 @@ class OwnershipTransferNotificationTest {
 
     private ResponseEntity<?> transferBie(Boolean sendNotification) {
         return bieListController().transferOwnership(principal, new TopLevelAsbiepId(BigInteger.TEN), sendNotification,
-                Map.of("targetLoginId", "target", "parameters", Map.of("bie_name", "Order")));
+                Map.of("targetLoginId", "target"));
     }
 
     private ResponseEntity<?> transferPackage(Boolean sendNotification) {
         return biePackageController().transferOwnership(principal, new BiePackageId(BigInteger.TEN),
-                new BiePackageTransferOwnershipRequest(null, "target", sendNotification, Map.of()));
+                new BiePackageTransferOwnershipRequest(null, "target", sendNotification));
     }
 
     @Test
@@ -112,16 +120,39 @@ class OwnershipTransferNotificationTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void bieNotificationIsBuiltForTheTargetWithTheTemplateOfTheAcceptance() {
+    void bieNotificationIsBuiltFromTheBieOfTheServerForTheTarget() {
         when(mailService.sendNotification(any(), any())).thenReturn(Optional.empty());
+        TopLevelAsbiepId id = new TopLevelAsbiepId(BigInteger.TEN);
+        TopLevelAsbiepSummaryRecord bie = mock(TopLevelAsbiepSummaryRecord.class);
+        when(bie.den()).thenReturn("Order. Details");
+        when(bieService.getTopLevelAsbiepSummary(requester, id)).thenReturn(bie);
+        SendMailRequest mail = new SendMailRequest();
+        when(mailService.bieOwnershipTransferAcceptance(target, id, "Order. Details")).thenReturn(mail);
 
         transferBie(true);
 
         var captor = org.mockito.ArgumentCaptor.forClass(Supplier.class);
         verify(mailService).sendNotification(eq(requester), captor.capture());
-        var mail = (org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest) captor.getValue().get();
-        assertEquals("bie-ownership-transfer-acceptance", mail.getTemplateName());
-        assertEquals(target, mail.getRecipient());
+        assertSame(mail, captor.getValue().get());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void biePackageNotificationIsBuiltFromThePackageOfTheServerForTheTarget() {
+        when(mailService.sendNotification(any(), any())).thenReturn(Optional.empty());
+        BiePackageId id = new BiePackageId(BigInteger.TEN);
+        BiePackageSummaryRecord biePackage = mock(BiePackageSummaryRecord.class);
+        when(biePackage.versionName()).thenReturn("v1");
+        when(biePackage.versionId()).thenReturn("2");
+        when(biePackageQueryService.getBiePackageSummary(requester, id)).thenReturn(biePackage);
+        SendMailRequest mail = new SendMailRequest();
+        when(mailService.biePackageOwnershipTransferAcceptance(target, id, "v1", "2")).thenReturn(mail);
+
+        transferPackage(true);
+
+        var captor = org.mockito.ArgumentCaptor.forClass(Supplier.class);
+        verify(mailService).sendNotification(eq(requester), captor.capture());
+        assertSame(mail, captor.getValue().get());
     }
 
     @Test
@@ -129,7 +160,7 @@ class OwnershipTransferNotificationTest {
         when(mailService.sendNotification(any(), any())).thenReturn(Optional.of("SMTP is down"));
 
         ResponseEntity<Map<String, String>> response = biePackageController().transferOwnership(principal,
-                new BiePackageId(BigInteger.TEN), new BiePackageTransferOwnershipRequest(null, "target", true, Map.of()));
+                new BiePackageId(BigInteger.TEN), new BiePackageTransferOwnershipRequest(null, "target", true));
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(Map.of("notificationWarning", "SMTP is down"), response.getBody());

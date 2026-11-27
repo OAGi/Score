@@ -83,10 +83,7 @@ export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
       return;
     }
     this.busy = true;
-    this.service.transferOwnership(this.topLevelAsbiepId, this.targetLoginId, true, {
-      bie_link: this.bieLink(),
-      bie_name: this.bie.den,
-    }).subscribe(resp => {
+    this.service.transferOwnership(this.topLevelAsbiepId, this.targetLoginId, true).subscribe(resp => {
       // The transfer is made. The server says when only the notification e-mail could not be sent.
       const warning = resp?.notificationWarning;
       this.snackBar.open(warning ? 'Transferred, but the notification e-mail was not sent: ' + warning : 'Transferred', '', {
@@ -100,11 +97,6 @@ export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
 
   cancel() {
     this.router.navigateByUrl('/profile_bie');
-  }
-
-  private bieLink(): string {
-    const href = window.location.href;
-    return href.substring(0, href.indexOf('/profile_bie')) + '/profile_bie/' + this.topLevelAsbiepId;
   }
 
 }

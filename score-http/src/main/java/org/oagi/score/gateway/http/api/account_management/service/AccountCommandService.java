@@ -9,7 +9,6 @@ import org.oagi.score.gateway.http.api.account_management.model.AccountDetailsRe
 import org.oagi.score.gateway.http.api.account_management.model.OAuth2UserRecord;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
-import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
 import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -25,8 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -170,19 +167,12 @@ public class AccountCommandService {
         var query = repositoryFactory.accountQueryRepository(requester);
         AccountDetailsRecord accountDetails = query.getAccountDetails(requester.userId());
 
-        SendMailRequest sendMailRequest = new SendMailRequest();
-        sendMailRequest.setTemplateName("email-validation");
-        sendMailRequest.setRecipient(requester);
-        sendMailRequest.setParameters(request.parameters());
-
         // A random token that only the server knows, for any account: it has no password to key a link with, or has one that the user
         // could know of (the login ID is not a secret either).
         String q = emailValidationTokens.issue(accountDetails.userId(), request.email(), EMAIL_VALIDATION_VALIDITY);
 
-        String emailValidationLink = (String) sendMailRequest.getParameters().get("email_validation_link");
-        sendMailRequest.getParameters().put("email_validation_link",
-                emailValidationLink + "?q=" + URLEncoder.encode(q, StandardCharsets.UTF_8));
-        mailService.sendMail(requester, sendMailRequest);
+        // The link in the mail is built from the application's own address, not taken from the request.
+        mailService.sendEmailValidation(requester, q);
     }
 
     public void verifyEmailValidation(ScoreUser requester, String q) {

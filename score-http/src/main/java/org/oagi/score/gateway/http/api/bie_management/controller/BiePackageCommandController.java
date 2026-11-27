@@ -5,7 +5,8 @@ import org.oagi.score.gateway.http.api.bie_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
 import org.oagi.score.gateway.http.api.bie_management.service.BiePackageCommandService;
-import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.service.BiePackageQueryService;
 import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
@@ -28,6 +29,9 @@ public class BiePackageCommandController {
 
     @Autowired
     private BiePackageCommandService biePackageCommandService;
+
+    @Autowired
+    private BiePackageQueryService biePackageQueryService;
 
     @Autowired
     private SessionService sessionService;
@@ -98,12 +102,12 @@ public class BiePackageCommandController {
                 sessionService.asScoreUser(user), biePackageId, targetUser);
         // The transfer is done. A notification that cannot be sent is reported next to the success, not as a failure.
         if (transferred && (request.sendNotification() != null && request.sendNotification())) {
-            Optional<String> warning = mailService.sendNotification(sessionService.asScoreUser(user), () -> {
-                SendMailRequest sendMailRequest = new SendMailRequest();
-                sendMailRequest.setRecipient(sessionService.getScoreUserByUsername(request.targetLoginId()));
-                sendMailRequest.setTemplateName("bie-package-ownership-transfer-acceptance");
-                sendMailRequest.setParameters(request.mailParameters());
-                return sendMailRequest;
+            ScoreUser requester = sessionService.asScoreUser(user);
+            // The name and the link in the mail are the server's, not what the request carries.
+            Optional<String> warning = mailService.sendNotification(requester, () -> {
+                BiePackageSummaryRecord biePackage = biePackageQueryService.getBiePackageSummary(requester, biePackageId);
+                return mailService.biePackageOwnershipTransferAcceptance(
+                        targetUser, biePackageId, biePackage.versionName(), biePackage.versionId());
             });
             if (warning.isPresent()) {
                 return ResponseEntity.ok(Map.of("notificationWarning", warning.get()));

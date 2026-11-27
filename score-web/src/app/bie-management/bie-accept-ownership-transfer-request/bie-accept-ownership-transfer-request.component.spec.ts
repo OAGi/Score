@@ -56,9 +56,8 @@ describe('BieAcceptOwnershipTransferRequestComponent', () => {
     component.accept();
 
     expect(service.transferOwnership).toHaveBeenCalledTimes(1);
-    const [id, target, notify, parameters] = service.transferOwnership.mock.calls[0] as any[];
-    expect([id, target, notify]).toEqual([5, 'asker', true]);
-    expect(parameters.bie_name).toBe('Purchase Order. Details');
+    // Only who and whether to tell them: the name and the link in the mail are the server's.
+    expect(service.transferOwnership.mock.calls[0]).toEqual([5, 'asker', true]);
     expect(router.navigateByUrl).toHaveBeenCalledWith('/profile_bie');
   });
 

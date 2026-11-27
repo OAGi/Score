@@ -100,8 +100,6 @@ export class SettingsAccountComponent implements OnInit {
 
     this.service.updatePersonalInfo({
       email: this.emailFormControl.value
-    }, {
-      email_validation_link: window.location.href.replace(/\/settings\/account.*$/, '/settings/email_validation')
     }).subscribe(_ => {
       if (this.emailFormControl.valid) {
         this.emailVerified = false;
@@ -122,8 +120,6 @@ export class SettingsAccountComponent implements OnInit {
 
     this.service.resendEmailValidationRequest({
       email: this.originalEmail
-    }, {
-      email_validation_link: window.location.href.replace(/\/settings\/account.*$/, '/settings/email_validation')
     }).subscribe(_ => {
       this.snackBar.open('Resent', '', {
         duration: 3000,

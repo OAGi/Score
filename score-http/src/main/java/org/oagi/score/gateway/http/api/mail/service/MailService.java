@@ -5,21 +5,29 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 import jakarta.mail.internet.PreencodedMimeBodyPart;
+import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.jooq.DSLContext;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
 import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
+import org.oagi.score.gateway.http.configuration.WebBaseUrl;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.TextTemplateRecord;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -36,6 +44,13 @@ public class MailService {
 
     @Autowired
     private DSLContext dslContext;
+
+    @Value("${score.web-base-url:}")
+    private String webBaseUrl;
+
+    /** What the web application's address falls back to, when only the GitHub integration has one. */
+    @Value("${score.integration.github.web-base-url:}")
+    private String githubWebBaseUrl;
 
     private static final Logger logger = LoggerFactory.getLogger(MailService.class);
 
@@ -99,7 +114,7 @@ public class MailService {
         }
     }
 
-    public void sendMail(ScoreUser requester, SendMailRequest request) {
+    void sendMail(ScoreUser requester, SendMailRequest request) {
         Session session = createSession(requester);
 
         String senderAddress = requester.emailAddress();
@@ -114,6 +129,9 @@ public class MailService {
         }
 
         ScoreUser recipient = request.getRecipient();
+        if (recipient == null) {
+            throw new IllegalArgumentException("Not found a recipient.");
+        }
         String recipientEmail = recipient.emailAddress();
         if (recipientEmail == null) {
             throw new IllegalStateException("The user '" + recipient.username() + "' does not have a registered email address.");
@@ -127,7 +145,7 @@ public class MailService {
             throw new IllegalArgumentException("Invalid recipient address: " + recipientEmail, e);
         }
         try {
-            Map<String, Object> parameters = request.getParameters();
+            Map<String, Object> parameters = new HashMap<>(request.getParameters());
             parameters.put("sender", requester.username());
             parameters.put("senderName", requester.name());
             parameters.put("senderEmail", requester.emailAddress());
@@ -150,9 +168,88 @@ public class MailService {
         }
     }
 
-    private void setSubjectAndContent(MimeMessage message, String templateName, Map<String, Object> parameters) throws MessagingException {
-        StringSubstitutor sub = new StringSubstitutor(parameters);
+    /**
+     * Fills the placeholders of a template. A value is HTML-escaped in an HTML template, so that a name that holds markup
+     * is shown as the text it is, and a placeholder inside a value is left as it is.
+     */
+    static String render(String template, Map<String, Object> parameters, boolean html) {
+        Map<String, String> values = new HashMap<>();
+        parameters.forEach((key, value) -> {
+            String text = (value == null) ? "" : value.toString();
+            values.put(key, html ? StringEscapeUtils.escapeHtml4(text) : text);
+        });
+        StringSubstitutor sub = new StringSubstitutor(values);
+        sub.setDisableSubstitutionInValues(true);
+        return sub.replace(template);
+    }
 
+    /** The address of a page of the web application. */
+    String webLink(String path) {
+        return WebBaseUrl.resolve(webBaseUrl, githubWebBaseUrl) + path;
+    }
+
+    private static String urlEncode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    /** Sends a test mail to the user who asked for it. */
+    public void sendTestMail(ScoreUser requester) {
+        send(requester, requester, "test", new HashMap<>());
+    }
+
+    /** Asks the owner of a BIE to transfer it to the requester. The recipient and the links are the server's, not the caller's. */
+    public void sendBieOwnershipTransferRequest(ScoreUser requester, ScoreUser owner,
+                                                TopLevelAsbiepId topLevelAsbiepId, String bieName) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("bie_link", webLink("/profile_bie/" + topLevelAsbiepId.value()));
+        parameters.put("bie_name", bieName);
+        parameters.put("topLevelAsbiepId", topLevelAsbiepId.value());
+        parameters.put("targetLoginId", urlEncode(requester.username()));
+        send(requester, owner, "bie-ownership-transfer-request", parameters);
+    }
+
+    /**
+     * The mail that tells the new owner of a BIE that it was transferred to them, to be sent with
+     * {@link #sendNotification}. The link and the name are the server's.
+     */
+    public SendMailRequest bieOwnershipTransferAcceptance(ScoreUser newOwner,
+                                                          TopLevelAsbiepId topLevelAsbiepId, String bieName) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("bie_link", webLink("/profile_bie/" + topLevelAsbiepId.value()));
+        parameters.put("bie_name", bieName);
+        return mail(newOwner, "bie-ownership-transfer-acceptance", parameters);
+    }
+
+    /** Like {@link #bieOwnershipTransferAcceptance}, for a BIE Package. */
+    public SendMailRequest biePackageOwnershipTransferAcceptance(ScoreUser newOwner, BiePackageId biePackageId,
+                                                                 String versionName, String versionId) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("bie_package_link", webLink("/bie_package/" + biePackageId.value()));
+        parameters.put("bie_package_version_name", versionName);
+        parameters.put("bie_package_version_id", versionId);
+        return mail(newOwner, "bie-package-ownership-transfer-acceptance", parameters);
+    }
+
+    /** Sends the link that verifies the e-mail address of the requester; the token is the one the server issued. */
+    public void sendEmailValidation(ScoreUser requester, String token) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("email_validation_link", webLink("/settings/email_validation?q=" + urlEncode(token)));
+        send(requester, requester, "email-validation", parameters);
+    }
+
+    private void send(ScoreUser requester, ScoreUser recipient, String templateName, Map<String, Object> parameters) {
+        sendMail(requester, mail(recipient, templateName, parameters));
+    }
+
+    private static SendMailRequest mail(ScoreUser recipient, String templateName, Map<String, Object> parameters) {
+        SendMailRequest request = new SendMailRequest();
+        request.setTemplateName(templateName);
+        request.setRecipient(recipient);
+        request.setParameters(parameters);
+        return request;
+    }
+
+    private void setSubjectAndContent(MimeMessage message, String templateName, Map<String, Object> parameters) throws MessagingException {
         TextTemplateRecord textTemplateRecord = dslContext.selectFrom(TEXT_TEMPLATE)
                 .where(TEXT_TEMPLATE.NAME.eq(templateName))
                 .fetchOptional().orElse(null);
@@ -167,7 +264,8 @@ public class MailService {
         String subtype = contentType.substring(contentType.indexOf("/") + 1);
 
         PreencodedMimeBodyPart bodyPart = new PreencodedMimeBodyPart("base64");
-        bodyPart.setText(sub.replace(textTemplateRecord.getTemplate()), "utf-8", subtype);
+        bodyPart.setText(render(textTemplateRecord.getTemplate(), parameters, "html".equalsIgnoreCase(subtype)),
+                "utf-8", subtype);
         MimeMultipart multipart = new MimeMultipart();
         multipart.addBodyPart(bodyPart);
         message.setContent(multipart);

@@ -437,7 +437,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
   testEmailSettings() {
     this.loading = true;
 
-    this.mailService.sendMail('test', this.auth.getUserToken().username, {}).subscribe(_ => {
+    this.mailService.sendTestMail().subscribe(_ => {
       this.snackBar.open('The test message has been sent.', '', {
         duration: 3000,
       });

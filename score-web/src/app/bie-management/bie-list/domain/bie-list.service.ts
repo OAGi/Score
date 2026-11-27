@@ -177,15 +177,14 @@ export class BieListService {
   }
 
   transferOwnership(topLevelAsbiepIds: number, targetLoginId: string,
-                    sendNotification?: boolean, mailParameters?: any): Observable<any> {
+                    sendNotification?: boolean): Observable<any> {
     let url = '/api/profile_bie/' + topLevelAsbiepIds + '/transfer_ownership';
     if (sendNotification !== undefined) {
       url += '?sendNotification=' + ((sendNotification) ? 'true' : 'false');
     }
     return this.http.post<any>(url, {
       topLevelAsbiepIds,
-      targetLoginId,
-      parameters: mailParameters
+      targetLoginId
     });
   }
 

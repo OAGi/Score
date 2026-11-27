@@ -113,6 +113,22 @@ class GitHubIntegrationPropertiesTest {
         assertThat(effectiveScope(null, true)).isEqualTo("project,read:org");
     }
 
+    @Test
+    void webBaseUrlIsTheGitHubSettingWhenBothAreSetAndTheOneThatIsSetWhenOnlyOneIs() {
+        assertThat(webBaseUrl("https://github.example.com", "https://score.example.com"))
+                .isEqualTo("https://github.example.com");
+        assertThat(webBaseUrl("", "https://score.example.com")).isEqualTo("https://score.example.com");
+        assertThat(webBaseUrl("https://github.example.com", "")).isEqualTo("https://github.example.com");
+        assertThat(webBaseUrl("", "")).isEqualTo("http://localhost:4200");
+    }
+
+    private static String webBaseUrl(String github, String application) {
+        GitHubIntegrationProperties p = new GitHubIntegrationProperties();
+        ReflectionTestUtils.setField(p, "webBaseUrl", github);
+        ReflectionTestUtils.setField(p, "applicationWebBaseUrl", application);
+        return p.getWebBaseUrl();
+    }
+
     private static String effectiveScope(String scope, boolean projectEnabled) {
         GitHubIntegrationProperties p = new GitHubIntegrationProperties();
         ReflectionTestUtils.setField(p, "scope", scope);

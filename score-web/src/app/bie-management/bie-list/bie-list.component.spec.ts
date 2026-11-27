@@ -5,19 +5,24 @@ describe('BieListComponent', () => {
     expect(BieListComponent).toBeTruthy();
   });
 
-  describe('bieLink', () => {
-    const link = (id: number) => BieListComponent.prototype.bieLink.call({}, {topLevelAsbiepId: id} as any);
+  describe('requestOwnershipTransfer', () => {
+    function listOf(request: ReturnType<typeof vi.fn>) {
+      const component = Object.create(BieListComponent.prototype) as any;
+      Object.assign(component, {
+        mailService: {requestBieOwnershipTransfer: request},
+        snackBar: {open: vi.fn()},
+        busy: {set: vi.fn()},
+      });
+      return component;
+    }
 
-    afterEach(() => window.history.replaceState(null, '', '/'));
+    it('names only the BIE, and leaves the recipient, the links and the names to the server', () => {
+      const request = vi.fn(() => ({subscribe: vi.fn()}));
 
-    it('drops the query string the list puts in its URL', () => {
-      window.history.replaceState(null, '', '/profile_bie?q=c29ydA&adv_ser=false');
-      expect(link(7)).toBe(window.location.origin + '/profile_bie/7');
-    });
+      listOf(request).requestOwnershipTransfer({topLevelAsbiepId: 7, den: 'Order. Details'});
 
-    it('is the same without a query string or with a trailing slash', () => {
-      window.history.replaceState(null, '', '/profile_bie/');
-      expect(link(7)).toBe(window.location.origin + '/profile_bie/7');
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(request).toHaveBeenCalledWith(7);
     });
   });
 });

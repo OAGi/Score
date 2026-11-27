@@ -18,6 +18,6 @@ describe('SettingsAccountComponent resend validation request', () => {
       emailFormControl: {value: 'b@example.com'},
     };
     SettingsAccountComponent.prototype.resendEmailValidationRequest.call(self);
-    expect(resend).toHaveBeenCalledWith({email: 'a@example.com'}, expect.anything());
+    expect(resend).toHaveBeenCalledWith({email: 'a@example.com'});
   });
 });

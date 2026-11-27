@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.integration_management.github.config;
 
+import org.oagi.score.gateway.http.configuration.WebBaseUrl;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -52,8 +53,12 @@ public class GitHubIntegrationProperties {
     @Value("${score.integration.github.redirect-uri:http://localhost:4200/api/integration/github/callback}")
     private String redirectUri;
 
-    @Value("${score.integration.github.web-base-url:http://localhost:4200}")
+    /** Unset by default: the application's {@code score.web-base-url} applies then. */
+    @Value("${score.integration.github.web-base-url:}")
     private String webBaseUrl;
+
+    @Value("${score.web-base-url:}")
+    private String applicationWebBaseUrl;
 
     @Value("${score.integration.github.webhook-secret:}")
     private String webhookSecret;
@@ -204,8 +209,9 @@ public class GitHubIntegrationProperties {
         return redirectUri;
     }
 
+    /** The GitHub integration's own setting if there is one, else the application's. */
     public String getWebBaseUrl() {
-        return webBaseUrl;
+        return WebBaseUrl.resolve(webBaseUrl, applicationWebBaseUrl);
     }
 
     public String getWebhookSecret() {

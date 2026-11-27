@@ -8,6 +8,9 @@ import org.mockito.InOrder;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateAccountRequest;
+import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateEmailRequest;
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
+import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.api.account_management.model.AccountDetailsRecord;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountCommandRepository;
@@ -27,6 +30,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -267,6 +271,31 @@ class AccountCommandServiceTest {
         service.setEnable(developer, target, false);
 
         verify(command).setEnabled(target, false);
+    }
+
+    @Test
+    void theEmailValidationMailHoldsTheTokenTheServerIssuedAndNoLinkOfTheRequest() {
+        AccountCommandService service = new AccountCommandService();
+        RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
+        AccountQueryRepository query = mock(AccountQueryRepository.class);
+        ApplicationConfigurationQueryService configService = mock(ApplicationConfigurationQueryService.class);
+        EmailValidationTokenStore tokens = mock(EmailValidationTokenStore.class);
+        MailService mailService = mock(MailService.class);
+        UserId userId = new UserId(BigInteger.ONE);
+        ScoreUser requester = new ScoreUser(userId, "user", "User", "email@example.com", false, List.of(ScoreRole.END_USER));
+
+        ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        ReflectionTestUtils.setField(service, "configService", configService);
+        ReflectionTestUtils.setField(service, "emailValidationTokens", tokens);
+        ReflectionTestUtils.setField(service, "mailService", mailService);
+        when(configService.isFunctionsRequiringEmailTransmissionEnabled(requester)).thenReturn(true);
+        when(repositoryFactory.accountQueryRepository(requester)).thenReturn(query);
+        when(query.getAccountDetails(userId)).thenReturn(accountDetails(userId, true, false));
+        when(tokens.issue(eq(userId), eq("new@example.com"), any())).thenReturn("token");
+
+        service.sendEmailValidationRequest(requester, new UpdateEmailRequest("new@example.com"));
+
+        verify(mailService).sendEmailValidation(requester, "token");
     }
 
     private static AccountDetailsRecord accountDetails(UserId userId, boolean enabled, boolean admin) {

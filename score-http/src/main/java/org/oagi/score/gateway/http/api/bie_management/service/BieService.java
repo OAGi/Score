@@ -5,6 +5,7 @@ import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.BieTransferOwnershipListRequest;
 import org.oagi.score.gateway.http.api.bie_management.model.BieEvent;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -37,6 +38,16 @@ public class BieService {
 
     @Autowired
     private SimpMessagingTemplate simpMessagingTemplate;
+
+    /** The summary of a BIE, which holds its name and its owner. */
+    public TopLevelAsbiepSummaryRecord getTopLevelAsbiepSummary(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId) {
+        TopLevelAsbiepSummaryRecord summary = repositoryFactory.topLevelAsbiepQueryRepository(requester)
+                .getTopLevelAsbiepSummary(topLevelAsbiepId);
+        if (summary == null) {
+            throw new IllegalArgumentException("Not found a BIE.");
+        }
+        return summary;
+    }
 
     public BusinessContextSummaryRecord findBizCtxByAbieId(ScoreUser requester, AbieId abieId) {
         var abieQuery = repositoryFactory.abieQueryRepository(requester);

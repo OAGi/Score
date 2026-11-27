@@ -7,17 +7,15 @@ export class SettingsAccountService {
   private http = inject(HttpClient);
 
 
-  updatePersonalInfo(personalInfo: any, parameters: any): Observable<any> {
+  updatePersonalInfo(personalInfo: any): Observable<any> {
     return this.http.put('/api/accounts/email', {
-      email: personalInfo.email,
-      parameters
+      email: personalInfo.email
     });
   }
 
-  resendEmailValidationRequest(personalInfo: any, parameters: any): Observable<any> {
+  resendEmailValidationRequest(personalInfo: any): Observable<any> {
     return this.http.post('/api/accounts/resend-email-validation-request', {
-      email: personalInfo.email,
-      parameters
+      email: personalInfo.email
     });
   }
 

@@ -155,12 +155,11 @@ export class BiePackageService {
   }
 
   transferOwnership(biePackageId: number, targetLoginId: string,
-                    sendNotification?: boolean, mailParameters?: any): Observable<any> {
+                    sendNotification?: boolean): Observable<any> {
     let url = '/api/bie-packages/' + biePackageId + '/transfer';
     return this.http.patch<any>(url, {
       targetLoginId,
-      sendNotification: ((sendNotification) ? 'true' : 'false'),
-      mailParameters: mailParameters
+      sendNotification: ((sendNotification) ? 'true' : 'false')
     });
   }
 

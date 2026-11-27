@@ -57,6 +57,11 @@ public class BiePackageQueryService {
         return repositoryFactory.biePackageQueryRepository(requester);
     }
 
+    public BiePackageSummaryRecord getBiePackageSummary(ScoreUser requester, BiePackageId biePackageId) {
+
+        return query(requester).getBiePackageSummary(biePackageId);
+    }
+
     public List<BiePackageSummaryRecord> getBiePackageSummaryList(
             ScoreUser requester, Collection<BiePackageId> biePackageIdList) {
 

@@ -98,6 +98,9 @@ springdoc:
     tags-sorter: alpha
 
 score:
+  # The address users open the web application at (http://localhost:4200 when neither this nor the GitHub integration's
+  # web-base-url below is set). The links in the e-mails the server sends are built from it, so set it to the public address.
+  web-base-url: ${SCORE_WEB_BASE_URL:}
   # Origins that may send credentialed cross-origin requests to the API, separated by commas. Empty by default: the
   # origin a request is addressed to (same host name, http or https) is always accepted, so a web app served from the
   # same host, including `ng serve` proxying /api, needs nothing here. Set this when the Host the backend sees differs
@@ -203,7 +206,8 @@ score:
       api-base-url: https://api.github.com
       default-repo-url: ${SCORE_GITHUB_DEFAULT_REPO_URL:https://github.com/OAGi/oagis}
       redirect-uri: ${GITHUB_REDIRECT_URI:http://localhost:4200/api/integration/github/callback}
-      web-base-url: ${SCORE_WEB_BASE_URL:http://localhost:4200}
+      # Unset by default: score.web-base-url applies then. Set it to give the GitHub integration an address of its own.
+      web-base-url: ${SCORE_GITHUB_WEB_BASE_URL:}
       webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
       # GitHub Projects v2 board fieldOption sync (issue #1533). When project-enabled is on, a component's
       # state change moves its linked issue into the matching fieldOption (or removes it) on the project board
