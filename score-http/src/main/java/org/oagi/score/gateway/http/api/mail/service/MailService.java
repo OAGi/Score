@@ -15,6 +15,8 @@ import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
 import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
 import org.oagi.score.gateway.http.configuration.WebBaseUrl;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.TextTemplateRecord;
@@ -53,6 +55,18 @@ public class MailService {
     private String githubWebBaseUrl;
 
     private static final Logger logger = LoggerFactory.getLogger(MailService.class);
+
+    private static final String MISSING_WEB_BASE_URL_WARNING = "SCORE_WEB_BASE_URL (score.web-base-url) is not set, "
+            + "so the e-mails that hold a link to this installation (e-mail verification, BIE and BIE Package ownership "
+            + "transfers) are not sent. Set it to the address users open the web application at.";
+
+    /** Tells the administrator at startup, because nothing else shows it until a recipient finds a broken link. */
+    @EventListener(ApplicationReadyEvent.class)
+    void warnWhenWebBaseUrlIsNotSet() {
+        if (!WebBaseUrl.isConfigured(webBaseUrl, githubWebBaseUrl)) {
+            logger.warn(MISSING_WEB_BASE_URL_WARNING);
+        }
+    }
 
     private Session createSession(ScoreUser requester) {
         Properties props = new Properties();
@@ -183,8 +197,12 @@ public class MailService {
         return sub.replace(template);
     }
 
-    /** The address of a page of the web application. */
+    /** The address of a page of the web application; a mail that holds it is not sent when the address is not set. */
     String webLink(String path) {
+        if (!WebBaseUrl.isConfigured(webBaseUrl, githubWebBaseUrl)) {
+            throw new IllegalStateException("The e-mail was not sent: the address of the web application is not set. "
+                    + "An administrator has to set SCORE_WEB_BASE_URL.");
+        }
         return WebBaseUrl.resolve(webBaseUrl, githubWebBaseUrl) + path;
     }
 

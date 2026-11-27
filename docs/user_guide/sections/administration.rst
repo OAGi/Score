@@ -412,6 +412,16 @@ To test SMTP settings:
 
 3. If email-based features do not work as expected, review the auth, STARTTLS, and SSL settings and test again.
 
+.. note::
+
+   The links in the e-mails the server sends (e-mail verification, BIE ownership transfer requests and acceptances,
+   BIE Package ownership transfer acceptances) are built from the server setting ``SCORE_WEB_BASE_URL``, the address
+   users open the web application at, for example ``https://connectcenter.example.org``.
+   An installation that sends e-mail must set it. When it is not set, the e-mails that hold such a link are not sent
+   (the request that needs one reports that the e-mail was not sent), the GitHub integration is not available, and the
+   server writes a warning to its log at startup.
+   The setting is not part of the SMTP page: set it in the environment of the backend container and restart it.
+
 Filename Expressions
 ~~~~~~~~~~~~~~~~~~~~
 

@@ -88,6 +88,13 @@ changed. `backup-dbs.sh` also uses SSH only; run `open-sg.sh` first if your IP c
   `SG_ID` / `SG_RULE_IDS` / `AWS_REGION`. Without this, open the ports to your IP by hand
   in the EC2 console before running a deploy.
 
+## Settings the backend needs on an installation
+
+- **`SCORE_WEB_BASE_URL`** (backend environment): the public address users open the web app at, e.g.
+  `https://connectcenter.example.org`. Required when SMTP is configured: the links in e-mails (e-mail verification,
+  ownership transfers) are built from it, and when it is unset those e-mails are not sent and the GitHub integration is not
+  available. The backend logs a warning at startup when it is missing. The deploy scripts do not set it; put it in the instance's compose file.
+
 ## Safety notes
 
 - **Validate before mutate:** `remote-deploy.sh` pulls the target `srt-*:<ver>` images

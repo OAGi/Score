@@ -118,7 +118,13 @@ class MailServiceTest {
         // The application's own setting wins for the mails, the GitHub integration's for GitHub.
         assertThat(service("", "https://score.example.com", "https://github.example.com").webLink("/x"))
                 .isEqualTo("https://score.example.com/x");
-        assertThat(service("", "", "").webLink("/x")).isEqualTo("http://localhost:4200/x");
+    }
+
+    @Test
+    void aLinkIsRefusedWhenTheAddressOfTheWebApplicationIsNotSet() {
+        MailService service = service("${email_validation_link}", "", " ");
+        assertThatThrownBy(() -> service.webLink("/x")).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> service.sendEmailValidation(REQUESTER, "token")).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -193,7 +199,7 @@ class MailServiceTest {
 
     @Test
     void aMissingRecipientIsRefusedBeforeAnythingIsSent() {
-        MailService service = service(HTML, "", "");
+        MailService service = service(HTML, "https://score.example.com", "");
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
             assertThatThrownBy(() -> service.sendMail(REQUESTER, service.bieOwnershipTransferAcceptance(
                     null, new TopLevelAsbiepId(BigInteger.ONE), "Order")))

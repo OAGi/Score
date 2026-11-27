@@ -98,8 +98,9 @@ springdoc:
     tags-sorter: alpha
 
 score:
-  # The address users open the web application at (http://localhost:4200 when neither this nor the GitHub integration's
+  # The address users open the web application at (empty when neither this nor the GitHub integration's
   # web-base-url below is set). The links in the e-mails the server sends are built from it, so set it to the public address.
+  # While it is empty, the e-mails that hold a link are not sent and the GitHub integration is not available.
   web-base-url: ${SCORE_WEB_BASE_URL:}
   # Origins that may send credentialed cross-origin requests to the API, separated by commas. Empty by default: the
   # origin a request is addressed to (same host name, http or https) is always accepted, so a web app served from the

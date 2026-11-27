@@ -81,9 +81,12 @@ public class GitHubIntegrationProperties {
         return enabled;
     }
 
-    /** Enabled AND the OAuth App credentials are present; otherwise the feature is unavailable. */
+    /**
+     * Enabled AND the OAuth App credentials and the address of the web application are present; otherwise the feature
+     * is unavailable. The address is where the callback returns the user to.
+     */
     public boolean isConfigured() {
-        return enabled && hasText(clientId) && hasText(clientSecret);
+        return enabled && hasText(clientId) && hasText(clientSecret) && hasText(getWebBaseUrl());
     }
 
     /**

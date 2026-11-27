@@ -289,8 +289,8 @@ The following environment variables configure the integration.
    * - ``SCORE_GITHUB_WEB_BASE_URL``
      - *(empty)*
      - The SPA base the callback returns the user to. When empty, ``SCORE_WEB_BASE_URL`` (the address of the
-       web application, which the links in e-mails are built from as well) is used, and ``http://localhost:4200``
-       when that is empty too.
+       web application, which the links in e-mails are built from as well) is used. When that is empty too, the
+       GitHub integration is not available (it is not shown).
    * - ``GITHUB_WEBHOOK_SECRET``
      - *(empty)*
      - HMAC-SHA256 secret verifying inbound webhook payloads.

@@ -14,13 +14,20 @@ class WebBaseUrlTest {
     }
 
     @Test
-    void fallsBackToTheLocalAddressWhenNothingIsSet() {
-        assertThat(WebBaseUrl.resolve()).isEqualTo("http://localhost:4200");
-        assertThat(WebBaseUrl.resolve(null, "", " ")).isEqualTo("http://localhost:4200");
+    void isEmptyWhenNothingIsSet() {
+        assertThat(WebBaseUrl.resolve()).isEmpty();
+        assertThat(WebBaseUrl.resolve(null, "", " ")).isEmpty();
     }
 
     @Test
     void dropsTheTrailingSlashesSoThatAPathCanBeAppended() {
         assertThat(WebBaseUrl.resolve(" https://a.example.com/score/// ")).isEqualTo("https://a.example.com/score");
+    }
+
+    @Test
+    void isConfiguredWhenAnyCandidateIsSet() {
+        assertThat(WebBaseUrl.isConfigured()).isFalse();
+        assertThat(WebBaseUrl.isConfigured(null, "", " ")).isFalse();
+        assertThat(WebBaseUrl.isConfigured(null, "https://a.example.com")).isTrue();
     }
 }
