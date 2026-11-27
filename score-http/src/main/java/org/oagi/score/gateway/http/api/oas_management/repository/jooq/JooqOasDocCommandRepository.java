@@ -2,6 +2,7 @@ package org.oagi.score.gateway.http.api.oas_management.repository.jooq;
 
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
@@ -603,6 +604,27 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
                 .where(condition)
                 .fetch(OAS_OPERATION.OPERATION_ID);
         return retainExactMatches(operationIds, candidates);
+    }
+
+    @Override
+    public Map<OasOperationId, OasOperationProperties> findOperationProperties(
+            OasDocId oasDocId, Collection<OasOperationId> oasOperationIds) {
+        if (oasDocId == null || oasOperationIds == null || oasOperationIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<OasOperationId, OasOperationProperties> properties = new LinkedHashMap<>();
+        dslContext().select(OAS_OPERATION.OAS_OPERATION_ID, OAS_OPERATION.VERB, OAS_OPERATION.OPERATION_ID,
+                        DSL.min(OAS_TAG.NAME))
+                .from(OAS_OPERATION)
+                .join(OAS_RESOURCE).on(OAS_OPERATION.OAS_RESOURCE_ID.eq(OAS_RESOURCE.OAS_RESOURCE_ID))
+                .leftJoin(OAS_RESOURCE_TAG).on(OAS_RESOURCE_TAG.OAS_OPERATION_ID.eq(OAS_OPERATION.OAS_OPERATION_ID))
+                .leftJoin(OAS_TAG).on(OAS_RESOURCE_TAG.OAS_TAG_ID.eq(OAS_TAG.OAS_TAG_ID))
+                .where(OAS_RESOURCE.OAS_DOC_ID.eq(valueOf(oasDocId))
+                        .and(OAS_OPERATION.OAS_OPERATION_ID.in(oasOperationIds.stream().map(id -> valueOf(id)).toList())))
+                .groupBy(OAS_OPERATION.OAS_OPERATION_ID, OAS_OPERATION.VERB, OAS_OPERATION.OPERATION_ID)
+                .forEach(record -> properties.put(new OasOperationId(record.value1().toBigInteger()),
+                        new OasOperationProperties(record.value4(), record.value2(), record.value3())));
+        return properties;
     }
 
     /** The requested operationIds that are present, character for character, among the candidates. */

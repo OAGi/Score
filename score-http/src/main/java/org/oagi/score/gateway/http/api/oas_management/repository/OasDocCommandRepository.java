@@ -86,6 +86,13 @@ public interface OasDocCommandRepository {
                                          Collection<OasOperationId> excludedOasOperationIds);
 
     /**
+     * What each of the given operations of the document is, as stored: its Tag, its verb and its Operation ID. An
+     * operation that is not one of the document is left out.
+     */
+    Map<OasOperationId, OasOperationProperties> findOperationProperties(OasDocId oasDocId,
+                                                                        Collection<OasOperationId> oasOperationIds);
+
+    /**
      * Every operation of the document on the given endpoint, i.e. whose resource has the given path and
      * which has the given verb. A Request and a Response body of one endpoint can live in separate
      * operation rows; they are one OpenAPI operation and so share an operationId.

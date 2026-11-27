@@ -972,6 +972,18 @@ public class OpenAPIDocService {
         // Every rule that the rows break is said at once, each with the row it is about.
         List<OasDocViolation> violations = new ArrayList<>();
 
+        // The Request row and the Response row of an operation say its Tag, verb and Operation ID once each: they are
+        // made to agree before the rows are checked and saved, or the row that is saved last would write back what the
+        // other one edited.
+        if (request.getBieForOasDocList() != null) {
+            Set<OasOperationId> operationsWithSeveralRows =
+                    OasOperationRowAgreement.operationsWithSeveralRows(request.getBieForOasDocList());
+            if (!operationsWithSeveralRows.isEmpty()) {
+                violations.addAll(OasOperationRowAgreement.reconcile(request.getBieForOasDocList(),
+                        command(requester).findOperationProperties(request.getOasDocId(), operationsWithSeveralRows)));
+            }
+        }
+
         // Issue #1729: per-operation security overrides are persisted through this path (not the OasDoc
         // create/update path), so validate them against the document's declared schemes the same way the
         // document-level requirements are validated (scheme must exist; scope rules per scheme type).
