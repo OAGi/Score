@@ -220,12 +220,24 @@ public class LibraryCommandService {
         Map<ReleaseId, ReleaseDetailsRecord> releaseDetailsCache = new LinkedHashMap<>();
         List<String> errors = new ArrayList<>();
 
+        // Components may refer to any release that is included, directly or through another dependency.
+        Set<ReleaseId> includedBefore = releaseQuery(requester).getIncludedReleaseSummaryList(workingRelease.releaseId())
+                .stream().map(ReleaseSummaryRecord::releaseId).collect(Collectors.toSet());
+        Set<ReleaseId> includedAfter = new HashSet<>(Set.of(workingRelease.releaseId()));
+        for (ReleaseSummaryRecord selectedDependency : selectedDependencies) {
+            releaseQuery(requester).getIncludedReleaseSummaryList(selectedDependency.releaseId())
+                    .forEach(release -> includedAfter.add(release.releaseId()));
+        }
+
         for (Map.Entry<LibraryId, ReleaseDependencySummaryRecord> entry : currentByLibrary.entrySet()) {
             LibraryId dependencyLibraryId = entry.getKey();
             ReleaseDependencySummaryRecord currentDependency = entry.getValue();
             ReleaseSummaryRecord selectedDependency = selectedByLibrary.get(dependencyLibraryId);
 
             if (selectedDependency == null) {
+                if (includedAfter.contains(currentDependency.releaseId())) {
+                    continue;  // still included through another dependency, so its references stay valid
+                }
                 Map<String, Integer> referenceCounts =
                         ccCommand.getCrossReleaseReferenceCounts(workingRelease.releaseId(), currentDependency.releaseId());
                 if (sumCounts(referenceCounts) > 0) {
@@ -279,6 +291,25 @@ public class LibraryCommandService {
                 errors.add(buildUpgradeGapErrorMessage(
                         currentDependency, selectedDependency, libraryNameMap,
                         referenceCounts, remainingReferenceCounts, remainingReferenceDetails));
+            }
+        }
+
+        // The releases that are included only through a dependency that is removed or changed are not remapped.
+        Set<ReleaseId> directReleaseIds = currentDependencies.stream()
+                .map(ReleaseDependencySummaryRecord::releaseId).collect(Collectors.toSet());
+        for (ReleaseSummaryRecord lost : releaseQuery(requester).getReleaseSummaryList(includedBefore)) {
+            if (includedAfter.contains(lost.releaseId()) || directReleaseIds.contains(lost.releaseId())) {
+                continue;
+            }
+            Map<String, Integer> referenceCounts =
+                    ccCommand.getCrossReleaseReferenceCounts(workingRelease.releaseId(), lost.releaseId());
+            if (sumCounts(referenceCounts) > 0) {
+                Map<String, List<String>> referenceDetails =
+                        ccCommand.getCrossReleaseReferenceDetails(workingRelease.releaseId(), lost.releaseId());
+                errors.add("The update would leave Working release references to "
+                        + dependencyLabel(lost, libraryNameMap)
+                        + ", which the Working release would no longer include.\n"
+                        + formatReferenceBreakdown(referenceCounts, referenceDetails));
             }
         }
 

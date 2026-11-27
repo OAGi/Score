@@ -165,15 +165,17 @@ public class CcCommandService {
             return;
         }
 
+        // The lists the user picks from hold the releases included directly or through other dependencies.
         boolean allowed = repositoryFactory.releaseQueryRepository(requester)
-                .getReleaseDependencySummaryList(targetRelease.releaseId()).stream()
-                .anyMatch(dependency -> dependency.releaseId().equals(referencedRelease.releaseId()));
+                .getIncludedReleaseSummaryList(targetRelease.releaseId()).stream()
+                .anyMatch(included -> included.releaseId().equals(referencedRelease.releaseId()));
         if (!allowed) {
             throw new IllegalArgumentException(
-                    referencedLabel + " must come from a release dependency of " + targetLabel
-                            + " when the components are in different libraries. "
+                    referencedLabel + " must come from a release that " + targetLabel
+                            + " depends on, directly or through another dependency, "
+                            + "when the components are in different libraries. "
                             + "Please choose " + selectionPhrase
-                            + " from one of the target release dependencies and try again.");
+                            + " from one of the releases the target release includes and try again.");
         }
     }
 
