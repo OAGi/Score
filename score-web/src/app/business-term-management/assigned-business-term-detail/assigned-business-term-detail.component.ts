@@ -93,8 +93,7 @@ export class AssignedBusinessTermDetailComponent implements OnInit {
   isDisabled() {
     return (this.assignedBusinessTerm.assignedBizTermId === undefined || !this.assignedBusinessTerm.assignedBizTermId) ||
       (this.assignedBusinessTerm.bieType !== 'ASBIE' && this.assignedBusinessTerm.bieType !== 'BBIE') ||
-      (this.assignedBusinessTerm.primaryIndicator === undefined) ||
-      (this.assignedBusinessTerm.typeCode === undefined || this.assignedBusinessTerm.typeCode === '');
+      (this.assignedBusinessTerm.primaryIndicator === undefined);
   }
 
   back() {

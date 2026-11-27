@@ -420,7 +420,7 @@ export class BusinessTermService {
     return this.http.put('/api/business-terms/assign/' + assignedBusinessTerm.bieType.toLowerCase() + '/' + assignedBusinessTerm.assignedBizTermId, {
       bieType: assignedBusinessTerm.bieType,
       bieId: assignedBusinessTerm.bieId,
-      typeCode: assignedBusinessTerm.typeCode,
+      typeCode: assignedBusinessTerm.typeCode || '',
       primaryIndicator: assignedBusinessTerm.primaryIndicator
     });
   }
