@@ -1,4 +1,4 @@
-import {inject} from '@angular/core';
+import {inject, Injector} from '@angular/core';
 import {ActivatedRouteSnapshot, CanActivateFn, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {catchError, map} from 'rxjs/operators';
@@ -6,6 +6,7 @@ import {of} from 'rxjs';
 import {AuthService} from './auth.service';
 import {UserToken} from './domain/auth';
 import {ROLE} from './domain/role';
+import {RxStompService} from '../common/score-rx-stomp';
 
 /**
  * What a page asks of the signed-in user: why the page is not available to the user, as the end of "<page> is …",
@@ -53,6 +54,10 @@ function pageTitle(route: ActivatedRouteSnapshot): string | undefined {
  *   page is named by the title of its route), and goes to `redirectTo`, which is a page of the same area that the
  *   user may open.
  *
+ * A user who is let in gets the WebSocket opened (`AuthService.canActivate` does it for the pages that list it, but
+ * the pages that are guarded only by this function, such as Account, Tenant and Settings, never reached it, so a page
+ * loaded directly had no live notifications). Opening it again is harmless.
+ *
  * The stored token is only a copy of what the session says (the sign-in response lacks some of its fields, and a
  * setting may have changed since), so a refusal is checked once more against a token read from the session.
  */
@@ -61,6 +66,12 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
     const auth = inject(AuthService);
     const router = inject(Router);
     const snackBar = inject(MatSnackBar);
+    const injector = inject(Injector);
+    // The handshake needs the session, so the connection is opened only for a user who is let in.
+    const letIn = () => {
+      injector.get(RxStompService).activate();
+      return true;
+    };
 
     const verdict = () => auth.isAuthenticated()
       ? {signedIn: true, reason: rule(auth.getUserToken())}
@@ -68,7 +79,7 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
 
     const stored = verdict();
     if (stored.signedIn && !stored.reason) {
-      return true;
+      return letIn();
     }
 
     return auth.reloadUserToken().pipe(
@@ -79,7 +90,7 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
           return false;
         }
         if (!fresh.reason) {
-          return true;
+          return letIn();
         }
         snackBar.open(`${pageTitle(route) ? `'${pageTitle(route)}'` : 'This page'} is ${fresh.reason}.`, '', {duration: 3000});
         return router.parseUrl(redirectTo);

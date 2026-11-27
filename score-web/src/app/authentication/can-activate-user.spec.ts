@@ -9,6 +9,7 @@ import {
   ONLY_ADMINISTRATORS, ONLY_DEVELOPERS
 } from './can-activate-user';
 import {UserToken} from './domain/auth';
+import {RxStompService} from '../common/score-rx-stomp';
 
 describe('access rules', () => {
   const token = (roles: string[], extra: any = {}) => ({roles, ...extra}) as UserToken;
@@ -46,6 +47,7 @@ describe('canActivateUser', () => {
   let reload: any;
   let logout: any;
   let snackBar: { open: any };
+  let activateWebSocket: any;
   const parseUrl = (url: string) => ({url});
   const route = {
     pathFromRoot: [
@@ -66,11 +68,13 @@ describe('canActivateUser', () => {
     });
     logout = vi.fn();
     snackBar = {open: vi.fn()};
+    activateWebSocket = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         {provide: AuthService, useValue: {getUserToken: () => stored, isAuthenticated: () => signedInStored, reloadUserToken: reload, logout}},
         {provide: Router, useValue: {parseUrl}},
-        {provide: MatSnackBar, useValue: snackBar}
+        {provide: MatSnackBar, useValue: snackBar},
+        {provide: RxStompService, useValue: {activate: activateWebSocket}}
       ]
     });
   }
@@ -85,6 +89,31 @@ describe('canActivateUser', () => {
     setup({roles: ['end-user']});
     expect(run(canActivateUser())).toBe(true);
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('opens the WebSocket for a user who is let in, so a page loaded directly gets live notifications', () => {
+    setup({roles: ['developer']});
+    expect(run(canActivateUser(ONLY_DEVELOPERS, '/release'))).toBe(true);
+    expect(activateWebSocket).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the WebSocket for a user who is let in after the token is refreshed', async () => {
+    setup({roles: ['end-user'], signedIn: false}, {roles: ['end-user']});
+    expect(await result(canActivateUser())).toBe(true);
+    expect(activateWebSocket).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not open the WebSocket for a user who is refused', async () => {
+    setup({roles: ['end-user']});
+    await result(canActivateUser(ONLY_DEVELOPERS, '/release'));
+    expect(activateWebSocket).not.toHaveBeenCalled();
+  });
+
+  it('does not open the WebSocket for a user who is not signed in', async () => {
+    setup({roles: [], signedIn: false});
+    reload.mockReturnValue(throwError(() => new Error('401')));
+    await result(canActivateUser());
+    expect(activateWebSocket).not.toHaveBeenCalled();
   });
 
   it('lets in a user who is allowed by the rule, without asking the server', () => {
