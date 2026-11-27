@@ -174,6 +174,11 @@ public class JooqSeqKeyCommandRepository
             throw new IllegalArgumentException("`after` must not be null.");
         }
 
+        // an association cannot be placed after itself; relinking it would corrupt the order
+        if (item.seqKeyId().equals(after.seqKeyId())) {
+            return;
+        }
+
         if (item.prevSeqKeyId() != null) {
             // if the request is already fulfilled
             if (item.prevSeqKeyId().equals(after.seqKeyId())) {
