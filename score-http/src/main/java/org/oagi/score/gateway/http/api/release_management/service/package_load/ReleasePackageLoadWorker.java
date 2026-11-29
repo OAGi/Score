@@ -46,7 +46,7 @@ import java.util.concurrent.locks.Lock;
 public class ReleasePackageLoadWorker {
 
     /** The name of the lock of the loads: the same in every server, since the lock is of the application. */
-    private static final String LOCK_NAME = "score:release-package-load";
+    static final String LOCK_NAME = "score:release-package-load";
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 

@@ -73,13 +73,15 @@ public class ReleasePackageLoadDiscarder {
     }
 
     private boolean discardOne(ReleasePackageLoadJob job) {
+        // Delete the job row first while guarding its state, so a job that just started rolling back never loses its backup schema.
+        boolean removed = repositories.jobs().delete(job.id(), DISCARDABLE);
+        if (!removed) {
+            return false;
+        }
         dropIfAny(job.backupSchema());
         dropIfAny(job.discardedSchema());
-        boolean removed = repositories.jobs().delete(job.id(), DISCARDABLE);
-        if (removed) {
-            logger.info("The load " + job.id() + " of " + job.packageFileName() + " was discarded with its schemas.");
-        }
-        return removed;
+        logger.info("The load " + job.id() + " of " + job.packageFileName() + " was discarded with its schemas.");
+        return true;
     }
 
     private void dropIfAny(String schema) {

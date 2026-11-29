@@ -16,6 +16,7 @@ import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadRepositories;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadQueryRepository;
+import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.locks.Lock;
 import static org.oagi.score.gateway.http.common.model.ScoreRole.ADMINISTRATOR;
 
 /**
@@ -47,10 +49,12 @@ public class ReleasePackageLoadCommandService {
     private final ReleasePackageFormats formats;
     private final ReleasePackageLoadPreflight preflight;
     private final ReleasePackageLoadDiscarder discarder;
+    private final RedissonClient redisson;
 
     public ReleasePackageLoadCommandService(ReleasePackageLoadRepositories repositories, ReleasePackageLoadProperties settings,
                                        ReleasePackageLoadWorker worker, ReleasePackageLoadExecutor executor, ReleasePackageFormats formats,
-                                       ReleasePackageLoadPreflight preflight, ReleasePackageLoadDiscarder discarder) {
+                                       ReleasePackageLoadPreflight preflight, ReleasePackageLoadDiscarder discarder,
+                                       RedissonClient redisson) {
         this.repositories = repositories;
         this.settings = settings;
         this.worker = worker;
@@ -58,6 +62,7 @@ public class ReleasePackageLoadCommandService {
         this.formats = formats;
         this.preflight = preflight;
         this.discarder = discarder;
+        this.redisson = redisson;
     }
 
     private ReleasePackageLoadJobRepository jobs() {
@@ -133,17 +138,25 @@ public class ReleasePackageLoadCommandService {
     @AccessControl(requiredAnyRole = {ADMINISTRATOR}, errorMessage = ReleasePackageLoadMessages.ONLY_ADMINISTRATOR)
     public void discard(ScoreUser requester, ReleasePackageLoadJobId id) {
         requireAvailable();
-        ReleasePackageLoadJob job = jobs().find(id).orElseThrow(() -> new NotFoundException(ReleasePackageLoadMessages.LOAD_NOT_FOUND));
-        if (!ReleasePackageLoadDiscarder.DISCARDABLE.contains(job.state())) {
-            throw new ReleasePackageLoadRefusedException(ReleasePackageLoadMessages.ONLY_ENDED);
-        }
-        if (!jobs().findActive().isEmpty()) {
+        Lock lock = redisson.getLock(ReleasePackageLoadWorker.LOCK_NAME);
+        if (!lock.tryLock()) {
             throw new ReleasePackageLoadRefusedException(ReleasePackageLoadMessages.ANOTHER_LOAD);
         }
-        if (!discarder.canDiscard(job)) {
-            throw new ReleasePackageLoadRefusedException(ReleasePackageLoadMessages.KEEPS_DATA);
+        try {
+            ReleasePackageLoadJob job = jobs().find(id).orElseThrow(() -> new NotFoundException(ReleasePackageLoadMessages.LOAD_NOT_FOUND));
+            if (!ReleasePackageLoadDiscarder.DISCARDABLE.contains(job.state())) {
+                throw new ReleasePackageLoadRefusedException(ReleasePackageLoadMessages.ONLY_ENDED);
+            }
+            if (!jobs().findActive().isEmpty()) {
+                throw new ReleasePackageLoadRefusedException(ReleasePackageLoadMessages.ANOTHER_LOAD);
+            }
+            if (!discarder.canDiscard(job)) {
+                throw new ReleasePackageLoadRefusedException(ReleasePackageLoadMessages.KEEPS_DATA);
+            }
+            discarder.discard(job);
+        } finally {
+            lock.unlock();
         }
-        discarder.discard(job);
     }
 
     /**
