@@ -7,6 +7,7 @@ import {AuthService} from './auth.service';
 import {UserToken} from './domain/auth';
 import {ROLE} from './domain/role';
 import {RxStompService} from '../common/score-rx-stomp';
+import {environment} from '../../environments/environment';
 
 /**
  * What a page asks of the signed-in user: why the page is not available to the user, as the end of "<page> is …",
@@ -83,7 +84,20 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
     }
 
     return auth.reloadUserToken().pipe(
-      map(() => {
+      map(res => {
+        if (res) {
+          const roles = res.roles || [];
+          if (roles.includes('pending')) {
+            return router.parseUrl('/pending');
+          }
+          if (roles.includes('reject')) {
+            auth.logout(state.url);
+            return false;
+          }
+          if (res.enabled === false) {
+            return router.parseUrl('/disabled');
+          }
+        }
         const fresh = verdict();
         if (!fresh.signedIn) {
           auth.logout(state.url);
@@ -95,7 +109,12 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
         snackBar.open(`${pageTitle(route) ? `'${pageTitle(route)}'` : 'This page'} is ${fresh.reason}.`, '', {duration: 3000});
         return router.parseUrl(redirectTo);
       }),
-      catchError(() => {
+      catchError(err => {
+        if (auth.isServiceUnavailableFailure?.(err, '/api/' + environment.statePath)) {
+          return of(router.createUrlTree(['/service-unavailable'], {
+            queryParams: auth.serviceUnavailableQueryParams(err)
+          }));
+        }
         auth.logout(state.url);
         return of(false);
       }));

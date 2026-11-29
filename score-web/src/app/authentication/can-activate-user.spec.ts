@@ -49,6 +49,7 @@ describe('canActivateUser', () => {
   let snackBar: { open: any };
   let activateWebSocket: any;
   const parseUrl = (url: string) => ({url});
+  const createUrlTree = (commands: any[], extras?: any) => ({commands, extras});
   const route = {
     pathFromRoot: [
       {url: [], routeConfig: {path: 'release', title: 'Release'}},
@@ -71,8 +72,21 @@ describe('canActivateUser', () => {
     activateWebSocket = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        {provide: AuthService, useValue: {getUserToken: () => stored, isAuthenticated: () => signedInStored, reloadUserToken: reload, logout}},
-        {provide: Router, useValue: {parseUrl}},
+        {
+          provide: AuthService,
+          useValue: {
+            getUserToken: () => stored,
+            isAuthenticated: () => signedInStored,
+            reloadUserToken: reload,
+            logout,
+            isServiceUnavailableFailure: (err: any) => [0, 502, 503, 504].includes(err?.status),
+            serviceUnavailableQueryParams: (err: any) => ({
+              reason: err.status === 503 ? 'service' : 'gateway',
+              status: err.status > 0 ? err.status : undefined
+            }),
+          }
+        },
+        {provide: Router, useValue: {parseUrl, createUrlTree}},
         {provide: MatSnackBar, useValue: snackBar},
         {provide: RxStompService, useValue: {activate: activateWebSocket}}
       ]
@@ -181,5 +195,26 @@ describe('canActivateUser', () => {
     reload.mockReturnValue(throwError(() => new Error('401')));
     expect(await result(canActivateUser())).toBe(false);
     expect(logout).toHaveBeenCalledWith('/release/create?q=a%3D');
+  });
+
+  it('redirects a pending user to /pending instead of logging out', async () => {
+    setup({roles: ['pending'], signedIn: false}, {roles: ['pending'], enabled: true});
+    expect(await result(canActivateUser())).toEqual(parseUrl('/pending'));
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('redirects a disabled user to /disabled instead of logging out', async () => {
+    setup({roles: ['end-user'], signedIn: false}, {roles: ['end-user'], enabled: false});
+    expect(await result(canActivateUser())).toEqual(parseUrl('/disabled'));
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('routes to /service-unavailable on 503 without logging out', async () => {
+    setup({roles: [], signedIn: false});
+    reload.mockReturnValue(throwError(() => ({status: 503})));
+    expect(await result(canActivateUser())).toEqual(
+      createUrlTree(['/service-unavailable'], {queryParams: {reason: 'service', status: 503}})
+    );
+    expect(logout).not.toHaveBeenCalled();
   });
 });
