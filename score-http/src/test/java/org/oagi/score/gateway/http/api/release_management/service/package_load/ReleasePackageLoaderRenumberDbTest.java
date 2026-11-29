@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,16 +9,19 @@ import org.oagi.score.gateway.http.api.release_management.model.package_info.Inf
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Metadata;
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Migration;
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Table;
+import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqReleasePackageLoadCommandRepository;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
 
 import java.lang.reflect.Method;
+import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -83,6 +88,41 @@ class ReleasePackageLoaderRenumberDbTest {
         assertEquals("{\"dt_id\": 123}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 2"));
         assertEquals("{\"x\": 1, \"dt_id\": 1012}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 3"));
         assertEquals("{\"dt_id\": 1012, \"to_asccp_manifest_id\": 1005}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 4"));
+    }
+
+    @Test
+    void compactJsonLogSnapshotsAreRenumbered() throws Exception {
+        try (Statement statement = con.createStatement()) {
+            statement.execute("INSERT INTO `log` VALUES (1, '{\"dt_id\":12,\"based_dt_id\":12}'), "
+                    + "(2, '{\"dt_id\":123}'), (3, '{\"dt_id\":12,\"to_asccp_manifest_id\":5}')");
+        }
+
+        invoke("renumberSnapshot", new Class<?>[]{Connection.class, Metadata.class, String.class, long.class, long.class},
+                con, metadata(0L), "dt_id", 12L, 1012L);
+        invoke("renumberSnapshot", new Class<?>[]{Connection.class, Metadata.class, String.class, long.class, long.class},
+                con, metadata(0L), "to_asccp_manifest_id", 5L, 1005L);
+
+        assertEquals("{\"dt_id\":1012,\"based_dt_id\":12}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 1"));
+        assertEquals("{\"dt_id\":123}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 2"));
+        assertEquals("{\"dt_id\":1012,\"to_asccp_manifest_id\":1005}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 3"));
+    }
+
+    @Test
+    void renumberInJsonHandlesBothCompactAndSpacedJson() throws Exception {
+        try (Statement statement = con.createStatement()) {
+            statement.execute("INSERT INTO `log` VALUES "
+                    + "(1, '{\"created_by\":5,\"owner_user_id\":55}'), "
+                    + "(2, '{\"created_by\": 5, \"owner_user_id\": 5}')");
+        }
+        String schema = con.getCatalog();
+        JooqReleasePackageLoadCommandRepository repo =
+                new JooqReleasePackageLoadCommandRepository(DSL.using(con, SQLDialect.MARIADB), null, null, null);
+        repo.renumberInJson(schema, "log", "snapshot", null,
+                List.of("created_by", "owner_user_id"),
+                Map.of(BigInteger.valueOf(5), BigInteger.valueOf(1005)));
+
+        assertEquals("{\"created_by\":1005,\"owner_user_id\":55}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 1"));
+        assertEquals("{\"created_by\": 1005, \"owner_user_id\": 1005}", one("SELECT `snapshot` FROM `log` WHERE `log_id` = 2"));
     }
 
     @Test

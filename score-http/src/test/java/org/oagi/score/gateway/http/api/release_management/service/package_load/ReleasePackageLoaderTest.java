@@ -135,7 +135,7 @@ class ReleasePackageLoaderTest {
     void theToAsccpManifestIdKeyOfALogSnapshotKeepsItsNameWhenTheIdIsRelocated() throws Exception {
         List<String> sql = statementsOf("relocatingAsccp", "asccp_id", "asccp_manifest_id", "asccp", "asccp_manifest");
 
-        assertTrue(sql.stream().anyMatch(s -> s.equals("\"to_asccp_manifest_id\": 7(?![0-9]) => \"to_asccp_manifest_id\": 1007")), sql.toString());
+        assertTrue(sql.stream().anyMatch(s -> s.equals("(\"to_asccp_manifest_id\"\\s*:\\s*)7(?![0-9]) => \\11007")), sql.toString());
         assertTrue(sql.stream().noneMatch(s -> s.contains("from_asccp_manifest_id")), sql.toString());
     }
 
@@ -143,7 +143,7 @@ class ReleasePackageLoaderTest {
     void theToBccpManifestIdKeyOfALogSnapshotKeepsItsNameWhenTheIdIsRelocated() throws Exception {
         List<String> sql = statementsOf("relocatingBccp", "bccp_id", "bccp_manifest_id", "bccp", "bccp_manifest");
 
-        assertTrue(sql.stream().anyMatch(s -> s.equals("\"to_bccp_manifest_id\": 7(?![0-9]) => \"to_bccp_manifest_id\": 1007")), sql.toString());
+        assertTrue(sql.stream().anyMatch(s -> s.equals("(\"to_bccp_manifest_id\"\\s*:\\s*)7(?![0-9]) => \\11007")), sql.toString());
         assertTrue(sql.stream().noneMatch(s -> s.contains("from_bccp_manifest_id")), sql.toString());
     }
 

@@ -263,14 +263,14 @@ public class JooqReleasePackageLoadCommandRepository extends JooqBaseRepository 
                 for (String key : keys) {
                     identifier(key);
                     for (Map.Entry<BigInteger, BigInteger> entry : ids.entrySet()) {
-                        // The number is taken whole: 5 is not the start of 55. \1 and \2 are the groups the pattern keeps.
-                        String pattern = "(\"" + key + "\": )" + entry.getKey() + "([^0-9])";
+                        // The number is taken whole: 5 is not the start of 55. \1 preserves the original spacing around ':'.
+                        String pattern = "(\"" + key + "\"\\s*:\\s*)" + entry.getKey() + "(?![0-9])";
                         try (PreparedStatement statement = con.prepareStatement("UPDATE `" + schema + "`.`" + table + "` SET `" + column
                                 + "` = REGEXP_REPLACE(`" + column + "`, ?, ?) WHERE `" + column + "` LIKE ?"
                                 + (condition != null ? " AND " + condition : ""))) {
                             statement.setString(1, pattern);
-                            statement.setString(2, "\\1" + entry.getValue() + "\\2");
-                            statement.setString(3, "%\"" + key + "\": " + entry.getKey() + "%");
+                            statement.setString(2, "\\1" + entry.getValue());
+                            statement.setString(3, "%\"" + key + "\"%");
                             statement.executeUpdate();
                         }
                     }

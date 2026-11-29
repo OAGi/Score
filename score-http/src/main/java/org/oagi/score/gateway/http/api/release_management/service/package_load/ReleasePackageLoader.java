@@ -604,8 +604,8 @@ public class ReleasePackageLoader {
      * The number is taken whole: 12 is not the start of 123.
      */
     private void renumberSnapshot(Connection conn, Metadata metadata, String key, long from, long to) throws SQLException {
-        String search = "\"" + key + "\": " + from;
-        renumber(conn, "log", "snapshot", search, search + "(?![0-9])", "\"" + key + "\": " + to,
+        String pattern = "(\"" + key + "\"\\s*:\\s*)" + from + "(?![0-9])";
+        renumber(conn, "log", "snapshot", "\"" + key + "\"", pattern, "\\1" + to,
                 "`log_id` > " + metadata.getTable("log").getMaxId());
     }
 
