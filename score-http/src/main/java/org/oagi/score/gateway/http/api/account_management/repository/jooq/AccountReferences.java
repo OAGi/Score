@@ -14,7 +14,7 @@ import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*
 /**
  * The columns that hold the ID of a user, as far as the removal of an account is concerned.
  */
-final class AccountReferences {
+public final class AccountReferences {
 
     /** Rows that only configure the account, or were sent to it: they are removed with the account. */
     static final Set<TableField<?, ?>> REMOVED_WITH_THE_ACCOUNT = Set.of(
@@ -24,7 +24,7 @@ final class AccountReferences {
             USER_TENANT.APP_USER_ID);
 
     /** The columns that refer to a user without a foreign key: the database would let the user go and leave them dangling. */
-    static final List<TableField<?, ?>> WITHOUT_FOREIGN_KEY = List.of(
+    public static final List<TableField<?, ?>> WITHOUT_FOREIGN_KEY = List.of(
             BUSINESS_TERM.CREATED_BY, BUSINESS_TERM.LAST_UPDATED_BY,
             ASBIE_BIZTERM.CREATED_BY, ASBIE_BIZTERM.LAST_UPDATED_BY,
             BBIE_BIZTERM.CREATED_BY, BBIE_BIZTERM.LAST_UPDATED_BY,

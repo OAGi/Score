@@ -1,5 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
+import org.jooq.TableField;
+import org.oagi.score.gateway.http.api.account_management.repository.jooq.AccountReferences;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.format.CopyKind;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.format.CopyStep;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.format.ReleasePackageFormat;
@@ -94,6 +96,13 @@ public class ReleasePackageLoadCopier {
                 mappedColumns.computeIfAbsent(table, t -> new LinkedHashMap<>()).put(table + "_id", table);
                 for (ColumnReference reference : query.columnsReferencing(served, table, table + "_id")) {
                     mappedColumns.computeIfAbsent(reference.table(), t -> new LinkedHashMap<>()).put(reference.column(), table);
+                }
+                if (USERS.equals(table)) {
+                    // Tables that store user IDs without a foreign key are not in information_schema.key_column_usage.
+                    for (TableField<?, ?> field : AccountReferences.WITHOUT_FOREIGN_KEY) {
+                        mappedColumns.computeIfAbsent(field.getTable().getName(), t -> new LinkedHashMap<>())
+                                .put(field.getName(), table);
+                    }
                 }
             });
 
