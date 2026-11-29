@@ -52,7 +52,8 @@ export class ScoreWebComponent implements OnInit, DoCheck {
     const isAuthenticated = this.auth.isAuthenticated();
     if (this.wasAuthenticated && !isAuthenticated &&
       !this.auth.isLogoutInProgress() && this.shouldRedirectToLogin()) {
-      if (this.auth.getUserToken()?.enabled === false) {
+      const token = this.auth.getUserToken();
+      if (token?.enabled === false && !!token.authentication && token.username !== 'unknown') {
         // The account was disabled while signed in: it is not a sign-out, so send it to the disabled page.
         this.router.navigate(['/disabled']);
         this.wasAuthenticated = isAuthenticated;
