@@ -88,19 +88,24 @@ describe('HomepageComponent', () => {
 
   it('lists the Core Components, Code Lists and Agency ID Lists the user worked on together, the latest first', () => {
     const cc = (n: number) => ({type: 'ACC', den: 'cc' + n, manifestId: n, state: 'WIP', namespaceId: 1, lastUpdated: {when: new Date(2026, 0, n)}});
-    const listCard = (title: string, day: number) => ({type: 'Code List', title, link: '/x/' + title, state: 'WIP', stateClass: 'cc-state', meta: [], details: [], updatedWhen: new Date(2026, 0, day)});
+    const listEntry = (name: string, day: number, namespaceId = 1) => ({
+      type: 'Code List',
+      link: '/x/' + name,
+      element: {name, state: 'WIP', namespaceId, lastUpdated: {when: new Date(2026, 0, day)}}
+    });
     const self: any = {
       myRecentCCEntries: [cc(1), cc(3), cc(5)],
-      myRecentListCards: [listCard('codeList', 4), listCard('agencyIdList', 2), listCard('old', 0)],
+      myRecentListEntries: [listEntry('codeList', 4), listEntry('agencyIdList', 2), listEntry('old', 0)],
       namespaceUris: new Map([[1, 'http://ns']]),
       ccLink: HomepageComponent.prototype.ccLink,
+      listCard: HomepageComponent.prototype['listCard'],
       capWork: HomepageComponent.prototype['capWork'],
       myWorkHasMore: {cc: false, bie: false, ext: false},
     };
     HomepageComponent.prototype['rebuildCcCards'].call(self);
     expect(self.myCcCards.map((c: any) => c.title)).toEqual(['cc5', 'codeList', 'cc3', 'agencyIdList', 'cc1', 'old']);
     self.myRecentCCEntries = [{...cc(1), type: 'DT', dtType: 'BDT'}];
-    self.myRecentListCards = [];
+    self.myRecentListEntries = [];
     HomepageComponent.prototype['rebuildCcCards'].call(self);
     expect(self.myCcCards[0].type).toBe('Data Type');
     self.myRecentCCEntries = [cc(5)];
@@ -108,6 +113,30 @@ describe('HomepageComponent', () => {
     expect(self.myCcCards[0].details).toEqual([
       {label: 'Namespace', value: 'http://ns', placeholder: 'No namespace'},
       {label: 'Definition', value: undefined, placeholder: 'No definition'}]);
+  });
+
+  it('resolves Code List and Agency ID List namespaces when namespace summaries arrive after the lists', () => {
+    const self: any = {
+      myRecentCCEntries: [],
+      myRecentListEntries: [
+        {
+          type: 'Code List',
+          link: '/code_list/10',
+          element: {name: 'Currency', state: 'WIP', namespaceId: 42, lastUpdated: {when: new Date(2026, 0, 5)}}
+        }
+      ],
+      namespaceUris: new Map(),
+      ccLink: HomepageComponent.prototype.ccLink,
+      listCard: HomepageComponent.prototype['listCard'],
+      capWork: HomepageComponent.prototype['capWork'],
+      myWorkHasMore: {cc: false, bie: false, ext: false},
+    };
+    HomepageComponent.prototype['rebuildCcCards'].call(self);
+    expect(self.myCcCards[0].details[0].value).toBeUndefined();
+
+    self.namespaceUris = new Map([[42, 'http://example.org/ns']]);
+    HomepageComponent.prototype['rebuildCcCards'].call(self);
+    expect(self.myCcCards[0].details[0].value).toBe('http://example.org/ns');
   });
 
   it('shows 100 of the work at most, and tells with a plus that there is more only when there is', () => {

@@ -122,8 +122,8 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   /** Whether a list of My work has more than the MY_WORK_SIZE that it shows (by its key). */
   private myWorkHasMore = {cc: false, bie: false, ext: false};
   private myRecentCCEntries: CcListEntry[] = [];
-  /** The Code Lists and Agency ID Lists that the user worked on lately, as cards: they are listed with the Core Components. */
-  private myRecentListCards: WorkItemCard[] = [];
+  /** The Code Lists and Agency ID Lists that the user worked on lately: built into cards together with the Core Components. */
+  private myRecentListEntries: { type: string; link: string; element: any }[] = [];
   private namespaceUris = new Map<number, string>();
   /* End of CCs */
 
@@ -308,6 +308,9 @@ export class HomepageComponent implements OnInit, AfterViewInit {
 
     const userToken = this.userToken;
     this.workingRelease = undefined;
+    this.namespaceUris = new Map();
+    this.myRecentCCEntries = [];
+    this.myRecentListEntries = [];
     this.namespaceService.getNamespaceSummaries(this.library.libraryId).subscribe(namespaces => {
       this.namespaceUris = new Map(namespaces.map(e => [e.namespaceId, e.uri]));
       this.rebuildCcCards();
@@ -413,9 +416,12 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       ],
       updatedWhen: element.lastUpdated?.when
     }));
+    const listCards: WorkItemCard[] = (this.myRecentListEntries || []).map(({type, link, element}) =>
+      this.listCard(type, link, element)
+    );
     const updated = (card: WorkItemCard) => card.updatedWhen ? new Date(card.updatedWhen).getTime() : 0;
     // The latest of them all, as many as the Core Components alone were.
-    this.myCcCards = this.capWork([...ccCards, ...this.myRecentListCards].sort((a, b) => updated(b) - updated(a)), 'cc');
+    this.myCcCards = this.capWork([...ccCards, ...listCards].sort((a, b) => updated(b) - updated(a)), 'cc');
   }
 
   /** The Code Lists and the Agency ID Lists that the user owns and is working on, the latest of each. */
@@ -432,9 +438,9 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       this.codeListService.getCodeListListPage(params).pipe(catchError(() => of({list: []}))),
       this.agencyIdListService.getAgencyIdListListPage(params).pipe(catchError(() => of({list: []})))
     ]).subscribe(([codeLists, agencyIdLists]) => {
-      this.myRecentListCards = [
-        ...(codeLists.list as any[]).map(element => this.listCard('Code List', '/code_list/' + element.codeListManifestId, element)),
-        ...(agencyIdLists.list as any[]).map(element => this.listCard('Agency ID List', '/agency_id_list/' + element.agencyIdListManifestId, element))
+      this.myRecentListEntries = [
+        ...(codeLists.list as any[]).map(element => ({type: 'Code List', link: '/code_list/' + element.codeListManifestId, element})),
+        ...(agencyIdLists.list as any[]).map(element => ({type: 'Agency ID List', link: '/agency_id_list/' + element.agencyIdListManifestId, element}))
       ];
       this.rebuildCcCards();
     });
