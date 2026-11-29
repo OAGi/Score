@@ -28,6 +28,13 @@ class WebBaseUrlTest {
     void isConfiguredWhenAnyCandidateIsSet() {
         assertThat(WebBaseUrl.isConfigured()).isFalse();
         assertThat(WebBaseUrl.isConfigured(null, "", " ")).isFalse();
+        assertThat(WebBaseUrl.isConfigured("/", "///", " / ")).isFalse();
         assertThat(WebBaseUrl.isConfigured(null, "https://a.example.com")).isTrue();
+    }
+
+    @Test
+    void skipsSlashOnlyCandidates() {
+        assertThat(WebBaseUrl.resolve("/", "///")).isEmpty();
+        assertThat(WebBaseUrl.resolve("/", "https://b.example.com/")).isEqualTo("https://b.example.com");
     }
 }

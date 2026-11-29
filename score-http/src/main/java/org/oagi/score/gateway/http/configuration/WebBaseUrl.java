@@ -16,7 +16,10 @@ public final class WebBaseUrl {
     public static String resolve(String... candidates) {
         for (String candidate : candidates) {
             if (candidate != null && !candidate.isBlank()) {
-                return stripTrailingSlashes(candidate.trim());
+                String resolved = stripTrailingSlashes(candidate.trim());
+                if (!resolved.isEmpty()) {
+                    return resolved;
+                }
             }
         }
         return "";
@@ -24,12 +27,7 @@ public final class WebBaseUrl {
 
     /** Whether any candidate is set, that is, whether {@link #resolve} returns an address. */
     public static boolean isConfigured(String... candidates) {
-        for (String candidate : candidates) {
-            if (candidate != null && !candidate.isBlank()) {
-                return true;
-            }
-        }
-        return false;
+        return !resolve(candidates).isEmpty();
     }
 
     private static String stripTrailingSlashes(String url) {
