@@ -94,6 +94,7 @@ public class ReleasePackageLoadWorker {
         boolean frozen;
         boolean stagingMade;
         boolean backupMade;
+        boolean rollingBack;
         boolean swapped;
         /** How the run ended, for the last line of its log: null while it goes on. */
         Boolean ok;
@@ -356,11 +357,13 @@ public class ReleasePackageLoadWorker {
 
         reporter.moved(run.id, run.requester, Set.of(ReleasePackageLoadState.SUCCEEDED), ReleasePackageLoadState.ROLLING_BACK,
                 ReleasePackageLoadMessages.ROLLING_BACK);
+        run.rollingBack = true;
         writeFreeze.getIfAvailable(ReleasePackageLoadUnavailableWriteFreeze::new).freeze();
         run.frozen = true;
         command.createSchema(discarded);
         repositories.jobs().schemas(run.id, null, null, discarded);
         command.rollbackSwap(run.backup, discarded, settings.getLockWait(), ReleasePackageLoadTables.STAYS_IN_PLACE);
+        run.swapped = true;
         connections.refresh();
 
         List<String> warnings = new ArrayList<>();
@@ -382,7 +385,25 @@ public class ReleasePackageLoadWorker {
     }
 
     private void failedRollback(Run run, Throwable cause) {
-        run.ok = false;
+        run.ok = run.swapped;
+        if (run.swapped) {
+            // The swap back is done, and cannot be what failed: it is what came after.
+            logger.error("The undo of the load " + run.id + " failed after the swap: " + describe(cause), cause);
+            try {
+                reporter.moved(run.id, run.requester, ReleasePackageLoadState.ROLLED_BACK,
+                        ReleasePackageLoadMessages.ROLLED_BACK + ReleasePackageLoadMessages.STALE_SCREENS);
+            } catch (IllegalStateException taken) {
+                logger.warn("The load " + run.id + " was taken back after its undo swapped: " + taken.getMessage());
+            }
+            run.ok = true;
+            return;
+        }
+        if (!run.rollingBack) {
+            // This run never moved the job into ROLLING_BACK (for example, another rollback held the lock): do not
+            // overwrite the state of the active rollback.
+            logger.warn("The undo of the load " + run.id + " did not start: " + describe(cause), cause);
+            return;
+        }
         try {
             logger.error("The undo of the load " + run.id + " failed: " + describe(cause), cause);
             reporter.moved(run.id, run.requester, ReleasePackageLoadState.FAILED, ReleasePackageLoadMessages.NOT_UNDONE);
