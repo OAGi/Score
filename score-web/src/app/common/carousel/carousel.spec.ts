@@ -273,4 +273,30 @@ describe('CarouselComponent', () => {
     chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
     expect(opened).toHaveBeenCalledTimes(1);
   });
+
+  it('still swallows the click when a drag lasts longer than 400ms', () => {
+    const opened = vi.fn();
+    const chip = document.createElement('a');
+    chip.addEventListener('click', opened);
+    track.children[0].appendChild(chip);
+
+    component.onPointerDown(mouse(600));
+    component.onPointerMove(mouse(300));
+    vi.advanceTimersByTime(600);
+    component.onPointerUp(mouse(300));
+    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    expect(opened).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(500);
+    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears pending scroll timers when destroyed', () => {
+    scrollLeft = WIDTH;
+    component.onScroll();
+    fixture.destroy();
+    vi.advanceTimersByTime(200);
+    expect(fixture.componentInstance.changed).toEqual([]);
+  });
 });

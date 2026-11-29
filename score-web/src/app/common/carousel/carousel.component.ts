@@ -51,6 +51,8 @@ export class CarouselComponent implements OnInit {
   private medium = false;
   private scrollTimer: ReturnType<typeof setTimeout> | undefined;
   private navigatingTimer: ReturnType<typeof setTimeout> | undefined;
+  private swallowTimer: ReturnType<typeof setTimeout> | undefined;
+  private swallowClick: ((e: Event) => void) | undefined;
   /** The page that a dot or an arrow is taking the track to: the scroll on the way does not choose a page. */
   private navigatingTo: number | undefined;
   private drag: {startX: number, startLeft: number, from: number, moved: boolean} | undefined;
@@ -58,6 +60,11 @@ export class CarouselComponent implements OnInit {
   constructor() {
     this.watch('(max-width: 767.98px)', matches => this.narrow = matches);
     this.watch('(min-width: 768px) and (max-width: 991.98px)', matches => this.medium = matches);
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.scrollTimer);
+      clearTimeout(this.navigatingTimer);
+      this.clearClickSwallow();
+    });
   }
 
   private watch(media: string, set: (matches: boolean) => void) {
@@ -234,12 +241,12 @@ export class CarouselComponent implements OnInit {
       this.dragging = true;
       track.setPointerCapture?.(event.pointerId);
       // The click that ends a drag is not a click on what is under the mouse (a link, a chip).
-      const swallow = (e: Event) => {
+      this.clearClickSwallow();
+      this.swallowClick = (e: Event) => {
         e.stopPropagation();
         e.preventDefault();
       };
-      track.addEventListener('click', swallow, {capture: true});
-      setTimeout(() => track.removeEventListener('click', swallow, {capture: true}), 400);
+      track.addEventListener('click', this.swallowClick, {capture: true});
     }
     track.scrollLeft = drag.startLeft - dx;
   }
@@ -253,10 +260,21 @@ export class CarouselComponent implements OnInit {
     const track = this.track;
     track.releasePointerCapture?.(event.pointerId);
     this.dragging = false;
+    clearTimeout(this.swallowTimer);
+    this.swallowTimer = setTimeout(() => this.clearClickSwallow(), 400);
     const dx = event.clientX - drag.startX;
     // A drag of more than a fifth of the track goes to the next page; a shorter one comes back.
     const threshold = track.clientWidth / 5;
     const page = dx <= -threshold ? drag.from + 1 : (dx >= threshold ? drag.from - 1 : drag.from);
     this.select(Math.min(Math.max(page, 0), this.pages - 1));
+  }
+
+  private clearClickSwallow() {
+    clearTimeout(this.swallowTimer);
+    this.swallowTimer = undefined;
+    if (this.swallowClick && this.trackRef?.nativeElement) {
+      this.trackRef.nativeElement.removeEventListener('click', this.swallowClick, {capture: true});
+    }
+    this.swallowClick = undefined;
   }
 }
