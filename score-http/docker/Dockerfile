@@ -1,7 +1,7 @@
 # Spring Boot 4 requires a Servlet 6.1 container (#1750). Tomcat 10.1 is Servlet 6.0;
 # Tomcat 11.0.x is Servlet 6.1 (Jakarta EE 11) and matches the embedded tomcat-embed 11.0.x
 # pulled by the Boot 4.1 BOM.
-FROM tomcat:11.0.27-jdk21-temurin
+FROM tomcat:11.0.29-jdk21-temurin
 
 LABEL maintainer="Hakju Oh <hakju.oh@nist.gov>"
 
