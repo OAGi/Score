@@ -1,35 +1,97 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+score-dialog-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+score-dialog-page ::ng-deep .dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 16px 16px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.diagram-dialog-content {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .content-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: auto;
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
+  display: flex;
+  overflow: auto;
+  width: 100%;
+  max-width: 100%;
+  padding-top: 8px;
 }
 
 .overflow-container {
-    display: inline-block; /* Ensure content dimensions are respected */
-    overflow: auto; /* Enable scrolling when the content overflows */
+  display: inline-block;
+  margin: auto;
 }
 
 .plantuml-container {
-    background-color: #f8f8f8;
+  position: relative;
+  margin-top: 8px;
+  background-color: #f8f8f8;
+  border-radius: 4px;
 }
 
-.plantuml-container pre {
-    padding: 0 1rem;
+.plantuml-container .copy-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.54);
 }
 
-.plantuml-container pre span {
-    display: block;
-    line-height: 1.5rem;
-    counter-increment: line;
+.plantuml-container .copy-button:hover {
+  color: rgba(0, 0, 0, 0.87);
 }
 
-.plantuml-container pre span:before {
-    content: counter(line);
-    display: inline-block;
-    width: 40px;
-    color: #888
+.plantuml-container .copy-button.mat-mdc-icon-button > .mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+.plantuml-code {
+  margin: 0;
+  padding: 12px 40px 12px 12px;
+  overflow-x: auto;
+  counter-reset: line;
+}
+
+.plantuml-line {
+  display: block;
+  line-height: 1.5rem;
+  counter-increment: line;
+}
+
+.plantuml-line::before {
+  content: counter(line);
+  display: inline-block;
+  width: 40px;
+  color: #888;
+  user-select: none;
 }

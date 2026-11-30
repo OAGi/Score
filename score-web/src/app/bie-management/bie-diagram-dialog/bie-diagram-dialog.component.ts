@@ -1,41 +1,52 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
+import {Clipboard} from '@angular/cdk/clipboard';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {ActivatedRoute, Router} from '@angular/router';
 import {BieListService} from '../bie-list/domain/bie-list.service';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {PlantUmlService} from '../../common/plantuml-diagram/plantuml.service';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatTabGroup, MatTab} from '@angular/material/tabs';
-import { ReplaceAllPipe } from '../../common/utility';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import {DialogPageComponent} from '../../common/dialog-page/dialog-page.component';
 
 @Component({
-    selector: 'score-bie-diagram-dialog',
-    templateUrl: './bie-diagram-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bie-diagram-dialog.component.css'],
-    imports: [MatProgressSpinner, MatTabGroup, MatTab, ReplaceAllPipe]
+  selector: 'score-bie-diagram-dialog',
+  templateUrl: './bie-diagram-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./bie-diagram-dialog.component.css'],
+  imports: [
+    DialogPageComponent,
+    MatButtonModule,
+    MatIconModule,
+    MatIconButtonSizesModule,
+    MatProgressSpinner,
+    MatTabGroup,
+    MatTab,
+    MatTooltipModule,
+  ]
 })
 export class BieDiagramDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<BieDiagramDialogComponent>>(MatDialogRef);
   private service = inject(BieListService);
   private plantUmlService = inject(PlantUmlService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
+  private clipboard = inject(Clipboard);
+  private snackBar = inject(MatSnackBar);
   data = inject(MAT_DIALOG_DATA);
 
   loading: boolean = false;
   topLevelAsbiepId: number;
 
   public plantUmlTxt: string;
+  public plantUmlLines: string[] = [];
   public sanitizedSvgContent: SafeHtml;
 
   constructor() {
-    const data = this.data;
-
-    // Sanitize the SVG content to render it correctly
-
-    this.topLevelAsbiepId = data.topLevelAsbiepId;
+    this.topLevelAsbiepId = this.data.topLevelAsbiepId;
   }
 
   ngOnInit() {
@@ -46,19 +57,35 @@ export class BieDiagramDialogComponent implements OnInit {
     }).subscribe(resp => {
 
       this.plantUmlTxt = resp.text;
-      this.plantUmlService.getDiagram(resp.encodedText, 'svg').subscribe(resp => {
+      this.plantUmlLines = (resp.text ?? '').split(/\r?\n/).map(line => line.replace(/\t/g, '   '));
+      this.plantUmlService.getDiagram(resp.encodedText, 'svg').subscribe(diagramResp => {
 
         const reader = new FileReader();
         reader.onload = () => {
           const svgContent = reader.result as string;
           this.sanitizedSvgContent = this.sanitizer.bypassSecurityTrustHtml(svgContent);
         };
-        reader.readAsText(resp.body);
+        reader.readAsText(diagramResp.body);
       });
 
       this.loading = false;
     }, err => {
       this.loading = false;
     });
+  }
+
+  copyPlantUml(): void {
+    if (!this.plantUmlTxt) {
+      return;
+    }
+    if (this.clipboard.copy(this.plantUmlTxt)) {
+      this.snackBar.open('Copied to clipboard', '', {
+        duration: 3000,
+      });
+    } else {
+      this.snackBar.open('Could not copy. Please select the text and copy it.', '', {
+        duration: 3000,
+      });
+    }
   }
 }
