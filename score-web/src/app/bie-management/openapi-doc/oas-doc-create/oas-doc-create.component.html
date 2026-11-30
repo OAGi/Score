@@ -1,4 +1,4 @@
-<score-detail-page [title]="'OAS_DOC_CREATE.TITLE' | translate" [subtitle]="subtitle">
+<score-detail-page [title]="'OAS_DOC_CREATE.TITLE' | translate" [subtitle]="subtitle" [actionsShown]="!isDisabled(oasDoc)">
   <score-detail-card>
     <mat-form-field>
       <mat-label>OpenAPI Version</mat-label>

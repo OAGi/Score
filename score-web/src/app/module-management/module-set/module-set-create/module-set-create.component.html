@@ -1,4 +1,4 @@
-<score-detail-page [loading]="isUpdating" [actionsWrapper]="false">
+<score-detail-page [loading]="isUpdating" [actionsWrapper]="false" [actionsShown]="canCreate">
   <ng-container ngProjectAs="[detailTitle]">
     <score-title-with-library-selector [title]="title"
       [libraries]="mappedLibraries"

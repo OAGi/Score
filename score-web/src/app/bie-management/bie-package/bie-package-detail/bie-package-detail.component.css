@@ -130,3 +130,18 @@
   font-size: 18px;
   line-height: 18px;
 }
+
+/* Desktop keeps Generate and Manifest Version in the third column; show the sticky detail action bar only when
+   the desktop Generate button is completely out of view (actionsShown becomes true) and hide it as soon as
+   even 1px of the desktop button enters the viewport. */
+@media (min-width: 1024px) {
+  score-detail-page:not(.actions-shown) ::ng-deep .action-group {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .desktop-generate-actions {
+    display: none;
+  }
+}

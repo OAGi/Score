@@ -1,4 +1,4 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
+import {afterNextRender, ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnInit, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {SelectionModel} from '@angular/cdk/collections';
@@ -104,8 +104,22 @@ export class BieExpressComponent implements OnInit {
   );
   readonly rowKey = (row: BieListEntry) => row.topLevelAsbiepId;
 
+  /** Whether any part (even 1px) of the desktop inline Generate button is currently visible in the viewport. */
+  private readonly desktopGenerateBtn = viewChild('desktopGenerateBtn', {read: ElementRef});
+  readonly desktopGenerateVisible = signal(false);
+
   constructor() {
     afterNextRender(() => this.start());
+    effect(onCleanup => {
+      const btn = this.desktopGenerateBtn()?.nativeElement as HTMLElement | undefined;
+      if (!btn || typeof IntersectionObserver === 'undefined') {
+        this.desktopGenerateVisible.set(false);
+        return;
+      }
+      const observer = new IntersectionObserver(([entry]) => this.desktopGenerateVisible.set(entry.isIntersecting), {threshold: 0});
+      observer.observe(btn);
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   ngOnInit() {

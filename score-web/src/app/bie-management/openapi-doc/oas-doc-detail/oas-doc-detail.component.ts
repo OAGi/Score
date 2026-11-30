@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DoCheck, HostListener, inject, OnDestroy, OnInit, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DoCheck, effect, ElementRef, HostListener, inject, OnDestroy, OnInit, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import {
   BieForOasDoc,
@@ -201,6 +201,35 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       })
     );
   }
+  /** The Endpoint Details action bar has items out of view at the left / at the right: the frame draws a shadow there. */
+  private readonly endpointActions = viewChild<ElementRef<HTMLElement>>('endpointActions');
+  readonly actionsMoreStart = signal(false);
+  readonly actionsMoreEnd = signal(false);
+
+  constructor() {
+    effect(onCleanup => {
+      const scroller = this.endpointActions()?.nativeElement;
+      if (!scroller) {
+        this.actionsMoreStart.set(false);
+        this.actionsMoreEnd.set(false);
+        return;
+      }
+      const update = () => {
+        this.actionsMoreStart.set(scroller.scrollLeft > 1);
+        this.actionsMoreEnd.set(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+      };
+      update();
+      scroller.addEventListener('scroll', update, {passive: true});
+      const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : undefined;
+      observer?.observe(scroller);
+      Array.from(scroller.children).forEach(child => observer?.observe(child));
+      onCleanup(() => {
+        scroller.removeEventListener('scroll', update);
+        observer?.disconnect();
+      });
+    });
+  }
+
   loading = false;
   isUpdating: boolean;
   option: BieExpressOption;

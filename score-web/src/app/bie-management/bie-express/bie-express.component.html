@@ -1,4 +1,4 @@
-<score-detail-page [showActions]="false">
+<score-detail-page [actionsShown]="selection.selected.length > 0 && !desktopGenerateVisible()">
   <ng-container ngProjectAs="[detailTitle]">
     <score-title-with-library-selector [title]="'BIE_EXPRESS.TITLE' | translate"
       [libraries]="libraryChoice.mappedLibraries"
@@ -155,7 +155,7 @@
   <mat-card class="pt-2 pb-0 filter-container" style="box-shadow: none;">
     <mat-card-content>
       <div class="container-fluid">
-        <div class="row">
+        <div class="row gy-4 gy-md-0">
           <div class="col-md-4 col-sm-12">
             <span class="option-header">Select annotation to generate for BIEs</span>
             <div class="option-body">
@@ -408,8 +408,8 @@
                 </div>
               </div>
 
-              <div class="actions mt-4">
-                <button mat-raised-button color="primary" (click)="generate()"
+              <div class="actions mt-4 desktop-generate-actions">
+                <button #desktopGenerateBtn mat-raised-button color="primary" (click)="generate()"
                   [disabled]="selection.selected.length === 0">
                   Generate
                 </button>
@@ -420,4 +420,10 @@
       </div>
     </mat-card-content>
   </mat-card>
+  <ng-container ngProjectAs="[detailActions]">
+    <button mat-raised-button color="primary" (click)="generate()"
+      [disabled]="selection.selected.length === 0">
+      Generate
+    </button>
+  </ng-container>
 </score-detail-page>

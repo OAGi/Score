@@ -2,20 +2,73 @@
   font-size: 13px;
 }
 
-/* Issue #1347: keep the Endpoint Details toolbar usable after adding the document-level
-   Error Response bulk action. */
+/* Issue #1347: keep the Endpoint Details toolbar on one row and let its actions scroll
+   horizontally on narrow screens instead of wrapping the title or buttons. */
+.oas-endpoint-header ::ng-deep .mat-mdc-card-header-text:empty {
+  display: none;
+}
+
 .oas-endpoint-toolbar.mat-toolbar-single-row {
   height: auto;
   min-height: 64px;
-  white-space: normal;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.oas-endpoint-toolbar .title {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.oas-endpoint-actions-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 24px;
+}
+
+.oas-endpoint-actions-frame::before,
+.oas-endpoint-actions-frame::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.oas-endpoint-actions-frame::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0));
+}
+
+.oas-endpoint-actions-frame::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0));
+}
+
+.oas-endpoint-actions-frame.more-start::before,
+.oas-endpoint-actions-frame.more-end::after {
+  opacity: 1;
 }
 
 .oas-endpoint-actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   gap: 8px;
-  padding: 8px 12px 8px 24px;
+  padding: 8px 12px 8px 4px;
+}
+
+.oas-endpoint-actions > * {
+  flex: 0 0 auto;
 }
 
 .oas-error-response-bulk {

@@ -183,10 +183,11 @@
   </mat-card>
 
   <mat-card class="pt-0">
-    <mat-card-header class="align-items-baseline">
+    <mat-card-header class="align-items-baseline oas-endpoint-header">
       <mat-toolbar class="bg-white p-0 oas-endpoint-toolbar" style="box-shadow: none;">
         <span class="title">Endpoint Details</span>
-        <div class="oas-endpoint-actions">
+        <div class="oas-endpoint-actions-frame" [class.more-start]="actionsMoreStart()" [class.more-end]="actionsMoreEnd()">
+          <div #endpointActions class="oas-endpoint-actions">
           <button mat-raised-button (click)="openDialog($event)" color="primary">
             <mat-icon>add</mat-icon>
             Add BIE
@@ -230,6 +231,7 @@
                   [disabled]="isDisabled(oasDoc) || rows.length == 0">
             Generate
           </button>
+          </div>
         </div>
       </mat-toolbar>
     </mat-card-header>

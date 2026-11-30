@@ -1,4 +1,4 @@
-<score-detail-page [title]="title">
+<score-detail-page [title]="title" [actionsShown]="!isDisabled(name)">
   <score-detail-card cardClass="mb-2">
     <mat-form-field>
       <mat-label>Name</mat-label>

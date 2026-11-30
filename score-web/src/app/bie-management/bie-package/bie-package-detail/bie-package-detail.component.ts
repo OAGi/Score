@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, HostListener, inject, OnInit, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, OnInit, signal, viewChild} from '@angular/core';
 import {HttpParams} from '@angular/common/http';
 import { Location, NgStyle, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -107,6 +107,23 @@ export class BiePackageDetailComponent implements OnInit {
       }
     })
   );
+  /** Whether any part (even 1px) of the desktop inline Generate button is currently visible in the viewport. */
+  private readonly desktopGenerateBtn = viewChild('desktopGenerateBtn', {read: ElementRef});
+  readonly desktopGenerateVisible = signal(false);
+
+  constructor() {
+    effect(onCleanup => {
+      const btn = this.desktopGenerateBtn()?.nativeElement as HTMLElement | undefined;
+      if (!btn || typeof IntersectionObserver === 'undefined') {
+        this.desktopGenerateVisible.set(false);
+        return;
+      }
+      const observer = new IntersectionObserver(([entry]) => this.desktopGenerateVisible.set(entry.isIntersecting), {threshold: 0});
+      observer.observe(btn);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
   loading = false;
 
   ngOnInit(): void {

@@ -7,7 +7,7 @@ import {DetailPageComponent} from './detail-page.component';
   imports: [DetailPageComponent],
   template: `
     <score-detail-page [title]="title" [subtitle]="subtitle" [loading]="loading" [showActions]="showActions"
-      [actionsColumn]="actionsColumn" [actionsWrapper]="actionsWrapper" [spacer]="spacer">
+      [actionsColumn]="actionsColumn" [actionsWrapper]="actionsWrapper" [spacer]="spacer" [actionsShown]="actionsShown">
       @if (customTitle) {
         <span detailTitle class="custom-title">Custom</span>
       }
@@ -26,6 +26,7 @@ class HostComponent {
   actionsWrapper = true;
   spacer = true;
   customTitle = false;
+  actionsShown: boolean | null = null;
 }
 
 describe('DetailPageComponent', () => {
@@ -94,5 +95,23 @@ describe('DetailPageComponent', () => {
     expect(el('.loading-container mat-spinner')).toBeTruthy();
     expect(el('mat-card-subtitle')?.textContent).toBe('Sub');
     expect(el('mat-toolbar span.flex-11-auto')).toBeNull();
+  });
+
+  it('toggles conditional action-bar host classes from actionsShown', () => {
+    detect();
+    const page = el('score-detail-page')!;
+    expect(page.classList.contains('actions-conditional')).toBe(false);
+    expect(page.classList.contains('actions-shown')).toBe(false);
+    expect(el('.actions-sentinel')).toBeTruthy();
+
+    host.actionsShown = false;
+    detect();
+    expect(page.classList.contains('actions-conditional')).toBe(true);
+    expect(page.classList.contains('actions-shown')).toBe(false);
+
+    host.actionsShown = true;
+    detect();
+    expect(page.classList.contains('actions-conditional')).toBe(true);
+    expect(page.classList.contains('actions-shown')).toBe(true);
   });
 });

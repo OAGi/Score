@@ -1,4 +1,4 @@
-<score-detail-page>
+<score-detail-page [actionsShown]="!isDisabled()">
   <ng-container ngProjectAs="[detailTitle]">
     <score-title-with-library-selector [title]="title"
       [libraries]="mappedLibraries"

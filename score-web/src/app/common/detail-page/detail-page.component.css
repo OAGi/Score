@@ -1,3 +1,51 @@
 :host {
   display: contents;
 }
+
+/* A detail/create screen whose main action becomes available once required input is provided: when the bottom of the page
+   is already visible, the bar stays in place; when scrolled above the bottom and input is ready, it sticks to the bottom
+   of the viewport with a shadow, and lands back in place once scrolled to the end. */
+@keyframes actions-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+:host(.actions-conditional) .action-group {
+  padding: 12px 0;
+  background: var(--mat-sys-surface, #fff);
+}
+
+:host(.actions-conditional.actions-shown) .action-group {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  transition: box-shadow .3s ease-out;
+}
+
+:host(.actions-conditional.actions-shown.actions-floating) .action-group {
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, .15);
+}
+
+:host(.actions-conditional.actions-entering) .action-group {
+  animation: actions-slide-up .2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.actions-conditional.actions-shown) .action-group {
+    transition: none;
+  }
+
+  :host(.actions-conditional.actions-entering) .action-group {
+    animation: none;
+  }
+}
+
+.actions-sentinel {
+  height: 1px;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
