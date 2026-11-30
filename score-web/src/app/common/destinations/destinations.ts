@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, Directive, HostBinding, HostListener, inject, Input, output, ViewChild, ViewContainerRef} from '@angular/core';
+import {DOCUMENT} from '@angular/common';
+import {ApplicationRef, ChangeDetectionStrategy, Component, createComponent, DestroyRef, Directive, EnvironmentInjector, HostBinding, HostListener, inject, Injector, Input, output, ViewChild} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import {MatMenuModule, MatMenuTrigger} from '@angular/material/menu';
 
@@ -39,7 +40,11 @@ export class DestinationMenuComponent {
 @Directive({selector: '[scoreDestinations]', standalone: true})
 export class DestinationsDirective {
   private router = inject(Router);
-  private container = inject(ViewContainerRef);
+  private appRef = inject(ApplicationRef);
+  private envInjector = inject(EnvironmentInjector);
+  private injector = inject(Injector);
+  private destroyRef = inject(DestroyRef);
+  private document = inject(DOCUMENT);
 
   @Input('scoreDestinations') destinations: Destination[] = [];
 
@@ -84,10 +89,28 @@ export class DestinationsDirective {
   }
 
   private openMenu(x: number, y: number) {
-    const menu = this.container.createComponent(DestinationMenuComponent);
+    const menu = createComponent(DestinationMenuComponent, {
+      environmentInjector: this.envInjector,
+      elementInjector: this.injector
+    });
+    this.document.body.appendChild(menu.location.nativeElement);
+    this.appRef.attachView(menu.hostView);
+    let destroyed = false;
+    const cleanup = () => {
+      if (destroyed) {
+        return;
+      }
+      destroyed = true;
+      this.appRef.detachView(menu.hostView);
+      menu.destroy();
+    };
+    const unregisterDestroy = this.destroyRef.onDestroy(cleanup);
     menu.setInput('destinations', this.destinations);
     menu.instance.openAt(x, y);
-    menu.instance.closed.subscribe(() => setTimeout(() => menu.destroy()));
+    menu.instance.closed.subscribe(() => setTimeout(() => {
+      unregisterDestroy();
+      cleanup();
+    }));
     menu.changeDetectorRef.detectChanges();
     menu.instance.trigger.openMenu();
   }

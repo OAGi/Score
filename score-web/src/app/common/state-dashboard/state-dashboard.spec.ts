@@ -119,5 +119,35 @@ describe('state dashboard components', () => {
       const q = new URL(seg.href).searchParams.get('q');
       expect(base64Decode(q!)).toBe('states=WIP&ownerLoginIdList=b&releaseId=7');
     });
+
+    it('does not insert the destination menu host into the row grid when clicking a user name', () => {
+      const destinations = [
+        {label: 'Core Components (4)', route: '/core_component', queryParams: {q: 'cc'}},
+        {label: 'Data Types (2)', route: '/data_type', queryParams: {q: 'dt'}},
+      ];
+      const fixture = TestBed.createComponent(UserStateRankingComponent);
+      fixture.componentInstance.states = states;
+      fixture.componentInstance.baseParams = [{key: 'releaseId', value: 7}];
+      fixture.componentInstance.destinationsOf = () => destinations;
+      fixture.componentInstance.rows = rows;
+      fixture.detectChanges();
+
+      const row = fixture.nativeElement.querySelector('.rank-row') as HTMLElement;
+      const childrenBefore = Array.from(row.children).map(el => el.className);
+      const user = row.querySelector('a.user') as HTMLAnchorElement;
+
+      user.click();
+      fixture.detectChanges();
+
+      expect(row.querySelector('score-destination-menu')).toBeNull();
+      expect(Array.from(row.children).map(el => el.className)).toEqual(childrenBefore);
+      expect(document.body.querySelector('score-destination-menu')).toBeTruthy();
+      expect(Array.from(document.querySelectorAll('.mat-mdc-menu-item')).map(e => e.textContent?.trim())).toEqual([
+        'Core Components (4)',
+        'Data Types (2)',
+      ]);
+      fixture.destroy();
+      expect(document.body.querySelector('score-destination-menu')).toBeNull();
+    });
   });
 });
