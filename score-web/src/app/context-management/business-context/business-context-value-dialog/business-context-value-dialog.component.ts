@@ -1,4 +1,15 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
 import {BusinessContextValue} from '../domain/business-context';
 import {ContextSchemeSummary, ContextSchemeValueListRequest, ContextSchemeValueSummary} from '../../context-scheme/domain/context-scheme';
@@ -22,6 +33,8 @@ import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import { AsyncPipe } from '@angular/common';
 
+const SCROLL_EPSILON = 4;
+
 @Component({
     selector: 'score-business-context-value-dialog',
     templateUrl: './business-context-value-dialog.component.html',
@@ -29,16 +42,25 @@ import { AsyncPipe } from '@angular/common';
     styleUrls: ['./business-context-value-dialog.component.css'],
     imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatTooltip, MatButton, MatDialogClose, MatIcon, AsyncPipe]
 })
-export class BusinessContextValueDialogComponent implements OnInit {
+export class BusinessContextValueDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   dialogRef = inject<MatDialogRef<BusinessContextValueDialogComponent>>(MatDialogRef);
   private contextCategoryService = inject(ContextCategoryService);
   private contextSchemeService = inject(ContextSchemeService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly ngZone = inject(NgZone);
   businessContextValue = inject<BusinessContextValue>(MAT_DIALOG_DATA);
+
+  @ViewChild('cardsWrapper') cardsWrapper?: ElementRef<HTMLDivElement>;
 
   isLoading;
   isAddAction;
   actionName;
   hashCode;
+
+  canScrollLeft = false;
+  canScrollRight = false;
+
+  private resizeObserver?: ResizeObserver;
 
   contextCategoryList: ContextCategorySummary[] = [];
   contextCategoryListFilterCtrl: FormControl = new FormControl();
@@ -146,6 +168,69 @@ export class BusinessContextValueDialogComponent implements OnInit {
       .subscribe(() => {
         this.filterCtxSchemeValues();
       });
+  }
+
+  ngAfterViewInit(): void {
+    const wrapper = this.cardsWrapper?.nativeElement;
+    if (wrapper && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.ngZone.run(() => this.updateScrollState());
+      });
+      this.resizeObserver.observe(wrapper);
+    }
+    this.scheduleScrollUpdate();
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  onScroll(): void {
+    this.updateScrollState();
+  }
+
+  scrollByCard(direction: -1 | 1): void {
+    const wrapper = this.cardsWrapper?.nativeElement;
+    if (!wrapper) {
+      return;
+    }
+    const firstSlide = wrapper.querySelector('.card-slide') as HTMLElement | null;
+    const track = wrapper.querySelector('.value-cards') as HTMLElement | null;
+    const gap = track && typeof getComputedStyle === 'function'
+      ? parseFloat(getComputedStyle(track).columnGap || '0') || 0
+      : 0;
+    const step = (firstSlide?.offsetWidth || wrapper.clientWidth) + gap;
+    if (typeof wrapper.scrollBy === 'function') {
+      wrapper.scrollBy({left: direction * step, behavior: 'smooth'});
+    } else {
+      wrapper.scrollLeft += direction * step;
+    }
+  }
+
+  updateScrollState(): void {
+    const wrapper = this.cardsWrapper?.nativeElement;
+    if (!wrapper) {
+      return;
+    }
+    const maxScrollLeft = wrapper.scrollWidth - wrapper.clientWidth;
+    const nextLeft = wrapper.scrollLeft > SCROLL_EPSILON;
+    const nextRight = maxScrollLeft > SCROLL_EPSILON && wrapper.scrollLeft < maxScrollLeft - SCROLL_EPSILON;
+    if (nextLeft !== this.canScrollLeft || nextRight !== this.canScrollRight) {
+      this.canScrollLeft = nextLeft;
+      this.canScrollRight = nextRight;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private scheduleScrollUpdate(): void {
+    const run = () => {
+      this.ngZone.run(() => this.updateScrollState());
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(run);
+    } else {
+      setTimeout(run, 0);
+    }
   }
 
   filterCtxCategories() {
