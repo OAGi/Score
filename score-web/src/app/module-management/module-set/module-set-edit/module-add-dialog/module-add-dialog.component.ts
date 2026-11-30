@@ -20,15 +20,16 @@ import {MatOption} from '@angular/material/autocomplete';
 import {MatSelectSearchComponent} from 'ngx-mat-select-search';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
-import { NgClass, AsyncPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {MatCheckbox} from '@angular/material/checkbox';
+import {ModuleFinderComponent} from '../../../module-finder/module-finder.component';
 
 @Component({
     selector: 'score-module-add-dialog',
     templateUrl: './module-add-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-add-dialog.component.css'],
-    imports: [MatProgressSpinner, DialogPageComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, NgClass, MatCheckbox, AsyncPipe]
+    imports: [MatProgressSpinner, DialogPageComponent, ModuleFinderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, MatCheckbox, AsyncPipe]
 })
 export class ModuleAddDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleAddDialogComponent>>(MatDialogRef);
@@ -181,6 +182,8 @@ export class ModuleAddDialogComponent implements OnInit {
    * and again. It only applies when the copy source is the module set that is being edited, because the destination
    * is a module of that module set.
    */
+  readonly isCopyBlockedFn = (element: ModuleElement): boolean => this.isCopyBlocked(element);
+
   isCopyBlocked(element: ModuleElement): boolean {
     if (!element || this.selectedModuleSetId !== this.moduleSetId) {
       return false;

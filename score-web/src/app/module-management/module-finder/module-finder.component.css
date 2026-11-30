@@ -1,0 +1,180 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.finder-container {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.finder-shell {
+  position: relative;
+  width: 100%;
+  --finder-columns: 6;
+  --finder-row-height: 26px;
+  --finder-visible-rows: 10;
+}
+
+@container (max-width: 1499px) {
+  .finder-shell {
+    --finder-columns: 5;
+  }
+}
+
+@container (max-width: 1199px) {
+  .finder-shell {
+    --finder-columns: 4;
+  }
+}
+
+@container (max-width: 899px) {
+  .finder-shell {
+    --finder-columns: 3;
+  }
+}
+
+@container (max-width: 599px) {
+  .finder-shell {
+    --finder-columns: 2;
+  }
+}
+
+.finder-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+}
+
+.finder-shell.has-overflow .finder-wrapper {
+  padding-bottom: 8px;
+}
+
+.finder-content {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+  height: calc(var(--finder-row-height) * var(--finder-visible-rows));
+}
+
+.finder-grid {
+  flex: 0 0 calc(100% / var(--finder-columns));
+  width: calc(100% / var(--finder-columns));
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  box-sizing: border-box;
+  border-right: 1px solid #eeeeee;
+}
+
+.finder-grid:last-child {
+  border-right: none;
+}
+
+.finder-grid-left {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.grid-element {
+  cursor: pointer;
+  padding: 3px 4px;
+  height: var(--finder-row-height);
+  box-sizing: border-box;
+}
+
+.grid-element-content {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.grid-element-content > mat-icon {
+  flex: 0 0 auto;
+}
+
+.selected {
+  background-color: aliceblue;
+}
+
+.element-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.element-title > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid-element-content > mat-icon.element-edit-icon {
+  visibility: hidden;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.grid-element-content:hover > mat-icon.element-edit-icon {
+  visibility: visible;
+}
+
+.element-blocked-icon {
+  margin-left: auto;
+}
+
+.copy-blocked {
+  color: #9e9e9e;
+}
+
+.finder-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #d0d7de;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  opacity: 0.75;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.finder-nav-btn > mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+}
+
+.finder-nav-btn:hover {
+  opacity: 1;
+  background-color: #ffffff;
+}
+
+.finder-nav-left {
+  left: 4px;
+}
+
+.finder-nav-right {
+  right: 4px;
+}

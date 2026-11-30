@@ -1,4 +1,4 @@
-import { Location, NgClass } from '@angular/common';
+import { Location } from '@angular/common';
 import { Component, HostListener, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
 import {MatPaginator} from '@angular/material/paginator';
@@ -26,7 +26,7 @@ import { FormsModule } from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatToolbar} from '@angular/material/toolbar';
-import {MatIcon} from '@angular/material/icon';
+import {ModuleFinderComponent} from '../../module-finder/module-finder.component';
 import { ModuleSetListComponent } from '../module-set-list/module-set-list.component';
 
 @Component({
@@ -34,7 +34,7 @@ import { ModuleSetListComponent } from '../module-set-list/module-set-list.compo
     templateUrl: './module-set-edit.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-set-edit.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent, NgClass, MatIcon]
+    imports: [DetailPageComponent, DetailCardComponent, ModuleFinderComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent]
 })
 export class ModuleSetEditComponent implements OnInit {
   private service = inject(ModuleService);

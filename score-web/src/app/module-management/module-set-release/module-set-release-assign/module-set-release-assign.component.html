@@ -14,32 +14,10 @@
   <mat-card class="pt-3">
     <mat-card>
       <mat-card-content class="mat-card-container">
-        <div class="finder-wrapper">
-          <div class="finder-content">
-            @for (tile of tiles; track tile) {
-              <div class="finder-grid">
-                <div class="finder-grid-left">
-                  @for (element of tile.elements; track element) {
-                    <div class="grid-element">
-                      <div (click)="onClickElement(tile, element)"
-                        [ngClass]="{'grid-element-content': true, 'selected': tile.current === element}">
-                        @if (element.directory) {
-                          <mat-icon class="float-start" inline=true>folder_open</mat-icon>
-                        }
-                        @if (!element.directory) {
-                          <mat-icon class="float-start" inline=true>insert_drive_file</mat-icon>
-                        }
-                        <div class="float-start element-title">
-                          <span>{{ element.name }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        </div>
+        <score-module-finder
+          [tiles]="tiles"
+          (elementClick)="onClickElement($event.tile, $event.element)">
+        </score-module-finder>
       </mat-card-content>
     </mat-card>
   </mat-card>

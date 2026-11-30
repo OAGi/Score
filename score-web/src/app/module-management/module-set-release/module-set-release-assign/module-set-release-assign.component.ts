@@ -1,5 +1,5 @@
 import {SelectionModel} from '@angular/cdk/collections';
-import { Location, NgClass, NgStyle } from '@angular/common';
+import { Location, NgStyle } from '@angular/common';
 import {Component, OnInit, ViewChild, inject, ChangeDetectionStrategy, DestroyRef} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -14,6 +14,7 @@ import {AssignableMap, AssignableNode} from '../../../release-management/domain/
 import {ReleaseService} from '../../../release-management/domain/release.service';
 import {ModuleElement, ModuleSetReleaseDetails, Tile} from '../../domain/module';
 import {ModuleService} from '../../domain/module.service';
+import {ModuleFinderComponent} from '../../module-finder/module-finder.component';
 import {MatPaginator} from '@angular/material/paginator';
 import {UserToken} from '../../../authentication/domain/auth';
 import {WebPageInfoService} from '../../../basis/basis.service';
@@ -45,7 +46,7 @@ const SPELLING_CORRECTION_DELAY = 500;
     templateUrl: './module-set-release-assign.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./module-set-release-assign.component.css'],
-    imports: [CorrectedQueryComponent, MatProgressSpinner, MatToolbar, MatCard, MatCardContent, NgClass, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe]
+    imports: [CorrectedQueryComponent, ModuleFinderComponent, MatProgressSpinner, MatToolbar, MatCard, MatCardContent, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe]
 })
 export class ModuleSetReleaseAssignComponent implements OnInit {
   private moduleService = inject(ModuleService);

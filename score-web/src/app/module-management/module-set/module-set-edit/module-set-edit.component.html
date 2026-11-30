@@ -29,47 +29,13 @@
       </mat-toolbar>
       <mat-card class="mb-2">
         <mat-card-content class="mat-card-container">
-          <div class="finder-wrapper">
-            <div class="finder-content">
-              @for (tile of tiles; track tile) {
-                <div class="finder-grid">
-                  <div class="finder-grid-left">
-                    @for (element of tile.elements; track element) {
-                      <div class="grid-element">
-                        <div (click)="onClickElement(tile, element)"
-                          [ngClass]="{'grid-element-content': true, 'selected': tile.current === element}">
-                          @if (element.directory) {
-                            <mat-icon class="float-start" inline=true>folder_open</mat-icon>
-                          }
-                          @if (!element.directory) {
-                            <mat-icon class="float-start" inline=true>insert_drive_file</mat-icon>
-                          }
-                          <div class="float-start element-title">
-                            <span>{{ element.name }}</span>
-                          </div>
-                          @if (roles.includes('developer')) {
-                            <mat-icon
-                              (click)="openEditDialog(element, tile)" [inline]="true" class="element-edit-icon">edit
-                            </mat-icon>
-                          }
-                        </div>
-                      </div>
-                    }
-                    @if (roles.includes('developer')) {
-                      <div class="grid-element">
-                        <div (click)="openAddDialog(tile)" class="grid-element-content">
-                          <mat-icon class="float-start" inline=true>add</mat-icon>
-                          <div class="float-start element-title">
-                            <span>Add</span>
-                          </div>
-                        </div>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
+          <score-module-finder
+            [tiles]="tiles"
+            [editable]="roles.includes('developer')"
+            (elementClick)="onClickElement($event.tile, $event.element)"
+            (editClick)="openEditDialog($event.element, $event.tile)"
+            (addClick)="openAddDialog($event)">
+          </score-module-finder>
         </mat-card-content>
       </mat-card>
     </mat-card>
