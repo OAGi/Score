@@ -39,6 +39,9 @@ export interface TreeScrollTarget<N = any> {
 
   /** Scroll to the node and put the cursor on it. */
   scrollToNode(node: N, delay?: number): void;
+
+  /** Emits when the user clicks or activates a node row in the tree. */
+  nodeClick?: Observable<N>;
 }
 
 /** The part of a tree searcher (CcFlatNodeDataSourceSearcher, BieFlatNodeDataSourceSearcher, ...) the search bar uses. */

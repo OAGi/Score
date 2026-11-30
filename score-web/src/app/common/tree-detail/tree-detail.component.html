@@ -21,6 +21,9 @@
 </div>
 <div class="row m-0">
   <div class="col-12 p-0">
+    @if (narrow && detailExpanded) {
+      <div class="tree-detail-sheet-backdrop" (click)="collapseDetail()" aria-hidden="true"></div>
+    }
     <as-split unit="percent" [direction]="'horizontal'" [disabled]="narrow" [class.tree-detail-stacked]="narrow" [style.overflow-y]="splitScroll ? 'scroll' : null">
       <as-split-area class="left-panel" size="30" [minSize]="15">
         <mat-card class="tree-panel">
@@ -29,8 +32,34 @@
           </mat-card-content>
         </mat-card>
       </as-split-area>
-      <as-split-area class="right-panel" size="70" [minSize]="30" [style.height.px]="narrow ? null : treeHeight + 17">
-        <ng-content select="[treeDetailPane]"></ng-content>
+      <as-split-area #detailSheet class="right-panel" size="70" [minSize]="30"
+                     [class.detail-sheet-expanded]="narrow && detailExpanded"
+                     [class.detail-sheet-dragging]="isDragging"
+                     [style.height.px]="narrow ? null : treeHeight + 17"
+                     [style.transform]="narrow ? sheetDragTransform : null">
+        @if (narrow) {
+          <div class="tree-detail-sheet-header"
+               role="button"
+               tabindex="0"
+               [attr.aria-expanded]="detailExpanded"
+               [attr.aria-label]="detailExpanded ? 'Collapse details to view tree' : 'Expand details for ' + selectedNodeLabel"
+               (pointerdown)="onSheetPointerDown($event)"
+               (click)="onSheetHeaderClick()"
+               (keydown.enter)="toggleDetail()"
+               (keydown.space)="$event.preventDefault(); toggleDetail()">
+            <div class="tree-detail-sheet-handle" aria-hidden="true"></div>
+            <div class="tree-detail-sheet-bar">
+              <span class="tree-detail-sheet-title">{{ selectedNodeLabel }}</span>
+              <mat-icon class="tree-detail-sheet-chevron" aria-hidden="true">
+                {{ detailExpanded ? 'expand_more' : 'expand_less' }}
+              </mat-icon>
+            </div>
+          </div>
+        }
+        <div #sheetBody class="tree-detail-sheet-body"
+             [class.tree-detail-sheet-body-collapsed]="narrow && !detailExpanded">
+          <ng-content select="[treeDetailPane]"></ng-content>
+        </div>
       </as-split-area>
     </as-split>
   </div>
