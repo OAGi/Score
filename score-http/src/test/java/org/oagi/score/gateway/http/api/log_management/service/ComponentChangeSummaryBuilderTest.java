@@ -104,7 +104,7 @@ class ComponentChangeSummaryBuilderTest {
 
     private static CodeListDetailsRecord codeList(int revision, String versionId,
                                                   List<CodeListValueDetailsRecord> values) {
-        return new CodeListDetailsRecord(null, null, null, null, guid('e'), null, null, null,
+        return new CodeListDetailsRecord(null, null, null, null, guid('e'), null, null, null, null, null,
                 "oacl_RiskCode", "oacl_RiskCode", versionId, null, null, null,
                 false, false, false, null, null, log(revision), null, null, null, null,
                 null, null, values);
@@ -121,7 +121,7 @@ class ComponentChangeSummaryBuilderTest {
     }
 
     private static AgencyIdListDetailsRecord agencyIdList(int revision, List<AgencyIdListValueDetailsRecord> values) {
-        return new AgencyIdListDetailsRecord(null, null, null, null, guid('f'), null, null,
+        return new AgencyIdListDetailsRecord(null, null, null, null, guid('f'), null, null, null, null,
                 "clm6AgencyIdentification", "6", "5", null, null, null, null,
                 false, false, null, null, log(revision), null, null, null, null,
                 null, null, values);

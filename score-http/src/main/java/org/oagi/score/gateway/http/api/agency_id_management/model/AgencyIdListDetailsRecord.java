@@ -22,6 +22,8 @@ public record AgencyIdListDetailsRecord(
         Guid guid,
         String enumTypeGuid,
         AgencyIdListSummaryRecord based,
+        AgencyIdListReleaseRef since,
+        AgencyIdListReleaseRef lastChanged,
         String name, String listId, String versionId,
         AgencyIdListValueSummaryRecord agencyIdListValue,
         Definition definition,

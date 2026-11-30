@@ -16,6 +16,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.repository.jooq.ManifestHistory;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
@@ -31,6 +32,7 @@ import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Tables;
 
+import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -533,6 +535,8 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                         new Guid(record.get(AGENCY_ID_LIST.GUID)),
                         record.get(AGENCY_ID_LIST.ENUM_TYPE_GUID),
                         (basedAgencyIdListManifestId != null) ? getAgencyIdListSummary(basedAgencyIdListManifestId) : null,
+                        getAgencyIdListReleaseRef(since(agencyIdListManifestId)),
+                        getAgencyIdListReleaseRef(lastChanged(agencyIdListManifestId)),
                         record.get(AGENCY_ID_LIST.NAME),
                         record.get(AGENCY_ID_LIST.LIST_ID),
                         record.get(AGENCY_ID_LIST.VERSION_ID),
@@ -579,6 +583,39 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                 );
             };
         }
+    }
+
+    private AgencyIdListManifestId since(AgencyIdListManifestId agencyIdListManifestId) {
+        if (agencyIdListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.since(dslContext(), "agency_id_list_manifest", "agency_id_list_manifest_id", "prev_agency_id_list_manifest_id",
+                agencyIdListManifestId.value());
+        return found != null ? new AgencyIdListManifestId(found) : null;
+    }
+
+    private AgencyIdListManifestId lastChanged(AgencyIdListManifestId agencyIdListManifestId) {
+        if (agencyIdListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.lastChanged(dslContext(), "agency_id_list_manifest", "agency_id_list_manifest_id", "prev_agency_id_list_manifest_id",
+                "agency_id_list_id", agencyIdListManifestId.value());
+        return found != null ? new AgencyIdListManifestId(found) : null;
+    }
+
+    private AgencyIdListReleaseRef getAgencyIdListReleaseRef(AgencyIdListManifestId agencyIdListManifestId) {
+        if (agencyIdListManifestId == null) {
+            return null;
+        }
+        return dslContext().select(concat(fields(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID), libraryFields(), releaseFields()))
+                .from(AGENCY_ID_LIST_MANIFEST)
+                .join(RELEASE).on(AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
+                .where(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)))
+                .fetchOne(record -> new AgencyIdListReleaseRef(
+                        new AgencyIdListManifestId(record.get(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()),
+                        fetchReleaseSummary(record)
+                ));
     }
 
     @Override
@@ -702,6 +739,8 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                         new Guid(record.get(AGENCY_ID_LIST.as("prev").GUID)),
                         record.get(AGENCY_ID_LIST.as("prev").ENUM_TYPE_GUID),
                         (basedAgencyIdListManifestId != null) ? getAgencyIdListSummary(basedAgencyIdListManifestId) : null,
+                        getAgencyIdListReleaseRef(since(agencyIdListManifestId)),
+                        getAgencyIdListReleaseRef(lastChanged(agencyIdListManifestId)),
                         record.get(AGENCY_ID_LIST.as("prev").NAME),
                         record.get(AGENCY_ID_LIST.as("prev").LIST_ID),
                         record.get(AGENCY_ID_LIST.as("prev").VERSION_ID),

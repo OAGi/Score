@@ -70,6 +70,11 @@ export class AgencyIdListListEntry {
 
 }
 
+export class AgencyIdListReleaseRef {
+  agencyIdListManifestId: number;
+  release: ReleaseSummary;
+}
+
 export class AgencyIdListDetails {
 
   library: LibrarySummary = new LibrarySummary();
@@ -81,6 +86,8 @@ export class AgencyIdListDetails {
   enumTypeGuid: string;
 
   based: AgencyIdListSummary = new AgencyIdListSummary();
+  since: AgencyIdListReleaseRef;
+  lastChanged: AgencyIdListReleaseRef;
 
   name: string;
   listId: string;

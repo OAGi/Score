@@ -194,6 +194,11 @@ export class CodeListListEntry {
 
 }
 
+export class CodeListReleaseRef {
+  codeListManifestId: number;
+  release: ReleaseSummary;
+}
+
 export class CodeListDetails {
 
   library: LibrarySummary = new LibrarySummary();
@@ -205,6 +210,8 @@ export class CodeListDetails {
   enumTypeGuid: string;
 
   based: CodeListSummary = new CodeListSummary();
+  since: CodeListReleaseRef;
+  lastChanged: CodeListReleaseRef;
   agencyIdListValue: AgencyIdListValueSummary = new AgencyIdListValueSummary();
 
   name: string;

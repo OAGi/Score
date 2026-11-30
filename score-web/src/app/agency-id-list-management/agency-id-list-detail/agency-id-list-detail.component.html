@@ -117,51 +117,79 @@
   <div class="p-3">
     <mat-card>
       <mat-card-content class="mat-card-container">
-        <div class="row">
-          <div class="col-2">
-            <mat-form-field matTooltip="Agency ID List">
-              <mat-label>Core Component</mat-label>
-              <input matInput value="Agency ID List" [disabled]="true">
-            </mat-form-field>
-          </div>
-          <div class="col-2">
+        <div class="ail-meta-grid">
+          <div>
             <mat-form-field>
-              <mat-label>GUID</mat-label>
-              <input matInput maxlength="41"
-                [(ngModel)]="agencyIdList.guid" [disabled]="true">
+              <mat-label>Library</mat-label>
+              <input matInput [value]="agencyIdList?.library?.name || ''" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Release</mat-label>
               <input matInput [(ngModel)]="agencyIdList.release.releaseNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div class="ail-meta-pair">
+            @if (agencyIdList.since) {
+              <div (click)="openInNewTab('/agency_id_list/' + agencyIdList.since.agencyIdListManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Since</mat-label>
+                  <input matInput [value]="agencyIdList.since.release?.releaseNum || ''" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
+            @if (agencyIdList.lastChanged) {
+              <div (click)="openInNewTab('/agency_id_list/' + agencyIdList.lastChanged.agencyIdListManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Last Changed</mat-label>
+                  <input matInput [value]="agencyIdList.lastChanged.release?.releaseNum || ''" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
+          </div>
+          <div>
             <mat-form-field>
               <mat-label>Revision</mat-label>
               <input matInput [(ngModel)]="agencyIdList.log.revisionNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>State</mat-label>
               <input matInput [(ngModel)]="agencyIdList.state" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             @if (agencyIdList && agencyIdList.owner) {
               <mat-form-field>
                 <mat-label>Owner</mat-label>
-                <input matInput [(ngModel)]="agencyIdList.owner.username" [disabled]="true">
+                <input matInput [(ngModel)]="agencyIdList.owner.loginId" [matTooltip]="agencyIdList.owner.username" [disabled]="true">
               </mat-form-field>
             }
           </div>
         </div>
 
         <div class="row">
+          <div class="col-12 col-sm-4 col-lg-2">
+            <mat-form-field matTooltip="Agency ID List">
+              <mat-label>Core Component</mat-label>
+              <input matInput value="Agency ID List" [disabled]="true">
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-sm-8 col-lg-4">
+            <mat-form-field>
+              <mat-label>GUID</mat-label>
+              <input matInput maxlength="41"
+                [(ngModel)]="agencyIdList.guid" [disabled]="true">
+            </mat-form-field>
+          </div>
           @if (!!agencyIdList.based) {
-            <div class="col-2">
+            <div class="col-12 col-lg-6">
               <mat-form-field>
                 <mat-label>Based Agency ID List</mat-label>
                 <input matInput required data-id="agencyIdList.basedAgencyIdList" [(ngModel)]="agencyIdList.based.name"
@@ -169,21 +197,24 @@
               </mat-form-field>
             </div>
           }
-          <div class="col-2">
+        </div>
+
+        <div class="row">
+          <div class="col-12 col-md-6 col-xl-3">
             <mat-form-field>
               <mat-label>Name</mat-label>
               <input matInput required data-id="agencyIdList.name" [(ngModel)]="agencyIdList.name" maxlength="100"
                 [disabled]="access !== 'CanEdit' || hasRevision"/>
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div class="col-12 col-md-6 col-xl-3">
             <mat-form-field>
               <mat-label>List ID</mat-label>
               <input matInput required data-id="agencyIdList.listId" [(ngModel)]="agencyIdList.listId" maxlength="100"
                 [disabled]="access !== 'CanEdit' || hasRevision"/>
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div class="col-6 col-md-4 col-xl-2">
             <mat-form-field>
               <mat-label>Version</mat-label>
               <input matInput required data-id="agencyIdList.version" [(ngModel)]="agencyIdList.versionId" maxlength="100"
@@ -191,7 +222,7 @@
             </mat-form-field>
           </div>
           @if (!userRoles.includes('developer')) {
-            <div class="col-2">
+            <div class="col-6 col-md-4 col-xl-2">
               <mat-form-field>
                 <mat-label>Remark</mat-label>
                 <input matInput data-id="agencyIdList.remark" [(ngModel)]="agencyIdList.remark" maxlength="225"
@@ -200,7 +231,7 @@
             </div>
           }
           @if (showDeprecateCheckbox) {
-            <div class="col-2">
+            <div class="col-6 col-md-4 col-xl-2 ail-checkbox-col">
               <mat-checkbox color="primary"
                 data-id="agencyIdList.deprecated" [(ngModel)]="agencyIdList.deprecated"
                 [disabled]="access !== 'CanEdit' || !hasRevision || prevAgencyIdList.deprecated">
@@ -210,8 +241,8 @@
           }
         </div>
 
-        <div class="row">
-          <div class="col-4" style="padding-top: 5px;">
+        <div class="ail-lower-grid">
+          <div class="ail-definition" style="padding-top: 5px;">
             @if (agencyIdList.definition) {
               <mat-form-field>
                 <mat-label>Definition</mat-label>
@@ -220,76 +251,68 @@
               </mat-form-field>
             }
           </div>
-          <div class="col-8">
-            <div class="row">
-              <div class="col-6">
-              </div>
-              <div class="col-6">
-                <mat-form-field>
-                  <mat-label>Agency ID List Value</mat-label>
-                  <score-mat-select data-id="agencyIdList.agencyIdListValueId" clearLabel="Clear Agency ID List Value"
-                    [(ngModel)]="agencyIdList.agencyIdListValue.agencyIdListValueManifestId"
-                    [disabled]="access !== 'CanEdit' || hasRevision">
-                    <mat-option>
-                      <ngx-mat-select-search [formControl]="valueFilterCtrl"
-                        [placeholderLabel]="'Search...'"
-                      [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
+          <div class="ail-definition-source">
+            @if (agencyIdList.definition) {
+              <mat-form-field>
+                <mat-label>Definition Source</mat-label>
+                <input matInput data-id="agencyIdList.definitionSource" [(ngModel)]="agencyIdList.definition.source" maxlength="100"
+                  [disabled]="access !== 'CanEdit'"/>
+              </mat-form-field>
+            }
+          </div>
+          <div class="ail-agency-id-list-value">
+            <mat-form-field>
+              <mat-label>Agency ID List Value</mat-label>
+              <score-mat-select data-id="agencyIdList.agencyIdListValueId" clearLabel="Clear Agency ID List Value"
+                [(ngModel)]="agencyIdList.agencyIdListValue.agencyIdListValueManifestId"
+                [disabled]="access !== 'CanEdit' || hasRevision">
+                <mat-option>
+                  <ngx-mat-select-search [formControl]="valueFilterCtrl"
+                    [placeholderLabel]="'Search...'"
+                  [noEntriesFoundLabel]="'No matching user found.'"></ngx-mat-select-search>
+                </mat-option>
+                @for (value of valueFilteredList | async; track value) {
+                  <!-- A value that is not saved yet cannot be chosen: it has no ID. -->
+                  <mat-option [value]="value.agencyIdListValueManifestId" [disabled]="!value.agencyIdListValueManifestId">
+                    {{ value.name }} ({{ value.value }})
+                  </mat-option>
+                }
+              </score-mat-select>
+            </mat-form-field>
+          </div>
+          <div class="ail-namespace">
+            @if (access === 'CanEdit' && !hasRevision) {
+              <mat-form-field>
+                <mat-label>Namespace</mat-label>
+                <mat-select data-id="agencyIdList.namespace" placeholder="Namespace"
+                  [(ngModel)]="agencyIdList.namespace.namespaceId"
+                  [required]="true">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="namespaceListFilterCtrl"
+                      [placeholderLabel]="'Search...'"
+                    [noEntriesFoundLabel]="'No matching namespace found.'"></ngx-mat-select-search>
+                  </mat-option>
+                  @for (namespace of filteredNamespaceList | async; track namespace) {
+                    <mat-option [value]="namespace.namespaceId">
+                      {{ namespace.uri }}
                     </mat-option>
-                    @for (value of valueFilteredList | async; track value) {
-                      <!-- A value that is not saved yet cannot be chosen: it has no ID. -->
-                      <mat-option [value]="value.agencyIdListValueManifestId" [disabled]="!value.agencyIdListValueManifestId">
-                        {{ value.name }} ({{ value.value }})
-                      </mat-option>
-                    }
-                  </score-mat-select>
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-6">
-                @if (agencyIdList.definition) {
-                  <mat-form-field>
-                    <mat-label>Definition Source</mat-label>
-                    <input matInput data-id="agencyIdList.definitionSource" [(ngModel)]="agencyIdList.definition.source" maxlength="100"
-                      [disabled]="access !== 'CanEdit'"/>
-                  </mat-form-field>
-                }
-              </div>
-              <div class="col-6">
-                @if (access === 'CanEdit' && !hasRevision) {
-                  <mat-form-field>
-                    <mat-label>Namespace</mat-label>
-                    <mat-select data-id="agencyIdList.namespace" placeholder="Namespace"
-                      [(ngModel)]="agencyIdList.namespace.namespaceId"
-                      [required]="true">
-                      <mat-option>
-                        <ngx-mat-select-search [formControl]="namespaceListFilterCtrl"
-                          [placeholderLabel]="'Search...'"
-                        [noEntriesFoundLabel]="'No matching namespace found.'"></ngx-mat-select-search>
-                      </mat-option>
-                      @for (namespace of filteredNamespaceList | async; track namespace) {
-                        <mat-option [value]="namespace.namespaceId">
-                          {{ namespace.uri }}
-                        </mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                }
-                @if (access !== 'CanEdit' || hasRevision) {
-                  <mat-form-field>
-                    <mat-label>Namespace</mat-label>
-                    <mat-select data-id="agencyIdList.namespace" placeholder="Namespace"
-                      [(ngModel)]="agencyIdList.namespace.namespaceId"
-                      [required]="true" [disabled]="true">
-                      @for (namespace of getSelectableNamespaces(agencyIdList.namespace.namespaceId); track namespace) {
-                        <mat-option
-                        [value]="namespace.namespaceId">{{ namespace.uri }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                }
-              </div>
-            </div>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            @if (access !== 'CanEdit' || hasRevision) {
+              <mat-form-field>
+                <mat-label>Namespace</mat-label>
+                <mat-select data-id="agencyIdList.namespace" placeholder="Namespace"
+                  [(ngModel)]="agencyIdList.namespace.namespaceId"
+                  [required]="true" [disabled]="true">
+                  @for (namespace of getSelectableNamespaces(agencyIdList.namespace.namespaceId); track namespace) {
+                    <mat-option
+                    [value]="namespace.namespaceId">{{ namespace.uri }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
           </div>
         </div>
 

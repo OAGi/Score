@@ -23,6 +23,8 @@ public record CodeListDetailsRecord(
         Guid guid,
         String enumTypeGuid,
         CodeListSummaryRecord based,
+        CodeListReleaseRef since,
+        CodeListReleaseRef lastChanged,
         AgencyIdListValueSummaryRecord agencyIdListValue,
         String name, String listId, String versionId,
         Definition definition,

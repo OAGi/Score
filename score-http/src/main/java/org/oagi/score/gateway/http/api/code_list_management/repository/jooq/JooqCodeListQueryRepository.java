@@ -18,6 +18,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.repository.jooq.ManifestHistory;
 import org.oagi.score.gateway.http.api.code_list_management.model.*;
 import org.oagi.score.gateway.http.api.code_list_management.repository.CodeListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
@@ -34,6 +35,7 @@ import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
+import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -540,6 +542,8 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         new Guid(record.get(CODE_LIST.GUID)),
                         record.get(CODE_LIST.ENUM_TYPE_GUID),
                         (basedCodeListManifestId != null) ? getCodeListSummary(basedCodeListManifestId) : null,
+                        getCodeListReleaseRef(since(codeListManifestId)),
+                        getCodeListReleaseRef(lastChanged(codeListManifestId)),
                         (agencyIdListValueManifestId != null) ? agencyIdListQueryRepository.getAgencyIdListValueSummary(agencyIdListValueManifestId) : null,
                         record.get(CODE_LIST.NAME),
                         record.get(CODE_LIST.LIST_ID),
@@ -585,6 +589,39 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 );
             };
         }
+    }
+
+    private CodeListManifestId since(CodeListManifestId codeListManifestId) {
+        if (codeListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.since(dslContext(), "code_list_manifest", "code_list_manifest_id", "prev_code_list_manifest_id",
+                codeListManifestId.value());
+        return found != null ? new CodeListManifestId(found) : null;
+    }
+
+    private CodeListManifestId lastChanged(CodeListManifestId codeListManifestId) {
+        if (codeListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.lastChanged(dslContext(), "code_list_manifest", "code_list_manifest_id", "prev_code_list_manifest_id",
+                "code_list_id", codeListManifestId.value());
+        return found != null ? new CodeListManifestId(found) : null;
+    }
+
+    private CodeListReleaseRef getCodeListReleaseRef(CodeListManifestId codeListManifestId) {
+        if (codeListManifestId == null) {
+            return null;
+        }
+        return dslContext().select(concat(fields(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID), libraryFields(), releaseFields()))
+                .from(CODE_LIST_MANIFEST)
+                .join(RELEASE).on(CODE_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
+                .where(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(valueOf(codeListManifestId)))
+                .fetchOne(record -> new CodeListReleaseRef(
+                        new CodeListManifestId(record.get(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID).toBigInteger()),
+                        fetchReleaseSummary(record)
+                ));
     }
 
     @Override
@@ -707,6 +744,8 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         new Guid(record.get(CODE_LIST.as("prev").GUID)),
                         record.get(CODE_LIST.as("prev").ENUM_TYPE_GUID),
                         (basedCodeListManifestId != null) ? getCodeListSummary(basedCodeListManifestId) : null,
+                        getCodeListReleaseRef(since(codeListManifestId)),
+                        getCodeListReleaseRef(lastChanged(codeListManifestId)),
                         (agencyIdListValueManifestId != null) ? agencyIdListQueryRepository.getAgencyIdListValueSummary(agencyIdListValueManifestId) : null,
                         record.get(CODE_LIST.as("prev").NAME),
                         record.get(CODE_LIST.as("prev").LIST_ID),

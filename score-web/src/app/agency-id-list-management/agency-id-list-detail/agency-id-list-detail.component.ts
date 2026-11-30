@@ -841,6 +841,10 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
     this.commentControl.toggleCommentSlide(this.agencyIdList);
   }
 
+  openInNewTab(url: string) {
+    window.open(url, '_blank');
+  }
+
   get currentUser(): string {
     const userToken = this.auth.getUserToken();
     return (userToken) ? userToken.username : undefined;

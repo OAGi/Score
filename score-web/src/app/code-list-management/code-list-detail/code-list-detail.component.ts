@@ -982,6 +982,10 @@ export class CodeListDetailComponent implements OnInit, OnDestroy {
     this.commentControl.toggleCommentSlide(this.codeList);
   }
 
+  openInNewTab(url: string) {
+    window.open(url, '_blank');
+  }
+
   get currentUser(): string {
     const userToken = this.auth.getUserToken();
     return (userToken) ? userToken.username : undefined;
