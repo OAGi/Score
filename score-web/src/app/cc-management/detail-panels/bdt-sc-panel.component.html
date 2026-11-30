@@ -2,67 +2,71 @@
   <mat-tab-group mat-align-tabs="start" animationDuration="0ms">
     <mat-tab label="{{ detail.den }}">
       <div class="tree-detail-container">
-        <div class="row">
-          <div class="col-2">
+        <div class="cc-meta-grid">
+          <div>
             <mat-form-field>
               <mat-label>Library</mat-label>
               <input matInput [(ngModel)]="detail.library.name" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Release</mat-label>
               <input matInput [(ngModel)]="detail.release.releaseNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="{{ detail.lastChanged ? 'col-1' : 'col-2' }}">
-            <mat-form-field>
-              <mat-label>Since</mat-label>
-              <input matInput [(ngModel)]="detail.since.release.releaseNum" [disabled]="true">
-            </mat-form-field>
+          <div class="cc-meta-pair">
+            @if (detail.since) {
+              <div>
+                <mat-form-field>
+                  <mat-label>Since</mat-label>
+                  <input matInput [(ngModel)]="detail.since.release.releaseNum" [disabled]="true">
+                </mat-form-field>
+              </div>
+            }
+            @if (detail.lastChanged) {
+              <div>
+                <mat-form-field>
+                  <mat-label>Last Changed</mat-label>
+                  <input matInput [(ngModel)]="detail.lastChanged.release.releaseNum" [disabled]="true">
+                </mat-form-field>
+              </div>
+            }
           </div>
-          @if (detail.lastChanged) {
-            <div class="col-1">
-              <mat-form-field>
-                <mat-label>Last Changed</mat-label>
-                <input matInput [(ngModel)]="detail.lastChanged.release.releaseNum" [disabled]="true">
-              </mat-form-field>
-            </div>
-          }
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Revision</mat-label>
               <input matInput [(ngModel)]="detail.log.revisionNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>State</mat-label>
               <input matInput [(ngModel)]="detail.state" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Owner</mat-label>
               <input matInput [(ngModel)]="detail.owner.loginId" [matTooltip]="detail.owner.username" [disabled]="true">
             </mat-form-field>
           </div>
         </div>
-        <div class="row">
-          <div class="col-2">
+        <div class="cc-identity-grid">
+          <div>
             <mat-form-field matTooltip="Data Type Supplementary Component">
               <mat-label>Core Component</mat-label>
               <input matInput value="DTSC" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div>
             <mat-form-field>
               <mat-label>GUID</mat-label>
               <input matInput maxlength="41"
                 [(ngModel)]="detail.guid" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-6">
+          <div>
             <mat-form-field>
               <mat-label>{{ 'BDT_SC_DETAIL.DEN' | translate }}</mat-label>
               <input matInput maxlength="200"
@@ -71,14 +75,14 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-4">
+          <div class="col-12 col-md-4">
             <mat-form-field>
               <mat-label>Object Class Term</mat-label>
               <input matInput maxlength="60"
                 [(ngModel)]="detail.objectClassTerm" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div class="col-12 col-md-4">
             <mat-form-field>
               <mat-label>Property Term</mat-label>
               <input matInput maxlength="60"
@@ -88,7 +92,7 @@
                 [required]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div class="col-12 col-md-4">
             <mat-form-field>
               <mat-label>Representation Term</mat-label>
               <mat-select [(ngModel)]="detail.representationTerm"
@@ -140,7 +144,7 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-md-3 col-sm-3">
+          <div class="col-12 col-md-4 col-lg-3">
             <mat-form-field>
               <mat-label>Value Constraint</mat-label>
               <mat-select [(ngModel)]="detail.fixedOrDefault"
@@ -151,7 +155,7 @@
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="col-md-9 col-sm-9">
+          <div class="col-12 col-md-8 col-lg-9">
             @if (detail.fixedOrDefault == 'none') {
               <mat-form-field>
                 <mat-label>No value constraints</mat-label>

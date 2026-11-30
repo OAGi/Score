@@ -40,7 +40,78 @@
 }
 
 .form-field-box {
-  padding-bottom: 16px;
+  padding-bottom: 8px;
+  row-gap: 16px;
+}
+
+.bie-checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding-bottom: 1.25em;
+}
+
+.bie-tab-header-wrap {
+  position: relative;
+}
+
+.bie-tab-header-wrap .bie-tab-reset-btn {
+  position: absolute;
+  top: calc((var(--mat-tab-header-container-height, 48px) - 20px) / 2);
+  right: 4px;
+  z-index: 2;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bie-tab-header-wrap .bie-tab-reset-btn.mat-mdc-icon-button > .mat-icon,
+.support-doc-remove-btn.mat-mdc-icon-button > .mat-icon,
+.support-doc-icon-btn.mat-mdc-icon-button > .mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+.support-doc-remove-cell {
+  flex: 0 0 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.support-doc-remove-btn.mat-mdc-icon-button,
+.support-doc-icon-btn.mat-mdc-icon-button {
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.support-doc-icon-btn.mat-mdc-icon-button {
+  margin-left: 4px;
+}
+
+:host ::ng-deep .support-doc-uri-field .mat-mdc-form-field-infix {
+  min-width: 0 !important;
+  overflow: hidden;
+}
+
+.bie-tab-header-wrap.has-reset ::ng-deep .mat-mdc-tab-header {
+  padding-right: 28px;
 }
 
 
@@ -57,23 +128,6 @@
   font-size: 12px;
 }
 
-.textarea-container {
-  position: relative;
-}
-
-.textarea-container textarea {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  padding-right: 26px;
-}
-
-.textarea-container button {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
 /* Issue #1519: BIE-root "OpenAPI Document Information" panel — one card per OAS binding */
 .oas-doc-information {
   margin-top: 4px;
@@ -88,6 +142,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 20px;
+  height: 20px;
   line-height: 0;
   --mat-expansion-header-indicator-display: none;
   --mat-expansion-legacy-header-indicator-display: block;
@@ -95,6 +151,10 @@
 
 :host ::ng-deep .info-panel-header > .mat-expansion-indicator::after {
   display: block;
+}
+
+:host ::ng-deep .info-panel-header.mat-expanded > .mat-expansion-indicator {
+  margin-top: 4px;
 }
 
 :host ::ng-deep .info-panel-header > .mat-expansion-indicator svg {
@@ -105,14 +165,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  margin-right: 24px;
+  margin-right: 16px;
   align-self: center;
   flex: 0 0 auto;
-  --mat-icon-button-state-layer-size: 28px;
-  --mdc-icon-button-state-layer-size: 28px;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
   --mdc-icon-button-icon-size: 20px;
   --mat-icon-button-icon-size: 20px;
 }
@@ -138,10 +198,10 @@
 }
 
 .oas-binding-card {
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 6px;
-  padding: 12px 16px;
-  margin-bottom: 12px;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 12px 0;
+  margin-bottom: 4px;
 }
 
 .oas-binding-card-header {
@@ -205,9 +265,23 @@
   opacity: 0.7;
 }
 
-.oas-binding-discard {
-  /* keep the per-card discard compact and pinned to the top-right of the card */
-  margin: -8px -8px -8px 0;
+.oas-binding-discard.mat-mdc-icon-button {
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oas-binding-discard.mat-mdc-icon-button > .mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
 }
 
 /* Both field rows share this 4-column grid so row 2 lines up with row 1:

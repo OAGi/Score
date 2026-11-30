@@ -198,3 +198,47 @@ score-tree-detail .tree-detail-container {
 score-tree-detail .tree-detail-container div.checkbox {
   padding-bottom: 1.25em;
 }
+
+/* Action buttons on Definition textareas (Copy to Definition, Generate, Undo):
+   align on the right end of the mat-label row so they never overlap textarea content. */
+score-tree-detail mat-form-field:has(.textarea-container button) .mat-mdc-text-field-wrapper {
+  overflow: visible !important;
+}
+
+score-tree-detail .textarea-container {
+  position: relative;
+}
+
+score-tree-detail .textarea-container textarea {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding-right: 0;
+}
+
+score-tree-detail .textarea-container button {
+  position: absolute;
+  top: -14px;
+  right: 0;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+score-tree-detail .textarea-container button:hover {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+score-tree-detail .textarea-container button.mat-mdc-icon-button > .mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}

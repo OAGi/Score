@@ -2,73 +2,75 @@
   <mat-tab-group mat-align-tabs="start" animationDuration="0ms">
     <mat-tab label="{{ detail.den }}">
       <div class="tree-detail-container">
-        <div class="row">
-          <div class="col-2">
+        <div class="cc-meta-grid">
+          <div>
             <mat-form-field>
               <mat-label>Library</mat-label>
               <input matInput [(ngModel)]="detail.library.name" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Release</mat-label>
               <input matInput [(ngModel)]="detail.release.releaseNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="{{ detail.lastChanged ? 'col-1' : 'col-2' }}"
-            (click)="openInNewTab('/data_type/' + detail.since.dtManifestId)"
-            style="cursor: pointer;">
-            <mat-form-field>
-              <mat-label>Since</mat-label>
-              <input matInput [(ngModel)]="detail.since.release.releaseNum" [disabled]="true"
-                style="pointer-events: none;">
-            </mat-form-field>
+          <div class="cc-meta-pair">
+            @if (detail.since) {
+              <div (click)="openInNewTab('/data_type/' + detail.since.dtManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Since</mat-label>
+                  <input matInput [(ngModel)]="detail.since.release.releaseNum" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
+            @if (detail.lastChanged) {
+              <div (click)="openInNewTab('/data_type/' + detail.lastChanged.dtManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Last Changed</mat-label>
+                  <input matInput [(ngModel)]="detail.lastChanged.release.releaseNum" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
           </div>
-          @if (detail.lastChanged) {
-            <div class="col-1"
-              (click)="openInNewTab('/data_type/' + detail.lastChanged.dtManifestId)"
-              style="cursor: pointer;">
-              <mat-form-field>
-                <mat-label>Last Changed</mat-label>
-                <input matInput [(ngModel)]="detail.lastChanged.release.releaseNum" [disabled]="true"
-                  style="pointer-events: none;">
-              </mat-form-field>
-            </div>
-          }
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Revision</mat-label>
               <input matInput [(ngModel)]="detail.log.revisionNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>State</mat-label>
               <input matInput [(ngModel)]="detail.state" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Owner</mat-label>
               <input matInput [(ngModel)]="detail.owner.loginId" [matTooltip]="detail.owner.username" [disabled]="true">
             </mat-form-field>
           </div>
         </div>
-        <div class="row">
-          <div class="col-2">
+        <div class="cc-identity-grid">
+          <div>
             <mat-form-field matTooltip="Data Type">
               <mat-label>Core Component</mat-label>
               <input matInput value="DT" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div>
             <mat-form-field>
               <mat-label>GUID</mat-label>
               <input matInput maxlength="41"
                 [(ngModel)]="detail.guid" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-6">
+          <div>
             <mat-form-field>
               <mat-label>{{ 'DATA_TYPE_DETAIL.DEN' | translate }}</mat-label>
               <input matInput maxlength="200"
@@ -77,21 +79,21 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-4">
+          <div class="col-12 col-md-4">
             <mat-form-field>
               <mat-label>Based Data Type</mat-label>
               <input matInput maxlength="200"
                 [(ngModel)]="detail.basedBdtDen" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div class="col-12 col-md-4">
             <mat-form-field>
               <mat-label>Data Type Term</mat-label>
               <input matInput placeholder="Data Type Term" maxlength="45"
                 [(ngModel)]="detail.dataTypeTerm" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div class="col-12 col-md-4">
             <mat-form-field>
               <mat-label>Representation Term</mat-label>
               <input matInput placeholder="Representation Term" maxlength="100"
@@ -136,7 +138,7 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-6">
+          <div class="col-12 col-md-6">
             <mat-form-field>
               <mat-label>Qualifier</mat-label>
               <input matInput placeholder="Qualifier" maxlength="100"
@@ -145,13 +147,14 @@
                 [disabled]="!editable.qualifier"/>
             </mat-form-field>
           </div>
-          <div class="col-6">
-            <mat-form-field>
+          <div class="col-12 col-md-6">
+            <mat-form-field class="cc-suffix-field">
               <mat-label>Six Hexadecimal Identifier</mat-label>
               <input matInput placeholder="Six Hexadecimal Identifier" maxlength="100"
                 [(ngModel)]="detail.sixDigitId" [disabled]="true">
               @if (!hasRevision) {
-                <button matSuffix mat-icon-button aria-label="{{ isEmpty(detail.sixDigitId) ? 'Generate' : 'Renew' }}"
+                <button matSuffix mat-icon-button class="cc-suffix-btn"
+                  aria-label="{{ isEmpty(detail.sixDigitId) ? 'Generate' : 'Renew' }}"
                   matTooltip="{{ isEmpty(detail.sixDigitId) ? 'Generate' : 'Renew' }}"
                   [disabled]="!editable.qualifier"
                   (click)="detail.sixDigitId = randSixDigitId()">
@@ -159,7 +162,8 @@
                 </button>
               }
               @if (!hasRevision) {
-                <button matSuffix mat-icon-button aria-label="Clear"
+                <button matSuffix mat-icon-button class="cc-suffix-btn"
+                  aria-label="Clear"
                   matTooltip="Clear"
                   [disabled]="!editable.qualifier || isEmpty(detail.sixDigitId)"
                   (click)="detail.sixDigitId = undefined">

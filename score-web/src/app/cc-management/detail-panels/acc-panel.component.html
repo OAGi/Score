@@ -2,73 +2,75 @@
   <mat-tab-group mat-align-tabs="start" animationDuration="0ms">
     <mat-tab label="{{ detail.den }}">
       <div class="tree-detail-container">
-        <div class="row">
-          <div class="col-2">
+        <div class="cc-meta-grid">
+          <div>
             <mat-form-field>
               <mat-label>Library</mat-label>
               <input matInput [(ngModel)]="detail.library.name" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Release</mat-label>
               <input matInput [(ngModel)]="detail.release.releaseNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="{{ detail.lastChanged ? 'col-1' : 'col-2' }}"
-            (click)="openInNewTab('/core_component/acc/' + detail.since.accManifestId)"
-            style="cursor: pointer;">
-            <mat-form-field>
-              <mat-label>Since</mat-label>
-              <input matInput [(ngModel)]="detail.since.release.releaseNum" [disabled]="true"
-                style="pointer-events: none;">
-            </mat-form-field>
+          <div class="cc-meta-pair">
+            @if (detail.since) {
+              <div (click)="openInNewTab('/core_component/acc/' + detail.since.accManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Since</mat-label>
+                  <input matInput [(ngModel)]="detail.since.release.releaseNum" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
+            @if (detail.lastChanged) {
+              <div (click)="openInNewTab('/core_component/acc/' + detail.lastChanged.accManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Last Changed</mat-label>
+                  <input matInput [(ngModel)]="detail.lastChanged.release.releaseNum" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
           </div>
-          @if (detail.lastChanged) {
-            <div class="col-1"
-              (click)="openInNewTab('/core_component/acc/' + detail.lastChanged.accManifestId)"
-              style="cursor: pointer;">
-              <mat-form-field>
-                <mat-label>Last Changed</mat-label>
-                <input matInput [(ngModel)]="detail.lastChanged.release.releaseNum" [disabled]="true"
-                  style="pointer-events: none;">
-              </mat-form-field>
-            </div>
-          }
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Revision</mat-label>
               <input matInput [(ngModel)]="detail.log.revisionNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>State</mat-label>
               <input matInput [(ngModel)]="detail.state" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Owner</mat-label>
               <input matInput [(ngModel)]="detail.owner.loginId" [matTooltip]="detail.owner.username" [disabled]="true">
             </mat-form-field>
           </div>
         </div>
-        <div class="row">
-          <div class="col-2">
+        <div class="cc-identity-grid">
+          <div>
             <mat-form-field matTooltip="Aggregate Core Component">
               <mat-label>Core Component</mat-label>
               <input matInput value="ACC" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-4">
+          <div>
             <mat-form-field>
               <mat-label>GUID</mat-label>
               <input matInput maxlength="41"
                 [(ngModel)]="detail.guid" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-6">
+          <div>
             <mat-form-field>
               <mat-label>{{'ACC_DETAIL.DEN' | translate}}</mat-label>
               <input matInput maxlength="200"
@@ -92,7 +94,7 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-4">
+          <div class="col-12 col-md-6 col-lg-4">
             <mat-form-field>
               <mat-label>Component Type</mat-label>
               <mat-select placeholder="Component Type"
@@ -109,7 +111,7 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-4">
+          <div class="col-12 col-sm-6 col-md-4">
             <div class="checkbox">
               <mat-checkbox color="primary"
                 [(ngModel)]="detail.abstracted"
@@ -118,7 +120,7 @@
               </mat-checkbox>
             </div>
           </div>
-          <div class="col-4">
+          <div class="col-12 col-sm-6 col-md-4">
             <div class="checkbox">
               <mat-checkbox color="primary"
                 [(ngModel)]="detail.deprecated"
