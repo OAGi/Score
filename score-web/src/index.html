@@ -9,6 +9,21 @@
   <link rel="icon" id="appIcon" type="image/x-icon" href="favicon.ico">
   <!-- Roboto in the weights the screens use; with the one weight that is loaded otherwise, bold text is not bold. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <script>
+    if (document.fonts && document.fonts.load) {
+      document.documentElement.classList.add('material-icons-loading');
+      var revealMaterialIcons = function () {
+        document.fonts.load('24px "Material Icons"').finally(function () {
+          document.documentElement.classList.remove('material-icons-loading');
+        });
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', revealMaterialIcons, { once: true });
+      } else {
+        revealMaterialIcons();
+      }
+    }
+  </script>
 </head>
 <body>
   <score-web></score-web>

@@ -3,6 +3,7 @@
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
+  font-display: block;
   src: url('../fonts/MaterialIcons-Regular.woff2') format('woff2');
 }
 
@@ -18,8 +19,15 @@
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
+  font-feature-settings: 'liga';
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
+}
+
+/* Hide ligature fallback text (e.g. "notifications_none") until the Material Icons font finishes loading. */
+.material-icons-loading .material-icons {
+  color: transparent !important;
+  user-select: none;
 }
 
 .multilineSnackbar {
