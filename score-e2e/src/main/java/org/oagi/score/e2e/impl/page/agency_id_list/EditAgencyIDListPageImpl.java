@@ -129,6 +129,7 @@ public class EditAgencyIDListPageImpl extends BasePageImpl implements EditAgency
         getDriver().get(url);
         invisibilityOfLoadingContainerElement(getDriver());
         assert getText(getTitle()).equals("Edit Agency ID List");
+        getGUIDField();
     }
 
     @Override

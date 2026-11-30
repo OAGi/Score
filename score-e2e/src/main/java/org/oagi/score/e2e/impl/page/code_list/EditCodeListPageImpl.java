@@ -14,6 +14,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
 import java.time.Duration;
+import java.util.List;
 
 import static java.time.Duration.ofMillis;
 import static java.time.Duration.ofSeconds;
@@ -126,6 +127,7 @@ public class EditCodeListPageImpl extends BasePageImpl implements EditCodeListPa
         getDriver().get(url);
         invisibilityOfLoadingContainerElement(getDriver());
         assert getText(getTitle()).equals("Edit Code List");
+        getGuidField();
     }
 
     @Override
@@ -366,7 +368,15 @@ public class EditCodeListPageImpl extends BasePageImpl implements EditCodeListPa
 
     @Override
     public WebElement getGuidField() {
-        return visibilityOfElementLocated(getDriver(), GUID_FIELD_LOCATOR);
+        return defaultWait(getDriver()).until(driver -> {
+            List<WebElement> fields = driver.findElements(GUID_FIELD_LOCATOR);
+            if (fields.isEmpty()) {
+                return null;
+            }
+            WebElement field = fields.get(0);
+            String value = field.getAttribute("value");
+            return field.isDisplayed() && value != null && !value.isBlank() ? field : null;
+        });
     }
 
     @Override
