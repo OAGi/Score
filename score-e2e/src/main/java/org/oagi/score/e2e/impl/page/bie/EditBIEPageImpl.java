@@ -1100,6 +1100,12 @@ public class EditBIEPageImpl extends BasePageImpl implements EditBIEPage {
         }
 
         @Override
+        public WebElement getVersionSyncHint() {
+            return visibilityOfElementLocated(getDriver(), By.xpath(
+                    "//mat-form-field[.//mat-label[contains(text(), \"Version\")]]//mat-hint"));
+        }
+
+        @Override
         public WebElement getStatusField() {
             return getInputFieldByName("Status");
         }

@@ -449,6 +449,9 @@
                       <input matInput placeholder="Version" maxlength="45"
                         [(ngModel)]="rootNode.version"
                         [disabled]="!isEditable(selectedNode)">
+                      @if (versionSyncHint) {
+                        <mat-hint>{{ versionSyncHint }}</mat-hint>
+                      }
                     </mat-form-field>
                   </div>
                   <div class="col-md-6 col-sm-12">
@@ -1677,11 +1680,12 @@
                         [matTooltipDisabled]="!isReflectValue() && !(asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')">
                         <mat-form-field>
                           <mat-label>Value Constraint</mat-label>
-                          <mat-select [(ngModel)]="asBbiepDetail().bbie.fixedOrDefault"
+                          <mat-select #bbieFixedOrDefaultSelect
+                                    [ngModel]="asBbiepDetail().bbie.fixedOrDefault"
                                     [disabled]="!isEditable(selectedNode) ||
                                                 isReflectValue() ||
                                                 (asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')"
-                            (ngModelChange)="onChangeFixedOrDefault(asBbiepDetail().bbie.fixedOrDefault)">
+                            (ngModelChange)="onChangeFixedOrDefault($event, bbieFixedOrDefaultSelect)">
                             <mat-option value="none">None</mat-option>
                             <mat-option value="fixed">Fixed Value</mat-option>
                             <mat-option value="default">Default Value</mat-option>
@@ -1697,8 +1701,9 @@
                         @if (asBbiepDetail().bbie.fixedOrDefault == 'fixed') {
                           <mat-form-field>
                             <mat-label>Fixed Value</mat-label>
-                            <input matInput placeholder="Fixed Value"
-                              [(ngModel)]="asBbiepDetail().bbie.fixedValue"
+                            <input matInput #bbieFixedValueInput placeholder="Fixed Value"
+                              [ngModel]="asBbiepDetail().bbie.fixedValue"
+                              (ngModelChange)="onChangeFixedValue($event, bbieFixedValueInput)"
                                [disabled]="!isEditable(selectedNode) ||
                                            isReflectValue() ||
                                            (asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')">
@@ -1710,7 +1715,6 @@
                             <input matInput placeholder="Default Value"
                               [(ngModel)]="asBbiepDetail().bbie.defaultValue"
                                [disabled]="!isEditable(selectedNode) ||
-                                           !!(isVersionIdNode(selectedNode) && rootNode.version) ||
                                            isReflectValue() ||
                                            (asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')">
                           </mat-form-field>

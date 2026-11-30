@@ -852,10 +852,10 @@ The developer can neither create a local or global extension to the BIE.
 The developer cannot create a BIE without a Business Context assigned.
 
 #### Test Assertion #5.5.48
-The developer can set the Version metadata field and automatically the Fixed Value of the Version Identifier node is synchronized.
+The developer can set the Version metadata field and automatically the Fixed Value of the Version Identifier node is synchronized—both when enabling `Used` on an unused `Version Identifier` node (showing a snackbar) and when editing `Version` while `Version Identifier` is already `Used` (showing a `mat-hint` under `Version` and persisting on `Update` even if `Version Identifier` was not opened).
 
 #### Test Assertion #5.5.49
-The developer can change the Fixed Value of the Version Identifier node even if it was previously synchronized.
+The developer can change the Fixed Value of the Version Identifier node even if it was previously synchronized, and reopening or selecting the `Version Identifier` node afterward preserves the customized Fixed Value without overwriting it from the root `Version` field.
 
 #### Test Assertion #5.5.50
 The default value of the Primitive Date Time BCCPs should be date time.
@@ -971,8 +971,8 @@ The developer can assign a distinct Business Context to a BIE even when another 
 66. The developer selects a BIE in the BIE List page, changes paginator pages, and verifies that the selection remains checked after navigation. This covers Assertion [#5.5.45](#test-assertion-5545).
 67. The developer opens a BIE and verifies that neither local extension nor global extension can be created from it. This covers Assertion [#5.5.46](#test-assertion-5546).
 68. The developer attempts to create a BIE without assigning any business context and verifies that creation is rejected. This covers Assertion [#5.5.47](#test-assertion-5547).
-69. The developer edits the Version metadata field and verifies that the fixed value of the `Version Identifier` node is synchronized automatically. This covers Assertion [#5.5.48](#test-assertion-5548).
-70. The developer changes the fixed value of the `Version Identifier` node after synchronization and verifies that the node value can still be edited independently. This covers Assertion [#5.5.49](#test-assertion-5549).
+69. The developer edits the `Version` metadata field, enables `Used` on the `Version Identifier` node from the tree (verifying the synchronization snackbar and `Fixed Value`), saves, reopens the BIE, updates `Version` again while `Version Identifier` is already `Used` (verifying the `mat-hint` under `Version`), saves immediately without opening `Version Identifier`, and reopens to verify the updated `Fixed Value` persisted. This covers Assertion [#5.5.48](#test-assertion-5548).
+70. The developer changes the fixed value of the `Version Identifier` node after synchronization, saves, reopens the BIE, and verifies both that the root `Version` field is unchanged and that selecting `Version Identifier` preserves the customized `Fixed Value`. This covers Assertion [#5.5.49](#test-assertion-5549).
 71. The developer opens primitive date time BBIE nodes and verifies that the default value-domain selection is `Primitive` with the value `date time`. This covers Assertion [#5.5.50](#test-assertion-5550).
 72. The developer attempts to create a BIE from an ASCCP whose ACC has a group component type and verifies that creation is not allowed. This covers Assertion [#5.5.51](#test-assertion-5551).
 73. The developer uses the `Enable Children` action on ASBIE and BBIE nodes and verifies that all child nodes become enabled. This covers Assertion [#5.5.52](#test-assertion-5552).

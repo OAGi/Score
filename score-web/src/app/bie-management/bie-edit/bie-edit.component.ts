@@ -235,8 +235,13 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   // End of 'displayName'
 
   isUpdating = false;
-  _versionChanged: boolean;
-  _changedVersionValue: string;
+  versionSyncHint = '';
+  private _versionIdFixedValueConfirmed = false;
+  private _confirmingVersionIdConstraint = false;
+  private _loadingVersionIdDetail = false;
+  private _pendingVersionSync = false;
+  private _pendingVersionSyncNotify: 'hint' | 'snackbar' = 'hint';
+  private _onVersionIdLoadedCallbacks: (() => void)[] = [];
   /* Begin business context management */
   businessContextCtrl: FormControl;
   businessContexts: BusinessContextSummary[] = [];
@@ -491,24 +496,21 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     this.seedOasCommittedErrorTypes();
     this.loadOasDocSecuritySchemes();
     this.loadOasDocExistence();
+    this.versionSyncHint = '';
+    this._versionIdFixedValueConfirmed = false;
+    this._confirmingVersionIdConstraint = false;
+    this._loadingVersionIdDetail = false;
+    this._pendingVersionSync = false;
+    this._onVersionIdLoadedCallbacks = [];
     const that = this;
 
-    const onVersionChange = (version: string) => {
-      that._versionChanged = true;
-      that._changedVersionValue = version;
-
-      that.assignVersionToVersionIdIfPossible();
-    };
     this.rootNode.listeners.push(new class implements ChangeListener<BieEditNode> {
       onChange(entity: BieEditNode, propertyName: string, val: any) {
         if (propertyName === 'version') {
-          onVersionChange(val);
+          that.assignVersionToVersionIdIfPossible(undefined, 'hint');
         }
       }
     });
-    if (!!this.rootNode.version) {
-      onVersionChange(this.rootNode.version);
-    }
   }
 
   onClick(node: BieFlatNode, $event?: MouseEvent) {
@@ -525,7 +527,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       this.resetFacets(detailNode);
       this.initFixedOrDefault(detailNode);
       this.valueDomainFilterValues(detailNode);
-      this.assignVersionToVersionIdIfPossible(node);
+      if (this._pendingVersionSync && this.isVersionIdNode(node)) {
+        this._applyVersionToLoadedVersionIdNode(node, this._pendingVersionSyncNotify);
+      }
       // Load the selected node's assigned Business Terms into the in-place panel (no tree reload).
       this.refreshBusinessTermsForSelected();
 
@@ -850,7 +854,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
 
     node.used = !this.used(node);
     if (node.used) {
-      this.assignVersionToVersionIdIfPossible();
+      this.assignVersionToVersionIdIfPossible(node, 'snackbar');
+    } else if (this.isVersionIdNode(node, false)) {
+      this.versionSyncHint = '';
     }
   }
 
@@ -2237,8 +2243,8 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
   }
 
-  assignVersionToVersionIdIfPossible(node?: BieFlatNode) {
-    if (!this._versionChanged) {
+  assignVersionToVersionIdIfPossible(node?: BieFlatNode, notify: 'hint' | 'snackbar' = 'hint') {
+    if (!this.rootNode) {
       return;
     }
 
@@ -2246,38 +2252,82 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       node = this.versionIdDetail;
     }
 
-    if (!node) {
-      return;
-    }
-    if (!this.isVersionIdNode(node)) {
+    if (!node || !this.isVersionIdNode(node) || !this.isEditable(node)) {
       return;
     }
 
-    if (this.asBbiepDetail(node).bbie.fixedValue !== this._changedVersionValue) {
-      if (!this._changedVersionValue) {
-        this.asBbiepDetail(node).bbie.fixedOrDefault = 'none';
-        this.asBbiepDetail(node).bbie.fixedValue = '';
-        this.asBbiepDetail(node).bbie.defaultValue = '';
-      } else {
-        this.asBbiepDetail(node).bbie.fixedOrDefault = 'fixed';
-        this.asBbiepDetail(node).bbie.fixedValue = this._changedVersionValue;
-        this.asBbiepDetail(node).bbie.defaultValue = '';
+    if (notify === 'snackbar' && !this.rootNode.version) {
+      return;
+    }
+
+    if (!node.detail.isLoaded) {
+      this._pendingVersionSync = true;
+      this._pendingVersionSyncNotify = notify;
+      if (this._loadingVersionIdDetail) {
+        return;
       }
-
-      this.snackBar.open('Synchronized \'Version\' value with the the fixed value.', '', {
-        duration: 3000,
+      this._loadingVersionIdDetail = true;
+      this.dataSource.loadDetails(node, (loadedNode: BieFlatNode) => {
+        this._loadingVersionIdDetail = false;
+        if (this._pendingVersionSync) {
+          this._applyVersionToLoadedVersionIdNode(loadedNode, this._pendingVersionSyncNotify);
+        }
+        const callbacks = this._onVersionIdLoadedCallbacks.splice(0);
+        callbacks.forEach(cb => cb());
       });
+      return;
     }
 
-    this._versionChanged = false;
-    this._changedVersionValue = undefined;
+    this._applyVersionToLoadedVersionIdNode(node, notify);
   }
 
-  isVersionIdNode(node: BieFlatNode): boolean {
-    if (node.level !== 1 || !node.used) {
+  private _applyVersionToLoadedVersionIdNode(node: BieFlatNode, notify: 'hint' | 'snackbar') {
+    this._pendingVersionSync = false;
+    if (!this.rootNode || !this.isVersionIdNode(node) || !this.isEditable(node)) {
+      return;
+    }
+
+    const detail = this.asBbiepDetail(node);
+    if (detail.base && detail.base.bbie.fixedOrDefault === 'fixed') {
+      return;
+    }
+
+    const versionValue = this.rootNode.version || '';
+    if (notify === 'snackbar' && !versionValue) {
+      return;
+    }
+
+    const currentFixedValue = detail.bbie.fixedValue || '';
+    if (currentFixedValue !== versionValue ||
+        (!!versionValue && detail.bbie.fixedOrDefault !== 'fixed')) {
+      if (!versionValue) {
+        detail.bbie.fixedOrDefault = 'none';
+        detail.bbie.fixedValue = '';
+        detail.bbie.defaultValue = '';
+      } else {
+        detail.bbie.fixedOrDefault = 'fixed';
+        detail.bbie.fixedValue = versionValue;
+        detail.bbie.defaultValue = '';
+      }
+      this._versionIdFixedValueConfirmed = false;
+
+      if (notify === 'snackbar') {
+        this.snackBar.open('Synchronized \'Version\' value with the fixed value.', '', {
+          duration: 3000,
+        });
+      } else {
+        this.versionSyncHint = versionValue
+          ? 'Synchronized with \'Version Identifier\' fixed value.'
+          : 'Cleared \'Version Identifier\' fixed value.';
+      }
+    }
+  }
+
+  isVersionIdNode(node: BieFlatNode, requireUsed = true): boolean {
+    if (!node || node.level !== 1 || (requireUsed && !node.used)) {
       return false;
     }
-    if (node.bieType.toUpperCase() !== 'BBIEP') {
+    if ((node.bieType || '').toUpperCase() !== 'BBIEP') {
       return false;
     }
     const bbiepNode = (node as BbiepFlatNode);
@@ -2289,7 +2339,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   }
 
   get versionIdDetail(): BieFlatNode | undefined {
-    if (!this.dataSource || !this.dataSource.data) {
+    if (!this.dataSource || !this.dataSource.data || this.dataSource.data.length === 0) {
       return undefined;
     }
     for (const detailValue of this.dataSource.data[0].children.map(e => e as BieFlatNode)) {
@@ -2332,6 +2382,11 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       };
 
       setFixedOrDefaultValueForBbie(this.asBbiepDetail(detail).bbie);
+      if (this.isVersionIdNode(detail, false)) {
+        const currentFixedValue = this.asBbiepDetail(detail).bbie.fixedValue || '';
+        const rootVersion = this.rootNode?.version || '';
+        this._versionIdFixedValueConfirmed = !!rootVersion && currentFixedValue !== rootVersion;
+      }
       if (this.asBbiepDetail(detail).base) {
         setFixedOrDefaultValueForBbie(this.asBbiepDetail(detail).base.bbie);
       }
@@ -2756,16 +2811,24 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     this.facetPatternTestErrorStateMatcher = new BiePatternTestShowOnDirtyErrorStateMatcher(this.facetPattern);
   }
 
-  onChangeFixedOrDefault(value: string) {
+  onChangeFixedOrDefault(value: string, select?: {value: any}) {
     if (this.isBbiepDetail()) {
-      if (value === 'fixed') {
-        this.asBbiepDetail().bbie.defaultValue = '';
-      } else if (value === 'default') {
-        this.asBbiepDetail().bbie.fixedValue = '';
-      } else {
-        this.asBbiepDetail().bbie.defaultValue = '';
-        this.asBbiepDetail().bbie.fixedValue = '';
+      const bbie = this.asBbiepDetail().bbie;
+      const previousValue = bbie.fixedOrDefault;
+      if (this.isVersionIdNode(this.selectedNode) && !!this.rootNode?.version
+        && previousValue === 'fixed' && value !== 'fixed') {
+        this._confirmVersionIdConstraintChange(
+          () => this._applyBbieFixedOrDefault(bbie, value),
+          () => {
+            if (select) {
+              select.value = previousValue;
+            }
+          }
+        );
+        return;
       }
+
+      this._applyBbieFixedOrDefault(bbie, value);
     } else if (this.isBbieScDetail()) {
       if (value === 'fixed') {
         this.asBbieScDetail().bbieSc.defaultValue = '';
@@ -2774,6 +2837,86 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       } else {
         this.asBbieScDetail().bbieSc.defaultValue = '';
         this.asBbieScDetail().bbieSc.fixedValue = '';
+      }
+    }
+  }
+
+  private _confirmVersionIdConstraintChange(onConfirm: () => void, onCancel: () => void) {
+    if (this._confirmingVersionIdConstraint) {
+      return;
+    }
+    this._confirmingVersionIdConstraint = true;
+    const dialogConfig = this.confirmDialogService.newConfig();
+    dialogConfig.data.header = 'Change Value Constraint of Version Identifier?';
+    dialogConfig.data.content = [
+      'The top-level BIE has a Version value ("' + this.rootNode.version + '"). '
+        + 'Changing the Value Constraint of "Version Identifier" may cause it to be inconsistent with the BIE Version.',
+      'Note that updating the Version field on the top-level BIE later will overwrite this Value Constraint back to Fixed Value.',
+      'Do you want to continue?'
+    ];
+    dialogConfig.data.action = 'Change anyway';
+    this.confirmDialogService.open(dialogConfig).afterClosed().subscribe(result => {
+      this._confirmingVersionIdConstraint = false;
+      if (!result) {
+        onCancel();
+        return;
+      }
+      onConfirm();
+    });
+  }
+
+  private _applyBbieFixedOrDefault(bbie: BbieDetail, value: string) {
+    bbie.fixedOrDefault = value;
+    if (value === 'fixed') {
+      bbie.defaultValue = '';
+    } else if (value === 'default') {
+      bbie.fixedValue = '';
+    } else {
+      bbie.defaultValue = '';
+      bbie.fixedValue = '';
+    }
+    if (this.isVersionIdNode(this.selectedNode)) {
+      this._versionIdFixedValueConfirmed = false;
+      this.versionSyncHint = '';
+    }
+  }
+
+  onChangeFixedValue(value: string, input?: {value: string}) {
+    if (!this.isBbiepDetail()) {
+      return;
+    }
+    const bbie = this.asBbiepDetail().bbie;
+    const previousValue = bbie.fixedValue || '';
+    const newValue = value || '';
+    const rootVersion = this.rootNode?.version || '';
+
+    if (this.isVersionIdNode(this.selectedNode) && !!rootVersion
+      && !this._versionIdFixedValueConfirmed && newValue !== rootVersion) {
+      this._confirmVersionIdConstraintChange(
+        () => {
+          this._versionIdFixedValueConfirmed = true;
+          bbie.fixedValue = newValue;
+          if (input) {
+            input.value = newValue;
+          }
+          this.versionSyncHint = '';
+        },
+        () => {
+          bbie.fixedValue = previousValue;
+          if (input) {
+            input.value = previousValue;
+          }
+        }
+      );
+      return;
+    }
+
+    bbie.fixedValue = newValue;
+    if (this.isVersionIdNode(this.selectedNode)) {
+      if (!!rootVersion && newValue === rootVersion) {
+        this._versionIdFixedValueConfirmed = false;
+      } else if (newValue !== rootVersion) {
+        this.versionSyncHint = '';
       }
     }
   }
@@ -2929,6 +3072,13 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   }
 
   updateDetails(include?: BieFlatNode[], callbackFn?) {
+    if (this._confirmingVersionIdConstraint) {
+      return;
+    }
+    if (this._loadingVersionIdDetail) {
+      this._onVersionIdLoadedCallbacks.push(() => this.updateDetails(include, callbackFn));
+      return;
+    }
     // Issue #1519: the main Update button also commits OpenAPI Document Information edits (the standalone
     // "Update OpenAPI Information" button, by contrast, never touches the BIE tree). Only the user-initiated
     // Update (no `include`) triggers the OAS save.
@@ -3055,6 +3205,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       this.loading = false;
     })).subscribe((resp: BieDetailUpdateResponse) => {
       this.rootNode.reset();
+      this.versionSyncHint = '';
       this.dataSource.update(resp);
       nodes.forEach(e => e.reset());
       this.service.getUsedBieList(this.topLevelAsbiepId).subscribe(usedBieList => {

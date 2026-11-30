@@ -446,6 +446,7 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
       hasUsedDescendant: (BieEditComponent.prototype as any).hasUsedDescendant,
       dataSource: {database: {loadChildren: vi.fn()}},
       assignVersionToVersionIdIfPossible: vi.fn(),
+      isVersionIdNode: BieEditComponent.prototype.isVersionIdNode,
       confirmDialogService: {
         newConfig: vi.fn().mockReturnValue(dialogConfig),
         open: vi.fn().mockReturnValue({afterClosed: () => afterClosed$})
@@ -748,5 +749,288 @@ describe('BieEditComponent Cardinality Max validator', () => {
     control.setValue('0');
     expect(control.valid).toBe(true);
     expect(bbie.cardinalityMax).toBe(0);
+  });
+});
+
+describe('BieEditComponent Version Sync (#844)', () => {
+  function versionIdNode(overrides: any = {}): any {
+    const bbie = {
+      fixedOrDefault: 'none',
+      fixedValue: '',
+      defaultValue: '',
+      ...(overrides.bbie || {})
+    };
+    const detail = {
+      isLoaded: overrides.isLoaded ?? true,
+      bbie,
+      base: overrides.base
+    };
+    return {
+      level: 1,
+      used: overrides.used ?? true,
+      bieType: 'BBIEP',
+      name: overrides.name ?? 'Version Identifier',
+      entityType: overrides.entityType ?? 'Attribute',
+      detail
+    };
+  }
+
+  function syncCtx(children: any[], overrides: any = {}): any {
+    let pendingLoadCallback: ((n: any) => void) | undefined;
+    const loadDetails = vi.fn((node: any, cb: (n: any) => void) => {
+      if (overrides.deferLoad) {
+        pendingLoadCallback = () => {
+          node.detail.isLoaded = true;
+          cb(node);
+        };
+      } else {
+        node.detail.isLoaded = true;
+        cb(node);
+      }
+    });
+    const ctx: any = {
+      rootNode: {version: overrides.version ?? ''},
+      versionSyncHint: '',
+      _loadingVersionIdDetail: false,
+      _pendingVersionSync: false,
+      _pendingVersionSyncNotify: 'hint',
+      _onVersionIdLoadedCallbacks: [],
+      snackBar: {open: vi.fn()},
+      isEditable: vi.fn(() => overrides.editable ?? true),
+      dataSource: {
+        data: [{children}],
+        loadDetails
+      },
+      isVersionIdNode: BieEditComponent.prototype.isVersionIdNode,
+      asBbiepDetail: (n: any) => n.detail,
+      assignVersionToVersionIdIfPossible: BieEditComponent.prototype.assignVersionToVersionIdIfPossible,
+      _applyVersionToLoadedVersionIdNode: (BieEditComponent.prototype as any)._applyVersionToLoadedVersionIdNode,
+      flushLoad: () => pendingLoadCallback && pendingLoadCallback(children[0]),
+      ...overrides.extra
+    };
+    Object.defineProperty(ctx, 'versionIdDetail', {
+      get: () => Object.getOwnPropertyDescriptor(BieEditComponent.prototype, 'versionIdDetail')!.get!.call(ctx)
+    });
+    return ctx;
+  }
+
+  it('case 1: does nothing when the BIE has no Version Identifier direct child', () => {
+    const otherChild = versionIdNode({name: 'Release Identifier', used: true});
+    const ctx = syncCtx([otherChild], {version: '1.0'});
+
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+
+    expect(otherChild.detail.bbie.fixedValue).toBe('');
+    expect(ctx.versionSyncHint).toBe('');
+    expect(ctx.snackBar.open).not.toHaveBeenCalled();
+    expect(ctx.dataSource.loadDetails).not.toHaveBeenCalled();
+  });
+
+  it('case 2.1 (loaded): immediately applies Fixed Value and sets mat-hint without snackbar', () => {
+    const node = versionIdNode({used: true, isLoaded: true});
+    const ctx = syncCtx([node], {version: '1.2'});
+
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+
+    expect(node.detail.bbie.fixedOrDefault).toBe('fixed');
+    expect(node.detail.bbie.fixedValue).toBe('1.2');
+    expect(node.detail.bbie.defaultValue).toBe('');
+    expect(ctx.versionSyncHint).toBe('Synchronized with \'Version Identifier\' fixed value.');
+    expect(ctx.snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('case 2.1 (unloaded): loads details once across rapid edits and applies the latest version', () => {
+    const node = versionIdNode({used: true, isLoaded: false});
+    const ctx = syncCtx([node], {version: '1', deferLoad: true});
+
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+    ctx.rootNode.version = '1.2';
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+    ctx.rootNode.version = '1.2.3';
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+
+    expect(ctx.dataSource.loadDetails).toHaveBeenCalledTimes(1);
+    expect(node.detail.bbie.fixedValue).toBe('');
+
+    ctx.flushLoad();
+
+    expect(node.detail.isLoaded).toBe(true);
+    expect(node.detail.bbie.fixedOrDefault).toBe('fixed');
+    expect(node.detail.bbie.fixedValue).toBe('1.2.3');
+    expect(ctx.versionSyncHint).toBe('Synchronized with \'Version Identifier\' fixed value.');
+    expect(ctx.snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('case 2.1 (cleared): clears Fixed Value and updates mat-hint when Version becomes empty', () => {
+    const node = versionIdNode({used: true, isLoaded: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+    const ctx = syncCtx([node], {version: ''});
+
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+
+    expect(node.detail.bbie.fixedOrDefault).toBe('none');
+    expect(node.detail.bbie.fixedValue).toBe('');
+    expect(ctx.versionSyncHint).toBe('Cleared \'Version Identifier\' fixed value.');
+    expect(ctx.snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('case 2.2: does not sync while Version Identifier is unused, then syncs with snackbar once Used is enabled', () => {
+    const node = versionIdNode({used: false, isLoaded: false});
+    const ctx = syncCtx([node], {version: '2.0'});
+
+    // Editing Version while Version Identifier is unused does nothing.
+    ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+    expect(ctx.dataSource.loadDetails).not.toHaveBeenCalled();
+    expect(ctx.versionSyncHint).toBe('');
+    expect(ctx.snackBar.open).not.toHaveBeenCalled();
+
+    // Toggling Version Identifier to Used loads details, applies Fixed Value, and shows snackbar.
+    node.used = true;
+    ctx.assignVersionToVersionIdIfPossible(node, 'snackbar');
+
+    expect(ctx.dataSource.loadDetails).toHaveBeenCalledTimes(1);
+    expect(node.detail.bbie.fixedOrDefault).toBe('fixed');
+    expect(node.detail.bbie.fixedValue).toBe('2.0');
+    expect(ctx.snackBar.open).toHaveBeenCalledWith(
+      'Synchronized \'Version\' value with the fixed value.', '', {duration: 3000});
+  });
+
+  it('case 2.2: does nothing when Version Identifier becomes Used while root Version is empty', () => {
+    const node = versionIdNode({used: true, isLoaded: true, bbie: {fixedOrDefault: 'fixed', fixedValue: 'custom'}});
+    const ctx = syncCtx([node], {version: ''});
+
+    ctx.assignVersionToVersionIdIfPossible(node, 'snackbar');
+
+    expect(node.detail.bbie.fixedValue).toBe('custom');
+    expect(ctx.snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('does not overwrite when the node is not editable or constrained by a base BIE fixed value', () => {
+    const readOnlyNode = versionIdNode({used: true, isLoaded: true});
+    const readOnlyCtx = syncCtx([readOnlyNode], {version: '3.0', editable: false});
+    readOnlyCtx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+    expect(readOnlyNode.detail.bbie.fixedValue).toBe('');
+    expect(readOnlyCtx.versionSyncHint).toBe('');
+
+    const inheritedNode = versionIdNode({
+      used: true,
+      isLoaded: true,
+      base: {bbie: {fixedOrDefault: 'fixed', fixedValue: 'base-1.0'}}
+    });
+    const inheritedCtx = syncCtx([inheritedNode], {version: '3.0'});
+    inheritedCtx.assignVersionToVersionIdIfPossible(undefined, 'hint');
+    expect(inheritedNode.detail.bbie.fixedValue).toBe('');
+    expect(inheritedCtx.versionSyncHint).toBe('');
+  });
+
+  describe('onChangeFixedOrDefault warning on Version Identifier', () => {
+    function constraintCtx(node: any, version: string, confirmResult: boolean) {
+      const dialogConfig: any = {data: {}};
+      const ctx: any = {
+        selectedNode: node,
+        rootNode: {version},
+        versionSyncHint: 'Synchronized with \'Version Identifier\' fixed value.',
+        _versionIdFixedValueConfirmed: false,
+        _confirmingVersionIdConstraint: false,
+        isBbiepDetail: () => true,
+        isBbieScDetail: () => false,
+        asBbiepDetail: () => node.detail,
+        isVersionIdNode: BieEditComponent.prototype.isVersionIdNode,
+        confirmDialogService: {
+          newConfig: vi.fn().mockReturnValue(dialogConfig),
+          open: vi.fn().mockReturnValue({afterClosed: () => of(confirmResult)})
+        },
+        _applyBbieFixedOrDefault: (BieEditComponent.prototype as any)._applyBbieFixedOrDefault,
+        _confirmVersionIdConstraintChange: (BieEditComponent.prototype as any)._confirmVersionIdConstraintChange,
+        onChangeFixedOrDefault: BieEditComponent.prototype.onChangeFixedOrDefault,
+        onChangeFixedValue: BieEditComponent.prototype.onChangeFixedValue,
+        _dialogConfig: dialogConfig
+      };
+      return ctx;
+    }
+
+    it('warns and restores the select when cancelled while top-level Version is set', () => {
+      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+      const ctx = constraintCtx(node, '1.0', false);
+      const select = {value: 'default'};
+
+      ctx.onChangeFixedOrDefault('default', select);
+
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+      expect(ctx._dialogConfig.data.content.join(' ')).toContain('inconsistent');
+      expect(ctx._dialogConfig.data.content.join(' ')).toContain('overwrite');
+      expect(node.detail.bbie.fixedOrDefault).toBe('fixed');
+      expect(node.detail.bbie.fixedValue).toBe('1.0');
+      expect(select.value).toBe('fixed');
+    });
+
+    it('applies Default Value and clears fixedValue + hint when confirmed', () => {
+      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+      const ctx = constraintCtx(node, '1.0', true);
+      const select = {value: 'default'};
+
+      ctx.onChangeFixedOrDefault('default', select);
+
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+      expect(node.detail.bbie.fixedOrDefault).toBe('default');
+      expect(node.detail.bbie.fixedValue).toBe('');
+      expect(ctx.versionSyncHint).toBe('');
+    });
+
+    it('does not warn when top-level Version is empty', () => {
+      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+      const ctx = constraintCtx(node, '', false);
+
+      ctx.onChangeFixedOrDefault('default');
+
+      expect(ctx.confirmDialogService.open).not.toHaveBeenCalled();
+      expect(node.detail.bbie.fixedOrDefault).toBe('default');
+      expect(node.detail.bbie.fixedValue).toBe('');
+    });
+
+    it('immediately warns on first diverging Fixed Value keystroke and reverts on cancel', () => {
+      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '12345'}});
+      const ctx = constraintCtx(node, '12345', false);
+      const input = {value: '123456'};
+
+      ctx.onChangeFixedValue('123456', input);
+
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+      expect(node.detail.bbie.fixedValue).toBe('12345');
+      expect(input.value).toBe('12345');
+    });
+
+    it('immediately warns on first diverging Fixed Value keystroke, then allows further edits once confirmed', () => {
+      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '12345'}});
+      const ctx = constraintCtx(node, '12345', true);
+      const input = {value: '123456'};
+
+      ctx.onChangeFixedValue('123456', input);
+
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+      expect(node.detail.bbie.fixedValue).toBe('123456');
+      expect(ctx.versionSyncHint).toBe('');
+
+      // Subsequent edits after confirming do not re-open the dialog.
+      ctx.onChangeFixedValue('1234567', input);
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+      expect(node.detail.bbie.fixedValue).toBe('1234567');
+    });
+
+    it('re-arms the warning after the Fixed Value is edited back to match top-level Version', () => {
+      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '12345'}});
+      const ctx = constraintCtx(node, '12345', true);
+      const input = {value: '123456'};
+
+      ctx.onChangeFixedValue('123456', input);
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+
+      // Returning to match root Version re-arms the guard without warning.
+      ctx.onChangeFixedValue('12345', input);
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
+
+      // Diverging again warns immediately.
+      ctx.onChangeFixedValue('1234', input);
+      expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(2);
+    });
   });
 });

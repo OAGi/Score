@@ -3860,12 +3860,31 @@ public class TC_5_5_OAGISDeveloperAuthorizedManagementBIE extends BaseTest {
         topLevelASBIEPPanel.setVersion(version);
         String versionIdentifierPath = "/" + asccp.getPropertyTerm() + "/Version Identifier";
         WebElement versionIdentifierNode = editBIEPage.getNodeByPath(versionIdentifierPath);
-        EditBIEPage.BBIEPanel versionIdentifierPanel = editBIEPage.getBBIEPanel(versionIdentifierNode);
-        versionIdentifierPanel.toggleUsed();
+        // Case 2.2: toggle Used from the tree checkbox before the node's detail has been opened.
+        click(editBIEPage.getUsedCheckboxAtNode(versionIdentifierNode));
 
-        assertEquals("Synchronized \'Version\' value with the the fixed value.", getSnackBarMessage(getDriver()));
+        assertEquals("Synchronized \'Version\' value with the fixed value.", getSnackBarMessage(getDriver()));
+        EditBIEPage.BBIEPanel versionIdentifierPanel = editBIEPage.getBBIEPanel(versionIdentifierNode);
         assertEquals("Fixed Value", getText(versionIdentifierPanel.getValueConstraintSelectField()));
         assertEquals(version, getText(versionIdentifierPanel.getFixedValueField()));
+        waitFor(ofMillis(3000L)); // wait until the snack-bar disappears
+        editBIEPage.hitUpdateButton();
+
+        // Case 2.1: reopen with Version Identifier already Used (unloaded), change Version,
+        // verify mat-hint, and Update directly without opening Version Identifier first.
+        editBIEPage.openPage();
+        topLevelASBIEPPanel = editBIEPage.getTopLevelASBIEPPanel();
+        String updatedVersion = "version_" + RandomStringUtils.secure().nextAlphabetic(5, 10);
+        topLevelASBIEPPanel.setVersion(updatedVersion);
+        assertEquals("Synchronized with \'Version Identifier\' fixed value.",
+                getText(topLevelASBIEPPanel.getVersionSyncHint()));
+        editBIEPage.hitUpdateButton();
+
+        editBIEPage.openPage();
+        versionIdentifierNode = editBIEPage.getNodeByPath(versionIdentifierPath);
+        versionIdentifierPanel = editBIEPage.getBBIEPanel(versionIdentifierNode);
+        assertEquals("Fixed Value", getText(versionIdentifierPanel.getValueConstraintSelectField()));
+        assertEquals(updatedVersion, getText(versionIdentifierPanel.getFixedValueField()));
     }
 
     @Test
@@ -3894,7 +3913,7 @@ public class TC_5_5_OAGISDeveloperAuthorizedManagementBIE extends BaseTest {
         EditBIEPage.BBIEPanel versionIdentifierPanel = editBIEPage.getBBIEPanel(versionIdentifierNode);
         versionIdentifierPanel.toggleUsed();
 
-        assertEquals("Synchronized \'Version\' value with the the fixed value.", getSnackBarMessage(getDriver()));
+        assertEquals("Synchronized \'Version\' value with the fixed value.", getSnackBarMessage(getDriver()));
         assertEquals("Fixed Value", getText(versionIdentifierPanel.getValueConstraintSelectField()));
         assertEquals(version, getText(versionIdentifierPanel.getFixedValueField()));
         waitFor(ofMillis(3000L)); // wait until the snack-bar disappears
@@ -3904,6 +3923,9 @@ public class TC_5_5_OAGISDeveloperAuthorizedManagementBIE extends BaseTest {
         versionIdentifierNode = editBIEPage.getNodeByPath(versionIdentifierPath);
         versionIdentifierPanel = editBIEPage.getBBIEPanel(versionIdentifierNode);
         String anotherVersion = "version_" + RandomStringUtils.secure().nextAlphabetic(5, 10);
+        versionIdentifierPanel.getFixedValueField().sendKeys(Keys.BACK_SPACE);
+        click(elementToBeClickable(getDriver(), By.xpath(
+                "//mat-dialog-container//span[contains(text(), \"Change anyway\")]//ancestor::button[1]")));
         versionIdentifierPanel.setFixedValue(anotherVersion);
         editBIEPage.hitUpdateButton();
 
@@ -3911,6 +3933,12 @@ public class TC_5_5_OAGISDeveloperAuthorizedManagementBIE extends BaseTest {
         topLevelASBIEPPanel = editBIEPage.getTopLevelASBIEPPanel();
         assertEquals(version, getText(topLevelASBIEPPanel.getVersionField()));
         assertNotEquals(anotherVersion, getText(topLevelASBIEPPanel.getVersionField()));
+
+        // Re-opening and selecting Version Identifier must not overwrite the custom Fixed Value.
+        versionIdentifierNode = editBIEPage.getNodeByPath(versionIdentifierPath);
+        versionIdentifierPanel = editBIEPage.getBBIEPanel(versionIdentifierNode);
+        assertEquals("Fixed Value", getText(versionIdentifierPanel.getValueConstraintSelectField()));
+        assertEquals(anotherVersion, getText(versionIdentifierPanel.getFixedValueField()));
     }
 
     @Test
