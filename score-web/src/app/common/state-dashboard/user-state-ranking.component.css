@@ -74,3 +74,28 @@
     gap: 8px;
   }
 }
+
+.legend-skeleton {
+  display: flex;
+  gap: 14px;
+  margin: 0 0 12px;
+}
+
+.sk-pill,
+.sk-bar {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f2 25%, #e2e5e9 50%, #eef0f2 75%);
+  background-size: 200% 100%;
+  animation: ranking-shimmer 1.4s ease-in-out infinite;
+}
+
+.sk-legend { width: 56px; height: 14px; }
+.sk-user { width: 72%; height: 16px; }
+.sk-bar { height: 100%; border-radius: 6px; }
+.sk-total { width: 28px; height: 16px; justify-self: end; }
+
+@keyframes ranking-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

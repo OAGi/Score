@@ -33,11 +33,18 @@ export class StateDonutComponent {
 
   /** What the donut is of, for those who cannot see it. */
   @Input() label = '';
+  @Input() loading?: boolean;
 
   segments: DonutSegment[] = [];
   total = 0;
+  private hasData = false;
+
+  get isLoading(): boolean {
+    return this.loading ?? !this.hasData;
+  }
 
   @Input() set data(items: StateProgressBarItem[] | undefined) {
+    this.hasData = items !== undefined;
     const present = (items ?? []).filter(e => e.value > 0);
     this.total = present.reduce((sum, e) => sum + e.value, 0);
     let covered = 0;

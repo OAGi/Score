@@ -7,3 +7,18 @@ circle { fill: none; stroke-width: 23; }
 .segment.link:hover { opacity: .85; }
 /* The number as in Angular Material Blocks' donut charts (16px). */
 .total { font-size: 14.5px; font-weight: 400; fill: #24292e; }
+
+.donut.loading .track {
+  stroke: #e9ecef;
+  animation: donut-pulse 1.4s ease-in-out infinite;
+}
+
+.total-skeleton {
+  fill: #e9ecef;
+  animation: donut-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes donut-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}

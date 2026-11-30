@@ -43,10 +43,18 @@ export interface WorkItemCard {
 export class WorkItemCardComponent {
   private webPageInfo = inject(WebPageInfoService);
 
-  @Input({required: true}) item: WorkItemCard;
+  @Input() item: WorkItemCard | undefined;
+  @Input() loading?: boolean;
+
+  get isLoading(): boolean {
+    return this.loading ?? !this.item;
+  }
 
   /** The colours of the state as the configuration has them now: read when it is drawn, as the configuration may arrive or change later. */
   get stateStyle(): Record<string, string> {
+    if (!this.item) {
+      return {};
+    }
     const colors = this.webPageInfo.getComponentStateColorSet(this.item.state);
     return colors ? {'background-color': colors.background, 'color': colors.font} : {};
   }

@@ -16,13 +16,18 @@ import {StateDonutComponent} from './state-donut.component';
 export class StateSummaryComponent {
   /** The heading above the donut of everything. */
   @Input() totalTitle = 'Total';
-  @Input() total: StateProgressBarItem[] = [];
+  @Input() total: StateProgressBarItem[] | undefined;
   /** What the signed-in user owns; a second donut. Omit for a summary of everything only. */
   @Input() mineTitle = 'Mine';
   @Input() mine: StateProgressBarItem[] | undefined;
+  @Input() loading?: boolean;
 
-  get figures(): {title: string, items: StateProgressBarItem[]}[] {
-    return [{title: this.totalTitle, items: this.total ?? []}, ...(this.mine ? [{title: this.mineTitle, items: this.mine}] : [])];
+  get isLoading(): boolean {
+    return this.loading ?? (this.total === undefined);
+  }
+
+  get figures(): {title: string, items: StateProgressBarItem[] | undefined}[] {
+    return [{title: this.totalTitle, items: this.total}, ...(this.mine ? [{title: this.mineTitle, items: this.mine}] : [])];
   }
 
   query(item: StateProgressBarItem): string {

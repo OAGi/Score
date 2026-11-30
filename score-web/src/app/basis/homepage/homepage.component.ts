@@ -2,7 +2,7 @@ import {CountsByUsersAndStates, ccCountOfState, ccCountsByKinds, ccCountsByUsers
 import {ExtReleaseCount, extDestinations} from './ext-destinations';
 import { Destination, DestinationsDirective } from '../../common/destinations/destinations';
 import {HttpParams} from '@angular/common/http';
-import { AfterViewInit, Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortHeader} from '@angular/material/sort';
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
@@ -16,8 +16,8 @@ import { UsersView, ViewToggleComponent } from '../../common/state-dashboard/vie
 import { RankingState, UserStateRankingComponent } from '../../common/state-dashboard/user-state-ranking.component';
 import {AuthService} from '../../authentication/auth.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {forkJoin, of, ReplaySubject} from 'rxjs';
-import {catchError} from 'rxjs/operators';
+import {forkJoin, Observable, of, ReplaySubject, Subject} from 'rxjs';
+import {catchError, finalize, shareReplay, takeUntil} from 'rxjs/operators';
 import {base64Encode, initFilter, loadLibrary, saveLibrary} from '../../common/utility';
 import {CcListEntry} from '../../cc-management/cc-list/domain/cc-list';
 import {ReleaseSummary} from '../../release-management/domain/release';
@@ -28,7 +28,9 @@ import {CodeListService} from '../../code-list-management/domain/code-list.servi
 import {AgencyIdListService} from '../../agency-id-list-management/domain/agency-id-list.service';
 import {NamespaceService} from '../../namespace-management/domain/namespace.service';
 import {LibraryService} from '../../library-management/domain/library.service';
-import { WorkItemCard, WorkItemCardComponent } from '../../common/state-dashboard/work-item-card.component';
+import { WorkItemCard } from '../../common/state-dashboard/work-item-card.component';
+import { WorkItemListComponent } from '../../common/state-dashboard/work-item-list.component';
+import { TableSkeletonComponent } from '../../common/state-dashboard/table-skeleton.component';
 import {UserToken} from '../../authentication/domain/auth';
 import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
 import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs';
@@ -63,9 +65,17 @@ export interface UserStatesItem {
     templateUrl: './homepage.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./homepage.component.css'],
-    imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemCardComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe, GithubIssuesComponent]
+    imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemListComponent, TableSkeletonComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe, GithubIssuesComponent]
 })
-export class HomepageComponent implements OnInit, AfterViewInit {
+export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly destroy$ = new Subject<void>();
+  private readonly loadCancel$ = new Subject<void>();
+
+  ccLoading = true;
+  ccListsLoading = true;
+  bieLoading = true;
+  extLoading = true;
+  extCardsLoading = true;
   private bieService = inject(BieListService);
   private ccService = inject(CcListService);
   private auth = inject(AuthService);
@@ -75,6 +85,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   private agencyIdListService = inject(AgencyIdListService);
   private libraryService = inject(LibraryService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   webPageInfo = inject(WebPageInfoService);
 
   stateColorList = [{state: 'WIP', color: '#D32F2F'},
@@ -118,7 +129,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   numberOfCCsByUsers_usernameFilteredList: ReplaySubject<string[]> = new ReplaySubject<string[]>(1);
   numberOfCCsByUsers_usernameModel: string[] = [];
 
-  myCcCards: WorkItemCard[] = [];
+  myCcCards: WorkItemCard[] | undefined;
   /** Whether a list of My work has more than the MY_WORK_SIZE that it shows (by its key). */
   private myWorkHasMore = {cc: false, bie: false, ext: false};
   private myRecentCCEntries: CcListEntry[] = [];
@@ -153,13 +164,13 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   selectedRelease: ReleaseSummary;
   workingRelease: ReleaseSummary;
 
-  myBieCards: WorkItemCard[] = [];
+  myBieCards: WorkItemCard[] | undefined;
   /* End of BIEs */
 
   /* User Extensions */
   numberOfTotalCcExtByStates: StateProgressBarItem[];
   /** The User Extensions that the user worked on lately, as cards. */
-  myExtCards: WorkItemCard[] = [];
+  myExtCards: WorkItemCard[] | undefined;
 
   numberOfCcExtsByUsersAndStates = new MatTableDataSource<UserStatesItem>();
   @ViewChild('numberOfCcExtsByUsersAndStatesPaginator')
@@ -193,6 +204,10 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   /** The number on a tab of My work: `100+` when the list has more than it shows. */
   workCount(cards: WorkItemCard[], list: 'cc' | 'bie' | 'ext'): string {
     return this.myWorkHasMore[list] ? `${cards.length}+` : String(cards.length);
+  }
+
+  workTabLabel(title: string, cards: WorkItemCard[] | undefined, list: 'cc' | 'bie' | 'ext'): string {
+    return cards === undefined ? title : `${title} (${this.workCount(cards, list)})`;
   }
 
   /** The first MY_WORK_SIZE of the cards, noting whether there were more of them. */
@@ -259,13 +274,42 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     extDestinations(this.ccExtReleaseCounts, UserExtensionGroup.value, state, username);
 
   ngOnInit() {
-    this.libraryService.getLibrarySummaryList().subscribe(libraries => {
-      this.initLibraries(libraries);
+    this.libraryService.getLibrarySummaryList().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: libraries => {
+        this.initLibraries(libraries);
 
-      if (this.library?.libraryId) {
-        this.loadData();
-      }
+        if (this.library?.libraryId) {
+          this.loadData();
+        } else {
+          this.clearLoading();
+        }
+      },
+      error: () => this.clearLoading()
     });
+  }
+
+  ngOnDestroy() {
+    this.loadCancel$.next();
+    this.loadCancel$.complete();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private clearLoading() {
+    this.ccLoading = false;
+    this.ccListsLoading = false;
+    this.bieLoading = false;
+    this.extLoading = false;
+    this.extCardsLoading = false;
+    this.numberOfTotalCCByStates ??= [];
+    this.numberOfTotalBieByStates ??= [];
+    this.numberOfTotalCcExtByStates ??= [];
+    this.myCcCards ??= [];
+    this.myBieCards ??= [];
+    this.myExtCards ??= [];
+    this.cdr.markForCheck();
   }
 
   get userToken(): UserToken {
@@ -300,33 +344,63 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   }
 
   loadData() {
+    this.loadCancel$.next();
     if (!this.library?.libraryId) {
       this.workingRelease = undefined;
       this.selectedRelease = undefined;
+      this.clearLoading();
       return;
     }
 
     const userToken = this.userToken;
+    const libraryId = this.library.libraryId;
     this.workingRelease = undefined;
+    // The BIEs are those of every release.
+    this.selectedRelease = {state: '', releaseId: -1, releaseNum: 'All', workingRelease: false};
     this.namespaceUris = new Map();
     this.myRecentCCEntries = [];
     this.myRecentListEntries = [];
-    this.namespaceService.getNamespaceSummaries(this.library.libraryId).subscribe(namespaces => {
-      this.namespaceUris = new Map(namespaces.map(e => [e.namespaceId, e.uri]));
+    this.numberOfTotalCCByStates = undefined;
+    this.numberOfTotalBieByStates = undefined;
+    this.numberOfTotalCcExtByStates = undefined;
+    this.myCcCards = undefined;
+    this.myBieCards = undefined;
+    this.myExtCards = this.isDeveloper ? [] : undefined;
+    this.ccLoading = true;
+    this.ccListsLoading = true;
+    this.bieLoading = true;
+    this.extLoading = !this.isDeveloper;
+    this.extCardsLoading = !this.isDeveloper;
+
+    this.namespaceService.getNamespaceSummaries(libraryId).pipe(
+      takeUntil(this.loadCancel$),
+      catchError(() => of([]))
+    ).subscribe(namespaces => {
+      this.namespaceUris = new Map(namespaces.map(e => [e.namespaceId, e.uri] as [number, string]));
       this.rebuildCcCards();
     });
-    this.releaseService.getWorkingRelease(this.library.libraryId).subscribe(workingRelease => {
+
+    const workingRelease$ = this.releaseService.getWorkingRelease(libraryId).pipe(
+      takeUntil(this.loadCancel$),
+      catchError(() => of(undefined)),
+      shareReplay(1)
+    );
+
+    workingRelease$.subscribe(workingRelease => {
       this.workingRelease = workingRelease;
-      // The BIEs are those of every release.
-      this.selectedRelease = {state: '', releaseId: -1, releaseNum: 'All', workingRelease: false};
-      this.initSummaryCCs(userToken);
-      this.loadRecentLists(userToken);
-      this.initSummaryBIEs(userToken);
-      // A developer does not make User Extensions.
-      if (!this.isDeveloper) {
-        this.initSummaryUserExtensions(userToken);
+      if (workingRelease) {
+        this.loadRecentLists(userToken, workingRelease);
+      } else {
+        this.ccListsLoading = false;
       }
     });
+
+    this.initSummaryCCs(userToken, workingRelease$);
+    this.initSummaryBIEs(userToken);
+    // A developer does not make User Extensions.
+    if (!this.isDeveloper) {
+      this.initSummaryUserExtensions(userToken);
+    }
   }
 
   onLibraryChange(library: LibrarySummary) {
@@ -335,73 +409,93 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     this.loadData();
   }
 
-  initSummaryCCs(userToken) {
+  initSummaryCCs(userToken, workingRelease$: Observable<ReleaseSummary | undefined> = of(this.workingRelease)) {
     const styleOf = (state: string) => this.stateStyle(state);
-    const releaseParams = this.workingRelease ?
-      [{key: 'releaseId', value: this.workingRelease.releaseId}] :
-      [];
-    this.ccService.getSummaryCcList(this.library.libraryId).subscribe(summaryCcInfo => {
-      const ccByUsersAndStates = ccCountsByUsersAndStates(summaryCcInfo.ccByTypesUsersAndStates);
-      this.ccKindCounts = ccCountsByKinds(summaryCcInfo.ccByTypesUsersAndStates);
+    forkJoin({
+      workingRelease: workingRelease$,
+      summaryCcInfo: this.ccService.getSummaryCcList(this.library.libraryId)
+    }).pipe(
+      takeUntil(this.loadCancel$),
+      finalize(() => {
+        this.ccLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: ({workingRelease, summaryCcInfo}) => {
+        this.workingRelease = workingRelease;
+        const releaseParams = workingRelease ?
+          [{key: 'releaseId', value: workingRelease.releaseId}] :
+          [];
+        const ccByUsersAndStates = ccCountsByUsersAndStates(summaryCcInfo.ccByTypesUsersAndStates);
+        this.ccKindCounts = ccCountsByKinds(summaryCcInfo.ccByTypesUsersAndStates);
 
-      this.numberOfTotalCCByStates = [];
-      this.numberOfMyCCByStates = [];
-      for (const item of this.stateColorList) {
-        this.numberOfTotalCCByStates.push({
-          name: item.state,
-          value: ccCountOfState(ccByUsersAndStates, item.state),
-          href: ['/core_component', [{key: 'states', value: item.state}, ...releaseParams]],
-          destinations: ccDestinations(this.ccKindCounts, releaseParams, item.state),
-          disabled: false,
-          // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
-          get style() {
-            return styleOf(item.state);
-          }
-        });
-        this.numberOfMyCCByStates.push({
-          name: item.state,
-          value: ccCountOfState(ccByUsersAndStates, item.state, userToken.username),
-          href: ['/core_component', [{key: 'states', value: item.state}, ...releaseParams, {key: 'ownerLoginIdList', value: userToken.username}]],
-          disabled: false,
-          // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
-          get style() {
-            return styleOf(item.state);
-          }
-        });
-      }
-
-      const numberOfCCsByUsersAndStatesData = [];
-      this.numberOfCCsByUsers_usernameList = [];
-      let data = {};
-      let total = 0;
-      for (const username of this.keys(ccByUsersAndStates)) {
-        total = 0;
-        data = {username};
+        this.numberOfTotalCCByStates = [];
+        this.numberOfMyCCByStates = [];
         for (const item of this.stateColorList) {
-          data[item.state] = ccByUsersAndStates[username][item.state] || 0;
-          total += data[item.state];
+          this.numberOfTotalCCByStates.push({
+            name: item.state,
+            value: ccCountOfState(ccByUsersAndStates, item.state),
+            href: ['/core_component', [{key: 'states', value: item.state}, ...releaseParams]],
+            destinations: ccDestinations(this.ccKindCounts, releaseParams, item.state),
+            disabled: false,
+            // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
+            get style() {
+              return styleOf(item.state);
+            }
+          });
+          this.numberOfMyCCByStates.push({
+            name: item.state,
+            value: ccCountOfState(ccByUsersAndStates, item.state, userToken.username),
+            href: ['/core_component', [{key: 'states', value: item.state}, ...releaseParams, {key: 'ownerLoginIdList', value: userToken.username}]],
+            disabled: false,
+            // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
+            get style() {
+              return styleOf(item.state);
+            }
+          });
         }
-        data['total'] = total;
-        numberOfCCsByUsersAndStatesData.push(data);
-        this.numberOfCCsByUsers_usernameList.push(username);
+
+        const numberOfCCsByUsersAndStatesData = [];
+        this.numberOfCCsByUsers_usernameList = [];
+        let data = {};
+        let total = 0;
+        for (const username of this.keys(ccByUsersAndStates)) {
+          total = 0;
+          data = {username};
+          for (const item of this.stateColorList) {
+            data[item.state] = ccByUsersAndStates[username][item.state] || 0;
+            total += data[item.state];
+          }
+          data['total'] = total;
+          numberOfCCsByUsersAndStatesData.push(data);
+          this.numberOfCCsByUsers_usernameList.push(username);
+        }
+        this.numberOfCCsByUsersAndStates.data = numberOfCCsByUsersAndStatesData;
+        this.numberOfCCsByUsers_usernameModel =
+          this.keepListedUsers(this.numberOfCCsByUsersAndStates, this.numberOfCCsByUsers_usernameModel, this.numberOfCCsByUsers_usernameList);
+
+        initFilter(
+          this.numberOfCCsByUsers_usernameListFilterCtrl,
+          this.numberOfCCsByUsers_usernameFilteredList,
+          this.numberOfCCsByUsers_usernameList
+        );
+
+        this.myRecentCCEntries = summaryCcInfo.myRecentCCs;
+        this.ccLoading = false;
+        this.rebuildCcCards();
+      },
+      error: () => {
+        this.numberOfTotalCCByStates ??= [];
+        this.myCcCards ??= [];
       }
-      this.numberOfCCsByUsersAndStates.data = numberOfCCsByUsersAndStatesData;
-      this.numberOfCCsByUsers_usernameModel =
-        this.keepListedUsers(this.numberOfCCsByUsersAndStates, this.numberOfCCsByUsers_usernameModel, this.numberOfCCsByUsers_usernameList);
-
-      initFilter(
-        this.numberOfCCsByUsers_usernameListFilterCtrl,
-        this.numberOfCCsByUsers_usernameFilteredList,
-        this.numberOfCCsByUsers_usernameList
-      );
-
-      this.myRecentCCEntries = summaryCcInfo.myRecentCCs;
-      this.rebuildCcCards();
     });
   }
 
   /** The cards of the recent Core Components, Code Lists and Agency ID Lists: made again when the namespaces or the lists arrive. */
   private rebuildCcCards() {
+    if (this.ccLoading) {
+      return;
+    }
     const uri = (namespaceId: number) => this.namespaceUris.get(namespaceId);
     const ccCards: WorkItemCard[] = this.myRecentCCEntries.map(element => ({
       type: element.type.endsWith('DT') ? 'Data Type' : element.type,
@@ -420,15 +514,24 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       this.listCard(type, link, element)
     );
     const updated = (card: WorkItemCard) => card.updatedWhen ? new Date(card.updatedWhen).getTime() : 0;
+    const allCards = [...ccCards, ...listCards].sort((a, b) => updated(b) - updated(a));
+    if (allCards.length === 0 && this.ccListsLoading) {
+      return;
+    }
     // The latest of them all, as many as the Core Components alone were.
-    this.myCcCards = this.capWork([...ccCards, ...listCards].sort((a, b) => updated(b) - updated(a)), 'cc');
+    this.myCcCards = this.capWork(allCards, 'cc');
   }
 
   /** The Code Lists and the Agency ID Lists that the user owns and is working on, the latest of each. */
-  private loadRecentLists(userToken: UserToken) {
+  private loadRecentLists(userToken: UserToken, workingRelease: ReleaseSummary = this.workingRelease) {
+    if (!workingRelease) {
+      this.ccListsLoading = false;
+      this.rebuildCcCards();
+      return;
+    }
     const params = new HttpParams()
       .set('libraryId', this.library.libraryId)
-      .set('releaseId', this.workingRelease.releaseId)
+      .set('releaseId', workingRelease.releaseId)
       .set('states', 'WIP,Draft,Candidate')
       .set('ownerLoginIdList', userToken.username)
       .set('orderBy', '-lastUpdateTimestamp')
@@ -437,7 +540,14 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     forkJoin([
       this.codeListService.getCodeListListPage(params).pipe(catchError(() => of({list: []}))),
       this.agencyIdListService.getAgencyIdListListPage(params).pipe(catchError(() => of({list: []})))
-    ]).subscribe(([codeLists, agencyIdLists]) => {
+    ]).pipe(
+      takeUntil(this.loadCancel$),
+      finalize(() => {
+        this.ccListsLoading = false;
+        this.rebuildCcCards();
+        this.cdr.markForCheck();
+      })
+    ).subscribe(([codeLists, agencyIdLists]) => {
       this.myRecentListEntries = [
         ...(codeLists.list as any[]).map(element => ({type: 'Code List', link: '/code_list/' + element.codeListManifestId, element})),
         ...(agencyIdLists.list as any[]).map(element => ({type: 'Agency ID List', link: '/agency_id_list/' + element.agencyIdListManifestId, element}))
@@ -464,124 +574,149 @@ export class HomepageComponent implements OnInit, AfterViewInit {
   initSummaryBIEs(userToken) {
     const styleOf = (state: string) => this.stateStyle(state);
     const releaseParams = this.bieBaseParams;
-    this.bieService.getSummaryBieList(this.library.libraryId, this.selectedRelease.releaseId).subscribe(summaryBieInfo => {
-      this.numberOfTotalBieByStates = [];
-      this.numberOfMyBieByStates = [];
-      for (const item of this.stateColorList) {
-        this.numberOfTotalBieByStates.push({
-          name: item.state,
-          value: summaryBieInfo.numberOfTotalBieByStates[item.state] || 0,
-          href: ['/profile_bie', [{key: 'states', value: item.state}, ...releaseParams]],
-          disabled: false,
-          // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
-          get style() {
-            return styleOf(item.state);
-          }
-        });
-        this.numberOfMyBieByStates.push({
-          name: item.state,
-          value: summaryBieInfo.numberOfMyBieByStates[item.state] || 0,
-          href: ['/profile_bie', [{key: 'states', value: item.state}, {key: 'ownerLoginIdList', value: userToken.username}, ...releaseParams]],
-          disabled: false,
-          // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
-          get style() {
-            return styleOf(item.state);
-          }
-        });
-      }
-
-      const numberOfBiesByUsersAndStatesData = [];
-      this.numberOfBiesByUsers_usernameList = [];
-      let data = {};
-      let total = 0;
-      for (const username of this.keys(summaryBieInfo.bieByUsersAndStates)) {
-        total = 0;
-        data = {username};
+    this.bieService.getSummaryBieList(this.library.libraryId, this.selectedRelease.releaseId).pipe(
+      takeUntil(this.loadCancel$),
+      finalize(() => {
+        this.bieLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: summaryBieInfo => {
+        this.numberOfTotalBieByStates = [];
+        this.numberOfMyBieByStates = [];
         for (const item of this.stateColorList) {
-          data[item.state] = summaryBieInfo.bieByUsersAndStates[username][item.state] || 0;
-          total += data[item.state];
+          this.numberOfTotalBieByStates.push({
+            name: item.state,
+            value: summaryBieInfo.numberOfTotalBieByStates[item.state] || 0,
+            href: ['/profile_bie', [{key: 'states', value: item.state}, ...releaseParams]],
+            disabled: false,
+            // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
+            get style() {
+              return styleOf(item.state);
+            }
+          });
+          this.numberOfMyBieByStates.push({
+            name: item.state,
+            value: summaryBieInfo.numberOfMyBieByStates[item.state] || 0,
+            href: ['/profile_bie', [{key: 'states', value: item.state}, {key: 'ownerLoginIdList', value: userToken.username}, ...releaseParams]],
+            disabled: false,
+            // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
+            get style() {
+              return styleOf(item.state);
+            }
+          });
         }
-        data['total'] = total;
-        numberOfBiesByUsersAndStatesData.push(data);
-        this.numberOfBiesByUsers_usernameList.push(username);
+
+        const numberOfBiesByUsersAndStatesData = [];
+        this.numberOfBiesByUsers_usernameList = [];
+        let data = {};
+        let total = 0;
+        for (const username of this.keys(summaryBieInfo.bieByUsersAndStates)) {
+          total = 0;
+          data = {username};
+          for (const item of this.stateColorList) {
+            data[item.state] = summaryBieInfo.bieByUsersAndStates[username][item.state] || 0;
+            total += data[item.state];
+          }
+          data['total'] = total;
+          numberOfBiesByUsersAndStatesData.push(data);
+          this.numberOfBiesByUsers_usernameList.push(username);
+        }
+        this.numberOfBiesByUsersAndStates.data = numberOfBiesByUsersAndStatesData;
+        this.numberOfBiesByUsers_usernameModel =
+          this.keepListedUsers(this.numberOfBiesByUsersAndStates, this.numberOfBiesByUsers_usernameModel, this.numberOfBiesByUsers_usernameList);
+
+        initFilter(
+          this.numberOfBiesByUsers_usernameListFilterCtrl,
+          this.numberOfBiesByUsers_usernameFilteredList,
+          this.numberOfBiesByUsers_usernameList
+        );
+
+        this.myBieCards = this.capWork(summaryBieInfo.myRecentBIEs.map(element => ({
+          type: 'BIE',
+          title: element.den,
+          link: '/profile_bie/' + element.topLevelAsbiepId,
+          state: element.state,
+          stateClass: 'bie-state' as const,
+          meta: [{label: 'Branch', value: element.release?.releaseNum}],
+          details: [
+            {label: 'Business contexts', value: element.businessContextList?.map(e => e.name).join(', ')},
+            {label: 'Definition', value: element.definition, placeholder: 'No definition'},
+            {label: 'Version', value: element.version},
+            {label: 'Remark', value: element.remark}
+          ],
+          updatedWhen: element.lastUpdated?.when
+        })), 'bie');
+      },
+      error: () => {
+        this.numberOfTotalBieByStates ??= [];
+        this.myBieCards ??= [];
       }
-      this.numberOfBiesByUsersAndStates.data = numberOfBiesByUsersAndStatesData;
-      this.numberOfBiesByUsers_usernameModel =
-        this.keepListedUsers(this.numberOfBiesByUsersAndStates, this.numberOfBiesByUsers_usernameModel, this.numberOfBiesByUsers_usernameList);
-
-      initFilter(
-        this.numberOfBiesByUsers_usernameListFilterCtrl,
-        this.numberOfBiesByUsers_usernameFilteredList,
-        this.numberOfBiesByUsers_usernameList
-      );
-
-      this.myBieCards = this.capWork(summaryBieInfo.myRecentBIEs.map(element => ({
-        type: 'BIE',
-        title: element.den,
-        link: '/profile_bie/' + element.topLevelAsbiepId,
-        state: element.state,
-        stateClass: 'bie-state' as const,
-        meta: [{label: 'Branch', value: element.release?.releaseNum}],
-        details: [
-          {label: 'Business contexts', value: element.businessContextList?.map(e => e.name).join(', ')},
-          {label: 'Definition', value: element.definition, placeholder: 'No definition'},
-          {label: 'Version', value: element.version},
-          {label: 'Remark', value: element.remark}
-        ],
-        updatedWhen: element.lastUpdated?.when
-      })), 'bie');
     });
   }
 
   initSummaryUserExtensions(userToken) {
     const styleOf = (state: string) => this.stateStyle(state);
-    this.ccService.getSummaryCcExtList(this.library.libraryId, this.selectedRelease.releaseId).subscribe(summaryCcExtInfo => {
-      this.ccExtReleaseCounts = summaryCcExtInfo.ccExtCountsByReleases ?? [];
-      const releaseParam = {key: 'releaseId', value: this.selectedRelease.releaseId};
-      const typeParam = {key: 'types', value: 'ACC'};
-      const componentTypeParam = {key: 'componentTypes', value: UserExtensionGroup.value};
-      this.numberOfTotalCcExtByStates = [];
-      for (const item of this.stateColorList) {
-        this.numberOfTotalCcExtByStates.push({
-          name: item.state,
-          value: summaryCcExtInfo.numberOfTotalCcExtByStates[item.state] || 0,
-          href: ['/core_component', [{key: 'states', value: item.state} , releaseParam, typeParam, componentTypeParam]],
-          destinations: extDestinations(this.ccExtReleaseCounts, UserExtensionGroup.value, item.state),
-          disabled: false,
-          // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
-          get style() {
-            return styleOf(item.state);
-          }
-        });
-      }
-
-      this.loadMyExtCards(userToken);
-
-      const numberOfCcExtsByUsersAndStatesData = [];
-      this.numberOfCcExtsByUsers_usernameList = [];
-      let data = {};
-      let total = 0;
-      for (const username of this.keys(summaryCcExtInfo.ccExtByUsersAndStates)) {
-        total = 0;
-        data = {username};
+    this.ccService.getSummaryCcExtList(this.library.libraryId, this.selectedRelease.releaseId).pipe(
+      takeUntil(this.loadCancel$),
+      finalize(() => {
+        this.extLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: summaryCcExtInfo => {
+        this.ccExtReleaseCounts = summaryCcExtInfo.ccExtCountsByReleases ?? [];
+        const releaseParam = {key: 'releaseId', value: this.selectedRelease.releaseId};
+        const typeParam = {key: 'types', value: 'ACC'};
+        const componentTypeParam = {key: 'componentTypes', value: UserExtensionGroup.value};
+        this.numberOfTotalCcExtByStates = [];
         for (const item of this.stateColorList) {
-          data[item.state] = summaryCcExtInfo.ccExtByUsersAndStates[username][item.state] || 0;
-          total += data[item.state];
+          this.numberOfTotalCcExtByStates.push({
+            name: item.state,
+            value: summaryCcExtInfo.numberOfTotalCcExtByStates[item.state] || 0,
+            href: ['/core_component', [{key: 'states', value: item.state} , releaseParam, typeParam, componentTypeParam]],
+            destinations: extDestinations(this.ccExtReleaseCounts, UserExtensionGroup.value, item.state),
+            disabled: false,
+            // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
+            get style() {
+              return styleOf(item.state);
+            }
+          });
         }
-        data['total'] = total;
-        numberOfCcExtsByUsersAndStatesData.push(data);
-        this.numberOfCcExtsByUsers_usernameList.push(username);
+
+        this.loadMyExtCards(userToken);
+
+        const numberOfCcExtsByUsersAndStatesData = [];
+        this.numberOfCcExtsByUsers_usernameList = [];
+        let data = {};
+        let total = 0;
+        for (const username of this.keys(summaryCcExtInfo.ccExtByUsersAndStates)) {
+          total = 0;
+          data = {username};
+          for (const item of this.stateColorList) {
+            data[item.state] = summaryCcExtInfo.ccExtByUsersAndStates[username][item.state] || 0;
+            total += data[item.state];
+          }
+          data['total'] = total;
+          numberOfCcExtsByUsersAndStatesData.push(data);
+          this.numberOfCcExtsByUsers_usernameList.push(username);
+        }
+
+        this.numberOfCcExtsByUsersAndStates.data = numberOfCcExtsByUsersAndStatesData;
+        this.numberOfCcExtsByUsers_usernameModel =
+          this.keepListedUsers(this.numberOfCcExtsByUsersAndStates, this.numberOfCcExtsByUsers_usernameModel, this.numberOfCcExtsByUsers_usernameList);
+
+        initFilter(
+          this.numberOfCcExtsByUsers_usernameListFilterCtrl,
+          this.numberOfCcExtsByUsers_usernameFilteredList,
+          this.numberOfCcExtsByUsers_usernameList,
+        );
+      },
+      error: () => {
+        this.extCardsLoading = false;
+        this.numberOfTotalCcExtByStates ??= [];
+        this.myExtCards ??= [];
       }
-
-      this.numberOfCcExtsByUsersAndStates.data = numberOfCcExtsByUsersAndStatesData;
-      this.numberOfCcExtsByUsers_usernameModel =
-        this.keepListedUsers(this.numberOfCcExtsByUsersAndStates, this.numberOfCcExtsByUsers_usernameModel, this.numberOfCcExtsByUsers_usernameList);
-
-      initFilter(
-        this.numberOfCcExtsByUsers_usernameListFilterCtrl,
-        this.numberOfCcExtsByUsers_usernameFilteredList,
-        this.numberOfCcExtsByUsers_usernameList,
-      );
     });
   }
 
@@ -596,6 +731,7 @@ export class HomepageComponent implements OnInit, AfterViewInit {
     if (!releases.size) {
       this.myExtCards = [];
       this.myWorkHasMore.ext = false;
+      this.extCardsLoading = false;
       return;
     }
     forkJoin([...releases.keys()].map(releaseId => this.ccService.getCcListPage(new HttpParams()
@@ -607,6 +743,12 @@ export class HomepageComponent implements OnInit, AfterViewInit {
       .set('orderBy', '-lastUpdateTimestamp')
       .set('pageIndex', 0)
       .set('pageSize', MY_WORK_FETCH_SIZE)).pipe(catchError(() => of({list: [] as CcListEntry[]}))))
+    ).pipe(
+      takeUntil(this.loadCancel$),
+      finalize(() => {
+        this.extCardsLoading = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe(pages => {
       const updated = (card: WorkItemCard) => card.updatedWhen ? new Date(card.updatedWhen).getTime() : 0;
       this.myExtCards = this.capWork(pages.flatMap(page => page.list).map(element => ({

@@ -5,6 +5,7 @@ import {StateProgressBarItem} from '../state-progress-bar/state-progress-bar';
 import {StateDonutComponent} from './state-donut.component';
 import {StateSummaryComponent} from './state-summary.component';
 import {UserStateRankingComponent} from './user-state-ranking.component';
+import {WorkItemListComponent} from './work-item-list.component';
 
 function item(name: string, value: number, extra: any[] = []): StateProgressBarItem {
   return {
@@ -41,6 +42,20 @@ describe('state dashboard components', () => {
     it('shows one donut without the user\'s own items, and no chip when there is nothing', () => {
       expect(render([item('WIP', 3)]).nativeElement.querySelectorAll('.figure').length).toBe(1);
       expect(render([item('WIP', 0)]).nativeElement.querySelectorAll('mat-chip').length).toBe(0);
+    });
+
+    it('shows its own skeleton on init until total data arrives', () => {
+      const fixture = TestBed.createComponent(StateSummaryComponent);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.total-skeleton')).toBeTruthy();
+      expect(el.querySelector('.states-skeleton')).toBeTruthy();
+      expect(el.querySelector('text.total')).toBeNull();
+
+      fixture.componentRef.setInput('total', [item('WIP', 4)]);
+      fixture.detectChanges();
+      expect(el.querySelector('.total-skeleton')).toBeNull();
+      expect(el.querySelector('text.total')?.textContent?.trim()).toBe('4');
     });
   });
 
@@ -107,7 +122,7 @@ describe('state dashboard components', () => {
     it('says what there is none of, when no user has an item', () => {
       const fixture = TestBed.createComponent(UserStateRankingComponent);
       fixture.componentInstance.emptyText = 'No BIEs yet';
-      fixture.componentInstance.rows = [];
+      fixture.componentRef.setInput('rows', []);
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('No BIEs yet');
     });
@@ -148,6 +163,35 @@ describe('state dashboard components', () => {
       ]);
       fixture.destroy();
       expect(document.body.querySelector('score-destination-menu')).toBeNull();
+    });
+    it('shows its own skeleton on init until rows arrive', () => {
+      const fixture = TestBed.createComponent(UserStateRankingComponent);
+      fixture.componentInstance.emptyText = 'No BIEs yet';
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.ranking-skeleton')).toBeTruthy();
+      expect(el.querySelector('.empty')).toBeNull();
+
+      fixture.componentRef.setInput('rows', []);
+      fixture.detectChanges();
+      expect(el.querySelector('.ranking-skeleton')).toBeNull();
+      expect(el.querySelector('.empty')?.textContent?.trim()).toBe('No BIEs yet');
+    });
+  });
+
+  describe('WorkItemListComponent', () => {
+    it('shows skeleton cards on init until items arrive', () => {
+      const fixture = TestBed.createComponent(WorkItemListComponent);
+      fixture.componentInstance.emptyText = 'No recent work';
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelectorAll('score-work-item-card .work-item-skeleton').length).toBe(4);
+      expect(el.querySelector('.work-empty')).toBeNull();
+
+      fixture.componentRef.setInput('items', []);
+      fixture.detectChanges();
+      expect(el.querySelectorAll('score-work-item-card .work-item-skeleton').length).toBe(0);
+      expect(el.querySelector('.work-empty')?.textContent?.trim()).toBe('No recent work');
     });
   });
 });

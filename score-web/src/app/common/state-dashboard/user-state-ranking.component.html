@@ -1,4 +1,23 @@
-@if (sorted.length === 0) {
+@if (isLoading) {
+  <div class="ranking-skeleton" aria-busy="true" aria-label="Loading">
+    <div class="legend-skeleton" aria-hidden="true">
+      <span class="sk-pill sk-legend"></span>
+      <span class="sk-pill sk-legend"></span>
+      <span class="sk-pill sk-legend"></span>
+    </div>
+    <div class="rows" aria-hidden="true">
+      @for (barWidth of skeletonWidths; track $index) {
+        <div class="rank-row">
+          <span class="sk-pill sk-user"></span>
+          <div class="bar">
+            <span class="sk-bar" [style.width.%]="barWidth"></span>
+          </div>
+          <span class="sk-pill sk-total"></span>
+        </div>
+      }
+    </div>
+  </div>
+} @else if (sorted.length === 0) {
   <div class="empty">{{ emptyText }}</div>
 } @else {
   <ul class="legend">

@@ -34,12 +34,21 @@ export class UserStateRankingComponent {
   @Input() limit = 5;
   /** What is said when no user has an item. */
   @Input() emptyText = 'No items yet';
+  @Input() loading?: boolean;
+
+  readonly skeletonWidths = [92, 74, 58, 42];
 
   expanded = false;
   sorted: RankingRow[] = [];
   maxTotal = 0;
+  private hasData = false;
+
+  get isLoading(): boolean {
+    return this.loading ?? !this.hasData;
+  }
 
   @Input() set rows(rows: RankingRow[] | undefined) {
+    this.hasData = rows !== undefined;
     this.sorted = [...(rows ?? [])]
       .filter(e => e.total > 0)
       .sort((a, b) => (b.total - a.total) || a.username.localeCompare(b.username));

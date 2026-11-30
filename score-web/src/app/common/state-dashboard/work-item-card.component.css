@@ -18,3 +18,25 @@
 dt { color: rgba(0, 0, 0, .6); }
 dd { margin: 2px 0 0; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden;
   overflow-wrap: anywhere; }
+
+.work-item-skeleton { min-height: 176px; }
+.skeleton-head { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; }
+.skeleton-body { gap: 8px; }
+.sk-block {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f2 25%, #e2e5e9 50%, #eef0f2 75%);
+  background-size: 200% 100%;
+  animation: work-card-shimmer 1.4s ease-in-out infinite;
+}
+.sk-title { width: 78%; height: 18px; }
+.sk-badge { width: 52px; height: 20px; border-radius: 10px; }
+.sk-meta { width: 48px; height: 14px; }
+.sk-label { width: 38%; height: 12px; }
+.sk-line { width: 92%; height: 14px; }
+.sk-line.short { width: 64%; }
+
+@keyframes work-card-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

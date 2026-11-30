@@ -8,45 +8,21 @@
     <h2 class="my-work-title">My work</h2>
     <mat-tab-group animationDuration="0ms">
       @if (isDeveloper) {
-        <mat-tab [label]="'Core Components (' + workCount(myCcCards, 'cc') + ')'">
+        <mat-tab [label]="workTabLabel('Core Components', myCcCards, 'cc')">
           <ng-template matTabContent>
-            @if (myCcCards.length) {
-              <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2">
-                @for (card of myCcCards; track card.link) {
-                  <score-work-item-card [item]="card"/>
-                }
-              </score-carousel>
-            } @else {
-              <div class="work-empty">No recent work on core components</div>
-            }
+            <score-work-item-list [items]="myCcCards" emptyText="No recent work on core components"/>
           </ng-template>
         </mat-tab>
       }
-      <mat-tab [label]="'BIEs (' + workCount(myBieCards, 'bie') + ')'">
+      <mat-tab [label]="workTabLabel('BIEs', myBieCards, 'bie')">
         <ng-template matTabContent>
-          @if (myBieCards.length) {
-            <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2">
-              @for (card of myBieCards; track card.link) {
-                <score-work-item-card [item]="card"/>
-              }
-            </score-carousel>
-          } @else {
-            <div class="work-empty">No recent work on BIEs</div>
-          }
+          <score-work-item-list [items]="myBieCards" emptyText="No recent work on BIEs"/>
         </ng-template>
       </mat-tab>
       @if (!isTenantEnabled && !isDeveloper) {
-        <mat-tab [label]="'User Extensions (' + workCount(myExtCards, 'ext') + ')'">
+        <mat-tab [label]="workTabLabel('User Extensions', myExtCards, 'ext')">
           <ng-template matTabContent>
-            @if (myExtCards.length) {
-              <score-carousel [perView]="4" [perViewMedium]="3" [perViewNarrow]="2">
-                @for (card of myExtCards; track card.link) {
-                  <score-work-item-card [item]="card"/>
-                }
-              </score-carousel>
-            } @else {
-              <div class="work-empty">No recent work on User Extensions</div>
-            }
+            <score-work-item-list [items]="myExtCards" emptyText="No recent work on User Extensions"/>
           </ng-template>
         </mat-tab>
       }
@@ -101,7 +77,7 @@
             <p>Core Components by users</p>
             <score-view-toggle [(value)]="ccUsersView"></score-view-toggle>
           </div>
-          @if (numberOfCCsByUsers_usernameList.length > 0) {
+          @if (!ccLoading && numberOfCCsByUsers_usernameList.length > 0) {
             <div class="users-filter">
               <mat-form-field>
                 <mat-label>User</mat-label>
@@ -122,9 +98,12 @@
           }
           <div class="content panel-body" [hidden]="ccUsersView !== 'chart'">
             <score-user-state-ranking route="/core_component" [baseParams]="ccBaseParams" [destinationsOf]="ccDestinationsOf" emptyText="No core components yet"
-              [states]="rankingStates" [rows]="numberOfCCsByUsersAndStates.filteredData"></score-user-state-ranking>
+              [states]="rankingStates" [rows]="ccLoading ? undefined : numberOfCCsByUsersAndStates.filteredData"></score-user-state-ranking>
           </div>
-          <div [hidden]="ccUsersView !== 'table'">
+          @if (ccLoading && ccUsersView === 'table') {
+            <score-table-skeleton/>
+          }
+          <div [hidden]="ccUsersView !== 'table' || ccLoading">
             <div class="content table-pane">
               <table mat-table matSort #numberOfCCsByUsersAndStatesSort="matSort"
                 matSortActive="username"
@@ -192,7 +171,7 @@
             <p>BIEs by users</p>
             <score-view-toggle [(value)]="bieUsersView"></score-view-toggle>
           </div>
-          @if (numberOfBiesByUsers_usernameList.length > 0) {
+          @if (!bieLoading && numberOfBiesByUsers_usernameList.length > 0) {
             <div class="users-filter">
               <mat-form-field>
                 <mat-label>User</mat-label>
@@ -213,9 +192,12 @@
           }
           <div class="content panel-body" [hidden]="bieUsersView !== 'chart'">
             <score-user-state-ranking route="/profile_bie" emptyText="No BIEs yet" [baseParams]="bieBaseParams"
-              [states]="rankingStates" [rows]="numberOfBiesByUsersAndStates.filteredData"></score-user-state-ranking>
+              [states]="rankingStates" [rows]="bieLoading ? undefined : numberOfBiesByUsersAndStates.filteredData"></score-user-state-ranking>
           </div>
-          <div [hidden]="bieUsersView !== 'table'">
+          @if (bieLoading && bieUsersView === 'table') {
+            <score-table-skeleton/>
+          }
+          <div [hidden]="bieUsersView !== 'table' || bieLoading">
             <div class="content table-pane">
               <table mat-table matSort #numberOfBiesByUsersAndStatesSort="matSort"
                 matSortActive="username"
@@ -296,7 +278,7 @@
             <p>User Extensions by users</p>
             <score-view-toggle [(value)]="ccExtUsersView"></score-view-toggle>
           </div>
-          @if (numberOfCcExtsByUsers_usernameList.length > 0) {
+          @if (!extLoading && numberOfCcExtsByUsers_usernameList.length > 0) {
             <div class="users-filter">
               <mat-form-field>
                 <mat-label>User</mat-label>
@@ -318,9 +300,12 @@
           }
           <div class="content panel-body" [hidden]="ccExtUsersView !== 'chart'">
             <score-user-state-ranking route="/core_component" [destinationsOf]="ccExtDestinationsOf" emptyText="No User Extensions yet"
-              [states]="rankingStates" [rows]="numberOfCcExtsByUsersAndStates.filteredData"></score-user-state-ranking>
+              [states]="rankingStates" [rows]="extLoading ? undefined : numberOfCcExtsByUsersAndStates.filteredData"></score-user-state-ranking>
           </div>
-          <div [hidden]="ccExtUsersView !== 'table'">
+          @if (extLoading && ccExtUsersView === 'table') {
+            <score-table-skeleton [columns]="6"/>
+          }
+          <div [hidden]="ccExtUsersView !== 'table' || extLoading">
             <div class="content table-pane">
               <table mat-table matSort #numberOfCcExtsByUsersAndStatesSort="matSort"
                 matSortActive="username"
