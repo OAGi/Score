@@ -83,7 +83,7 @@
         <fastods.version>0.8.1</fastods.version>
         <poi.version>5.5.1</poi.version>
         <plantuml.version>1.2026.10</plantuml.version>
-        <springdoc.version>3.2.0</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <snakeyaml.version>2.7</snakeyaml.version>
         <json-schema-validator.version>2.0.8</json-schema-validator.version>
         <saxon.version>10.9</saxon.version>
