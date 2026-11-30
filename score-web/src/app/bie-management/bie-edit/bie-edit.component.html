@@ -124,10 +124,26 @@
   </ng-template>
   <score-tree-detail #treeDetail [ready]="!!searcher && !!dataSource" [searcher]="searcher" [selectedNode]="selectedNode" [heightOffset]="200" [splitScroll]="true"
                      [tree]="tree" (nodeSelect)="onClick($event)">
+    <ng-container treeDetailSettings>
+      @if (searcher && dataSource) {
+        <score-tree-settings-button [menu]="settingsContextMenu" buttonId="bie-settings"></score-tree-settings-button>
+        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
+          <button mat-menu-item [id]="'bie-settings-hide-cardinality'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
+              <span>Hide cardinality</span>
+            </mat-checkbox>
+          </button>
+          <button mat-menu-item [id]="'bie-settings-hide-unused'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="hideUnused">
+              <span>Hide unused</span>
+            </mat-checkbox>
+          </button>
+        </mat-menu>
+      }
+    </ng-container>
     <ng-container treeDetailActions>
       @if (searcher && dataSource) {
         <div class="actions ms-auto">
-          <score-tree-settings-button [menu]="settingsContextMenu" buttonId="bie-settings"></score-tree-settings-button>
           <!-- Issue #1312: Update commits content edits, so it is owner-only — a non-owner (incl. an
                admin) views a WIP BIE read-only and has nothing to commit. (Move to QA / Discard below
                are state transitions, not content edits, so an admin keeps them; see Issue #1576.) -->
@@ -169,18 +185,6 @@
             </button>
           }
         </div>
-        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
-          <button mat-menu-item [id]="'bie-settings-hide-cardinality'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
-              <span>Hide cardinality</span>
-            </mat-checkbox>
-          </button>
-          <button mat-menu-item [id]="'bie-settings-hide-unused'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="hideUnused">
-              <span>Hide unused</span>
-            </mat-checkbox>
-          </button>
-        </mat-menu>
       }
     </ng-container>
     <ng-container treeDetailTree>

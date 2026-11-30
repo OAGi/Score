@@ -6,8 +6,13 @@
           <div class="tree-detail-header-row">
             <score-tree-search-bar class="tree-detail-search" [searcher]="searcher" [tree]="tree" [selectedNode]="selectedNode"
                                    (nodeSelect)="nodeSelect.emit($event)"></score-tree-search-bar>
-            <div class="actions-wrap tree-detail-actions">
-              <ng-content select="[treeDetailActions]"></ng-content>
+            <div class="tree-detail-header-controls">
+              <div class="tree-detail-settings">
+                <ng-content select="[treeDetailSettings]"></ng-content>
+              </div>
+              <div #actionsBar class="actions-wrap tree-detail-actions">
+                <ng-content select="[treeDetailActions]"></ng-content>
+              </div>
             </div>
           </div>
         }

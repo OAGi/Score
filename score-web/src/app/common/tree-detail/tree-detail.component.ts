@@ -42,8 +42,9 @@ export interface TreeDetailNode extends TreeBreadcrumbNode {
  * selecting a node in the tree slides the detail sheet up for comfortable scrolling, and tapping the visible tree area
  * (or dragging/tapping the sheet header) slides it back down.
  *
- * Content slots: `[treeDetailActions]` (header buttons), `[treeDetailTree]` (tree viewport and its menus),
- * `[treeDetailPane]` (detail panels of the selected node).
+ * Content slots: `[treeDetailSettings]` (settings gear button, stays on the right of the header even on narrow viewports),
+ * `[treeDetailActions]` (action buttons: header on wide viewports; pinned bottom action bar on narrow viewports),
+ * `[treeDetailTree]` (tree viewport and its menus), `[treeDetailPane]` (detail panels of the selected node).
  * The tree viewport should be sized with the component's `treeHeight` (e.g. `[style.height.px]="treeDetail.treeHeight"`).
  *
  * The operations every such screen needs on its tree are done here, not by the screen: searching, stepping through the
@@ -103,6 +104,9 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
   private viewportWidth = window.innerWidth;
   private headerHeight = BASE_HEADER_HEIGHT;
   private headerObserver?: ResizeObserver;
+  private actionsBarHeight = 0;
+  private actionsBarObserver?: ResizeObserver;
+  private actionsBarRef?: ElementRef<HTMLElement>;
   private lastExpandedNode: N | undefined | null;
 
   private dragStartY = 0;
@@ -116,6 +120,22 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
 
   @ViewChild('detailSheet', {read: ElementRef}) private detailSheet?: ElementRef<HTMLElement>;
   @ViewChild('sheetBody', {read: ElementRef}) private sheetBody?: ElementRef<HTMLElement>;
+
+  /** On narrow viewports `[treeDetailActions]` is pinned to the bottom; its height lifts the sheet and snackbar above it. */
+  @ViewChild('actionsBar', {read: ElementRef}) set actionsBar(ref: ElementRef<HTMLElement> | undefined) {
+    this.actionsBarObserver?.disconnect();
+    this.actionsBarRef = ref;
+    this.syncActionsBarHeight();
+    if (!ref || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    this.actionsBarObserver = new ResizeObserver(() => {
+      if (this.syncActionsBarHeight()) {
+        this.cdr.detectChanges();
+      }
+    });
+    this.actionsBarObserver.observe(ref.nativeElement);
+  }
 
   /** The header wraps onto more lines on a small screen; its real height keeps the tree from overflowing the page. */
   @ViewChild('header', {read: ElementRef}) set header(ref: ElementRef<HTMLElement> | undefined) {
@@ -149,6 +169,7 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
       this.cancelDrag();
       this.detailExpanded = false;
     }
+    this.syncActionsBarHeight();
   }
 
   @HostListener('document:keydown.escape')
@@ -160,6 +181,8 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
 
   ngOnDestroy() {
     this.headerObserver?.disconnect();
+    this.actionsBarObserver?.disconnect();
+    this.clearActionsBarHeightVar();
     this.treeClickSubscription?.unsubscribe();
     this.cancelDrag();
   }
@@ -285,10 +308,32 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
     }
   }
 
+  private syncActionsBarHeight(): boolean {
+    const height = this.narrow ? (this.actionsBarRef?.nativeElement.offsetHeight ?? 0) : 0;
+    if (typeof document !== 'undefined') {
+      if (height > 0) {
+        document.documentElement.style.setProperty('--tree-detail-actions-height', `${height}px`);
+      } else {
+        this.clearActionsBarHeightVar();
+      }
+    }
+    if (height !== this.actionsBarHeight) {
+      this.actionsBarHeight = height;
+      return true;
+    }
+    return false;
+  }
+
+  private clearActionsBarHeightVar() {
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.removeProperty('--tree-detail-actions-height');
+    }
+  }
+
   get treeHeight(): number {
     const base = this.viewportHeight - this.heightOffset - Math.max(0, this.headerHeight - BASE_HEADER_HEIGHT);
     if (this.narrow) {
-      return Math.max(280, base - SHEET_PEEK_HEIGHT);
+      return Math.max(280, base - SHEET_PEEK_HEIGHT - this.actionsBarHeight);
     }
     return base;
   }
