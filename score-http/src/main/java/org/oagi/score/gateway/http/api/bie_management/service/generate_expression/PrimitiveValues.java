@@ -65,4 +65,18 @@ public final class PrimitiveValues {
                     .collect(Collectors.toList()));
         }
     }
+
+    /**
+     * Converts the {@code example} and {@code examples} values of {@code schema} to {@code type}.
+     */
+    public static void adaptExample(Map<String, Object> schema, Object type) {
+        if (schema.containsKey("example")) {
+            schema.put("example", toJsonType(schema.get("example"), type));
+        }
+        if (schema.get("examples") instanceof List<?> examples) {
+            schema.put("examples", examples.stream()
+                    .map(example -> toJsonType(example, type))
+                    .collect(Collectors.toList()));
+        }
+    }
 }

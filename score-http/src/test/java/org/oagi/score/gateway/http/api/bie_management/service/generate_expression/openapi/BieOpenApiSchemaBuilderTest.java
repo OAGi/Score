@@ -5,10 +5,12 @@ import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.PrimitiveValues;
 import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Collections;
@@ -82,6 +84,33 @@ class BieOpenApiSchemaBuilderTest {
         assertSame(BieOpenApiDialect.NO_EXAMPLE, builder.exampleValue(dateTime, ""), "date-time: no empty example");
         assertEquals("2023-07-23 11:34:01-05:00", builder.exampleValue(dateTime, "2023-07-23 11:34:01-05:00"),
                 "a user-entered example is never adjusted");
+    }
+
+    @Test
+    void enteredExample_isWrittenInTheJsonTypeOfTheSchema() {
+        assertEquals(new BigInteger("5"), writtenExample(BieOpenApi30Dialect.INSTANCE, "integer", "5").get("example"));
+        assertEquals(new BigDecimal("1.50"), writtenExample(BieOpenApi30Dialect.INSTANCE, "number", "1.50").get("example"));
+        assertEquals(true, writtenExample(BieOpenApi30Dialect.INSTANCE, "boolean", "true").get("example"));
+        assertEquals(List.of(new BigInteger("5")), writtenExample(BieOpenApi31Dialect.INSTANCE, "integer", "5").get("examples"));
+        assertEquals(List.of(new BigDecimal("1.50")), writtenExample(BieOpenApi31Dialect.INSTANCE, "number", "1.50").get("examples"));
+        assertEquals(List.of(false), writtenExample(BieOpenApi31Dialect.INSTANCE, "boolean", "false").get("examples"));
+    }
+
+    @Test
+    void enteredExample_thatCannotBeReadAsTheType_staysAString() {
+        assertEquals("five", writtenExample(BieOpenApi30Dialect.INSTANCE, "integer", "five").get("example"));
+        assertEquals(List.of("5"), writtenExample(BieOpenApi31Dialect.INSTANCE, "string", "5").get("examples"));
+        assertEquals(Collections.singletonList(null),
+                writtenExample(BieOpenApi31Dialect.INSTANCE, "integer", "").get("examples"));
+    }
+
+    private static Map<String, Object> writtenExample(BieOpenApiDialect dialect, String type, String example) {
+        BieOpenApiSchemaBuilder builder = builder(dialect);
+        XbtSummaryRecord xbt = xbt("{\"type\":\"" + type + "\"}", "{\"type\":\"" + type + "\"}");
+        Map<String, Object> schema = new LinkedHashMap<>();
+        dialect.example(schema, builder.exampleValue(xbt, example));
+        PrimitiveValues.adaptExample(schema, builder.toProperties(xbt).get("type"));
+        return schema;
     }
 
     // ---- a nillable ASBIE that reuses another BIE -----------------------------------------------------------------
