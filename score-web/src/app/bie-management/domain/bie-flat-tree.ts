@@ -3923,6 +3923,16 @@ export class BieFlatNodeDataSource<T extends BieFlatNode> implements DataSource<
           ]).subscribe(([asbieDetails, asbiepDetails, abieDetails, basedAsbieDetails]) => {
             if (asbieDetails.toAsbiepId === basedAsbieDetails.toAsbiepId) {
               return doAfterAsbiep(asbieDetails, asbiepDetails, abieDetails, basedAsbieDetails, asbiepDetails, abieDetails);
+            } else if (!basedAsbieDetails.toAsbiepId) {
+              // The base BIE no longer reuses a BIE here, so its side is what it holds at this path itself.
+              forkJoin([
+                this.service.getAsbiepDetailsByPath(basedTopLevelAsbiepId,
+                    asbiepNode.asccpNode.manifestId, asbiepNode.asbiepPath),
+                this.service.getAbieDetailsByPath(basedTopLevelAsbiepId, asbiepNode.accNode.manifestId, asbiepNode.abiePath)
+              ]).subscribe(([basedAsbiepDetails, basedAbieDetails]) => {
+                return doAfterAsbiep(asbieDetails, asbiepDetails, abieDetails,
+                    basedAsbieDetails, basedAsbiepDetails, basedAbieDetails);
+              });
             } else {
               this.service.getAsbiepDetails(basedAsbieDetails.toAsbiepId).subscribe(
                   basedAsbiepDetail => this.service.getAbieDetails(basedAsbiepDetail.roleOfAbieId).subscribe(

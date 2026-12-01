@@ -221,6 +221,40 @@ describe('BieFlatNodeDataSource inherited reused details', () => {
     expect(node.detail.isLoaded).toBe(true);
     expect((node.detail as any).base).toBeDefined();
   });
+
+  it('loads the base side by path when the base BIE no longer reuses a BIE there', () => {
+    const parent = abieParent(43);
+    parent.topLevelAsbiepId = 43;
+    parent.basedTopLevelAsbiepId = 40;
+    const node = asbiepChild('Reused', 11);
+    node.parent = parent;
+    node.reused = true;
+    node.topLevelAsbiepId = 29;
+    node.basedTopLevelAsbiepId = 17;
+    node.inherited = true;
+
+    const asbieDetails = {asbieId: 1, toAsbiepId: 29, basedAscc: {}, cardinality: {min: 0, max: 1},
+      ownerTopLevelAsbiep: {topLevelAsbiepId: 43}};
+    const basedAsbieDetails = {basedAscc: {}, cardinality: {min: 0, max: 1}, ownerTopLevelAsbiep: {topLevelAsbiepId: 40}};
+    const service = {
+      getAsbieDetailsByPath: vi.fn((ownerId: number) => of(ownerId === 40 ? basedAsbieDetails : asbieDetails)),
+      getAsbiepDetailsByPath: vi.fn((ownerId: number) => of({basedAsccp: {}, ownerTopLevelAsbiep: {topLevelAsbiepId: ownerId}})),
+      getAbieDetailsByPath: vi.fn((ownerId: number) => of({basedAcc: {}, ownerTopLevelAsbiep: {topLevelAsbiepId: ownerId}})),
+      getAsbiepDetails: vi.fn(),
+      getAbieDetails: vi.fn()
+    };
+    const dataSource = new BieFlatNodeDataSource(newDb(), service as any, null as any);
+    const callback = vi.fn();
+
+    dataSource.loadDetails(node, callback);
+
+    expect(service.getAsbiepDetails).not.toHaveBeenCalled();
+    expect(service.getAbieDetails).not.toHaveBeenCalled();
+    expect(service.getAsbiepDetailsByPath.mock.calls.map(([ownerId]) => ownerId)).toEqual([29, 40]);
+    expect(service.getAbieDetailsByPath.mock.calls.map(([ownerId]) => ownerId)).toEqual([29, 40]);
+    expect(callback).toHaveBeenCalledWith(node);
+    expect((node.detail as any).base.asbie.toAsbiepId).toBeUndefined();
+  });
 });
 
 describe('PathPattern on a chain of BIE nodes', () => {

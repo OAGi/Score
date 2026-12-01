@@ -545,7 +545,12 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
           this.reusedBusinessContexts = bizCtxResp;
 
           if (node.inherited) {
-            if (this.asAsbiepDetail(node).asbie.toAsbiepId !== this.asAsbiepDetail(node).base.asbie.toAsbiepId) {
+            if (!this.asAsbiepDetail(node).base.asbie.toAsbiepId) {
+              // The base BIE reuses nothing here.
+              this.reusedBaseNode = undefined;
+              this.reusedBaseNodeDetail = undefined;
+              this.reusedBaseBusinessContexts = [];
+            } else if (this.asAsbiepDetail(node).asbie.toAsbiepId !== this.asAsbiepDetail(node).base.asbie.toAsbiepId) {
               const inheritedReuseTopLevelAsbiepId = this.asAsbiepDetail(node).base.asbiep.ownerTopLevelAsbiepId;
               forkJoin([
                 this.service.getRootNode(inheritedReuseTopLevelAsbiepId),
