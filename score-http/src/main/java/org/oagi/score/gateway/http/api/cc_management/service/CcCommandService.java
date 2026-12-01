@@ -3,6 +3,7 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 import org.oagi.score.gateway.http.common.util.DenUtils;
 import jakarta.annotation.Nullable;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.acc.AccCreateRequest;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.acc.AccUpdateRequest;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.ascc.AsccCreateRequest;
@@ -36,6 +37,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.repository.AccQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.DtQueryRepository;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.graph.model.CoreComponentGraphContext;
 import org.oagi.score.gateway.http.api.graph.model.Node;
 import org.oagi.score.gateway.http.api.graph.repository.GraphContextRepository;
@@ -1173,10 +1175,11 @@ public class CcCommandService {
         DtSummaryRecord after = query.getDtSummary(before.dtManifestId());
         List<DtAwdPriSummaryRecord> awdPriListAfter = query.getDtAwdPriSummaryList(before.dtManifestId());
 
+        DtDerivedChanges.ListIdentity lists = listIdentity(requester);
         for (DtSummaryRecord inheritedDt : query.getInheritedDtSummaryList(before.dtManifestId())) {
             List<DtAwdPriSummaryRecord> inheritedPris = query.getDtAwdPriSummaryList(inheritedDt.dtManifestId());
             if (CcState.WIP != inheritedDt.state()) {
-                List<String> blocking = DtDerivedChanges.blockingForDt(awdPriListBefore, awdPriListAfter, inheritedPris);
+                List<String> blocking = DtDerivedChanges.blockingForDt(awdPriListBefore, awdPriListAfter, inheritedPris, lists);
                 if (!blocking.isEmpty()) {
                     throw new IllegalArgumentException("The DT '" + before.den() + "' cannot be saved because the change of its "
                             + String.join(", ", blocking) + " must be passed on to the DT '" + inheritedDt.den()
@@ -1188,9 +1191,20 @@ public class CcCommandService {
                 continue;
             }
 
-            DtDerivedChanges.forDt(before, awdPriListBefore, after, awdPriListAfter, inheritedDt, inheritedPris)
+            DtDerivedChanges.forDt(before, awdPriListBefore, after, awdPriListAfter, inheritedDt, inheritedPris, lists)
                     .ifPresent(inheritedRequest -> updateDt(requester, inheritedRequest, true));
         }
+    }
+
+    /** Tells the Code Lists and the Agency ID Lists of value domains apart by their GUIDs, which a list has in every release. */
+    private DtDerivedChanges.ListIdentity listIdentity(ScoreUser requester) {
+        Map<CodeListManifestId, Object> codeLists = new HashMap<>();
+        Map<AgencyIdListManifestId, Object> agencyIdLists = new HashMap<>();
+        return new DtDerivedChanges.ListIdentity(
+                id -> codeLists.computeIfAbsent(id, key ->
+                        repositoryFactory.codeListQueryRepository(requester).getCodeListSummary(key).guid()),
+                id -> agencyIdLists.computeIfAbsent(id, key ->
+                        repositoryFactory.agencyIdListQueryRepository(requester).getAgencyIdListSummary(key).guid()));
     }
 
     /** See {@link #propagateToInheritedDts}; the owner Data Type of a supplementary component is the one that must be in WIP state. */
@@ -1200,12 +1214,13 @@ public class CcCommandService {
         DtScSummaryRecord after = query.getDtScSummary(before.dtScManifestId());
         List<DtScAwdPriSummaryRecord> awdPriListAfter = query.getDtScAwdPriSummaryList(before.dtScManifestId());
 
+        DtDerivedChanges.ListIdentity lists = listIdentity(requester);
         for (DtScSummaryRecord inheritedDtSc : query.getInheritedDtScSummaryList(before.dtScManifestId())) {
             List<DtScAwdPriSummaryRecord> inheritedPris = query.getDtScAwdPriSummaryList(inheritedDtSc.dtScManifestId());
             DtSummaryRecord ownerDt = query.getDtSummary(inheritedDtSc.ownerDtManifestId());
             if (ownerDt != null && CcState.WIP != ownerDt.state()) {
                 List<String> blocking = DtDerivedChanges.blockingForDtSc(
-                        before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris);
+                        before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris, lists);
                 if (!blocking.isEmpty()) {
                     throw new IllegalArgumentException("The supplementary component '" + before.den() + "' cannot be saved because "
                             + "the change of its " + String.join(", ", blocking) + " must be passed on to '" + inheritedDtSc.den()
@@ -1218,7 +1233,7 @@ public class CcCommandService {
                 continue;
             }
 
-            DtDerivedChanges.forDtSc(before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris)
+            DtDerivedChanges.forDtSc(before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris, lists)
                     .ifPresent(inheritedRequest -> updateDtSc(requester, inheritedRequest, true));
         }
     }

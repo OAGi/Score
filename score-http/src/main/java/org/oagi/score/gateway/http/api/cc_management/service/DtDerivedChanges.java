@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.dt.DtUpdateRequest;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.dt_sc.DtScUpdateRequest;
 import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
@@ -8,6 +9,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRec
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -31,7 +33,8 @@ final class DtDerivedChanges {
     /** The request that brings a derived Data Type up to the change of its base, or empty when nothing changes. */
     static Optional<DtUpdateRequest> forDt(DtSummaryRecord before, List<DtAwdPriSummaryRecord> beforePris,
                                            DtSummaryRecord after, List<DtAwdPriSummaryRecord> afterPris,
-                                           DtSummaryRecord derived, List<DtAwdPriSummaryRecord> derivedPris) {
+                                           DtSummaryRecord derived, List<DtAwdPriSummaryRecord> derivedPris,
+                                           ListIdentity lists) {
 
         boolean deprecated = (before.deprecated() != after.deprecated() && !derived.deprecated())
                 ? after.deprecated() : derived.deprecated();
@@ -44,14 +47,14 @@ final class DtDerivedChanges {
                 content(before), content(after), content(derived));
         String definitionSource = follow(
                 source(before), source(after), source(derived));
-        List<DtAwdPriSummaryRecord> pris = dtPris(beforePris, afterPris, derivedPris);
+        List<DtAwdPriSummaryRecord> pris = dtPris(beforePris, afterPris, derivedPris, lists);
 
         boolean changed = deprecated != derived.deprecated()
                 || !Objects.equals(namespaceId, derived.namespaceId())
                 || !Objects.equals(contentComponentDefinition, normalize(derived.contentComponentDefinition()))
                 || !Objects.equals(definition, content(derived))
                 || !Objects.equals(definitionSource, source(derived))
-                || !sameValues(pris, derivedPris, DT_PRI_KEY, DtAwdPriSummaryRecord::isDefault);
+                || !sameValues(pris, derivedPris, dtPriKey(lists), DtAwdPriSummaryRecord::isDefault);
         if (!changed) {
             return Optional.empty();
         }
@@ -71,7 +74,8 @@ final class DtDerivedChanges {
     /** The request that brings a derived supplementary component up to the change of its base, or empty when nothing changes. */
     static Optional<DtScUpdateRequest> forDtSc(DtScSummaryRecord before, List<DtScAwdPriSummaryRecord> beforePris,
                                                DtScSummaryRecord after, List<DtScAwdPriSummaryRecord> afterPris,
-                                               DtScSummaryRecord derived, List<DtScAwdPriSummaryRecord> derivedPris) {
+                                               DtScSummaryRecord derived, List<DtScAwdPriSummaryRecord> derivedPris,
+                                               ListIdentity lists) {
 
         String propertyTerm = follow(before.propertyTerm(), after.propertyTerm(), derived.propertyTerm());
         String representationTerm = follow(before.representationTerm(), after.representationTerm(), derived.representationTerm());
@@ -79,7 +83,7 @@ final class DtDerivedChanges {
         ValueConstraint valueConstraint = follow(before.valueConstraint(), after.valueConstraint(), derived.valueConstraint());
         String definition = follow(content(before), content(after), content(derived));
         String definitionSource = follow(source(before), source(after), source(derived));
-        List<DtScAwdPriSummaryRecord> pris = dtScPris(beforePris, afterPris, derivedPris);
+        List<DtScAwdPriSummaryRecord> pris = dtScPris(beforePris, afterPris, derivedPris, lists);
 
         boolean changed = !Objects.equals(propertyTerm, derived.propertyTerm())
                 || !Objects.equals(representationTerm, derived.representationTerm())
@@ -87,7 +91,7 @@ final class DtDerivedChanges {
                 || !Objects.equals(valueConstraint, derived.valueConstraint())
                 || !Objects.equals(definition, content(derived))
                 || !Objects.equals(definitionSource, source(derived))
-                || !sameValues(pris, derivedPris, DT_SC_PRI_KEY, DtScAwdPriSummaryRecord::isDefault);
+                || !sameValues(pris, derivedPris, dtScPriKey(lists), DtScAwdPriSummaryRecord::isDefault);
         if (!changed) {
             return Optional.empty();
         }
@@ -112,9 +116,10 @@ final class DtDerivedChanges {
      * can still change itself. Empty when the derived one is not affected.
      */
     static List<String> blockingForDt(List<DtAwdPriSummaryRecord> beforePris, List<DtAwdPriSummaryRecord> afterPris,
-                                      List<DtAwdPriSummaryRecord> derivedPris) {
+                                      List<DtAwdPriSummaryRecord> derivedPris, ListIdentity lists) {
         List<String> fields = new ArrayList<>();
-        if (!sameValues(dtPris(beforePris, afterPris, derivedPris), derivedPris, DT_PRI_KEY, DtAwdPriSummaryRecord::isDefault)) {
+        if (!sameValues(dtPris(beforePris, afterPris, derivedPris, lists), derivedPris, dtPriKey(lists),
+                DtAwdPriSummaryRecord::isDefault)) {
             fields.add("Value Domain");
         }
         return fields;
@@ -126,7 +131,8 @@ final class DtDerivedChanges {
      */
     static List<String> blockingForDtSc(DtScSummaryRecord before, List<DtScAwdPriSummaryRecord> beforePris,
                                         DtScSummaryRecord after, List<DtScAwdPriSummaryRecord> afterPris,
-                                        DtScSummaryRecord derived, List<DtScAwdPriSummaryRecord> derivedPris) {
+                                        DtScSummaryRecord derived, List<DtScAwdPriSummaryRecord> derivedPris,
+                                        ListIdentity lists) {
         List<String> fields = new ArrayList<>();
         if (!Objects.equals(follow(before.propertyTerm(), after.propertyTerm(), derived.propertyTerm()), derived.propertyTerm())) {
             fields.add("Property Term");
@@ -142,30 +148,52 @@ final class DtDerivedChanges {
                 derived.valueConstraint())) {
             fields.add("Value Constraint");
         }
-        if (!sameValues(dtScPris(beforePris, afterPris, derivedPris), derivedPris, DT_SC_PRI_KEY, DtScAwdPriSummaryRecord::isDefault)) {
+        if (!sameValues(dtScPris(beforePris, afterPris, derivedPris, lists), derivedPris, dtScPriKey(lists),
+                DtScAwdPriSummaryRecord::isDefault)) {
             fields.add("Value Domain");
         }
         return fields;
     }
 
-    // A value domain is told by the names of what it points to, not by their manifests: the same XBT, Code List or Agency ID List
-    // has a manifest in each release that has it, and a base and a derived one may point to the manifests of different releases.
-    private static final Function<DtAwdPriSummaryRecord, Object> DT_PRI_KEY =
-            e -> Arrays.asList(e.cdtPriName(), e.xbtName(), e.codeListName(), e.agencyIdListName());
-    private static final Function<DtScAwdPriSummaryRecord, Object> DT_SC_PRI_KEY =
-            e -> Arrays.asList(e.cdtPriName(), e.xbtName(), e.codeListName(), e.agencyIdListName());
+    /**
+     * What tells the Code Lists and the Agency ID Lists apart, such as their GUIDs. Their names cannot, because two lists can
+     * have the same one.
+     */
+    record ListIdentity(Function<CodeListManifestId, Object> codeLists,
+                        Function<AgencyIdListManifestId, Object> agencyIdLists) {
+
+        private Object codeList(CodeListManifestId id) {
+            return (id != null) ? codeLists.apply(id) : null;
+        }
+
+        private Object agencyIdList(AgencyIdListManifestId id) {
+            return (id != null) ? agencyIdLists.apply(id) : null;
+        }
+    }
+
+    // A value domain is not told by its manifest: the same XBT, Code List or Agency ID List has a manifest in each release that
+    // has it, and a base and a derived one may point to the manifests of different releases. An XBT is told by its name.
+    private static Function<DtAwdPriSummaryRecord, Object> dtPriKey(ListIdentity lists) {
+        return e -> Arrays.asList(e.cdtPriName(), e.xbtName(),
+                lists.codeList(e.codeListManifestId()), lists.agencyIdList(e.agencyIdListManifestId()));
+    }
+
+    private static Function<DtScAwdPriSummaryRecord, Object> dtScPriKey(ListIdentity lists) {
+        return e -> Arrays.asList(e.cdtPriName(), e.xbtName(),
+                lists.codeList(e.codeListManifestId()), lists.agencyIdList(e.agencyIdListManifestId()));
+    }
 
     private static List<DtAwdPriSummaryRecord> dtPris(List<DtAwdPriSummaryRecord> before, List<DtAwdPriSummaryRecord> after,
-                                                      List<DtAwdPriSummaryRecord> derived) {
-        return derive(before, after, derived, DT_PRI_KEY, DtAwdPriSummaryRecord::isDefault,
+                                                      List<DtAwdPriSummaryRecord> derived, ListIdentity lists) {
+        return derive(before, after, derived, dtPriKey(lists), DtAwdPriSummaryRecord::isDefault,
                 (e, isDefault) -> new DtAwdPriSummaryRecord(e.dtAwdPriId(), e.releaseId(), e.dtId(), e.cdtPriName(),
                         e.xbtManifestId(), e.xbtName(), e.codeListManifestId(), e.codeListName(),
                         e.agencyIdListManifestId(), e.agencyIdListName(), isDefault));
     }
 
     private static List<DtScAwdPriSummaryRecord> dtScPris(List<DtScAwdPriSummaryRecord> before, List<DtScAwdPriSummaryRecord> after,
-                                                          List<DtScAwdPriSummaryRecord> derived) {
-        return derive(before, after, derived, DT_SC_PRI_KEY, DtScAwdPriSummaryRecord::isDefault,
+                                                          List<DtScAwdPriSummaryRecord> derived, ListIdentity lists) {
+        return derive(before, after, derived, dtScPriKey(lists), DtScAwdPriSummaryRecord::isDefault,
                 (e, isDefault) -> new DtScAwdPriSummaryRecord(e.dtScAwdPriId(), e.releaseId(), e.dtScId(), e.cdtPriName(),
                         e.xbtManifestId(), e.xbtName(), e.codeListManifestId(), e.codeListName(),
                         e.agencyIdListManifestId(), e.agencyIdListName(), isDefault));

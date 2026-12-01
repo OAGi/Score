@@ -18,6 +18,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 
 import java.math.BigInteger;
@@ -42,6 +43,10 @@ class DtDerivedChangesTest {
     private static XbtManifestId xbt(long id) {
         return new XbtManifestId(n(id));
     }
+
+    /** Each manifest ID below 100 is a list of its own; 101 and 102 are the manifests of lists 1 and 2 in another release. */
+    private static final DtDerivedChanges.ListIdentity LISTS = new DtDerivedChanges.ListIdentity(
+            id -> "code list " + id.value().intValue() % 100, id -> "agency ID list " + id.value().intValue() % 100);
 
     // ---- value domains of a Data Type --------------------------------------------------------------------------
 
@@ -167,7 +172,7 @@ class DtDerivedChangesTest {
     private static final List<DtAwdPriSummaryRecord> SAME = List.of(pri(1, "String", 10, true));
 
     private static Optional<DtUpdateRequest> forDt(DtSummaryRecord before, DtSummaryRecord after, DtSummaryRecord derived) {
-        return DtDerivedChanges.forDt(before, SAME, after, SAME, derived, List.of(pri(11, "String", 10, true)));
+        return DtDerivedChanges.forDt(before, SAME, after, SAME, derived, List.of(pri(11, "String", 10, true)), LISTS);
     }
 
     @Test
@@ -253,7 +258,7 @@ class DtDerivedChangesTest {
     private static final List<DtScAwdPriSummaryRecord> SC_SAME = List.of(scPri(1, "String", 10, true));
 
     private static Optional<DtScUpdateRequest> forSc(DtScSummaryRecord before, DtScSummaryRecord after, DtScSummaryRecord derived) {
-        return DtDerivedChanges.forDtSc(before, SC_SAME, after, SC_SAME, derived, List.of(scPri(11, "String", 10, true)));
+        return DtDerivedChanges.forDtSc(before, SC_SAME, after, SC_SAME, derived, List.of(scPri(11, "String", 10, true)), LISTS);
     }
 
     @Test
@@ -336,7 +341,7 @@ class DtDerivedChangesTest {
         var derived = List.of(namedScPri(21, string, "string", 910, true), namedScPri(22, string, "token", 911, false));
 
         var request = DtDerivedChanges.forDtSc(sc(1, 0, 1, null, null, null), baseBefore, sc(1, 0, 1, null, null, null), baseAfter,
-                sc(2, 0, 1, null, null, null), derived).orElseThrow();
+                sc(2, 0, 1, null, null, null), derived, LISTS).orElseThrow();
 
         assertEquals(List.of("string:false", "token:true"), request.dtScAwdPriList().stream()
                 .map(e -> e.xbtName() + ":" + e.isDefault()).sorted().toList());
@@ -345,5 +350,43 @@ class DtDerivedChangesTest {
     private static DtScAwdPriSummaryRecord namedScPri(long id, String primitive, String xbtName, long xbt, boolean isDefault) {
         return new DtScAwdPriSummaryRecord(new DtScAwdPriId(n(id)), null, new DtScId(n(1)), primitive,
                 xbt(xbt), xbtName, null, null, null, null, isDefault);
+    }
+
+    // ---- Code Lists that share a name --------------------------------------------------------------------------
+
+    private static DtAwdPriSummaryRecord codeListPri(long id, long codeList, boolean isDefault) {
+        return new DtAwdPriSummaryRecord(new DtAwdPriId(n(id)), null, new DtId(n(1)), "Token",
+                null, null, new CodeListManifestId(n(codeList)), "oacl_SameName", null, null, isDefault);
+    }
+
+    private static List<Integer> codeListsOf(List<DtAwdPriSummaryRecord> pris) {
+        return pris.stream().map(e -> e.codeListManifestId().value().intValue()).sorted().toList();
+    }
+
+    @Test
+    void replacingACodeListWithASameNamedOneIsPassedOn() {
+        var baseBefore = List.of(pri(1, "String", 10, true), codeListPri(2, 1, false));
+        var baseAfter = List.of(pri(1, "String", 10, true), codeListPri(2, 2, false));
+        var derived = List.of(pri(11, "String", 10, true), codeListPri(12, 101, false));
+
+        var request = DtDerivedChanges.forDt(dt(1, NS_OLD, null, null, false, null), baseBefore,
+                dt(1, NS_OLD, null, null, false, null), baseAfter, dt(2, NS_OLD, null, null, false, null),
+                derived, LISTS).orElseThrow();
+
+        assertEquals(List.of(2), codeListsOf(request.dtAwdPriList().stream()
+                .filter(e -> e.codeListManifestId() != null).toList()));
+        assertEquals(List.of("Value Domain"), DtDerivedChanges.blockingForDt(baseBefore, baseAfter, derived, LISTS));
+    }
+
+    @Test
+    void sameNamedCodeListsAreBothKept() {
+        var base = List.of(codeListPri(1, 1, true), codeListPri(2, 2, false));
+        var derived = List.of(codeListPri(11, 101, true), codeListPri(12, 102, false));
+
+        assertTrue(DtDerivedChanges.blockingForDt(base, base, derived, LISTS).isEmpty());
+        var request = DtDerivedChanges.forDt(dt(1, NS_OLD, null, null, false, null), base,
+                        dt(1, NS_NEW, null, null, false, null), base, dt(2, NS_OLD, null, null, false, null), derived, LISTS)
+                .orElseThrow();
+        assertEquals(List.of(101, 102), codeListsOf(request.dtAwdPriList()));
     }
 }
