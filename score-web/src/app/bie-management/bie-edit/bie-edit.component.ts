@@ -2806,7 +2806,10 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       value: (!!this.facetPatternTest) ? this.facetPatternTest.value : '',
       disabled: !this.facetPattern || !this.facetPattern.value || !this.facetPattern.valid
     }, [
-      (this.facetPattern.valid) ? Validators.pattern(this.facetPattern.value) : Validators.nullValidator
+      // A facet pattern has to match the whole value. Given a string, Validators.pattern adds ^ and $ without a group, which
+      // anchors each outer alternative on one side only.
+      (this.facetPattern.valid && !!this.facetPattern.value) ?
+        Validators.pattern(new RegExp('^(?:' + this.facetPattern.value + ')$')) : Validators.nullValidator
     ]);
     this.facetPatternTestErrorStateMatcher = new BiePatternTestShowOnDirtyErrorStateMatcher(this.facetPattern);
   }

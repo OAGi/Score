@@ -1,4 +1,5 @@
 import {vi} from 'vitest';
+import {FormControl} from '@angular/forms';
 import {of, Subject} from 'rxjs';
 import {BieEditComponent} from './bie-edit.component';
 import {BusinessContext} from '../../context-management/business-context/domain/business-context';
@@ -1032,5 +1033,36 @@ describe('BieEditComponent Version Sync (#844)', () => {
       ctx.onChangeFixedValue('1234', input);
       expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(2);
     });
+  });
+});
+
+describe('BieEditComponent Pattern Test', () => {
+  function patternTest(pattern: string | null, value: string) {
+    const component: any = {facetPattern: new FormControl(pattern)};
+    (BieEditComponent.prototype as any)._setPatternTestFormControl.call(component);
+    component.facetPatternTest.setValue(value);
+    return component.facetPatternTest;
+  }
+
+  it.each([
+    ['abc|def', 'abcXYZ'],
+    ['abc|def', 'XYZdef'],
+    ['[0-9]{3}|N/A', '123456'],
+    [String.raw`abc\$`, 'abc$XYZ']
+  ])('requires pattern %s to match the whole of %s', (pattern, value) => {
+    expect(patternTest(pattern, value).hasError('pattern')).toBe(true);
+  });
+
+  it.each([
+    ['abc|def', 'abc'],
+    ['abc|def', 'def'],
+    ['[0-9]{3}|N/A', 'N/A'],
+    ['^abc$', 'abc']
+  ])('accepts a value that pattern %s matches: %s', (pattern, value) => {
+    expect(patternTest(pattern, value).valid).toBe(true);
+  });
+
+  it('checks nothing when there is no pattern', () => {
+    expect(patternTest(null, 'abc').hasError('pattern')).toBe(false);
   });
 });
