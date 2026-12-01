@@ -1,29 +1,28 @@
 import {SelectionModel} from '@angular/cdk/collections';
-import {of} from 'rxjs';
+import {FormControl} from '@angular/forms';
+import {of, ReplaySubject} from 'rxjs';
 import {CodeListUpliftComponent} from './code-list-uplift.component';
-
-vi.mock('../../common/utility', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../common/utility')>()),
-  initFilter: () => {},
-  saveBranch: () => {},
-  loadBranch: () => undefined,
-}));
 
 /** The code list selected on one branch is not uplifted after the source branch or the library changes. */
 describe('CodeListUpliftComponent selection', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
   const published = (id: number) => ({releaseId: id, releaseNum: '10.' + id, workingRelease: false});
   const newSelf = (releases: unknown[] = []) => {
     const view = {setFilter: vi.fn(), onSearch: vi.fn()};
     const self = {
       selection: new SelectionModel<unknown>(false, [{codeListManifestId: 1}]),
-      auth: {getUserToken: () => ({})},
+      auth: {getUserToken: () => ({username: 'test'})},
       cookieType: 'x',
       sourceRelease: published(1) as unknown,
       targetRelease: published(2) as unknown,
       releases: [] as unknown[],
       targetReleaseList: [] as unknown[],
-      targetReleaseListFilterCtrl: {},
-      targetReleaseFilteredList: {},
+      sourceReleaseListFilterCtrl: new FormControl(''),
+      sourceReleaseFilteredList: new ReplaySubject<unknown[]>(1),
+      targetReleaseListFilterCtrl: new FormControl(''),
+      targetReleaseFilteredList: new ReplaySubject<unknown[]>(1),
       libraryChoice: {choose: vi.fn()},
       releaseService: {getReleaseSummaryListWithCount: () => of(releases)},
       get sourceReleaseList() {

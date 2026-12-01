@@ -30,6 +30,15 @@ function anything(): any {
   });
 }
 
+const createdComponents: {ngOnDestroy?: () => void}[] = [];
+
+function destroyPickers(): void {
+  while (createdComponents.length > 0) {
+    createdComponents.pop()?.ngOnDestroy?.();
+  }
+  TestBed.resetTestingModule();
+}
+
 /** A picker whose list is answered by `answer`. */
 function picker(type: Type<unknown>, service: string, answer: () => Observable<unknown>): any {
   const injector = {
@@ -42,6 +51,7 @@ function picker(type: Type<unknown>, service: string, answer: () => Observable<u
     }
   };
   const component = runInInjectionContext(injector as any, () => new type()) as any;
+  createdComponents.push(component);
   component[service] = new Proxy({}, {get: () => () => answer()});
   return component;
 }
@@ -50,7 +60,7 @@ function picker(type: Type<unknown>, service: string, answer: () => Observable<u
 const page = (...list: object[]) => () => of({list: list.map(row => ({...row})), length: list.length, page: 0, size: 10});
 
 describe('pickers of one row, when the list loads', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => destroyPickers());
 
   it.each<[string, Type<unknown>, string]>([
     ['BieUpliftProfileBieComponent', BieUpliftProfileBieComponent, 'bieListService'],
@@ -98,7 +108,7 @@ describe('pickers of one row, when the list loads', () => {
 });
 
 describe('pickers of several rows, when the list loads', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => destroyPickers());
 
   it.each<[string, Type<unknown>, string, object]>([
     ['AssignBusinessTermBieComponent', AssignBusinessTermBieComponent, 'businessTermService', {type: 'ASBIE', bieId: 1}],
