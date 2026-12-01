@@ -2455,6 +2455,11 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         }
 
         @Override
+        public String getBusinessTerm() {
+            return asbiep.bizTerm();
+        }
+
+        @Override
         public String getRemark() {
             return asbiep.remark();
         }
@@ -2622,6 +2627,11 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         }
 
         @Override
+        public String getBusinessTerm() {
+            return bbiep.bizTerm();
+        }
+
+        @Override
         public String getRemark() {
             return bbiep.remark();
         }
@@ -2709,6 +2719,11 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         @Override
         public String getRepresentationTermName() {
             return dtSc.representationTerm();
+        }
+
+        @Override
+        public String getBusinessTerm() {
+            return bbieSc.bizTerm();
         }
 
         @Override
