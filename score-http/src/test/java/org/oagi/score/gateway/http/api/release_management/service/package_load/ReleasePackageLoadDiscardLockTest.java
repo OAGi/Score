@@ -12,18 +12,22 @@ import org.oagi.score.gateway.http.api.release_management.repository.ReleasePack
 import org.oagi.score.gateway.http.api.release_management.service.package_load.format.ReleasePackageFormats;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.mockito.InOrder;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -82,18 +86,78 @@ class ReleasePackageLoadDiscardLockTest {
     }
 
     @Test
-    void discarderDoesNotDropSchemasWhenJobRowWasNotDeleted() {
+    void discarderDoesNotDropSchemasWhenJobIsNoLongerDiscardable() {
         ReleasePackageLoadRepositories repositories = mock(ReleasePackageLoadRepositories.class);
         ReleasePackageLoadJobRepository jobs = mock(ReleasePackageLoadJobRepository.class);
         ReleasePackageLoadCommandRepository command = mock(ReleasePackageLoadCommandRepository.class);
         when(repositories.jobs()).thenReturn(jobs);
         when(repositories.command()).thenReturn(command);
-        when(jobs.delete(eq(JOB.id()), eq(ReleasePackageLoadDiscarder.DISCARDABLE))).thenReturn(false);
+        when(jobs.find(JOB.id())).thenReturn(Optional.of(job(JOB.id().value(), ReleasePackageLoadState.ROLLING_BACK, "oagi_backup_9")));
         when(jobs.findBefore(eq(JOB.id()), eq(ReleasePackageLoadState.SUCCEEDED))).thenReturn(List.of());
 
         ReleasePackageLoadDiscarder discarder = new ReleasePackageLoadDiscarder(repositories);
         assertEquals(0, discarder.discard(JOB));
 
         verify(command, never()).dropSchema(anyString());
+    }
+
+    @Test
+    void discarderKeepsTheRecordWhenASchemaCannotBeDropped() {
+        ReleasePackageLoadRepositories repositories = mock(ReleasePackageLoadRepositories.class);
+        ReleasePackageLoadJobRepository jobs = mock(ReleasePackageLoadJobRepository.class);
+        ReleasePackageLoadCommandRepository command = mock(ReleasePackageLoadCommandRepository.class);
+        when(repositories.jobs()).thenReturn(jobs);
+        when(repositories.command()).thenReturn(command);
+        when(jobs.find(JOB.id())).thenReturn(Optional.of(JOB));
+        doThrow(new IllegalStateException("Lock wait timeout exceeded")).when(command).dropSchema("oagi_backup_9");
+
+        ReleasePackageLoadDiscarder discarder = new ReleasePackageLoadDiscarder(repositories);
+        assertThrows(IllegalStateException.class, () -> discarder.discard(JOB));
+
+        verify(jobs, never()).delete(any(), any());
+    }
+
+    @Test
+    void discarderKeepsTheLatestLoadWhenAReplacedOneCannotBeDropped() {
+        ReleasePackageLoadRepositories repositories = mock(ReleasePackageLoadRepositories.class);
+        ReleasePackageLoadJobRepository jobs = mock(ReleasePackageLoadJobRepository.class);
+        ReleasePackageLoadCommandRepository command = mock(ReleasePackageLoadCommandRepository.class);
+        ReleasePackageLoadJob older = job(BigInteger.valueOf(8), ReleasePackageLoadState.SUCCEEDED, "oagi_backup_8");
+        when(repositories.jobs()).thenReturn(jobs);
+        when(repositories.command()).thenReturn(command);
+        when(jobs.findBefore(JOB.id(), ReleasePackageLoadState.SUCCEEDED)).thenReturn(List.of(older));
+        when(jobs.find(older.id())).thenReturn(Optional.of(older));
+        doThrow(new IllegalStateException("Lock wait timeout exceeded")).when(command).dropSchema("oagi_backup_8");
+
+        ReleasePackageLoadDiscarder discarder = new ReleasePackageLoadDiscarder(repositories);
+        assertThrows(IllegalStateException.class, () -> discarder.discard(JOB));
+
+        verify(command, never()).dropSchema("oagi_backup_9");
+        verify(jobs, never()).delete(any(), any());
+    }
+
+    @Test
+    void discarderDeletesTheRecordAfterItsSchemasAreDropped() {
+        ReleasePackageLoadRepositories repositories = mock(ReleasePackageLoadRepositories.class);
+        ReleasePackageLoadJobRepository jobs = mock(ReleasePackageLoadJobRepository.class);
+        ReleasePackageLoadCommandRepository command = mock(ReleasePackageLoadCommandRepository.class);
+        when(repositories.jobs()).thenReturn(jobs);
+        when(repositories.command()).thenReturn(command);
+        when(jobs.find(JOB.id())).thenReturn(Optional.of(JOB));
+        when(jobs.delete(JOB.id(), ReleasePackageLoadDiscarder.DISCARDABLE)).thenReturn(true);
+
+        ReleasePackageLoadDiscarder discarder = new ReleasePackageLoadDiscarder(repositories);
+        assertEquals(1, discarder.discard(JOB));
+
+        InOrder order = inOrder(command, jobs);
+        order.verify(command).dropSchema("oagi_backup_9");
+        order.verify(command).dropSchema("oagi_discarded_9");
+        order.verify(jobs).delete(JOB.id(), ReleasePackageLoadDiscarder.DISCARDABLE);
+    }
+
+    private static ReleasePackageLoadJob job(BigInteger id, ReleasePackageLoadState state, String backupSchema) {
+        return new ReleasePackageLoadJob(new ReleasePackageLoadJobId(id), state, "done", "pkg.zip", "10.0",
+                null, backupSchema, null, "node-1", ADMIN.userId(),
+                LocalDateTime.now().minusDays(10), LocalDateTime.now().minusDays(10));
     }
 }

@@ -61,27 +61,34 @@ public class ReleasePackageLoadDiscarder {
         if (!canDiscard(job)) {
             throw new IllegalStateException("The load " + job.id() + " cannot be discarded: it is not over, or it keeps tables that a failure left.");
         }
-        ReleasePackageLoadJobRepository jobs = repositories.jobs();
-        int removed = discardOne(job) ? 1 : 0;
+        int removed = 0;
         if (job.state() == ReleasePackageLoadState.SUCCEEDED) {
-            List<ReleasePackageLoadJob> replaced = jobs.findBefore(job.id(), ReleasePackageLoadState.SUCCEEDED);
+            // Those it replaced go first: when one of them cannot be dropped, this load stays the latest, which is the one to undo.
+            List<ReleasePackageLoadJob> replaced = repositories.jobs().findBefore(job.id(), ReleasePackageLoadState.SUCCEEDED);
             for (ReleasePackageLoadJob older : replaced) {
                 removed += discardOne(older) ? 1 : 0;
             }
         }
+        removed += discardOne(job) ? 1 : 0;
         return removed;
     }
 
     private boolean discardOne(ReleasePackageLoadJob job) {
-        // Delete the job row first while guarding its state, so a job that just started rolling back never loses its backup schema.
-        boolean removed = repositories.jobs().delete(job.id(), DISCARDABLE);
-        if (!removed) {
+        // The record is read again, so a job that just started rolling back never loses its backup schema (the caller holds the
+        // load lock, which a rollback takes before it moves the job).
+        ReleasePackageLoadJobRepository jobs = repositories.jobs();
+        ReleasePackageLoadJob current = jobs.find(job.id()).filter(found -> DISCARDABLE.contains(found.state())).orElse(null);
+        if (current == null) {
             return false;
         }
-        dropIfAny(job.backupSchema());
-        dropIfAny(job.discardedSchema());
-        logger.info("The load " + job.id() + " of " + job.packageFileName() + " was discarded with its schemas.");
-        return true;
+        // The record is removed only after the schemas are dropped: it is all that names them when a drop fails.
+        dropIfAny(current.backupSchema());
+        dropIfAny(current.discardedSchema());
+        boolean removed = jobs.delete(current.id(), DISCARDABLE);
+        if (removed) {
+            logger.info("The load " + current.id() + " of " + current.packageFileName() + " was discarded with its schemas.");
+        }
+        return removed;
     }
 
     private void dropIfAny(String schema) {
