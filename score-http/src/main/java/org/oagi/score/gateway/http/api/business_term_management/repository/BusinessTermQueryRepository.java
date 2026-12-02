@@ -44,6 +44,9 @@ public interface BusinessTermQueryRepository {
     ResultAndCount<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
             AssignedBusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    List<AssignedBusinessTermSummaryRecord> getAssignedBusinessTermSummaryList(
+            Collection<AsbieId> asbieIdList, Collection<BbieId> bbieIdList);
+
     boolean checkAssignmentUniqueness(
             AsbieId asbieId, BusinessTermId businessTermId, String typeCode,
             AsbieBusinessTermId exceptAsbieBusinessTermId);

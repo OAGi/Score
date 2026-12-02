@@ -660,6 +660,7 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
             bbie.setDefaultValue(record.get(BBIE.DEFAULT_VALUE));
             bbie.setFixedValue(record.get(BBIE.FIXED_VALUE));
             bbie.setNillable((byte) 1 == record.get(BBIE.IS_NILLABLE));
+            bbie.setNill(Byte.valueOf((byte) 1).equals(record.get(BBIE.IS_NULL)));
             bbie.setDeprecated((byte) 1 == record.get(BBIE.IS_DEPRECATED));
             bbie.setUsed((byte) 1 == record.get(BBIE.IS_USED));
             bbie.setDefinition(record.get(BBIE.DEFINITION));

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.business_term_management.service;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.jooq.exception.DataAccessException;
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -10,6 +11,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.business_term_management.model.AsbieBusinessTermId;
+import org.oagi.score.gateway.http.api.business_term_management.model.AssignedBusinessTermSummaryRecord;
 import org.oagi.score.gateway.http.api.business_term_management.model.BbieBusinessTermId;
 import org.oagi.score.gateway.http.api.business_term_management.model.BieToAssign;
 import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermId;
@@ -26,8 +28,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.oagi.score.gateway.http.common.model.ScoreRole.ADMINISTRATOR;
@@ -291,6 +296,88 @@ public class BusinessTermCommandService {
 
         var command = repositoryFactory.businessTermCommandRepository(requester);
         return command.assignBusinessTerm(businessTermId, request);
+    }
+
+    public void copyBusinessTermAssignments(
+            ScoreUser requester,
+            Collection<Pair<AsbieId, AsbieId>> asbieIdPairs,
+            Collection<Pair<BbieId, BbieId>> bbieIdPairs) {
+        if (!applicationConfigurationQueryService.isBusinessTermEnabled(requester) || requester.isDeveloper()) {
+            return;
+        }
+
+        Map<BigInteger, List<BigInteger>> sourceToTargetAsbieIds = new LinkedHashMap<>();
+        List<AsbieId> sourceAsbieIds = new ArrayList<>();
+        if (asbieIdPairs != null) {
+            for (Pair<AsbieId, AsbieId> pair : asbieIdPairs) {
+                if (pair == null || pair.getLeft() == null || pair.getRight() == null) {
+                    continue;
+                }
+                List<BigInteger> targets = sourceToTargetAsbieIds.computeIfAbsent(pair.getLeft().value(), k -> {
+                    sourceAsbieIds.add(pair.getLeft());
+                    return new ArrayList<>();
+                });
+                if (!targets.contains(pair.getRight().value())) {
+                    targets.add(pair.getRight().value());
+                }
+            }
+        }
+
+        Map<BigInteger, List<BigInteger>> sourceToTargetBbieIds = new LinkedHashMap<>();
+        List<BbieId> sourceBbieIds = new ArrayList<>();
+        if (bbieIdPairs != null) {
+            for (Pair<BbieId, BbieId> pair : bbieIdPairs) {
+                if (pair == null || pair.getLeft() == null || pair.getRight() == null) {
+                    continue;
+                }
+                List<BigInteger> targets = sourceToTargetBbieIds.computeIfAbsent(pair.getLeft().value(), k -> {
+                    sourceBbieIds.add(pair.getLeft());
+                    return new ArrayList<>();
+                });
+                if (!targets.contains(pair.getRight().value())) {
+                    targets.add(pair.getRight().value());
+                }
+            }
+        }
+
+        if (sourceAsbieIds.isEmpty() && sourceBbieIds.isEmpty()) {
+            return;
+        }
+
+        var query = repositoryFactory.businessTermQueryRepository(requester);
+        List<AssignedBusinessTermSummaryRecord> sourceAssignments =
+                query.getAssignedBusinessTermSummaryList(sourceAsbieIds, sourceBbieIds);
+        if (sourceAssignments.isEmpty()) {
+            return;
+        }
+
+        record AssignmentKey(BusinessTermId businessTermId, boolean primaryIndicator, String typeCode) {}
+        Map<AssignmentKey, List<BieToAssign>> groupedTargets = new LinkedHashMap<>();
+        for (AssignedBusinessTermSummaryRecord assignment : sourceAssignments) {
+            List<BigInteger> targetIds = "ASBIE".equals(assignment.bieType())
+                    ? sourceToTargetAsbieIds.getOrDefault(assignment.bieId(), List.of())
+                    : sourceToTargetBbieIds.getOrDefault(assignment.bieId(), List.of());
+            if (targetIds.isEmpty()) {
+                continue;
+            }
+            AssignmentKey key = new AssignmentKey(
+                    assignment.businessTermId(), assignment.primaryIndicator(), assignment.typeCode());
+            List<BieToAssign> biesToAssign = groupedTargets.computeIfAbsent(key, ignored -> new ArrayList<>());
+            for (BigInteger targetId : targetIds) {
+                BieToAssign bieToAssign = new BieToAssign(targetId, assignment.bieType());
+                if (!biesToAssign.contains(bieToAssign)) {
+                    biesToAssign.add(bieToAssign);
+                }
+            }
+        }
+
+        for (Map.Entry<AssignmentKey, List<BieToAssign>> entry : groupedTargets.entrySet()) {
+            AssignmentKey key = entry.getKey();
+            assignBusinessTerm(
+                    requester,
+                    key.businessTermId(),
+                    new AssignBusinessTermRequest(entry.getValue(), key.primaryIndicator(), key.typeCode()));
+        }
     }
 
     public boolean updateAssignment(

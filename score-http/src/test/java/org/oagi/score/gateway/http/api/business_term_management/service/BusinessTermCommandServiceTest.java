@@ -1,15 +1,25 @@
 package org.oagi.score.gateway.http.api.business_term_management.service;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
+import org.oagi.score.gateway.http.api.bie_management.model.BieState;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
+import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
+import org.oagi.score.gateway.http.api.bie_management.repository.TopLevelAsbiepQueryRepository;
+import org.oagi.score.gateway.http.api.business_term_management.controller.payload.AssignBusinessTermRequest;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermBatchImportResult;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermBatchImportRowResult;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermCreateRequest;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermImportRow;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermUpdateRequest;
+import org.oagi.score.gateway.http.api.business_term_management.model.AssignedBusinessTermSummaryRecord;
+import org.oagi.score.gateway.http.api.business_term_management.model.BieToAssign;
 import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermId;
 import org.oagi.score.gateway.http.api.business_term_management.repository.BusinessTermCommandRepository;
 import org.oagi.score.gateway.http.api.business_term_management.repository.BusinessTermQueryRepository;
@@ -276,5 +286,93 @@ class BusinessTermCommandServiceTest {
         assertEquals(1, result.updatedCount());
         assertEquals(1, result.failedCount());
         verify(rowImporter, times(3)).importOne(any(), any());
+    }
+
+    // ---- copyBusinessTermAssignments ------------------------------------------------------------
+
+    @Test
+    void copyBusinessTermAssignments_skipsWhenFeatureDisabled() {
+        when(applicationConfigurationQueryService.isBusinessTermEnabled(endUser)).thenReturn(false);
+
+        service.copyBusinessTermAssignments(
+                endUser,
+                List.of(Pair.of(new AsbieId(BigInteger.ONE), new AsbieId(BigInteger.TWO))),
+                List.of());
+
+        verify(query, never()).getAssignedBusinessTermSummaryList(any(), any());
+        verify(command, never()).assignBusinessTerm(any(), any());
+    }
+
+    @Test
+    void copyBusinessTermAssignments_skipsWhenRequesterIsDeveloper() {
+        service.copyBusinessTermAssignments(
+                developer,
+                List.of(Pair.of(new AsbieId(BigInteger.ONE), new AsbieId(BigInteger.TWO))),
+                List.of());
+
+        verify(query, never()).getAssignedBusinessTermSummaryList(any(), any());
+        verify(command, never()).assignBusinessTerm(any(), any());
+    }
+
+    @Test
+    void copyBusinessTermAssignments_doesNothingWhenSourceHasNoAssignments() {
+        when(query.getAssignedBusinessTermSummaryList(any(), any())).thenReturn(List.of());
+
+        service.copyBusinessTermAssignments(
+                endUser,
+                List.of(Pair.of(new AsbieId(BigInteger.TEN), new AsbieId(BigInteger.valueOf(20)))),
+                List.of(Pair.of(new BbieId(BigInteger.valueOf(30)), new BbieId(BigInteger.valueOf(40)))));
+
+        verify(command, never()).assignBusinessTerm(any(), any());
+    }
+
+    @Test
+    void copyBusinessTermAssignments_delegatesGroupedRequestsToAssignBusinessTerm() {
+        AsbieId srcAsbie = new AsbieId(BigInteger.valueOf(10));
+        AsbieId dstAsbie1 = new AsbieId(BigInteger.valueOf(20));
+        AsbieId dstAsbie2 = new AsbieId(BigInteger.valueOf(21));
+        BbieId srcBbie = new BbieId(BigInteger.valueOf(30));
+        BbieId dstBbie = new BbieId(BigInteger.valueOf(40));
+
+        BusinessTermId termA = new BusinessTermId(BigInteger.valueOf(100));
+        BusinessTermId termB = new BusinessTermId(BigInteger.valueOf(200));
+
+        when(query.getAssignedBusinessTermSummaryList(List.of(srcAsbie), List.of(srcBbie)))
+                .thenReturn(List.of(
+                        new AssignedBusinessTermSummaryRecord(srcAsbie.value(), "ASBIE", termA, true, "EDI"),
+                        new AssignedBusinessTermSummaryRecord(srcBbie.value(), "BBIE", termA, true, "EDI"),
+                        new AssignedBusinessTermSummaryRecord(srcBbie.value(), "BBIE", termB, false, null)));
+
+        TopLevelAsbiepId ownerBieId = new TopLevelAsbiepId(BigInteger.valueOf(999));
+        TopLevelAsbiepQueryRepository topLevelQuery = mock(TopLevelAsbiepQueryRepository.class);
+        TopLevelAsbiepSummaryRecord topLevelSummary = mock(TopLevelAsbiepSummaryRecord.class);
+        when(topLevelSummary.state()).thenReturn(BieState.WIP);
+        when(topLevelSummary.owner()).thenReturn(new org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord(
+                endUser.userId(), "eu", "End User", List.of(ScoreRole.END_USER)));
+        when(repositoryFactory.topLevelAsbiepQueryRepository(endUser)).thenReturn(topLevelQuery);
+        when(topLevelQuery.getTopLevelAsbiepSummary(ownerBieId)).thenReturn(topLevelSummary);
+        when(query.getOwnerTopLevelAsbiepId(any(AsbieId.class))).thenReturn(ownerBieId);
+        when(query.getOwnerTopLevelAsbiepId(any(BbieId.class))).thenReturn(ownerBieId);
+
+        service.copyBusinessTermAssignments(
+                endUser,
+                List.of(Pair.of(srcAsbie, dstAsbie1), Pair.of(srcAsbie, dstAsbie2)),
+                List.of(Pair.of(srcBbie, dstBbie)));
+
+        verify(command).assignBusinessTerm(
+                eq(termA),
+                eq(new AssignBusinessTermRequest(
+                        List.of(
+                                new BieToAssign(dstAsbie1.value(), "ASBIE"),
+                                new BieToAssign(dstAsbie2.value(), "ASBIE"),
+                                new BieToAssign(dstBbie.value(), "BBIE")),
+                        true,
+                        "EDI")));
+        verify(command).assignBusinessTerm(
+                eq(termB),
+                eq(new AssignBusinessTermRequest(
+                        List.of(new BieToAssign(dstBbie.value(), "BBIE")),
+                        false,
+                        null)));
     }
 }

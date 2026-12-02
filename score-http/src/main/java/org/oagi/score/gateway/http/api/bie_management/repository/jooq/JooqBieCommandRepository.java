@@ -485,7 +485,7 @@ public class JooqBieCommandRepository extends JooqBaseRepository implements BieC
         bbieRecord.setCardinalityMin(bbie.getCardinalityMin());
         bbieRecord.setCardinalityMax(bbie.getCardinalityMax());
         bbieRecord.setIsNillable((byte) (bbie.isNillable() ? 1 : 0));
-        bbieRecord.setIsNull((byte) 0);
+        bbieRecord.setIsNull((byte) (bbie.isNill() ? 1 : 0));
         bbieRecord.setRemark(bbie.getRemark());
         bbieRecord.setExample(bbie.getExample());
         bbieRecord.setIsDeprecated((byte) (bbie.isDeprecated() ? 1 : 0));

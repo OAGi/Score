@@ -9,6 +9,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.*;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.Abie;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.Asbie;
+import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.WrappedAsbie;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.Asbiep;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepId;
@@ -23,6 +24,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.bbiep.Bbiep;
 import org.oagi.score.gateway.http.api.bie_management.model.bbiep.BbiepId;
 import org.oagi.score.gateway.http.api.bie_management.repository.BieCommandRepository;
 import org.oagi.score.gateway.http.api.bie_management.repository.BieQueryRepository;
+import org.oagi.score.gateway.http.api.business_term_management.service.BusinessTermCommandService;
 import org.oagi.score.gateway.http.api.cc_management.model.CcAssociation;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.CcMatchingScore;
@@ -96,6 +98,9 @@ public class BieUpliftingService {
     @Autowired
     private ReleaseQueryService releaseQueryService;
 
+    @Autowired
+    private BusinessTermCommandService businessTermCommandService;
+
     private final CcMatchingService ccMatchingService;
 
     @Autowired
@@ -146,6 +151,8 @@ public class BieUpliftingService {
         private WrappedBbie bbie;
         private WrappedBbieSc bbieSc;
         private AsbiepId sourceAsbiepId;
+        private AsbieId sourceAsbieId;
+        private BbieId sourceBbieId;
     }
 
     private abstract class UpliftTraversal implements BieVisitor {
@@ -753,6 +760,22 @@ public class BieUpliftingService {
             occurrences.values().stream().filter(e -> e.asbiep != null).forEach(e ->
                     repositoryFactory.asbiepCommandRepository(requester)
                             .copyAsbiepSupportingDocumentation(e.sourceAsbiepId, e.asbiep.getAsbiep().getAsbiepId()));
+
+            List<Pair<AsbieId, AsbieId>> upliftedAsbieIdPairs = occurrences.values().stream()
+                    .filter(e -> e.sourceAsbieId != null && e.asbie != null
+                            && e.asbie.getAsbie() != null && e.asbie.getAsbie().getAsbieId() != null
+                            && e.asbie.getAsbie().isUsed())
+                    .map(e -> Pair.of(e.sourceAsbieId, e.asbie.getAsbie().getAsbieId()))
+                    .collect(Collectors.toList());
+            List<Pair<BbieId, BbieId>> upliftedBbieIdPairs = occurrences.values().stream()
+                    .filter(e -> e.sourceBbieId != null && e.bbie != null
+                            && e.bbie.getBbie() != null && e.bbie.getBbie().getBbieId() != null
+                            && e.bbie.getBbie().isUsed())
+                    .map(e -> Pair.of(e.sourceBbieId, e.bbie.getBbie().getBbieId()))
+                    .collect(Collectors.toList());
+            if (businessTermCommandService != null && (!upliftedAsbieIdPairs.isEmpty() || !upliftedBbieIdPairs.isEmpty())) {
+                businessTermCommandService.copyBusinessTermAssignments(requester, upliftedAsbieIdPairs, upliftedBbieIdPairs);
+            }
         }
 
         @Override
@@ -861,6 +884,7 @@ public class BieUpliftingService {
                     upliftingAsbie.setRefTopLevelAsbiepId(targetAsccMapping.getRefTopLevelAsbiepId());
                 }
                 occurrence(context).asbie = upliftingAsbie;
+                occurrence(context).sourceAsbieId = asbie.getAsbieId();
 
                 // Skip descent into the reuse target's subtree; descend otherwise.
                 return reuseReference ? BieVisitResult.SKIP_SUBTREE : BieVisitResult.CONTINUE;
@@ -923,6 +947,7 @@ public class BieUpliftingService {
                 targetBbie.setFacetMaxLength(bbie.getFacetMaxLength());
                 targetBbie.setFacetPattern(bbie.getFacetPattern());
                 targetBbie.setNillable(bbie.isNillable());
+                targetBbie.setNill(bbie.isNill());
                 targetBbie.setDefinition(bbie.getDefinition());
                 targetBbie.setRemark(bbie.getRemark());
                 targetBbie.setExample(bbie.getExample());
@@ -941,6 +966,7 @@ public class BieUpliftingService {
                 upliftingBbie.setBbie(targetBbie);
 
                 occurrence(context).bbie = upliftingBbie;
+                occurrence(context).sourceBbieId = bbie.getBbieId();
                 targetBbies.put(targetBbie.getPath(), targetBbie);
             }
             return BieVisitResult.CONTINUE;

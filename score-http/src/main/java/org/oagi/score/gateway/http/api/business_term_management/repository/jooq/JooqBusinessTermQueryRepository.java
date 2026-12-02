@@ -1720,4 +1720,45 @@ public class JooqBusinessTermQueryRepository
                 .fetchInto(String.class);
     }
 
+    @Override
+    public List<AssignedBusinessTermSummaryRecord> getAssignedBusinessTermSummaryList(
+            Collection<AsbieId> asbieIdList, Collection<BbieId> bbieIdList) {
+        List<AssignedBusinessTermSummaryRecord> result = new ArrayList<>();
+        if (asbieIdList != null && !asbieIdList.isEmpty()) {
+            dslContext().select(
+                            ASBIE_BIZTERM.ASBIE_ID,
+                            ASCC_BIZTERM.BUSINESS_TERM_ID,
+                            ASBIE_BIZTERM.PRIMARY_INDICATOR,
+                            ASBIE_BIZTERM.TYPE_CODE)
+                    .from(ASBIE_BIZTERM)
+                    .join(ASCC_BIZTERM).on(ASBIE_BIZTERM.ASCC_BIZTERM_ID.eq(ASCC_BIZTERM.ASCC_BIZTERM_ID))
+                    .where(ASBIE_BIZTERM.ASBIE_ID.in(valueOf(asbieIdList)))
+                    .fetch()
+                    .forEach(record -> result.add(new AssignedBusinessTermSummaryRecord(
+                            record.get(ASBIE_BIZTERM.ASBIE_ID).toBigInteger(),
+                            "ASBIE",
+                            new BusinessTermId(record.get(ASCC_BIZTERM.BUSINESS_TERM_ID).toBigInteger()),
+                            Byte.valueOf((byte) 1).equals(record.get(ASBIE_BIZTERM.PRIMARY_INDICATOR)),
+                            record.get(ASBIE_BIZTERM.TYPE_CODE))));
+        }
+        if (bbieIdList != null && !bbieIdList.isEmpty()) {
+            dslContext().select(
+                            BBIE_BIZTERM.BBIE_ID,
+                            BCC_BIZTERM.BUSINESS_TERM_ID,
+                            BBIE_BIZTERM.PRIMARY_INDICATOR,
+                            BBIE_BIZTERM.TYPE_CODE)
+                    .from(BBIE_BIZTERM)
+                    .join(BCC_BIZTERM).on(BBIE_BIZTERM.BCC_BIZTERM_ID.eq(BCC_BIZTERM.BCC_BIZTERM_ID))
+                    .where(BBIE_BIZTERM.BBIE_ID.in(valueOf(bbieIdList)))
+                    .fetch()
+                    .forEach(record -> result.add(new AssignedBusinessTermSummaryRecord(
+                            record.get(BBIE_BIZTERM.BBIE_ID).toBigInteger(),
+                            "BBIE",
+                            new BusinessTermId(record.get(BCC_BIZTERM.BUSINESS_TERM_ID).toBigInteger()),
+                            Byte.valueOf((byte) 1).equals(record.get(BBIE_BIZTERM.PRIMARY_INDICATOR)),
+                            record.get(BBIE_BIZTERM.TYPE_CODE))));
+        }
+        return result;
+    }
+
 }
