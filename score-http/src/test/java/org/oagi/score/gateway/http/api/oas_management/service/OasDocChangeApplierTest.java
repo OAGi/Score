@@ -399,6 +399,33 @@ class OasDocChangeApplierTest {
         assertTrue(applier.apply(requester, DOC, changes(null, null, null), false).valid());
     }
 
+    @Test
+    void theEntriesAreNormalizedBeforeTheyAreSaved() {
+        OasDocHttpHeader path = pathParameter("  id ");
+        path.setRequired(false);
+        path.setContentMediaType(" ");
+
+        applier.apply(requester, DOC, changes(null, null, new OasDocChangeSet.HeaderChanges(List.of(path), null)), true);
+
+        verify(command).applyHeaderChanges(any(), org.mockito.ArgumentMatchers.argThat(c -> {
+            OasDocHttpHeader saved = c.upsertsOrEmpty().get(0);
+            return "id".equals(saved.getName()) && saved.getContentMediaType() == null && saved.isRequired();
+        }));
+    }
+
+    @Test
+    void anEntryWithoutASchema_isAViolationAndIsNotSaved() {
+        OasDocHttpHeader header = pathParameter("id");
+        header.setSchema(null);
+
+        OasDocViolationException e = assertThrows(OasDocViolationException.class, () -> applier.apply(requester, DOC,
+                changes(null, null, new OasDocChangeSet.HeaderChanges(List.of(header), null)), false));
+
+        assertEquals(List.of("The schema of the HTTP header 'id' is required."),
+                e.violations().stream().map(OasDocViolation::message).toList());
+        verify(command).applyHeaderChanges(any(), org.mockito.ArgumentMatchers.argThat(c -> c.upsertsOrEmpty().isEmpty()));
+    }
+
     private static BieForOasDoc named(long oasOperationId, String messageBody, String verb, boolean array, String operationId,
                                       String resourceName, String propertyTerm, String... touched) {
         BieForOasDoc row = new BieForOasDoc();
