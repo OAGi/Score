@@ -205,26 +205,29 @@ public class DSLInterpreter {
 
         for (String token : tokens) {
             if (token.equalsIgnoreCase("and") || token.equalsIgnoreCase("or")) {
-                operators.push(token.toLowerCase());
+                String operator = token.toLowerCase();
+                // 'and' binds tighter than 'or'
+                while (!operators.isEmpty() && (operators.peek().equals("and") || operator.equals("or"))) {
+                    Predicate<DSLRecord> right = predicates.pop();
+                    Predicate<DSLRecord> left = predicates.pop();
+                    predicates.push(applyOperator(operators.pop(), right, left));
+                }
+                operators.push(operator);
             } else if (token.startsWith("\"") && token.endsWith("\"")) {
                 String value = token.substring(1, token.length() - 1);
-                Predicate<DSLRecord> pred = record -> record.contains(value);
-                if (isNot) {
-                    pred = pred.negate();
-                }
-                predicates.push(pred);
+                predicates.push(record -> record.contains(value));
             }
         }
 
         while (!operators.isEmpty()) {
             Predicate<DSLRecord> right = predicates.pop();
             Predicate<DSLRecord> left = predicates.pop();
-            String op = operators.remove(0);
-            Predicate<DSLRecord> combined = op.equals("and") ? left.and(right) : left.or(right);
-            predicates.push(combined);
+            predicates.push(applyOperator(operators.pop(), right, left));
         }
 
-        return predicates.pop();
+        Predicate<DSLRecord> result = predicates.pop();
+        // 'not contains(...)' negates the combined keyword expression once
+        return isNot ? result.negate() : result;
     }
 
     static List<String> tokenize(String input) {
