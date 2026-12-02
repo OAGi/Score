@@ -887,6 +887,142 @@ describe('BieFlatNodeDatabase.searchGraph', () => {
     expect(found('Code[not(srv_0)]', true)).toBe(1);
   });
 
+  it('searches a place of a reused BIE by its own saved value domain instead of the core component default', () => {
+    const {root, item, box, item2} = tree();
+    const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};
+    const ownCode = item.children[0] as any;
+    const reusedCode = item2.children[0] as any;
+    // the edited BIE is 1; Box reuses BIE 2, which holds the second place of Code
+    [root, item, ownCode].forEach(n => (n as any).topLevelAsbiepId = 1);
+    [box, item2, reusedCode].forEach(n => (n as any).topLevelAsbiepId = 2);
+    root.used = true;
+    box.used = true;
+    box.reused = true;
+
+    const ccPredicates = [{id: 'cc', flag: 'srv_cc', attribute: 'value_domain', operator: 'EQUALS', value: 'normalized string'}] as any;
+    const ccMarks = new CcServerMarks(ccPredicates, {matches: {cc: {...none, bccps: [ownCode.bccpNode.manifestId]}}}, false);
+
+    const biePredicates = [
+      {id: 'tok', flag: 'srv_tok', attribute: 'value_domain', operator: 'EQUALS', value: 'token'},
+      BIE_VALUE_DOMAIN_ROW_PREDICATE
+    ] as any;
+    const reusedRow = {table: 'bbie', hashPath: reusedCode.bbieHashPath, path: reusedCode.bbiePath, ownerTopLevelAsbiepId: 2};
+    const bieMarks = new BieServerMarks(biePredicates, {
+      matches: {
+        tok: [reusedRow],
+        [BIE_VALUE_DOMAIN_ROW_PREDICATE.id]: [reusedRow]
+      }
+    }, false);
+
+    const found = (expr: string) => {
+      const db = new FixedDatabase();
+      db.filters.setActive('hideUnused', false);
+      const graph = db.searchGraph(root, bieMarks, ccMarks);
+      const pattern = new PathPattern(expr);
+      return new DagPathSearch(graph.dag, pattern).search({
+        ancestors: [], record: graph.recordOf(root), mask: pattern.stepAll([[root.name]])
+      }).total;
+    };
+
+    expect(found('Code')).toBe(2);
+    // Reused BIE's Code matches its own saved value domain ('token') and does NOT fall back to the CC default ('normalized string').
+    expect(found('Code[srv_tok]')).toBe(1);
+    expect(found('Code[srv_cc]')).toBe(1);
+    expect(found('Box/Item/Code[srv_tok]')).toBe(1);
+    expect(found('Box/Item/Code[srv_cc]')).toBe(0);
+  });
+
+  it.each([false, true])('behaves identically for value_domain before and after change when branch is reused=%s', (isReused) => {
+    const {root, item, box, item2} = tree();
+    const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};
+    const ownCode = item.children[0] as any;
+    const targetCode = item2.children[0] as any;
+    const branchOwner = isReused ? 2 : 1;
+    [root, item, ownCode].forEach(n => (n as any).topLevelAsbiepId = 1);
+    [box, item2, targetCode].forEach(n => (n as any).topLevelAsbiepId = branchOwner);
+    root.used = true;
+    box.used = true;
+    box.reused = isReused;
+
+    const ccPredicates = [{id: 'cc', flag: 'srv_cc', attribute: 'value_domain', operator: 'EQUALS', value: 'normalized string'}] as any;
+    const ccMarks = new CcServerMarks(ccPredicates, {matches: {cc: {...none, bccps: [targetCode.bccpNode.manifestId]}}}, false);
+    const biePredicates = [
+      {id: 'tok', flag: 'srv_tok', attribute: 'value_domain', operator: 'EQUALS', value: 'token'},
+      BIE_VALUE_DOMAIN_ROW_PREDICATE
+    ] as any;
+
+    const found = (expr: string, bieMarks?: BieServerMarks) => {
+      const db = new FixedDatabase();
+      db.filters.setActive('hideUnused', false);
+      const graph = db.searchGraph(root, bieMarks, ccMarks);
+      const pattern = new PathPattern(expr);
+      return new DagPathSearch(graph.dag, pattern).search({
+        ancestors: [], record: graph.recordOf(root), mask: pattern.stepAll([[root.name]])
+      }).total;
+    };
+
+    // Before changing value_domain (no saved BIE row): matches CC default, not 'token'
+    const beforeMarks = new BieServerMarks(biePredicates, {matches: {tok: [], [BIE_VALUE_DOMAIN_ROW_PREDICATE.id]: []}}, false);
+    expect(found('Box/Item/Code[srv_cc]', beforeMarks)).toBe(1);
+    expect(found('Box/Item/Code[srv_tok]', beforeMarks)).toBe(0);
+
+    // After changing value_domain to 'token' (saved BIE row): matches 'token', not CC default
+    const row = {table: 'bbie', hashPath: targetCode.bbieHashPath, path: targetCode.bbiePath, ownerTopLevelAsbiepId: branchOwner};
+    const afterMarks = new BieServerMarks(biePredicates, {
+      matches: {tok: [row], [BIE_VALUE_DOMAIN_ROW_PREDICATE.id]: [row]}
+    }, false);
+    expect(found('Box/Item/Code[srv_tok]', afterMarks)).toBe(1);
+    expect(found('Box/Item/Code[srv_cc]', afterMarks)).toBe(0);
+  });
+
+  it('searches inside nested reused BIEs (reuse within reuse) transparently', () => {
+    const {root, item, box, item2} = tree();
+    const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};
+    const ownCode = item.children[0] as any;
+    const nestedCode = item2.children[0] as any;
+    // BIE 1 (root) reuses BIE 2 (box), which in turn reuses BIE 3 (item2 -> nestedCode)
+    [root, item, ownCode].forEach(n => (n as any).topLevelAsbiepId = 1);
+    (box as any).topLevelAsbiepId = 2;
+    [item2, nestedCode].forEach(n => (n as any).topLevelAsbiepId = 3);
+    root.used = true;
+    box.used = true;
+    box.reused = true;
+    item2.used = true;
+    item2.reused = true;
+
+    const ccPredicates = [{id: 'cc', flag: 'srv_cc', attribute: 'value_domain', operator: 'EQUALS', value: 'normalized string'}] as any;
+    const ccMarks = new CcServerMarks(ccPredicates, {matches: {cc: {...none, bccps: [nestedCode.bccpNode.manifestId]}}}, false);
+    const biePredicates = [
+      {id: 'tok', flag: 'srv_tok', attribute: 'value_domain', operator: 'EQUALS', value: 'token'},
+      BIE_VALUE_DOMAIN_ROW_PREDICATE
+    ] as any;
+
+    const found = (expr: string, bieMarks?: BieServerMarks) => {
+      const db = new FixedDatabase();
+      db.filters.setActive('hideUnused', false);
+      const graph = db.searchGraph(root, bieMarks, ccMarks);
+      const pattern = new PathPattern(expr);
+      return new DagPathSearch(graph.dag, pattern).search({
+        ancestors: [], record: graph.recordOf(root), mask: pattern.stepAll([[root.name]])
+      }).total;
+    };
+
+    // Before change in nested reused BIE 3: falls back to CC default
+    const emptyMarks = new BieServerMarks(biePredicates, {matches: {tok: [], [BIE_VALUE_DOMAIN_ROW_PREDICATE.id]: []}}, false);
+    expect(found('Box/Item/Code[srv_cc]', emptyMarks)).toBe(1);
+    expect(found('Box/Item/Code[srv_tok]', emptyMarks)).toBe(0);
+
+    // After change in nested reused BIE 3: matches 'token' in BIE 3 only, while BIE 1's own Code still matches CC default
+    const nestedRow = {table: 'bbie', hashPath: nestedCode.bbieHashPath, path: nestedCode.bbiePath, ownerTopLevelAsbiepId: 3};
+    const afterMarks = new BieServerMarks(biePredicates, {
+      matches: {tok: [nestedRow], [BIE_VALUE_DOMAIN_ROW_PREDICATE.id]: [nestedRow]}
+    }, false);
+    expect(found('Box/Item/Code[srv_tok]', afterMarks)).toBe(1);
+    expect(found('Box/Item/Code[srv_cc]', afterMarks)).toBe(0);
+    expect(found('Code[srv_tok]', afterMarks)).toBe(1);
+    expect(found('Code[srv_cc]', afterMarks)).toBe(1);
+  });
+
   it('judges the fixed value and the default value of a place by its row when the row stores one and by its core component when it does not', () => {
     const {root, item, box, item2} = tree();
     const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};

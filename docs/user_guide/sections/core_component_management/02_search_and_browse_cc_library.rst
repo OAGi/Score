@@ -395,7 +395,7 @@ A search that uses them waits for one answer from the server, which takes a frac
 - A node that has no text for the attribute (the field was never filled in) is neither equal to anything nor different from anything, so ``remark != "x"`` finds only nodes that have a remark. ``remark = ""`` finds only the nodes whose remark was saved as an empty text.
 - The server ignores upper and lower case and also accents, so ``cafe`` finds ``café``. (The other attributes only ignore the case.)
 - In the BIE trees, the server searches what is saved. Text you have typed and not saved yet is searched as you typed it, but only in the nodes whose details are loaded (the nodes you have opened). The Business Term is always searched as saved.
-- A BIE that reuses another BIE is searched for its own text; the text of the reused BIE is not included.
+- A BIE that reuses another BIE searches both its own saved values and those of the reused BIEs.
 - In the uplift target tree there is nothing saved yet, so these attributes are not offered there.
 
 Suggestions and errors

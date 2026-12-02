@@ -2798,6 +2798,8 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
       return {places, flags};
     }
 
+    const rootOwnerId = this.unwrapNode(root).topLevelAsbiepId;
+    const hasReusedMatches = marks.hasReusedMatches(rootOwnerId);
     const followed = new Set<unknown>();
     const follow = (node: T): boolean => {
       const raw = this.unwrapNode(node);
@@ -2806,7 +2808,11 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
       }
       followed.add(raw);
       let found = false;
-      if (raw.isGroup || marks.leadsToMatch(bieEntryPath(raw))) {
+      const shouldDescend = raw.isGroup
+        || marks.leadsToMatch(bieEntryPath(raw), raw.topLevelAsbiepId)
+        || (raw.reused && marks.leadsToMatch((raw as unknown as AsbiepFlatNode).asbiepPath, raw.topLevelAsbiepId))
+        || (hasReusedMatches && !!(raw.used || raw.inherited || raw.reused));
+      if (shouldDescend) {
         for (const child of shownChildren(node)) {
           found = follow(child) || found;
         }
@@ -4237,18 +4243,30 @@ function biePlace(node: BieFlatNode): CcPlace {
 }
 
 /** The rows of the BIE that a node's text is kept in, as the backend names them (`BieSearchNodeKey`). */
-function bieRows(node: BieFlatNode): {table: string, hashPath: string}[] {
+function bieRows(node: BieFlatNode): {table: string, hashPath: string, ownerTopLevelAsbiepId?: number}[] {
+  const owner = node.topLevelAsbiepId;
   switch (node.bieType) {
     case 'ABIE':
-      return [{table: 'asbiep', hashPath: (node as AbieFlatNode).asbiepHashPath}, {table: 'abie', hashPath: node.hashPath}];
-    case 'ASBIEP':
-      return [{table: 'asbie', hashPath: (node as AsbiepFlatNode).asbieHashPath},
-        {table: 'asbiep', hashPath: (node as AsbiepFlatNode).asbiepHashPath}, {table: 'abie', hashPath: node.hashPath}];
+      return [
+        {table: 'asbiep', hashPath: (node as AbieFlatNode).asbiepHashPath, ownerTopLevelAsbiepId: owner},
+        {table: 'abie', hashPath: node.hashPath, ownerTopLevelAsbiepId: owner}
+      ];
+    case 'ASBIEP': {
+      // On a reused ASBIEP, the ASBIE row belongs to the outer BIE while the ASBIEP and ABIE rows belong to the reused BIE.
+      const asbieOwner = node.reused ? ((node.parent as BieFlatNode)?.topLevelAsbiepId ?? owner) : owner;
+      return [
+        {table: 'asbie', hashPath: (node as AsbiepFlatNode).asbieHashPath, ownerTopLevelAsbiepId: asbieOwner},
+        {table: 'asbiep', hashPath: (node as AsbiepFlatNode).asbiepHashPath, ownerTopLevelAsbiepId: owner},
+        {table: 'abie', hashPath: node.hashPath, ownerTopLevelAsbiepId: owner}
+      ];
+    }
     case 'BBIEP':
-      return [{table: 'bbie', hashPath: (node as BbiepFlatNode).bbieHashPath},
-        {table: 'bbiep', hashPath: (node as BbiepFlatNode).bbiepHashPath}];
+      return [
+        {table: 'bbie', hashPath: (node as BbiepFlatNode).bbieHashPath, ownerTopLevelAsbiepId: owner},
+        {table: 'bbiep', hashPath: (node as BbiepFlatNode).bbiepHashPath, ownerTopLevelAsbiepId: owner}
+      ];
     case 'BBIE_SC':
-      return [{table: 'bbie_sc', hashPath: (node as BbieScFlatNode).bbieScHashPath}];
+      return [{table: 'bbie_sc', hashPath: (node as BbieScFlatNode).bbieScHashPath, ownerTopLevelAsbiepId: owner}];
     default:
       return [];
   }

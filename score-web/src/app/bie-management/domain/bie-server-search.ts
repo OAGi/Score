@@ -7,6 +7,8 @@ export interface BieSearchNodeKey {
   table: string;
   hashPath: string;
   path?: string;
+  /** The top-level ASBIEP that owns the row (the searched BIE or a reused BIE); omitted in legacy/unit-test fixtures. */
+  ownerTopLevelAsbiepId?: number;
 }
 
 /** What the backend answers for a tree search: the places each predicate (by its id) holds for. */
@@ -26,38 +28,64 @@ export const BIE_SUGGESTED_ATTRIBUTES: ReadonlySet<string> = new Set(['business_
 /** The answer to the predicates of the latest search, as the tree reads it. */
 export class BieServerMarks {
 
-  /** For each row (`table|hashPath`), the flags of the predicates it satisfies. */
+  /** For each row (`owner|table|hashPath` or `table|hashPath` when owner is omitted), the flags of the predicates it satisfies. */
   private readonly flagsByRow = new Map<string, string[]>();
-  /** Every path that leads to a matched place (`a`, `a>b` for `a>b`), so a walk knows which branches to follow. */
+  /** Every path that leads to a matched place (`owner|a`, `owner|a>b` for `a>b`), so a walk knows which branches to follow. */
   private readonly onTheWay = new Set<string>();
+  /** Owners (top-level ASBIEP IDs) that have at least one matched row. */
+  private readonly matchedOwners = new Set<number>();
 
   constructor(readonly predicates: ServerPredicate[], response: BieSearchResponse, readonly caseSensitive: boolean) {
     for (const predicate of predicates) {
       for (const key of response.matches[predicate.id] ?? []) {
-        const row = key.table + '|' + key.hashPath;
+        const ownerPrefix = key.ownerTopLevelAsbiepId != null ? key.ownerTopLevelAsbiepId + '|' : '';
+        if (key.ownerTopLevelAsbiepId != null) {
+          this.matchedOwners.add(key.ownerTopLevelAsbiepId);
+        }
+        const row = ownerPrefix + key.table + '|' + key.hashPath;
         const flags = this.flagsByRow.get(row) ?? [];
         flags.push(predicate.flag);
         this.flagsByRow.set(row, flags);
         const steps = (key.path ?? '').split('>');
         for (let i = 1; key.path && i <= steps.length; i++) {
-          this.onTheWay.add(steps.slice(0, i).join('>'));
+          this.onTheWay.add(ownerPrefix + steps.slice(0, i).join('>'));
         }
       }
     }
   }
 
   /** The flags of the predicates that hold for the rows (a place has a row in several tables). */
-  flagsOf(rows: {table: string, hashPath: string}[]): string[] {
+  flagsOf(rows: {table: string, hashPath: string, ownerTopLevelAsbiepId?: number}[]): string[] {
     const flags = new Set<string>();
     for (const row of rows) {
-      this.flagsByRow.get(row.table + '|' + row.hashPath)?.forEach(flag => flags.add(flag));
+      const bare = row.table + '|' + row.hashPath;
+      if (row.ownerTopLevelAsbiepId != null) {
+        this.flagsByRow.get(row.ownerTopLevelAsbiepId + '|' + bare)?.forEach(flag => flags.add(flag));
+      }
+      this.flagsByRow.get(bare)?.forEach(flag => flags.add(flag));
     }
     return [...flags];
   }
 
-  /** Whether a matched place is at or below the path. */
-  leadsToMatch(path: string): boolean {
+  /** Whether a matched place is at or below the path (scoped to its owning BIE when known). */
+  leadsToMatch(path: string, ownerTopLevelAsbiepId?: number): boolean {
+    if (ownerTopLevelAsbiepId != null && this.onTheWay.has(ownerTopLevelAsbiepId + '|' + path)) {
+      return true;
+    }
     return this.onTheWay.has(path);
+  }
+
+  /** Whether any matched row belongs to a BIE other than `rootOwnerId` (i.e. a reused BIE). */
+  hasReusedMatches(rootOwnerId?: number): boolean {
+    if (rootOwnerId == null) {
+      return this.matchedOwners.size > 0;
+    }
+    for (const owner of this.matchedOwners) {
+      if (owner !== rootOwnerId) {
+        return true;
+      }
+    }
+    return false;
   }
 
   get isEmpty(): boolean {

@@ -3,7 +3,7 @@ package org.oagi.score.gateway.http.api.bie_management.repository.jooq;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
-import org.jooq.Record2;
+import org.jooq.Record3;
 import org.jooq.Select;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
@@ -28,6 +28,7 @@ import org.oagi.score.gateway.http.common.repository.jooq.TextSearchConditions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,7 +48,7 @@ public class JooqBieSearchQueryRepository extends JooqBaseRepository implements 
     }
 
     /** A column that holds searchable text, in the row of one table. */
-    private record Target(BieSearchTable table, Table<?> from, Field<String> hashPath, Field<String> path, Field<String> text,
+    private record Target(BieSearchTable table, Table<?> from, Field<ULong> owner, Field<String> hashPath, Field<String> path, Field<String> text,
                           Condition scope) {
     }
 
@@ -65,12 +66,13 @@ public class JooqBieSearchQueryRepository extends JooqBaseRepository implements 
         List<BieSearchNodeKey> keys = new ArrayList<>();
         for (Target target : targets(topLevelAsbiepId, predicate.attribute())) {
             Condition condition = storable ? TextSearchConditions.matches(target.text(), predicate.operator(), predicate.value(), predicate.caseSensitive()) : target.text().isNotNull();
-            Select<Record2<String, String>> select = dslContext().selectDistinct(target.hashPath(), target.path())
+            Select<Record3<ULong, String, String>> select = dslContext().selectDistinct(target.owner(), target.hashPath(), target.path())
                     .from(target.from())
                     .where(target.scope())
                     .and(condition);
-            for (Record2<String, String> row : select.fetch()) {
-                keys.add(new BieSearchNodeKey(target.table(), row.value1(), row.value2()));
+            for (Record3<ULong, String, String> row : select.fetch()) {
+                keys.add(new BieSearchNodeKey(target.table(), row.value2(), row.value3(),
+                        row.value1() != null ? row.value1().toBigInteger() : null));
             }
         }
         return keys;
@@ -165,21 +167,40 @@ public class JooqBieSearchQueryRepository extends JooqBaseRepository implements 
         }
     }
 
+    /** The searched BIE and every BIE it transitively reuses. */
+    private Set<ULong> ownerIds(TopLevelAsbiepId topLevelAsbiepId) {
+        Set<ULong> owners = new LinkedHashSet<>();
+        ULong root = valueOf(topLevelAsbiepId);
+        owners.add(root);
+        List<ULong> frontier = List.of(root);
+        while (!frontier.isEmpty()) {
+            List<ULong> reused = dslContext().selectDistinct(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID)
+                    .from(ASBIE)
+                    .join(ASBIEP).on(ASBIEP.ASBIEP_ID.eq(ASBIE.TO_ASBIEP_ID))
+                    .where(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(frontier))
+                    .and(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.ne(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID))
+                    .fetch(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID);
+            frontier = reused.stream().filter(owners::add).toList();
+        }
+        return owners;
+    }
+
     private List<Target> targets(TopLevelAsbiepId topLevelAsbiepId, BieSearchAttribute attribute) {
-        ULong owner = valueOf(topLevelAsbiepId);
-        // The root ASBIEP is the one the top-level ASBIEP points to; the definition of any other ASBIEP is not edited
-        // on its own (the ASBIE carries it), so it is not searched.
+        ULong rootOwner = valueOf(topLevelAsbiepId);
+        Set<ULong> owners = ownerIds(topLevelAsbiepId);
+        // The root ASBIEP is the one the searched top-level ASBIEP points to; the definition of any other ASBIEP
+        // (including a reused BIE's root ASBIEP) is carried by the ASBIE that points to it, so it is not searched.
         Table<?> rootAsbiep = ASBIEP.join(TOP_LEVEL_ASBIEP).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(ASBIEP.ASBIEP_ID));
-        Target asbie = new Target(BieSearchTable.ASBIE, ASBIE, ASBIE.HASH_PATH, ASBIE.PATH, ASBIE.DEFINITION, ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner));
-        Target bbie = new Target(BieSearchTable.BBIE, BBIE, BBIE.HASH_PATH, BBIE.PATH, null, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner));
-        Target bbieSc = new Target(BieSearchTable.BBIE_SC, BBIE_SC, BBIE_SC.HASH_PATH, BBIE_SC.PATH, null, BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner));
-        Target asbiep = new Target(BieSearchTable.ASBIEP, ASBIEP, ASBIEP.HASH_PATH, ASBIEP.PATH, null, ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner));
-        Target bbiep = new Target(BieSearchTable.BBIEP, BBIEP, BBIEP.HASH_PATH, BBIEP.PATH, null, BBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner));
-        Target abie = new Target(BieSearchTable.ABIE, ABIE, ABIE.HASH_PATH, ABIE.PATH, null, ABIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner));
+        Target asbie = new Target(BieSearchTable.ASBIE, ASBIE, ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID, ASBIE.HASH_PATH, ASBIE.PATH, ASBIE.DEFINITION, ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners));
+        Target bbie = new Target(BieSearchTable.BBIE, BBIE, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE.HASH_PATH, BBIE.PATH, null, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners));
+        Target bbieSc = new Target(BieSearchTable.BBIE_SC, BBIE_SC, BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE_SC.HASH_PATH, BBIE_SC.PATH, null, BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners));
+        Target asbiep = new Target(BieSearchTable.ASBIEP, ASBIEP, ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID, ASBIEP.HASH_PATH, ASBIEP.PATH, null, ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners));
+        Target bbiep = new Target(BieSearchTable.BBIEP, BBIEP, BBIEP.OWNER_TOP_LEVEL_ASBIEP_ID, BBIEP.HASH_PATH, BBIEP.PATH, null, BBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners));
+        Target abie = new Target(BieSearchTable.ABIE, ABIE, ABIE.OWNER_TOP_LEVEL_ASBIEP_ID, ABIE.HASH_PATH, ABIE.PATH, null, ABIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners));
 
         return switch (attribute) {
             case DEFINITION -> List.of(
-                    new Target(BieSearchTable.ASBIEP, rootAsbiep, ASBIEP.HASH_PATH, ASBIEP.PATH, ASBIEP.DEFINITION, ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner)),
+                    new Target(BieSearchTable.ASBIEP, rootAsbiep, ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID, ASBIEP.HASH_PATH, ASBIEP.PATH, ASBIEP.DEFINITION, ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.eq(rootOwner)),
                     asbie, withText(bbie, BBIE.DEFINITION), withText(bbieSc, BBIE_SC.DEFINITION));
             case REMARK -> List.of(
                     withText(asbiep, ASBIEP.REMARK), withText(bbiep, BBIEP.REMARK), withText(bbieSc, BBIE_SC.REMARK));
@@ -193,16 +214,16 @@ public class JooqBieSearchQueryRepository extends JooqBaseRepository implements 
                             ASBIE.join(ASBIE_BIZTERM).on(ASBIE_BIZTERM.ASBIE_ID.eq(ASBIE.ASBIE_ID))
                                     .join(ASCC_BIZTERM).on(ASCC_BIZTERM.ASCC_BIZTERM_ID.eq(ASBIE_BIZTERM.ASCC_BIZTERM_ID))
                                     .join(BUSINESS_TERM).on(BUSINESS_TERM.BUSINESS_TERM_ID.eq(ASCC_BIZTERM.BUSINESS_TERM_ID)),
-                            ASBIE.HASH_PATH, ASBIE.PATH, BUSINESS_TERM.BUSINESS_TERM_, ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner)),
+                            ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID, ASBIE.HASH_PATH, ASBIE.PATH, BUSINESS_TERM.BUSINESS_TERM_, ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners)),
                     new Target(BieSearchTable.BBIE,
                             BBIE.join(BBIE_BIZTERM).on(BBIE_BIZTERM.BBIE_ID.eq(BBIE.BBIE_ID))
                                     .join(BCC_BIZTERM).on(BCC_BIZTERM.BCC_BIZTERM_ID.eq(BBIE_BIZTERM.BCC_BIZTERM_ID))
                                     .join(BUSINESS_TERM).on(BUSINESS_TERM.BUSINESS_TERM_ID.eq(BCC_BIZTERM.BUSINESS_TERM_ID)),
-                            BBIE.HASH_PATH, BBIE.PATH, BUSINESS_TERM.BUSINESS_TERM_, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner)),
+                            BBIE.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE.HASH_PATH, BBIE.PATH, BUSINESS_TERM.BUSINESS_TERM_, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners)),
                     withText(abie, ABIE.BIZ_TERM), withText(asbiep, ASBIEP.BIZ_TERM),
                     withText(bbiep, BBIEP.BIZ_TERM), withText(bbieSc, BBIE_SC.BIZ_TERM));
-            case VALUE_DOMAIN_RESTRICTION -> valueDomainTargets(topLevelAsbiepId, true);
-            case VALUE_DOMAIN -> valueDomainTargets(topLevelAsbiepId, false);
+            case VALUE_DOMAIN_RESTRICTION -> valueDomainTargets(owners, true);
+            case VALUE_DOMAIN -> valueDomainTargets(owners, false);
         };
     }
 
@@ -211,8 +232,7 @@ public class JooqBieSearchQueryRepository extends JooqBaseRepository implements 
      * three at a time. The restriction is the type it holds; the value domain is the name of the one it holds, so a
      * search that does not name the type looks in all three.
      */
-    private List<Target> valueDomainTargets(TopLevelAsbiepId topLevelAsbiepId, boolean restriction) {
-        ULong owner = valueOf(topLevelAsbiepId);
+    private List<Target> valueDomainTargets(Set<ULong> owners, boolean restriction) {
         Table<?> bbieXbt = BBIE.join(XBT_MANIFEST).on(XBT_MANIFEST.XBT_MANIFEST_ID.eq(BBIE.XBT_MANIFEST_ID))
                 .join(XBT).on(XBT.XBT_ID.eq(XBT_MANIFEST.XBT_ID));
         Table<?> bbieCode = BBIE.join(CODE_LIST_MANIFEST).on(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(BBIE.CODE_LIST_MANIFEST_ID))
@@ -225,19 +245,19 @@ public class JooqBieSearchQueryRepository extends JooqBaseRepository implements 
                 .join(CODE_LIST).on(CODE_LIST.CODE_LIST_ID.eq(CODE_LIST_MANIFEST.CODE_LIST_ID));
         Table<?> scAgency = BBIE_SC.join(AGENCY_ID_LIST_MANIFEST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(BBIE_SC.AGENCY_ID_LIST_MANIFEST_ID))
                 .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID));
-        Condition bbieScope = BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner);
-        Condition scScope = BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.eq(owner);
+        Condition bbieScope = BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners);
+        Condition scScope = BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.in(owners);
         // the joins hold only the rows that have the type; the restriction is the same constant for every row of its target
         return List.of(
-                new Target(BieSearchTable.BBIE, bbieXbt, BBIE.HASH_PATH, BBIE.PATH, restriction ? DSL.inline(ValueDomainType.PRIMITIVE.label()) : XBT.NAME, bbieScope),
-                new Target(BieSearchTable.BBIE, bbieCode, BBIE.HASH_PATH, BBIE.PATH, restriction ? DSL.inline(ValueDomainType.CODE_LIST.label()) : CODE_LIST.NAME, bbieScope),
-                new Target(BieSearchTable.BBIE, bbieAgency, BBIE.HASH_PATH, BBIE.PATH, restriction ? DSL.inline(ValueDomainType.AGENCY_ID_LIST.label()) : AGENCY_ID_LIST.NAME, bbieScope),
-                new Target(BieSearchTable.BBIE_SC, scXbt, BBIE_SC.HASH_PATH, BBIE_SC.PATH, restriction ? DSL.inline(ValueDomainType.PRIMITIVE.label()) : XBT.NAME, scScope),
-                new Target(BieSearchTable.BBIE_SC, scCode, BBIE_SC.HASH_PATH, BBIE_SC.PATH, restriction ? DSL.inline(ValueDomainType.CODE_LIST.label()) : CODE_LIST.NAME, scScope),
-                new Target(BieSearchTable.BBIE_SC, scAgency, BBIE_SC.HASH_PATH, BBIE_SC.PATH, restriction ? DSL.inline(ValueDomainType.AGENCY_ID_LIST.label()) : AGENCY_ID_LIST.NAME, scScope));
+                new Target(BieSearchTable.BBIE, bbieXbt, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE.HASH_PATH, BBIE.PATH, restriction ? DSL.inline(ValueDomainType.PRIMITIVE.label()) : XBT.NAME, bbieScope),
+                new Target(BieSearchTable.BBIE, bbieCode, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE.HASH_PATH, BBIE.PATH, restriction ? DSL.inline(ValueDomainType.CODE_LIST.label()) : CODE_LIST.NAME, bbieScope),
+                new Target(BieSearchTable.BBIE, bbieAgency, BBIE.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE.HASH_PATH, BBIE.PATH, restriction ? DSL.inline(ValueDomainType.AGENCY_ID_LIST.label()) : AGENCY_ID_LIST.NAME, bbieScope),
+                new Target(BieSearchTable.BBIE_SC, scXbt, BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE_SC.HASH_PATH, BBIE_SC.PATH, restriction ? DSL.inline(ValueDomainType.PRIMITIVE.label()) : XBT.NAME, scScope),
+                new Target(BieSearchTable.BBIE_SC, scCode, BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE_SC.HASH_PATH, BBIE_SC.PATH, restriction ? DSL.inline(ValueDomainType.CODE_LIST.label()) : CODE_LIST.NAME, scScope),
+                new Target(BieSearchTable.BBIE_SC, scAgency, BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID, BBIE_SC.HASH_PATH, BBIE_SC.PATH, restriction ? DSL.inline(ValueDomainType.AGENCY_ID_LIST.label()) : AGENCY_ID_LIST.NAME, scScope));
     }
 
     private static Target withText(Target target, Field<String> text) {
-        return new Target(target.table(), target.from(), target.hashPath(), target.path(), text, target.scope());
+        return new Target(target.table(), target.from(), target.owner(), target.hashPath(), target.path(), text, target.scope());
     }
 }

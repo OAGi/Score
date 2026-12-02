@@ -1,11 +1,13 @@
 package org.oagi.score.gateway.http.api.bie_management.repository.jooq;
 
+import org.jooq.Result;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.tools.jdbc.MockConnection;
 import org.jooq.tools.jdbc.MockDataProvider;
 import org.jooq.tools.jdbc.MockExecuteContext;
 import org.jooq.tools.jdbc.MockResult;
+import org.jooq.types.ULong;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ASBIEP;
 
 /**
  * The statements a BIE tree search sends: which rows and columns each attribute reads, and how the operator, the case
@@ -56,28 +59,46 @@ class JooqBieSearchQueryRepositoryTest {
         return new BieSearchPredicate("p", BieSearchAttribute.from(attribute), operator, value, caseSensitive);
     }
 
+    private static boolean isOwnerLookup(String statement) {
+        return statement.contains("join `asbiep`") && statement.contains("`asbiep`.`owner_top_level_asbiep_id` <> `asbie`.`owner_top_level_asbiep_id`");
+    }
+
+    private List<String> targetSql() {
+        return sql.stream().filter(s -> !isOwnerLookup(s)).toList();
+    }
+
+    private List<List<Object>> targetBindings() {
+        List<List<Object>> result = new ArrayList<>();
+        for (int i = 0; i < sql.size(); i++) {
+            if (!isOwnerLookup(sql.get(i))) {
+                result.add(bindings.get(i));
+            }
+        }
+        return result;
+    }
+
     private String from(String table) {
-        return sql.stream().filter(s -> s.contains("from `" + table + "`")).findFirst().orElse("");
+        return targetSql().stream().filter(s -> s.contains("from `" + table + "`")).findFirst().orElse("");
     }
 
     @Test
     void definitionReadsTheRowsThatHoldItAndOnlyTheRootAsbiep() {
         repository().searchNodes(BIE, predicate("definition", TextSearchOperator.CONTAINS, "price", false));
 
-        assertEquals(4, sql.size());
+        assertEquals(4, targetSql().size());
         assertTrue(from("asbiep").contains("`top_level_asbiep`.`asbiep_id` = `score`.`asbiep`.`asbiep_id`")
                 || from("asbiep").contains("join `score`.`top_level_asbiep`") || from("asbiep").contains("join `top_level_asbiep`"));
         assertTrue(from("asbie").contains("`asbie`.`definition` like"));
         assertTrue(from("bbie").contains("`bbie`.`definition` like"));
         assertTrue(from("bbie_sc").contains("`bbie_sc`.`definition` like"));
-        assertTrue(sql.stream().noneMatch(s -> s.contains("`bbiep`.`definition`")));
+        assertTrue(targetSql().stream().noneMatch(s -> s.contains("`bbiep`.`definition`")));
     }
 
     @Test
     void remarkIsOnTheAsbiepTheBbiepAndTheSupplementaryComponent() {
         repository().searchNodes(BIE, predicate("remark", TextSearchOperator.EQUALS, "x", false));
 
-        assertEquals(3, sql.size());
+        assertEquals(3, targetSql().size());
         assertTrue(from("asbiep").contains("`asbiep`.`remark`"));
         assertTrue(from("bbiep").contains("`bbiep`.`remark`"));
         assertTrue(from("bbie_sc").contains("`bbie_sc`.`remark`"));
@@ -87,7 +108,7 @@ class JooqBieSearchQueryRepositoryTest {
     void businessTermIsTheAssignedTermsAndTheLegacyTextTogether() {
         repository().searchNodes(BIE, predicate("business_term", TextSearchOperator.CONTAINS, "x", false));
 
-        assertEquals(6, sql.size());
+        assertEquals(6, targetSql().size());
         assertTrue(from("asbie").contains("asbie_bizterm") && from("asbie").contains("`business_term`.`business_term` like"));
         assertTrue(from("bbie").contains("bbie_bizterm") && from("bbie").contains("`business_term`.`business_term` like"));
         assertTrue(from("abie").contains("`abie`.`biz_term` like"));
@@ -100,24 +121,24 @@ class JooqBieSearchQueryRepositoryTest {
     void valueDomainWithoutARestrictionLooksInThePrimitiveTheCodeListAndTheAgencyIdListOfBothRows() {
         repository().searchNodes(BIE, predicate("value_domain", TextSearchOperator.CONTAINS, "token", false));
 
-        assertEquals(6, sql.size());
-        assertEquals(3, sql.stream().filter(s -> s.contains("from `score`.`bbie` ") || s.contains("from `bbie` ")).count());
-        assertEquals(3, sql.stream().filter(s -> s.contains("from `score`.`bbie_sc` ") || s.contains("from `bbie_sc` ")).count());
-        assertEquals(2, sql.stream().filter(s -> s.contains("`xbt`.`name` like")).count());
-        assertEquals(2, sql.stream().filter(s -> s.contains("`code_list`.`name` like")).count());
-        assertEquals(2, sql.stream().filter(s -> s.contains("`agency_id_list`.`name` like")).count());
+        assertEquals(6, targetSql().size());
+        assertEquals(3, targetSql().stream().filter(s -> s.contains("from `score`.`bbie` ") || s.contains("from `bbie` ")).count());
+        assertEquals(3, targetSql().stream().filter(s -> s.contains("from `score`.`bbie_sc` ") || s.contains("from `bbie_sc` ")).count());
+        assertEquals(2, targetSql().stream().filter(s -> s.contains("`xbt`.`name` like")).count());
+        assertEquals(2, targetSql().stream().filter(s -> s.contains("`code_list`.`name` like")).count());
+        assertEquals(2, targetSql().stream().filter(s -> s.contains("`agency_id_list`.`name` like")).count());
     }
 
     @Test
     void valueDomainRestrictionIsTheTypeThatTheRowHolds() {
         repository().searchNodes(BIE, predicate("value_domain_restriction", TextSearchOperator.EQUALS, "Code List", false));
 
-        assertEquals(6, sql.size());
-        assertTrue(sql.stream().allMatch(s -> s.contains(" like ")));
-        assertEquals(2, sql.stream().filter(s -> s.contains("join `score`.`xbt_manifest`") || s.contains("join `xbt_manifest`")).count());
-        assertEquals(2, sql.stream().filter(s -> s.contains("code_list_manifest")).count());
-        assertEquals(2, sql.stream().filter(s -> s.contains("agency_id_list_manifest")).count());
-        assertTrue(bindings.stream().allMatch(b -> b.contains("Code List")));
+        assertEquals(6, targetSql().size());
+        assertTrue(targetSql().stream().allMatch(s -> s.contains(" like ")));
+        assertEquals(2, targetSql().stream().filter(s -> s.contains("join `score`.`xbt_manifest`") || s.contains("join `xbt_manifest`")).count());
+        assertEquals(2, targetSql().stream().filter(s -> s.contains("code_list_manifest")).count());
+        assertEquals(2, targetSql().stream().filter(s -> s.contains("agency_id_list_manifest")).count());
+        assertTrue(targetBindings().stream().allMatch(b -> b.contains("Code List")));
     }
 
     @Test
@@ -131,17 +152,17 @@ class JooqBieSearchQueryRepositoryTest {
     void businessTermValuesAreOfferedFromTheSamePlacesTheSearchReads() {
         assertEquals(List.of(), repository().suggestValues(BIE, BieSearchAttribute.from("business_term"), "pro", 30));
 
-        assertEquals(6, sql.size());
-        assertTrue(sql.stream().allMatch(s -> s.contains(" like ") && s.contains("limit")));
+        assertEquals(6, targetSql().size());
+        assertTrue(targetSql().stream().allMatch(s -> s.contains(" like ") && s.contains("limit")));
         assertTrue(from("asbie").contains("asbie_bizterm") && from("abie").contains("`abie`.`biz_term`"));
-        assertTrue(bindings.stream().anyMatch(b -> b.stream().anyMatch(v -> String.valueOf(v).contains("pro"))));
+        assertTrue(targetBindings().stream().anyMatch(b -> b.stream().anyMatch(v -> String.valueOf(v).contains("pro"))));
     }
 
     @Test
     void anEmptyTextOffersEveryValueAndAFourByteCharacterOffersNone() {
         repository().suggestValues(BIE, BieSearchAttribute.from("business_term"), "", 30);
-        assertEquals(6, sql.size());
-        assertTrue(sql.stream().noneMatch(s -> s.contains(" like ")));
+        assertEquals(6, targetSql().size());
+        assertTrue(targetSql().stream().noneMatch(s -> s.contains(" like ")));
 
         assertEquals(List.of(), repository().suggestValues(BIE, BieSearchAttribute.from("business_term"), "\uD83D\uDE00", 30));
         assertTrue(sql.isEmpty());
@@ -152,22 +173,22 @@ class JooqBieSearchQueryRepositoryTest {
     void thePatternEscapesTheCharactersLikeGivesAMeaning() {
         repository().searchNodes(BIE, predicate("example", TextSearchOperator.STARTS_WITH, "50%_off!", false));
 
-        assertTrue(bindings.get(0).contains("50!%!_off!!%"));
-        assertTrue(sql.get(0).contains("like ? escape '!'"));
+        assertTrue(targetBindings().get(0).contains("50!%!_off!!%"));
+        assertTrue(targetSql().get(0).contains("like ? escape '!'"));
     }
 
     @Test
     void aCaseSensitiveSearchComparesBinary() {
         repository().searchNodes(BIE, predicate("example", TextSearchOperator.EQUALS, "ABC", true));
 
-        assertTrue(sql.stream().allMatch(s -> s.contains("like binary ? escape '!'")));
+        assertTrue(targetSql().stream().allMatch(s -> s.contains("like binary ? escape '!'")));
     }
 
     @Test
     void notEqualsNeedsAValueSoAnAbsentPartIsNotDifferent() {
         repository().searchNodes(BIE, predicate("fixed_value", TextSearchOperator.NOT_EQUALS, "x", false));
 
-        assertTrue(sql.stream().allMatch(s -> s.contains("is not null") && s.contains("not (")));
+        assertTrue(targetSql().stream().allMatch(s -> s.contains("is not null") && s.contains("not (")));
     }
 
     @Test
@@ -182,8 +203,44 @@ class JooqBieSearchQueryRepositoryTest {
     void aFourByteCharacterIsDifferentFromEverythingThatIsStored() {
         repository().searchNodes(BIE, predicate("remark", TextSearchOperator.NOT_EQUALS, "a😀", false));
 
-        assertEquals(3, sql.size());
-        assertTrue(sql.stream().allMatch(s -> s.contains("is not null") && !s.contains("like")));
+        assertEquals(3, targetSql().size());
+        assertTrue(targetSql().stream().allMatch(s -> s.contains("is not null") && !s.contains("like")));
+    }
+
+    @Test
+    void searchesTransitivelyReusedBiesTogetherWithTheRootBie() {
+        sql.clear();
+        bindings.clear();
+        var dsl = DSL.using(SQLDialect.MYSQL);
+        MockDataProvider provider = (MockExecuteContext ctx) -> {
+            String statement = ctx.sql().toLowerCase(Locale.ROOT);
+            sql.add(statement);
+            List<Object> params = List.of(ctx.bindings());
+            bindings.add(params);
+            if (isOwnerLookup(statement)) {
+                List<String> paramStrings = params.stream().map(String::valueOf).toList();
+                var result = dsl.newResult(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID);
+                if (paramStrings.contains("1015")) {
+                    result.add(dsl.newRecord(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID).values(ULong.valueOf(2000)));
+                } else if (paramStrings.contains("2000")) {
+                    result.add(dsl.newRecord(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID).values(ULong.valueOf(3000)));
+                }
+                return new MockResult[]{new MockResult(result.size(), result)};
+            }
+            return new MockResult[]{new MockResult(0, dsl.newResult())};
+        };
+        ScoreUser user = new ScoreUser(new UserId(BigInteger.TEN), "tester", "Tester", "tester@example.com",
+                false, List.of(ScoreRole.END_USER));
+        var repo = new JooqBieSearchQueryRepository(DSL.using(new MockConnection(provider), SQLDialect.MYSQL),
+                user, mock(RepositoryFactory.class, RETURNS_DEEP_STUBS));
+
+        repo.searchNodes(BIE, predicate("value_domain", TextSearchOperator.EQUALS, "token", false));
+
+        assertEquals(6, targetSql().size());
+        assertTrue(targetBindings().stream().allMatch(b -> {
+            List<String> values = b.stream().map(String::valueOf).toList();
+            return values.contains("1015") && values.contains("2000") && values.contains("3000");
+        }));
     }
 
     @Test
