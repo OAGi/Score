@@ -262,9 +262,16 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             parentRequired.add(name);
         }
 
+        // The Context Definition belongs to this association, so the schema of the reused BIE does not carry it.
+        String reusedDefinition = (reused && option.isBieDefinition()) ? asbie.definition() : null;
+
         if (reused) {
             String ref = getReference(definitions, asbiep, generationContext);
             properties.put("$ref", ref);
+            if (!isArray && StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+                properties = dialect.nullable(properties, false);
+            }
         } else {
             AbieSummaryRecord typeAbie = generationContext.queryTargetABIE(asbiep);
             AsccSummaryRecord ascc = generationContext.queryBasedASCC(asbie);
@@ -303,6 +310,9 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             if (StringUtils.hasLength(description)) {
                 properties.put("description", description);
             }
+            if (StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+            }
             properties.put("type", "array");
             if (minVal > 0) {
                 properties.put("minItems", minVal);
@@ -313,8 +323,8 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             properties.put("items", items);
 
             // Issue #1483
-            // make a global property for an array
-            if (reused) {
+            // make a global property for an array, unless it holds the definition of this association
+            if (reused && !StringUtils.hasLength(reusedDefinition)) {
                 properties = makeGlobalPropertyIfArray(definitions, resolveReusedSchemaName(definitions, asbiep), properties);
             }
         }

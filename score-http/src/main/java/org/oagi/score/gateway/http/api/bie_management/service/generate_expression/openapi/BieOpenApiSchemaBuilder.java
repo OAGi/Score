@@ -160,9 +160,15 @@ public class BieOpenApiSchemaBuilder {
             parentRequired.add(name);
         }
 
+        // The Context Definition belongs to this association, so the schema of the reused BIE does not carry it.
+        String reusedDefinition = (reused && bieDefinition) ? asbie.definition() : null;
+
         if (reused) {
             String ref = reference(asbiep);
             properties.put("$ref", ref);
+            if (!isArray && StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+            }
             // A nillable ASBIE that reuses another BIE is nillable like any other ASBIE.
             properties = dialect.asbie(allOf(properties), asbie, isNillable);
         } else {
@@ -203,6 +209,9 @@ public class BieOpenApiSchemaBuilder {
             if (StringUtils.hasLength(description)) {
                 properties.put("description", description);
             }
+            if (StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+            }
 
             properties.put("type", "array");
 
@@ -223,8 +232,8 @@ public class BieOpenApiSchemaBuilder {
             properties.put("items", items);
 
             // Issue #1483
-            // make a global property for an array
-            if (reused) {
+            // make a global property for an array, unless it holds the definition of this association
+            if (reused && !StringUtils.hasLength(reusedDefinition)) {
                 properties = makeGlobalPropertyIfArray(resolveReusedSchemaName(asbiep), properties);
             }
         }

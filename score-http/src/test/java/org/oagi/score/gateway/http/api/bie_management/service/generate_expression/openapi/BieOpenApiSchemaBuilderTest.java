@@ -124,11 +124,16 @@ class BieOpenApiSchemaBuilderTest {
 
     private static Map<String, Object> reusedAsbieProperty(BieOpenApiDialect dialect, Boolean nillable, int max,
                                                            Map<String, Object> schemas) {
+        return reusedAsbieProperty(dialect, nillable, max, schemas, null);
+    }
+
+    private static Map<String, Object> reusedAsbieProperty(BieOpenApiDialect dialect, Boolean nillable, int max,
+                                                           Map<String, Object> schemas, String definition) {
         TopLevelAsbiepId owner = new TopLevelAsbiepId(BigInteger.ONE);
         TopLevelAsbiepId reusedOwner = new TopLevelAsbiepId(BigInteger.TWO);
 
         AsbieSummaryRecord asbie = new AsbieSummaryRecord(null, null, null, null, null, null, null,
-                new Cardinality(0, max), null, null, nillable, null, null, null, owner, null, null, null);
+                new Cardinality(0, max), definition, null, nillable, null, null, null, owner, null, null, null);
         AsbiepSummaryRecord asbiep = mock(AsbiepSummaryRecord.class);
         when(asbiep.ownerTopLevelAsbiepId()).thenReturn(reusedOwner);
         AsccpSummaryRecord asccp = mock(AsccpSummaryRecord.class);
@@ -190,6 +195,25 @@ class BieOpenApiSchemaBuilderTest {
             assertEquals(ref(), reusedAsbieProperty(dialect, false, 1));
             assertEquals(ref(), reusedAsbieProperty(dialect, null, 1));
         }
+    }
+
+    @Test
+    void reusedAsbie_keepsItsContextDefinitionNextToTheReference() {
+        Map<String, Object> property = reusedAsbieProperty(BieOpenApi31Dialect.INSTANCE, false, 1,
+                new LinkedHashMap<>(), "Who sends it");
+
+        assertEquals(Arrays.asList(ref(), Collections.singletonMap("description", "Who sends it")), property.get("allOf"));
+    }
+
+    @Test
+    void reusedAsbie_array_keepsItsContextDefinitionOnItsOwnArray() {
+        Map<String, Object> schemas = new LinkedHashMap<>();
+
+        Map<String, Object> property = reusedAsbieProperty(BieOpenApi31Dialect.INSTANCE, false, -1, schemas, "Who sends it");
+
+        assertEquals("Who sends it", property.get("description"));
+        assertEquals(ref(), property.get("items"));
+        assertFalse(schemas.containsKey("ReusedList"), "the shared list schema does not take the definition");
     }
 
     @Test
