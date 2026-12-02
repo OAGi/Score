@@ -845,7 +845,58 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
             } else {
                 deleteOAuthFlows(oasSecuritySchemeId);
             }
+            if (record != null) {
+                // Clean up stored operation-level security requirement scopes that are no
+                // longer valid for this updated scheme (safeguard for direct API calls / stale clients).
+                pruneOperationSecurityScopes(oasSecuritySchemeId, type, scheme.getFlows());
+            }
         }
+    }
+
+    /**
+     * When an existing Security Scheme is updated, remove any stored operation-level scopes
+     * referencing it that are no longer valid for the updated scheme:
+     * <ul>
+     *   <li>{@code openIdConnect}: arbitrary provider scopes are allowed — keep existing scopes.</li>
+     *   <li>{@code oauth2}: keep only scopes declared across the scheme's flows (delete all if none declared).</li>
+     *   <li>Any other type ({@code apiKey}, {@code http}, ...): scopes are disallowed — delete all.</li>
+     * </ul>
+     */
+    private void pruneOperationSecurityScopes(ULong oasSecuritySchemeId, String type, List<OasOAuthFlow> flows) {
+        if ("openIdConnect".equalsIgnoreCase(type)) {
+            return;
+        }
+        var operationSecurityIds = dslContext().select(OAS_OPERATION_SECURITY.OAS_OPERATION_SECURITY_ID)
+                .from(OAS_OPERATION_SECURITY)
+                .where(OAS_OPERATION_SECURITY.OAS_SECURITY_SCHEME_ID.eq(oasSecuritySchemeId));
+        var condition = OAS_OPERATION_SECURITY_SCOPE.OAS_OPERATION_SECURITY_ID.in(operationSecurityIds);
+        if ("oauth2".equalsIgnoreCase(type)) {
+            Set<String> declaredScopes = collectDeclaredOAuthScopes(flows);
+            if (!declaredScopes.isEmpty()) {
+                condition = condition.and(OAS_OPERATION_SECURITY_SCOPE.SCOPE_NAME.notIn(declaredScopes));
+            }
+        }
+        dslContext().deleteFrom(OAS_OPERATION_SECURITY_SCOPE)
+                .where(condition)
+                .execute();
+    }
+
+    private static Set<String> collectDeclaredOAuthScopes(List<OasOAuthFlow> flows) {
+        Set<String> scopeNames = new HashSet<>();
+        if (flows == null) {
+            return scopeNames;
+        }
+        for (OasOAuthFlow flow : flows) {
+            if (flow == null || flow.getScopes() == null) {
+                continue;
+            }
+            for (OasOAuthScope scope : flow.getScopes()) {
+                if (scope != null && scope.getScopeName() != null && !scope.getScopeName().isBlank()) {
+                    scopeNames.add(scope.getScopeName().trim());
+                }
+            }
+        }
+        return scopeNames;
     }
 
     // Issue #1729: delete a scheme's OAuth flows and their scopes (children-first; no ON DELETE CASCADE).

@@ -1566,3 +1566,252 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
     });
   });
 });
+
+describe('OasDocDetailComponent security scheme scope cleanup', () => {
+  const oauth2Scheme = (schemeName: string, flowScopes: string[][]): any => ({
+    oasSecuritySchemeId: 10,
+    schemeName,
+    type: 'oauth2',
+    flows: flowScopes.map((scopes, i) => ({
+      flowType: i === 0 ? 'authorizationCode' : 'clientCredentials',
+      authorizationUrl: i === 0 ? 'https://example.com/auth' : undefined,
+      tokenUrl: 'https://example.com/token',
+      scopes: scopes.map(scopeName => ({scopeName, description: scopeName})),
+    })),
+  });
+
+  function makeRow(oasOperationId: number, securityOverridden: boolean, securityRequirements: any[]): BieForOasDoc {
+    const row = new BieForOasDoc({
+      oasDocId: 5,
+      oasOperationId,
+      verb: 'GET',
+      messageBody: 'Response',
+      resourceName: '/items/' + oasOperationId,
+      operationId: 'op' + oasOperationId,
+      securityOverridden,
+      securityRequirements,
+    } as any);
+    row.reset();
+    return row;
+  }
+
+  function schemeCtx(schemes: any[], docRequirements: any[], rows: BieForOasDoc[], dialogResult: any): any {
+    const ctx: any = Object.create(OasDocDetailComponent.prototype);
+    ctx.oasDoc = {
+      oasDocId: 5,
+      securitySchemes: schemes,
+      securityRequirements: docRequirements,
+    };
+    ctx.rows = rows;
+    ctx.dialog = {
+      open: vi.fn(() => ({afterClosed: () => of(dialogResult)})),
+    };
+    return ctx;
+  }
+
+  it('prunes removed OAuth2 scopes from document and operation requirements and marks affected rows changed', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write', 'admin']]);
+    const otherOAuth = oauth2Scheme('OtherOAuth', [['write', 'billing']]);
+    const edited = oauth2Scheme('OAuth2', [['read']]);
+
+    const affectedRow = makeRow(1, true, [
+      {
+        anonymous: false,
+        schemes: [
+          {schemeName: 'OAuth2', scopes: ['read', 'write']},
+          {schemeName: 'OtherOAuth', scopes: ['write']},
+        ],
+      },
+    ]);
+    const unaffectedRow = makeRow(2, true, [
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read']}]},
+    ]);
+    const publicRow = makeRow(3, true, []);
+    const inheritedRow = makeRow(4, false, []);
+
+    const c = schemeCtx(
+      [original, otherOAuth],
+      [
+        {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'admin']}]},
+        {anonymous: true, schemes: []},
+      ],
+      [affectedRow, unaffectedRow, publicRow, inheritedRow],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read']}]},
+      {anonymous: true, schemes: []},
+    ]);
+    expect(affectedRow.securityRequirements).toEqual([
+      {
+        anonymous: false,
+        schemes: [
+          {schemeName: 'OAuth2', scopes: ['read']},
+          {schemeName: 'OtherOAuth', scopes: ['write']},
+        ],
+      },
+    ]);
+    expect(affectedRow.isChanged).toBe(true);
+    expect(unaffectedRow.isChanged).toBe(false);
+    expect(publicRow.securityOverridden).toBe(true);
+    expect(publicRow.securityRequirements).toEqual([]);
+    expect(publicRow.isChanged).toBe(false);
+    expect(inheritedRow.isChanged).toBe(false);
+  });
+
+  it('prunes old OAuth2 scope when a scope is renamed (remove + add)', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write']]);
+    const edited = oauth2Scheme('OAuth2', [['items:read', 'write']]);
+    const row = makeRow(1, true, [
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'write']}]},
+    ]);
+
+    const c = schemeCtx(
+      [original],
+      [{anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read']}]}],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: []}]},
+    ]);
+    expect(row.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['write']}]},
+    ]);
+    expect(row.isChanged).toBe(true);
+  });
+
+  it('keeps scopes declared in any remaining flow across multi-flow OAuth2 schemes', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write'], ['read', 'admin']]);
+    const edited = oauth2Scheme('OAuth2', [['read'], ['admin']]);
+    const row = makeRow(1, true, [
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'write', 'admin']}]},
+    ]);
+
+    const c = schemeCtx([original], [], [row], edited);
+    c.editSecurityScheme(original, 0);
+
+    expect(row.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'admin']}]},
+    ]);
+  });
+
+  it('clears all scopes when changing scheme type from oauth2 to apiKey or http', () => {
+    for (const target of [
+      {oasSecuritySchemeId: 10, schemeName: 'Auth', type: 'apiKey', apiKeyIn: 'header', apiKeyName: 'X-API-Key'},
+      {oasSecuritySchemeId: 10, schemeName: 'Auth', type: 'http', httpScheme: 'bearer'},
+    ]) {
+      const original = oauth2Scheme('Auth', [['read', 'write']]);
+      const row = makeRow(1, true, [
+        {anonymous: false, schemes: [{schemeName: 'Auth', scopes: ['read', 'write']}]},
+      ]);
+      const c = schemeCtx(
+        [original],
+        [{anonymous: false, schemes: [{schemeName: 'Auth', scopes: ['read']}]}],
+        [row],
+        target,
+      );
+
+      c.editSecurityScheme(original, 0);
+
+      expect(c.oasDoc.securityRequirements).toEqual([
+        {anonymous: false, schemes: [{schemeName: 'Auth', scopes: []}]},
+      ]);
+      expect(row.securityRequirements).toEqual([
+        {anonymous: false, schemes: [{schemeName: 'Auth', scopes: []}]},
+      ]);
+      expect(row.isChanged).toBe(true);
+    }
+  });
+
+  it('keeps existing scopes when changing scheme type from oauth2 to openIdConnect', () => {
+    const original = oauth2Scheme('Auth', [['openid', 'profile']]);
+    const edited = {
+      oasSecuritySchemeId: 10,
+      schemeName: 'Auth',
+      type: 'openIdConnect',
+      openIdConnectUrl: 'https://example.com/.well-known/openid-configuration',
+    };
+    const row = makeRow(1, true, [
+      {anonymous: false, schemes: [{schemeName: 'Auth', scopes: ['openid', 'custom:scope']}]},
+    ]);
+    const c = schemeCtx(
+      [original],
+      [{anonymous: false, schemes: [{schemeName: 'Auth', scopes: ['openid', 'email']}]}],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'Auth', scopes: ['openid', 'email']}]},
+    ]);
+    expect(row.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'Auth', scopes: ['openid', 'custom:scope']}]},
+    ]);
+    expect(row.isChanged).toBe(false);
+  });
+
+  it('handles combined scheme rename and scope removal together', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write']]);
+    const edited = oauth2Scheme('PartnerOAuth', [['read']]);
+    const row = makeRow(1, true, [
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'write']}]},
+    ]);
+
+    const c = schemeCtx(
+      [original],
+      [{anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'write']}]}],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'PartnerOAuth', scopes: ['read']}]},
+    ]);
+    expect(row.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'PartnerOAuth', scopes: ['read']}]},
+    ]);
+    expect(row.isChanged).toBe(true);
+  });
+
+  it('handles combined scheme rename and type change to apiKey', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write']]);
+    const edited = {
+      oasSecuritySchemeId: 10,
+      schemeName: 'ApiKeyAuth',
+      type: 'apiKey',
+      apiKeyIn: 'header',
+      apiKeyName: 'X-API-Key',
+    };
+    const row = makeRow(1, true, [
+      {anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read']}]},
+    ]);
+
+    const c = schemeCtx(
+      [original],
+      [{anonymous: false, schemes: [{schemeName: 'OAuth2', scopes: ['read', 'write']}]}],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'ApiKeyAuth', scopes: []}]},
+    ]);
+    expect(row.securityRequirements).toEqual([
+      {anonymous: false, schemes: [{schemeName: 'ApiKeyAuth', scopes: []}]},
+    ]);
+    expect(row.isChanged).toBe(true);
+  });
+});

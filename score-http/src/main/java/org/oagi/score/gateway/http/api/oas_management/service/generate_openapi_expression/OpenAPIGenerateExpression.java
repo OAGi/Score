@@ -363,10 +363,19 @@ public class OpenAPIGenerateExpression implements BieGenerateOpenApiExpression, 
                         // (e.g. a stale operation override after the scheme was renamed/removed).
                         continue;
                     }
-                    boolean scoped = "oauth2".equalsIgnoreCase(declared.getType())
-                            || "openIdConnect".equalsIgnoreCase(declared.getType());
-                    securityRequirement.put(scheme.getSchemeName(),
-                            (scoped && scheme.getScopes() != null) ? scheme.getScopes() : Collections.emptyList());
+                    List<String> scopes;
+                    if ("oauth2".equalsIgnoreCase(declared.getType())) {
+                        Set<String> declaredScopes = collectOAuthScopeNames(declared);
+                        scopes = (scheme.getScopes() == null) ? Collections.emptyList()
+                                : scheme.getScopes().stream()
+                                .filter(s -> s != null && declaredScopes.contains(s.trim()))
+                                .toList();
+                    } else if ("openIdConnect".equalsIgnoreCase(declared.getType())) {
+                        scopes = (scheme.getScopes() != null) ? scheme.getScopes() : Collections.emptyList();
+                    } else {
+                        scopes = Collections.emptyList();
+                    }
+                    securityRequirement.put(scheme.getSchemeName(), scopes);
                 }
             }
             if (!securityRequirement.isEmpty()) {
@@ -374,6 +383,24 @@ public class OpenAPIGenerateExpression implements BieGenerateOpenApiExpression, 
             }
         }
         return requirements;
+    }
+
+    private Set<String> collectOAuthScopeNames(OasSecurityScheme scheme) {
+        Set<String> scopeNames = new HashSet<>();
+        if (scheme == null || scheme.getFlows() == null) {
+            return scopeNames;
+        }
+        for (OasOAuthFlow flow : scheme.getFlows()) {
+            if (flow == null || flow.getScopes() == null) {
+                continue;
+            }
+            for (OasOAuthScope scope : flow.getScopes()) {
+                if (scope != null && StringUtils.hasLength(scope.getScopeName()) && !scope.getScopeName().isBlank()) {
+                    scopeNames.add(scope.getScopeName().trim());
+                }
+            }
+        }
+        return scopeNames;
     }
 
     // Legacy documents keep the previous per-operation OAuth2 Read/Write scope behavior.

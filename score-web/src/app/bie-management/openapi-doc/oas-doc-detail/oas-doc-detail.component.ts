@@ -724,6 +724,13 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
               }
             });
           }
+          // Prune scopes that are no longer valid for the edited scheme (e.g. removed/renamed
+          // oauth2 scopes, or a scheme type change from oauth2 to apiKey/http) in both document-level and
+          // operation-level requirements.
+          this.oasDoc.securityRequirements = this.pruneSecurityRequirementScopes(this.oasDoc.securityRequirements, result);
+          this.rows.forEach(row => {
+            row.securityRequirements = this.pruneSecurityRequirementScopes(row.securityRequirements, result);
+          });
         }
       });
   }
@@ -1112,6 +1119,48 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       anonymous: req.anonymous,
       schemes: (req.schemes || []).map(s => s.schemeName === oldName ? {...s, schemeName: newName} : s)
     }));
+  }
+
+  // Remove scopes from requirement entries referencing the edited scheme when they are no
+  // longer valid for that scheme (non-oauth2/non-openIdConnect clears all scopes; oauth2 keeps only
+  // scopes declared across its flows; openIdConnect keeps existing scopes).
+  private pruneSecurityRequirementScopes(requirements: OasSecurityRequirement[], scheme: OasSecurityScheme): OasSecurityRequirement[] {
+    const schemeName = scheme?.schemeName;
+    if (!schemeName || !requirements || requirements.length === 0 || scheme.type === 'openIdConnect') {
+      return requirements || [];
+    }
+    const declaredScopes = scheme.type === 'oauth2' ? this.collectOAuth2Scopes(scheme) : null;
+    return requirements.map(req => {
+      if (!req || req.anonymous || !req.schemes || req.schemes.length === 0) {
+        return req;
+      }
+      let changed = false;
+      const schemes = req.schemes.map(entry => {
+        if (!entry || entry.schemeName !== schemeName || !entry.scopes || entry.scopes.length === 0) {
+          return entry;
+        }
+        const nextScopes = declaredScopes
+          ? entry.scopes.filter(scope => declaredScopes.has((scope || '').trim()))
+          : [];
+        if (nextScopes.length === entry.scopes.length) {
+          return entry;
+        }
+        changed = true;
+        return {...entry, scopes: nextScopes};
+      });
+      return changed ? {...req, schemes} : req;
+    });
+  }
+
+  private collectOAuth2Scopes(scheme: OasSecurityScheme): Set<string> {
+    const declaredScopes = new Set<string>();
+    (scheme?.flows || []).forEach(flow => (flow?.scopes || []).forEach(scope => {
+      const name = (scope?.scopeName || '').trim();
+      if (name) {
+        declaredScopes.add(name);
+      }
+    }));
+    return declaredScopes;
   }
 
   getPath(commands?: any[]): string {
