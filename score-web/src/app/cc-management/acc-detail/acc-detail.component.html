@@ -263,7 +263,7 @@
           <span class="context-menu-item">Refactor to Base</span>
         </button>
         @if (visibleUngroup(contextMenuItem)) {
-          <button mat-menu-item (click)="ungroup(contextMenuItem, pos(contextMenuItem) + 1)"
+          <button mat-menu-item (click)="ungroup(contextMenuItem)"
             [disabled]="!isEditable() || !doesRefactorAllow(contextMenuItem) || isChanged"
             matTooltip="You need to update the ACC."
             [matTooltipDisabled]="!isChanged">

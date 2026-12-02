@@ -2,7 +2,10 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
+import org.oagi.score.gateway.http.api.cc_management.controller.payload.ascc.AsccCreateRequest;
+import org.oagi.score.gateway.http.api.cc_management.controller.payload.bcc.BccCreateRequest;
 import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
@@ -29,6 +32,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigInteger;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -58,12 +62,14 @@ class CcCommandServiceUngroupTest {
 
     private CcCommandService service;
     private AccCommandRepository accCommand;
+    private AccQueryRepository accQuery;
+    private AsccSummaryRecord groupAscc;
 
     @BeforeEach
     void setUp() {
         service = spy(new CcCommandService());
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
-        AccQueryRepository accQuery = mock(AccQueryRepository.class);
+        accQuery = mock(AccQueryRepository.class);
         AsccpQueryRepository asccpQuery = mock(AsccpQueryRepository.class);
         accCommand = mock(AccCommandRepository.class);
         when(repositoryFactory.accQueryRepository(any())).thenReturn(accQuery);
@@ -75,8 +81,9 @@ class CcCommandServiceUngroupTest {
         AccSummaryRecord group = mock(AccSummaryRecord.class);
         when(group.release()).thenReturn(mock(ReleaseSummaryRecord.class));
         when(accQuery.getAccSummary(OWNER_ID)).thenReturn(owner);
-        AsccSummaryRecord groupAscc = mock(AsccSummaryRecord.class);
+        groupAscc = mock(AsccSummaryRecord.class);
         when(accQuery.getAsccSummary(GROUP_ASCC_ID)).thenReturn(groupAscc);
+        when(groupAscc.asccManifestId()).thenReturn(GROUP_ASCC_ID);
         AsccpSummaryRecord groupAsccp = mock(AsccpSummaryRecord.class);
         AccManifestId groupId = new AccManifestId(BigInteger.TEN);
         when(groupAsccp.roleOfAccManifestId()).thenReturn(groupId);
@@ -112,7 +119,47 @@ class CcCommandServiceUngroupTest {
     }
 
     private void ungroup() {
-        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID, 0);
+        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID);
+    }
+
+    @Test
+    void thePropertiesTakeThePlaceOfTheGroup() {
+        // A, the group, B: the group is at index 1.
+        when(accQuery.getAssociationSummaryList(OWNER_ID))
+                .thenReturn(List.of(mock(BccSummaryRecord.class), groupAscc, mock(BccSummaryRecord.class)));
+
+        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID);
+
+        assertPositions(1, 2);
+    }
+
+    @Test
+    void thePropertiesTakeIndexZeroWhenTheGroupIsFirst() {
+        // the group, A: the group is at index 0.
+        when(accQuery.getAssociationSummaryList(OWNER_ID))
+                .thenReturn(List.of(groupAscc, mock(BccSummaryRecord.class)));
+
+        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID);
+
+        assertPositions(0, 1);
+    }
+
+    @Test
+    void everyPropertyIsAppendedWhenTheGroupIsNotInTheSequence() {
+        when(accQuery.getAssociationSummaryList(OWNER_ID)).thenReturn(List.of());
+
+        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID);
+
+        assertPositions(-1, -1);
+    }
+
+    private void assertPositions(int asccPos, int bccPos) {
+        ArgumentCaptor<AsccCreateRequest> ascc = ArgumentCaptor.forClass(AsccCreateRequest.class);
+        ArgumentCaptor<BccCreateRequest> bcc = ArgumentCaptor.forClass(BccCreateRequest.class);
+        verify(service).createAscc(any(), ascc.capture(), any(), any(), anyBoolean());
+        verify(service).createBcc(any(), bcc.capture(), any(), any(), anyBoolean());
+        assertEquals(asccPos, ascc.getValue().pos());
+        assertEquals(bccPos, bcc.getValue().pos());
     }
 
     @Test

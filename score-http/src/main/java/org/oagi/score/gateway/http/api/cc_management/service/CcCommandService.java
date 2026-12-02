@@ -3085,7 +3085,7 @@ public class CcCommandService {
                 targetBcc.cardinality()), LogAction.Refactored, hash, false);
     }
 
-    public void ungroup(ScoreUser requester, AccManifestId accManifestId, AsccManifestId asccManifestId, int pos) {
+    public void ungroup(ScoreUser requester, AccManifestId accManifestId, AsccManifestId asccManifestId) {
 
         var accQuery = repositoryFactory.accQueryRepository(requester);
         AccSummaryRecord acc = accQuery.getAccSummary(accManifestId);
@@ -3113,6 +3113,10 @@ public class CcCommandService {
         String logHash = LogUtils.generateHash();
 
         var accCommand = repositoryFactory.accCommandRepository(requester);
+
+        // Record the group association's position in the sequence before discarding it,
+        // so the ungrouped properties take its exact place.
+        int pos = positionOf(accQuery.getAssociationSummaryList(accManifestId), asccManifestId);
 
         // The group association goes first: while it exists it is a reference to every non-reusable ASCCP
         // below the group, and appending those to this ACC would be refused.
@@ -3151,8 +3155,20 @@ public class CcCommandService {
                             bccChild.valueConstraint(), bccChild.definition());
                 }
 
-                pos++;
+                // -1 appends every property at the end, which already keeps their order.
+                if (pos >= 0) {
+                    pos++;
+                }
             }
         }
+    }
+
+    private static int positionOf(List<CcAssociation> associations, AsccManifestId asccManifestId) {
+        for (int index = 0; index < associations.size(); index++) {
+            if (associations.get(index) instanceof AsccSummaryRecord ascc && asccManifestId.equals(ascc.asccManifestId())) {
+                return index;
+            }
+        }
+        return -1;
     }
 }

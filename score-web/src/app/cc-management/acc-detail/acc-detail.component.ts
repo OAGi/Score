@@ -2060,16 +2060,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
     }
   }
 
-  ungroup(node: CcFlatNode, pos: number): void {
-    if (pos === 0) {
-      if (this.hasRevision()) {
-        pos = Object.getOwnPropertyNames(this.prevAccDetails.associations).length;
-      }
-      if (this.hasBasedAcc) {
-        pos += 1;
-      }
-    }
-
+  ungroup(node: CcFlatNode): void {
     const sourceAccManifestId = this.rootNode.accManifestId;
     const targetAsccManifestId = (node as AsccpFlatNode).asccManifestId;
 
@@ -2085,7 +2076,7 @@ export class AccDetailComponent implements OnInit, OnDestroy, CcTreeValidationHo
         }
 
         this.isUpdating = true;
-        this.service.ungroup(sourceAccManifestId, targetAsccManifestId, pos !== -1 && this.hasBasedAcc ? pos - 1 : pos)
+        this.service.ungroup(sourceAccManifestId, targetAsccManifestId)
           .subscribe(resp => {
             this.reload('Ungrouped');
           }, err => {

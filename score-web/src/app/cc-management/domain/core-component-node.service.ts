@@ -540,10 +540,9 @@ export class CcNodeService {
     return this.http.delete('/api/core-components/dt-sc/' + dtScManifestId, {});
   }
 
-  ungroup(sourceAccManifestId: number, targetAsccManifestId: number, pos: number): Observable<any> {
-    let params = new HttpParams()
-        .set('asccManifestId', targetAsccManifestId)
-        .set('pos', pos);
+  ungroup(sourceAccManifestId: number, targetAsccManifestId: number): Observable<any> {
+    const params = new HttpParams()
+        .set('asccManifestId', targetAsccManifestId);
     return this.http.post('/api/core-components/acc/' + sourceAccManifestId + '/ungroup', {}, {
       params
     });

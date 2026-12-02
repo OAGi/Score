@@ -113,7 +113,7 @@ class CcCommandServiceUngroupReusableTest {
 
     @Test
     void ungroupingANonReusableAsccpDiscardsTheGroupAssociationBeforeAppendingIt() {
-        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID, 0);
+        service.ungroup(requester, OWNER_ID, GROUP_ASCC_ID);
 
         InOrder order = inOrder(service, accCommand);
         order.verify(service).discard(any(), eq(GROUP_ASCC_ID), anyBoolean(), eq(LogAction.Ungrouped), any());

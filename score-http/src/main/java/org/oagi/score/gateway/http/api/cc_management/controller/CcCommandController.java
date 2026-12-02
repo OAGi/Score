@@ -678,11 +678,10 @@ public class CcCommandController {
     public void ungroup(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @PathVariable("accManifestId") AccManifestId accManifestId,
-            @RequestParam("asccManifestId") AsccManifestId asccManifestId,
-            @RequestParam(value = "pos", defaultValue = "-1") int pos) {
+            @RequestParam("asccManifestId") AsccManifestId asccManifestId) {
 
         ccCommandService.ungroup(sessionService.asScoreUser(user),
-                accManifestId, asccManifestId, pos);
+                accManifestId, asccManifestId);
     }
 
 }
