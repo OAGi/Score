@@ -1367,15 +1367,21 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         }
 
         Element restrictionNode = newElement("restriction");
-        String builtInType = xbt.builtInType();
-        if (!builtInType.startsWith(XSD_NAMESPACE.getPrefix())) {
-            builtInType = XSD_NAMESPACE.getPrefix() + ":" + "token";
+        String base = xbt.builtInType();
+        String builtInType = base;
+        if (hasLength(xbt.schemaDefinition())) {
+            // The facets restrict the XBT itself, so what its schema content restricts still holds.
+            addXbtSimpleType(xbt);
+            base = xbtTypeRef(xbt);
+            builtInType = builtInAncestorOf(xbt);
+        } else if (!base.startsWith(XSD_NAMESPACE.getPrefix())) {
+            base = builtInType = XSD_NAMESPACE.getPrefix() + ":" + "token";
         }
-        restrictionNode.setAttribute("base", builtInType);
+        restrictionNode.setAttribute("base", base);
         xbtNode.addContent(restrictionNode);
 
         // The length facets are not allowed on the numeric, date and time types, so an invalid schema is not written for them.
-        boolean lengthAllowed = supportsLengthFacets(builtInType);
+        boolean lengthAllowed = builtInType != null && supportsLengthFacets(builtInType);
         if (lengthAllowed && facet.minLength() != null) {
             Element minLengthNode = newElement("minLength");
             minLengthNode.setAttribute("value", facet.minLength().toString());
@@ -1395,6 +1401,17 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         schemaNode.addContent(xbtNode);
 
         return qualified(name);
+    }
+
+    /**
+     * @return the closest XML Schema built-in type the XBT is derived from, or null when it is derived from none
+     */
+    private String builtInAncestorOf(XbtSummaryRecord xbt) {
+        XbtSummaryRecord current = xbt;
+        while (current != null && !current.builtInType().startsWith(XSD_NAMESPACE.getPrefix() + ":")) {
+            current = (current.subTypeOfXbtId() != null) ? generationContext.getXbt(current.subTypeOfXbtId()) : null;
+        }
+        return (current != null) ? current.builtInType() : null;
     }
 
     public void addXbtSimpleType(XbtSummaryRecord xbt) {
