@@ -1913,6 +1913,331 @@ describe('BieUpliftComponent', () => {
     expect(childSource.target).toBe(childTarget);
     expect(childTarget.source).toBe(childSource);
   });
+
+  it('restores system child mappings and keeps payload consistent after reuse selection, unmap, and remap', () => {
+    const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
+    const sourceRootRaw = createNode(0, 'ABIE');
+    (sourceRootRaw as any).path = 'ASCCP-1>ACC-2';
+    const sourceReuseRaw = createNode(1, 'ASBIEP', sourceRootRaw);
+    sourceReuseRaw.reused = true;
+    (sourceReuseRaw as any).asccNode = {manifestId: 3};
+    (sourceReuseRaw as any).asccpNode = {manifestId: 4};
+    (sourceReuseRaw as any).accNode = {manifestId: 5, componentId: 500};
+    const sourceChildRaw = createNode(2, 'BBIEP', sourceReuseRaw);
+    sourceChildRaw.locked = true;
+    (sourceChildRaw as any).bccNode = {manifestId: 6, entityType: 'Element'};
+    (sourceChildRaw as any).bdtNode = {manifestId: 7, componentId: 700};
+
+    const targetRootRaw = createNode(0, 'ABIE');
+    (targetRootRaw as any).path = 'ASCCP-10>ACC-20';
+    const targetReuseRaw = createNode(1, 'ASBIEP', targetRootRaw);
+    (targetReuseRaw as any).asccNode = {manifestId: 30};
+    (targetReuseRaw as any).asccpNode = {manifestId: 40};
+    (targetReuseRaw as any).accNode = {manifestId: 50, componentId: 500};
+
+    const makeTargetChild = (bccManifestId: number) => {
+      const raw = createNode(2, 'BBIEP', targetReuseRaw);
+      (raw as any).bccNode = {manifestId: bccManifestId, entityType: 'Element'};
+      (raw as any).bdtNode = {manifestId: 70, componentId: 700};
+      (raw as any).parents = [targetRootRaw, targetReuseRaw, raw];
+      return new BieUpliftTargetFlatNode(raw as unknown as BieFlatNode);
+    };
+
+    const sourceRoot = new BieUpliftSourceFlatNode(sourceRootRaw as unknown as BieFlatNode);
+    const sourceReuse = new BieUpliftSourceFlatNode(sourceReuseRaw as unknown as BieFlatNode);
+    const sourceChild = new BieUpliftSourceFlatNode(sourceChildRaw as unknown as BieFlatNode);
+    sourceRoot.children = [sourceReuse];
+    sourceReuse.children = [sourceChild];
+
+    const targetRoot = new BieUpliftTargetFlatNode(targetRootRaw as unknown as BieFlatNode);
+    const targetReuse = new BieUpliftTargetFlatNode(targetReuseRaw as unknown as BieFlatNode);
+    (targetReuseRaw as any).parents = [targetRootRaw, targetReuseRaw];
+    const initialTargetChild = makeTargetChild(60);
+    targetRoot.children = [targetReuse];
+    targetReuse.children = [initialTargetChild];
+    targetReuseRaw.children = [initialTargetChild.self as unknown as TestNode];
+
+    sourceRoot.target = targetRoot;
+    sourceRoot.fixed = true;
+    targetRoot.source = sourceRoot;
+    sourceReuse.target = targetReuse;
+    sourceReuse.systemTarget = targetReuse;
+    sourceReuse.fixed = true;
+    targetReuse.source = sourceReuse;
+    sourceChild.target = initialTargetChild;
+    sourceChild.systemTarget = initialTargetChild;
+    sourceChild.fixed = true;
+    initialTargetChild.source = sourceChild;
+    (component as any).registerMapping(sourceReuse, targetReuse);
+    (component as any).registerMapping(sourceChild, initialTargetChild);
+
+    let reloadedTargetChild: BieUpliftTargetFlatNode;
+    const loadChildren = vi.fn((node: BieUpliftTargetFlatNode) => {
+      if (node === targetReuse) {
+        reloadedTargetChild = makeTargetChild(60);
+        node.children = [reloadedTargetChild];
+        (node._node as any).children = [reloadedTargetChild.self];
+      }
+    });
+    (component as any).sourceDataSource = {
+      data: [sourceRoot],
+      expand: vi.fn(),
+      dataChange: {next: vi.fn()}
+    };
+    (component as any).targetDataSource = {
+      database: {loadChildren},
+      data: [targetRoot],
+      isExpanded: vi.fn(() => false),
+      collapse: vi.fn(),
+      expand: vi.fn(),
+      dataChange: {next: vi.fn()}
+    };
+
+    // Choose reuse BIE (and switch to a second reuse BIE before unmapping)
+    (component as any).applyReuseSelection(targetReuse, 42, new BieEditAbieNode());
+    expect(sourceChild.target).toBeUndefined();
+    expect(targetReuse.reusedTopLevelAsbiepId).toBe(42);
+
+    (component as any).applyReuseSelection(targetReuse, 43, new BieEditAbieNode());
+    expect(targetReuse.reusedTopLevelAsbiepId).toBe(43);
+
+    // Unmap targetReuse, then map it again
+    component.sourceSelectedNode = sourceReuse;
+    component.checkMatch({}, targetReuse);
+    expect(sourceReuse.target).toBeUndefined();
+    expect(targetReuse.source).toBeUndefined();
+    expect(targetReuse.reusedTopLevelAsbiepId).toBeUndefined();
+
+    component.checkMatch({}, targetReuse);
+    expect(loadChildren).toHaveBeenCalledWith(targetReuse);
+    expect(reloadedTargetChild).toBeDefined();
+    expect(reloadedTargetChild).not.toBe(initialTargetChild);
+    expect(sourceReuse.target).toBe(targetReuse);
+    expect(sourceReuse.fixed).toBe(true);
+    expect(sourceChild.target).toBe(reloadedTargetChild);
+    expect(sourceChild.systemTarget).toBe(reloadedTargetChild);
+    expect(sourceChild.fixed).toBe(true);
+    expect(reloadedTargetChild.source).toBe(sourceChild);
+    expect(initialTargetChild.source).toBeUndefined();
+
+    const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
+                                  _matched: unknown[]) => of({topLevelAsbiepId: 99}));
+    (component as any).bieUpliftService = {createUpliftBie};
+    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
+    (component as any).router = {navigateByUrl: vi.fn()};
+    component.topLevelAsbiepId = 1;
+    component.targetAsccpManifestId = 2;
+
+    component.createUpliftBIE();
+
+    expect(createUpliftBie.mock.calls[0][2]).toEqual([
+      expect.objectContaining({
+        sourcePath: sourceReuse.upliftPath,
+        targetPath: 'ASCCP-10>ACC-20>ASCC-30',
+        refTopLevelAsbiepId: undefined
+      })
+    ]);
+  });
+
+  it('restores manual child mappings and serializes them after reuse selection, unmap, and remap', () => {
+    const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
+    const sourceRootRaw = createNode(0, 'ABIE');
+    (sourceRootRaw as any).path = 'ASCCP-1>ACC-2';
+    const sourceReuseRaw = createNode(1, 'ASBIEP', sourceRootRaw);
+    sourceReuseRaw.reused = true;
+    (sourceReuseRaw as any).asccNode = {manifestId: 3};
+    (sourceReuseRaw as any).asccpNode = {manifestId: 4};
+    (sourceReuseRaw as any).accNode = {manifestId: 5, componentId: 500};
+    const sourceChildRaw = createNode(2, 'BBIEP', sourceReuseRaw);
+    sourceChildRaw.locked = true;
+    (sourceChildRaw as any).bccNode = {manifestId: 6, entityType: 'Element'};
+    (sourceChildRaw as any).bdtNode = {manifestId: 7, componentId: 700};
+
+    const targetRootRaw = createNode(0, 'ABIE');
+    (targetRootRaw as any).path = 'ASCCP-10>ACC-20';
+    const targetReuseRaw = createNode(1, 'ASBIEP', targetRootRaw);
+    (targetReuseRaw as any).asccNode = {manifestId: 30};
+    (targetReuseRaw as any).asccpNode = {manifestId: 40};
+    (targetReuseRaw as any).accNode = {manifestId: 50, componentId: 500};
+
+    const makeTargetChild = (bccManifestId: number) => {
+      const raw = createNode(2, 'BBIEP', targetReuseRaw);
+      (raw as any).bccNode = {manifestId: bccManifestId, entityType: 'Element'};
+      (raw as any).bdtNode = {manifestId: 70, componentId: 700};
+      (raw as any).parents = [targetRootRaw, targetReuseRaw, raw];
+      return new BieUpliftTargetFlatNode(raw as unknown as BieFlatNode);
+    };
+
+    const sourceRoot = new BieUpliftSourceFlatNode(sourceRootRaw as unknown as BieFlatNode);
+    const sourceReuse = new BieUpliftSourceFlatNode(sourceReuseRaw as unknown as BieFlatNode);
+    const sourceChild = new BieUpliftSourceFlatNode(sourceChildRaw as unknown as BieFlatNode);
+    sourceRoot.children = [sourceReuse];
+    sourceReuse.children = [sourceChild];
+
+    const targetRoot = new BieUpliftTargetFlatNode(targetRootRaw as unknown as BieFlatNode);
+    const targetReuse = new BieUpliftTargetFlatNode(targetReuseRaw as unknown as BieFlatNode);
+    (targetReuseRaw as any).parents = [targetRootRaw, targetReuseRaw];
+    const initialTargetChild = makeTargetChild(61);
+    targetRoot.children = [targetReuse];
+    targetReuse.children = [initialTargetChild];
+    targetReuseRaw.children = [initialTargetChild.self as unknown as TestNode];
+
+    sourceRoot.target = targetRoot;
+    sourceRoot.fixed = true;
+    targetRoot.source = sourceRoot;
+    sourceReuse.target = targetReuse;
+    targetReuse.source = sourceReuse;
+    sourceChild.target = initialTargetChild;
+    sourceChild.fixed = false;
+    initialTargetChild.source = sourceChild;
+    (component as any).registerMapping(sourceReuse, targetReuse);
+    (component as any).registerMapping(sourceChild, initialTargetChild);
+
+    let reloadedTargetChild: BieUpliftTargetFlatNode;
+    const loadChildren = vi.fn((node: BieUpliftTargetFlatNode) => {
+      if (node === targetReuse) {
+        reloadedTargetChild = makeTargetChild(61);
+        node.children = [reloadedTargetChild];
+        (node._node as any).children = [reloadedTargetChild.self];
+      }
+    });
+    (component as any).sourceDataSource = {
+      data: [sourceRoot],
+      expand: vi.fn(),
+      dataChange: {next: vi.fn()}
+    };
+    (component as any).targetDataSource = {
+      database: {loadChildren},
+      data: [targetRoot],
+      isExpanded: vi.fn(() => false),
+      collapse: vi.fn(),
+      expand: vi.fn(),
+      dataChange: {next: vi.fn()}
+    };
+
+    (component as any).applyReuseSelection(targetReuse, 42, new BieEditAbieNode());
+    expect(sourceChild.target).toBeUndefined();
+
+    component.sourceSelectedNode = sourceReuse;
+    component.checkMatch({}, targetReuse);
+    component.checkMatch({}, targetReuse);
+
+    expect(sourceChild.target).toBe(reloadedTargetChild);
+    expect(sourceChild.fixed).toBe(false);
+    expect(reloadedTargetChild.source).toBe(sourceChild);
+
+    const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
+                                  _matched: unknown[]) => of({topLevelAsbiepId: 99}));
+    (component as any).bieUpliftService = {createUpliftBie};
+    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
+    (component as any).router = {navigateByUrl: vi.fn()};
+    component.topLevelAsbiepId = 1;
+    component.targetAsccpManifestId = 2;
+
+    component.createUpliftBIE();
+
+    expect(createUpliftBie.mock.calls[0][2]).toEqual([
+      expect.objectContaining({
+        sourcePath: sourceReuse.upliftPath,
+        targetPath: 'ASCCP-10>ACC-20>ASCC-30',
+        refTopLevelAsbiepId: undefined
+      }),
+      expect.objectContaining({
+        sourcePath: sourceChild.upliftPath,
+        targetPath: 'ASCCP-10>ACC-20>ASCC-30>ASCCP-40>ACC-50>BCC-61',
+        refTopLevelAsbiepId: undefined
+      })
+    ]);
+  });
+
+  it('leaves a saved child mapping unmatched cleanly when its target path no longer exists on reload', () => {
+    const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
+    const sourceRootRaw = createNode(0, 'ABIE');
+    (sourceRootRaw as any).path = 'ASCCP-1>ACC-2';
+    const sourceReuseRaw = createNode(1, 'ASBIEP', sourceRootRaw);
+    sourceReuseRaw.reused = true;
+    (sourceReuseRaw as any).asccNode = {manifestId: 3};
+    (sourceReuseRaw as any).asccpNode = {manifestId: 4};
+    (sourceReuseRaw as any).accNode = {manifestId: 5, componentId: 500};
+    const sourceChildRaw = createNode(2, 'BBIEP', sourceReuseRaw);
+    sourceChildRaw.locked = true;
+    (sourceChildRaw as any).bccNode = {manifestId: 6, entityType: 'Element'};
+    (sourceChildRaw as any).bdtNode = {manifestId: 7, componentId: 700};
+
+    const targetRootRaw = createNode(0, 'ABIE');
+    (targetRootRaw as any).path = 'ASCCP-10>ACC-20';
+    const targetReuseRaw = createNode(1, 'ASBIEP', targetRootRaw);
+    (targetReuseRaw as any).asccNode = {manifestId: 30};
+    (targetReuseRaw as any).asccpNode = {manifestId: 40};
+    (targetReuseRaw as any).accNode = {manifestId: 50, componentId: 500};
+
+    const makeTargetChild = (bccManifestId: number) => {
+      const raw = createNode(2, 'BBIEP', targetReuseRaw);
+      (raw as any).bccNode = {manifestId: bccManifestId, entityType: 'Element'};
+      (raw as any).bdtNode = {manifestId: 70, componentId: 700};
+      (raw as any).parents = [targetRootRaw, targetReuseRaw, raw];
+      return new BieUpliftTargetFlatNode(raw as unknown as BieFlatNode);
+    };
+
+    const sourceRoot = new BieUpliftSourceFlatNode(sourceRootRaw as unknown as BieFlatNode);
+    const sourceReuse = new BieUpliftSourceFlatNode(sourceReuseRaw as unknown as BieFlatNode);
+    const sourceChild = new BieUpliftSourceFlatNode(sourceChildRaw as unknown as BieFlatNode);
+    sourceRoot.children = [sourceReuse];
+    sourceReuse.children = [sourceChild];
+
+    const targetRoot = new BieUpliftTargetFlatNode(targetRootRaw as unknown as BieFlatNode);
+    const targetReuse = new BieUpliftTargetFlatNode(targetReuseRaw as unknown as BieFlatNode);
+    (targetReuseRaw as any).parents = [targetRootRaw, targetReuseRaw];
+    const initialTargetChild = makeTargetChild(60);
+    targetRoot.children = [targetReuse];
+    targetReuse.children = [initialTargetChild];
+    targetReuseRaw.children = [initialTargetChild.self as unknown as TestNode];
+
+    sourceRoot.target = targetRoot;
+    sourceRoot.fixed = true;
+    targetRoot.source = sourceRoot;
+    sourceReuse.target = targetReuse;
+    targetReuse.source = sourceReuse;
+    sourceChild.target = initialTargetChild;
+    sourceChild.fixed = false;
+    initialTargetChild.source = sourceChild;
+    (component as any).registerMapping(sourceReuse, targetReuse);
+    (component as any).registerMapping(sourceChild, initialTargetChild);
+
+    let differentTargetChild: BieUpliftTargetFlatNode;
+    const loadChildren = vi.fn((node: BieUpliftTargetFlatNode) => {
+      if (node === targetReuse) {
+        differentTargetChild = makeTargetChild(999);
+        node.children = [differentTargetChild];
+        (node._node as any).children = [differentTargetChild.self];
+      }
+    });
+    (component as any).sourceDataSource = {
+      data: [sourceRoot],
+      expand: vi.fn(),
+      dataChange: {next: vi.fn()}
+    };
+    (component as any).targetDataSource = {
+      database: {loadChildren},
+      data: [targetRoot],
+      isExpanded: vi.fn(() => false),
+      collapse: vi.fn(),
+      expand: vi.fn(),
+      dataChange: {next: vi.fn()}
+    };
+
+    (component as any).applyReuseSelection(targetReuse, 42, new BieEditAbieNode());
+    component.sourceSelectedNode = sourceReuse;
+    component.checkMatch({}, targetReuse);
+    component.checkMatch({}, targetReuse);
+
+    expect(loadChildren).toHaveBeenCalledWith(targetReuse);
+    expect(sourceReuse.target).toBe(targetReuse);
+    expect(sourceChild.target).toBeUndefined();
+    expect(sourceChild.fixed).toBe(false);
+    expect(initialTargetChild.source).toBeUndefined();
+    expect(differentTargetChild.source).toBeUndefined();
+  });
 });
 
 describe('BieUpliftComponent load errors', () => {

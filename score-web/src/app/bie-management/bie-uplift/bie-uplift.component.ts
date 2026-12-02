@@ -79,7 +79,8 @@ function loadAndWrapUpliftChildren<T extends BieFlatNode>(
 
 interface DetachedDescendantMapping {
   source: BieUpliftSourceFlatNode;
-  target: BieUpliftTargetFlatNode;
+  target?: BieUpliftTargetFlatNode;
+  targetRelativePath?: string;
   fixed: boolean;
 }
 
@@ -1073,7 +1074,8 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
   }
 
   private rememberDescendantMappings(source: BieUpliftSourceFlatNode,
-                                     target: BieUpliftTargetFlatNode) {
+                                     target: BieUpliftTargetFlatNode,
+                                     preserveDescendantTargetRef = true) {
     if (!this.mappedTargetBySource) {
       return;
     }
@@ -1081,11 +1083,18 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
       .filter(([mappedSource, mappedTarget]) =>
           (target.source && this.isLogicalDescendant(mappedSource, source)) ||
         this.isLogicalDescendant(mappedTarget, target))
-      .map(([mappedSource, mappedTarget]) => ({
-        source: mappedSource,
-        target: mappedTarget,
-        fixed: mappedSource.fixed
-      }));
+      .map(([mappedSource, mappedTarget]) => {
+        const isTargetDescendant = this.isLogicalDescendant(mappedTarget, target);
+        const targetRelativePath = isTargetDescendant
+          ? this.getRelativeTargetPath(target, mappedTarget)
+          : undefined;
+        return {
+          source: mappedSource,
+          target: (!isTargetDescendant || preserveDescendantTargetRef) ? mappedTarget : undefined,
+          targetRelativePath,
+          fixed: mappedSource.fixed
+        };
+      });
     if (mappings.length === 0) {
       return;
     }
@@ -1121,16 +1130,104 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     if (!mappings) {
       return;
     }
+    this.forgetDetachedMappings(source, target);
 
-    mappings.forEach(({source: descendantSource, target: descendantTarget, fixed}) => {
-      if (!descendantSource.target && !descendantTarget.source) {
-        descendantSource.target = descendantTarget;
+    let restored = false;
+    mappings.forEach(({source: descendantSource, target: descendantTarget, targetRelativePath, fixed}) => {
+      const resolvedTarget = targetRelativePath
+        ? (this.resolveTargetByRelativePath(target, targetRelativePath) ||
+          (this.targetDataSource?.database?.loadChildren ? undefined : descendantTarget))
+        : descendantTarget;
+      if (resolvedTarget && !descendantSource.target && !resolvedTarget.source) {
+        descendantSource.target = resolvedTarget;
         descendantSource.fixed = fixed;
-        descendantTarget.source = descendantSource;
-        this.registerMapping(descendantSource, descendantTarget);
+        if (fixed && descendantSource.systemTarget) {
+          descendantSource.systemTarget = resolvedTarget;
+        }
+        resolvedTarget.source = descendantSource;
+        this.registerMapping(descendantSource, resolvedTarget);
+        this.restoreDescendantMappings(descendantSource, resolvedTarget);
+        restored = true;
       }
     });
-    this.forgetDetachedMappings(source, target);
+    if (restored) {
+      this.wrappersIndexed = false;
+      this.matchReasonCache?.clear();
+    }
+  }
+
+  private canonicalTargetPath(node: BieUpliftTargetFlatNode): string | undefined {
+    if (!node) {
+      return undefined;
+    }
+    if (node._node && node._node.parent) {
+      try {
+        const upliftPath = new BieUpliftSourceFlatNode(node._node).upliftPath;
+        if (upliftPath) {
+          return upliftPath;
+        }
+      } catch (_error) {
+        // Fall back to the node's own path for partially materialized test doubles.
+      }
+    }
+    return node.path || undefined;
+  }
+
+  private getRelativeTargetPath(ancestor: BieUpliftTargetFlatNode,
+                                descendant: BieUpliftTargetFlatNode): string | undefined {
+    const ancestorPath = this.canonicalTargetPath(ancestor);
+    const descendantPath = this.canonicalTargetPath(descendant);
+    if (!ancestorPath || !descendantPath || !descendantPath.startsWith(ancestorPath + '>')) {
+      return undefined;
+    }
+    return descendantPath.slice(ancestorPath.length + 1);
+  }
+
+  private getOrLoadTargetChildren(node: BieUpliftTargetFlatNode): BieUpliftTargetFlatNode[] {
+    const existing = (node.children || []) as BieUpliftTargetFlatNode[];
+    if (existing.length > 0) {
+      return existing;
+    }
+    if (!node.isCycle && node.bieType?.toUpperCase() !== 'BBIE_SC' &&
+        this.targetDataSource?.database?.loadChildren) {
+      this.targetDataSource.database.loadChildren(node);
+      return (node.children || []) as BieUpliftTargetFlatNode[];
+    }
+    return existing;
+  }
+
+  private resolveTargetByRelativePath(rootTarget: BieUpliftTargetFlatNode,
+                                      relativePath: string): BieUpliftTargetFlatNode | undefined {
+    const rootPath = this.canonicalTargetPath(rootTarget);
+    if (!rootPath || !relativePath) {
+      return undefined;
+    }
+    const expectedPath = rootPath + '>' + relativePath;
+    const visited = new Set<BieFlatNode>();
+
+    const search = (current: BieUpliftTargetFlatNode): BieUpliftTargetFlatNode | undefined => {
+      const identity = current?.self || current;
+      if (!identity || visited.has(identity)) {
+        return undefined;
+      }
+      visited.add(identity);
+
+      for (const child of this.getOrLoadTargetChildren(current)) {
+        const childPath = this.canonicalTargetPath(child);
+        if (childPath === expectedPath) {
+          return child;
+        }
+        if (child.isGroup || (childPath && expectedPath.startsWith(childPath + '>'))) {
+          const found = search(child);
+          if (found) {
+            return found;
+          }
+        }
+      }
+      return undefined;
+    };
+
+    return search(rootTarget);
   }
 
   private ensureDetachedDescendantMappings() {
@@ -1199,12 +1296,13 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
 
   private detachTargetMappings(node: BieUpliftTargetFlatNode) {
     const source = node.source;
-    if (source) {
+    const wasReuseReference = this.isReuseReference(node);
+    if (source && !wasReuseReference) {
       this.forgetDetachedMappings(source, node);
       this.rememberDescendantMappings(source, node);
     }
     this.clearDescendantMappings(node);
-    if (this.isReuseReference(node) && this.targetDataSource) {
+    if (wasReuseReference && this.targetDataSource) {
       this.clearTargetReuseNode(node);
     }
     node.source = undefined;
@@ -1267,6 +1365,8 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     if (wasExpanded) {
       this.targetDataSource.expand(node);
     }
+    this.wrappersIndexed = false;
+    this.matchReasonCache?.clear();
   }
 
   private applyReuseSelection(node: BieUpliftTargetFlatNode, selectedTopLevelAsbiepId: number,
@@ -1274,6 +1374,10 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     // Validate before clearing descendant mappings so a malformed response
     // cannot partially mutate an existing mapping.
     this.validateReuseRootNode(selectedTopLevelAsbiepId, rootNode);
+    if (node.source && !this.isReuseReference(node)) {
+      this.forgetDetachedMappings(node.source, node);
+      this.rememberDescendantMappings(node.source, node, false);
+    }
     this.clearDescendantMappings(node);
     this.prepareTargetReuseNode(node, selectedTopLevelAsbiepId, rootNode);
 
