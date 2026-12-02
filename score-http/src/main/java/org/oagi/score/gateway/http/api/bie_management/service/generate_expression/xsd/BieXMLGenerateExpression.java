@@ -1296,14 +1296,16 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 //        if (bbie.nillable()) {
 //            eNode.setAttribute("nillable", "true");
 //        }
+        boolean required = bbie.cardinality().min() >= 1;
         if (bbie.valueConstraint() != null) {
             if (hasLength(bbie.valueConstraint().fixedValue())) {
                 eNode.setAttribute("fixed", bbie.valueConstraint().fixedValue());
-            } else if (hasLength(bbie.valueConstraint().defaultValue())) {
+            } else if (!required && hasLength(bbie.valueConstraint().defaultValue())) {
+                // Attribute 'default' is not allowed when use="required" in <xsd:attribute>
                 eNode.setAttribute("default", bbie.valueConstraint().defaultValue());
             }
         }
-        if (bbie.cardinality().min() >= 1)
+        if (required)
             eNode.setAttribute("use", "required");
         else
             eNode.setAttribute("use", "optional");
@@ -1667,11 +1669,13 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
     }
 
     public Element handleBBIESCvalue(BbieScSummaryRecord bbieSc, Element aNode) {
+        boolean required = bbieSc.cardinality().min() >= 1;
         //Handle gSC[i]
         if (bbieSc.valueConstraint() != null) {
             if (hasLength(bbieSc.valueConstraint().fixedValue())) {
                 aNode.setAttribute("fixed", bbieSc.valueConstraint().fixedValue());
-            } else if (hasLength(bbieSc.valueConstraint().defaultValue())) {
+            } else if (!required && hasLength(bbieSc.valueConstraint().defaultValue())) {
+                // Attribute 'default' is not allowed when use="required" in <xsd:attribute>
                 aNode.setAttribute("default", bbieSc.valueConstraint().defaultValue());
             }
         }
@@ -1693,7 +1697,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             return rt;
         }, false)));
 
-        if (bbieSc.cardinality().min() >= 1) {
+        if (required) {
             aNode.setAttribute("use", "required");
         } else {
             aNode.setAttribute("use", "optional");
