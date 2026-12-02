@@ -1,21 +1,43 @@
 <score-dialog-page class="bt-usage-dialog" [title]="title">
-  <div class="bt-usage">
-    @if (loading()) {
+  @if (loading()) {
+    <div class="bt-usage">
       <mat-progress-bar mode="indeterminate"/>
-    } @else if (usages().length === 0) {
+    </div>
+  } @else if (usages().length === 0) {
+    <div class="bt-usage">
       <p class="description">This business term is not assigned to any BIE.</p>
-    } @else {
-      <mat-card class="bt-usage-filter">
+    </div>
+  } @else {
+    <score-search-bar placeholder="Search by Property Name"
+                      [showAdvancedSearch]="initialAdvancedSearch()"
+                      [model]="searchText()"
+                      (modelChange)="searchText.set($event)"
+                      (searchTriggered)="onSearch()">
+      <div branchSelector class="d-flex">
         <score-branch-selector multiple [releases]="releases()" [selected]="selectedReleases()"
                                (selectedChange)="selectedReleases.set($event)"/>
-        <span class="bt-usage-filter-divider"></span>
-        <score-business-context-selector [businessContexts]="businessContexts()" [selected]="selectedContexts()"
-                                         (selectedChange)="selectedContexts.set($event)"/>
-      </mat-card>
+        <mat-divider [vertical]="true" style="padding-left: 1.5rem;"/>
+      </div>
+      <div advancedSearchContent class="bt-usage-advanced-search">
+        <mat-card-content class="mat-card-container">
+          <div class="container-fluid" style="padding: 0;">
+            <div class="row">
+              <div class="col-md-4 col-sm-12">
+                <score-business-context-selector width="100%" [businessContexts]="businessContexts()"
+                                                 [selected]="selectedContexts()"
+                                                 (selectedChange)="selectedContexts.set($event)"/>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </div>
+    </score-search-bar>
+    <div class="bt-usage">
       @for (usage of shownUsages(); track usage.topLevelAsbiepId) {
         <score-business-term-usage-tree [usage]="usage" [businessTerm]="data.businessTerm"
-                                      [highlightedContexts]="selectedContextIds()"/>
+                                      [highlightedContexts]="selectedContextIds()"
+                                      [searchText]="appliedSearchText()"/>
       }
-    }
-  </div>
+    </div>
+  }
 </score-dialog-page>

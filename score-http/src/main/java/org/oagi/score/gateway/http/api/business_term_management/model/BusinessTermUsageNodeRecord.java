@@ -12,6 +12,8 @@ public record BusinessTermUsageNodeRecord(
         BigInteger bieId,
         String path,
         String hashPath,
+        String name,
+        String displayName,
         List<Assignment> assignments) {
 
     public record Assignment(

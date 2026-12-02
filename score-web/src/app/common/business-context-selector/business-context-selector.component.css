@@ -6,21 +6,6 @@ score-business-context-selector .business-context-selector {
   max-width: 100%;
 }
 
-/* No border, as the branch selector has in the search box of a list: the label above the chosen names is all there is. */
-score-business-context-selector .mdc-notched-outline {
-  display: none;
-}
-
-score-business-context-selector .mat-mdc-form-field-infix {
-  padding-top: 10px !important;
-}
-
-/* The label is in the outline, which is not shown: the placeholder says what the selector is while none is chosen. */
-score-business-context-selector .mat-form-field-hide-placeholder .mat-mdc-select-placeholder {
-  color: var(--mat-select-placeholder-text-color);
-  -webkit-text-fill-color: var(--mat-select-placeholder-text-color);
-}
-
 score-business-context-selector .business-context-name {
   overflow: hidden;
   text-overflow: ellipsis;

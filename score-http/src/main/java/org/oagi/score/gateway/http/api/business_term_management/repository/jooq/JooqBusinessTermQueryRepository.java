@@ -517,6 +517,16 @@ public class JooqBusinessTermQueryRepository
         var topAsccpManifest = ASCCP_MANIFEST.as("top_asccp_manifest");
         var topAsccp = ASCCP.as("top_asccp");
 
+        var nodeAsbiep = ASBIEP.as("node_asbiep");
+        var nodeAsccManifest = ASCC_MANIFEST.as("node_ascc_manifest");
+        var nodeAsccpManifest = ASCCP_MANIFEST.as("node_asccp_manifest");
+        var nodeAsccp = ASCCP.as("node_asccp");
+
+        var nodeBbiep = BBIEP.as("node_bbiep");
+        var nodeBccManifest = BCC_MANIFEST.as("node_bcc_manifest");
+        var nodeBccpManifest = BCCP_MANIFEST.as("node_bccp_manifest");
+        var nodeBccp = BCCP.as("node_bccp");
+
         List<Field<?>> topLevelFields = Arrays.asList(
                 TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID,
                 TOP_LEVEL_ASBIEP.VERSION,
@@ -524,7 +534,8 @@ public class JooqBusinessTermQueryRepository
                 TOP_LEVEL_ASBIEP.RELEASE_ID,
                 RELEASE.RELEASE_NUM,
                 TOP_LEVEL_ASBIEP.LAST_UPDATE_TIMESTAMP.as("top_level_last_update_timestamp"),
-                topAsccp.PROPERTY_TERM.as("top_level_property_term"));
+                topAsccp.PROPERTY_TERM.as("top_level_property_term"),
+                topAsbiep.DISPLAY_NAME.as("top_level_display_name"));
 
         var asbieSelect = dslContext().select(concat(fields(
                         inline("ASBIE").as("bie_type"),
@@ -533,12 +544,18 @@ public class JooqBusinessTermQueryRepository
                         ASBIE_BIZTERM.PRIMARY_INDICATOR.as("primary_indicator"),
                         ASBIE.ASBIE_ID.as("bie_id"),
                         ASBIE.PATH.as("bie_path"),
-                        ASBIE.HASH_PATH.as("bie_hash_path")
+                        ASBIE.HASH_PATH.as("bie_hash_path"),
+                        nodeAsccp.PROPERTY_TERM.as("node_name"),
+                        nodeAsbiep.DISPLAY_NAME.as("node_display_name")
                 ), topLevelFields.stream(), ownerFields(), updaterFields()))
                 .from(ASBIE_BIZTERM)
                 .join(ASCC_BIZTERM).on(ASBIE_BIZTERM.ASCC_BIZTERM_ID.eq(ASCC_BIZTERM.ASCC_BIZTERM_ID))
                 .join(ASCC).on(ASCC_BIZTERM.ASCC_ID.eq(ASCC.ASCC_ID))
                 .join(ASBIE).on(ASBIE_BIZTERM.ASBIE_ID.eq(ASBIE.ASBIE_ID))
+                .leftJoin(nodeAsbiep).on(ASBIE.TO_ASBIEP_ID.eq(nodeAsbiep.ASBIEP_ID))
+                .leftJoin(nodeAsccManifest).on(ASBIE.BASED_ASCC_MANIFEST_ID.eq(nodeAsccManifest.ASCC_MANIFEST_ID))
+                .leftJoin(nodeAsccpManifest).on(nodeAsccManifest.TO_ASCCP_MANIFEST_ID.eq(nodeAsccpManifest.ASCCP_MANIFEST_ID))
+                .leftJoin(nodeAsccp).on(nodeAsccpManifest.ASCCP_ID.eq(nodeAsccp.ASCCP_ID))
                 .join(TOP_LEVEL_ASBIEP).on(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID))
                 .join(RELEASE).on(TOP_LEVEL_ASBIEP.RELEASE_ID.eq(RELEASE.RELEASE_ID))
                 .join(ownerTable()).on(TOP_LEVEL_ASBIEP.OWNER_USER_ID.eq(ownerTablePk()))
@@ -555,12 +572,18 @@ public class JooqBusinessTermQueryRepository
                         BBIE_BIZTERM.PRIMARY_INDICATOR.as("primary_indicator"),
                         BBIE.BBIE_ID.as("bie_id"),
                         BBIE.PATH.as("bie_path"),
-                        BBIE.HASH_PATH.as("bie_hash_path")
+                        BBIE.HASH_PATH.as("bie_hash_path"),
+                        nodeBccp.PROPERTY_TERM.as("node_name"),
+                        nodeBbiep.DISPLAY_NAME.as("node_display_name")
                 ), topLevelFields.stream(), ownerFields(), updaterFields()))
                 .from(BBIE_BIZTERM)
                 .join(BCC_BIZTERM).on(BBIE_BIZTERM.BCC_BIZTERM_ID.eq(BCC_BIZTERM.BCC_BIZTERM_ID))
                 .join(BCC).on(BCC_BIZTERM.BCC_ID.eq(BCC.BCC_ID))
                 .join(BBIE).on(BBIE_BIZTERM.BBIE_ID.eq(BBIE.BBIE_ID))
+                .leftJoin(nodeBbiep).on(BBIE.TO_BBIEP_ID.eq(nodeBbiep.BBIEP_ID))
+                .leftJoin(nodeBccManifest).on(BBIE.BASED_BCC_MANIFEST_ID.eq(nodeBccManifest.BCC_MANIFEST_ID))
+                .leftJoin(nodeBccpManifest).on(nodeBccManifest.TO_BCCP_MANIFEST_ID.eq(nodeBccpManifest.BCCP_MANIFEST_ID))
+                .leftJoin(nodeBccp).on(nodeBccpManifest.BCCP_ID.eq(nodeBccp.BCCP_ID))
                 .join(TOP_LEVEL_ASBIEP).on(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID))
                 .join(RELEASE).on(TOP_LEVEL_ASBIEP.RELEASE_ID.eq(RELEASE.RELEASE_ID))
                 .join(ownerTable()).on(TOP_LEVEL_ASBIEP.OWNER_USER_ID.eq(ownerTablePk()))
@@ -603,6 +626,7 @@ public class JooqBusinessTermQueryRepository
                 BigInteger bieId = row.get("bie_id", BigInteger.class);
                 nodes.computeIfAbsent(bieType + "-" + bieId, k -> new BusinessTermUsageNodeRecord(
                         bieType, bieId, row.get("bie_path", String.class), row.get("bie_hash_path", String.class),
+                        row.get("node_name", String.class), row.get("node_display_name", String.class),
                         new ArrayList<>()))
                         .assignments().add(new BusinessTermUsageNodeRecord.Assignment(
                                 new BusinessTermId(row.get("assigned_business_term_id", BigInteger.class)),
@@ -613,6 +637,7 @@ public class JooqBusinessTermQueryRepository
             result.add(new BusinessTermUsageRecord(
                     new TopLevelAsbiepId(entry.getKey()),
                     first.get("top_level_property_term", String.class),
+                    first.get("top_level_display_name", String.class),
                     first.get(TOP_LEVEL_ASBIEP.VERSION),
                     BieState.valueOf(first.get(TOP_LEVEL_ASBIEP.STATE)),
                     new ReleaseId(first.get(TOP_LEVEL_ASBIEP.RELEASE_ID).toBigInteger()),

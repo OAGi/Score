@@ -16,6 +16,7 @@ import java.util.List;
 public record BusinessTermUsageRecord(
         TopLevelAsbiepId topLevelAsbiepId,
         String propertyTerm,
+        String displayName,
         String version,
         BieState state,
         ReleaseId releaseId,

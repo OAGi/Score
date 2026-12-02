@@ -362,6 +362,8 @@ export class BusinessTermUsageNode {
   bieId: number;
   path: string;
   hashPath: string;
+  name?: string;
+  displayName?: string;
   assignments: BusinessTermUsageAssignment[];
 }
 
@@ -369,6 +371,7 @@ export class BusinessTermUsageNode {
 export class BusinessTermUsage {
   topLevelAsbiepId: number;
   propertyTerm: string;
+  displayName?: string;
   version: string;
   state: string;
   releaseId: number;

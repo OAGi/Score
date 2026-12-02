@@ -7,7 +7,10 @@ import {BusinessTermUsage} from '../domain/business-term';
 import {BusinessTermService} from '../domain/business-term.service';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
 import {MatProgressBar} from '@angular/material/progress-bar';
-import {MatCard} from '@angular/material/card';
+import {MatCardContent} from '@angular/material/card';
+import {MatDivider} from '@angular/material/divider';
+import {SearchBarComponent} from '../../common/search-bar/search-bar.component';
+import {matchesName} from '../../common/list-search/name-search';
 import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
 import { BusinessContextSelectorComponent } from '../../common/business-context-selector/business-context-selector.component';
 import { BusinessTermUsageTreeComponent } from '../business-term-usage-tree/business-term-usage-tree.component';
@@ -27,7 +30,7 @@ export interface BusinessTermWhereUsedDialogData {
     styleUrls: ['./business-term-where-used-dialog.component.css'],
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DialogPageComponent, MatProgressBar, MatCard, BranchSelectorComponent, BusinessContextSelectorComponent, BusinessTermUsageTreeComponent]
+    imports: [DialogPageComponent, MatProgressBar, MatCardContent, MatDivider, SearchBarComponent, BranchSelectorComponent, BusinessContextSelectorComponent, BusinessTermUsageTreeComponent]
 })
 export class BusinessTermWhereUsedDialogComponent implements OnInit {
   private service = inject(BusinessTermService);
@@ -35,6 +38,9 @@ export class BusinessTermWhereUsedDialogComponent implements OnInit {
 
   readonly usages = signal<BusinessTermUsage[]>([]);
   readonly loading = signal(true);
+  readonly searchText = signal('');
+  readonly appliedSearchText = signal('');
+  readonly initialAdvancedSearch = signal(false);
 
   /** The branches (releases) that the BIEs are of, to choose from; none chosen by default, which keeps every BIE. */
   readonly releases = computed(() => {
@@ -54,14 +60,22 @@ export class BusinessTermWhereUsedDialogComponent implements OnInit {
   readonly selectedContexts = signal<BusinessContextSummary[]>([]);
   readonly selectedContextIds = computed(() => this.selectedContexts().map(c => c.businessContextId));
 
-  /** The BIEs of one of the chosen branches that have one of the chosen business contexts; a choice that is none keeps all. */
+  /** The BIEs of one of the chosen branches that have one of the chosen business contexts and match the submitted search text on the root or an assigned node; a choice that is none keeps all. */
   readonly shownUsages = computed(() => {
     const releases = new Set(this.selectedReleases().map(r => r.releaseId));
     const contexts = new Set(this.selectedContexts().map(c => c.businessContextId));
+    const query = this.appliedSearchText().trim();
     return this.usages().filter(usage =>
       (releases.size === 0 || releases.has(usage.releaseId))
-      && (contexts.size === 0 || (usage.businessContexts ?? []).some(c => contexts.has(c.businessContextId))));
+      && (contexts.size === 0 || (usage.businessContexts ?? []).some(c => contexts.has(c.businessContextId)))
+      && (!query
+        || matchesName(query, usage.displayName, usage.propertyTerm)
+        || (usage.nodes ?? []).some(node => matchesName(query, node.displayName, node.name))));
   });
+
+  onSearch(): void {
+    this.appliedSearchText.set(this.searchText());
+  }
 
   get title(): string {
     if (this.loading()) {
@@ -80,6 +94,7 @@ export class BusinessTermWhereUsedDialogComponent implements OnInit {
       const contextIds = new Set(this.data.businessContextIds ?? []);
       this.selectedReleases.set(this.releases().filter(r => releaseIds.has(r.releaseId)));
       this.selectedContexts.set(this.businessContexts().filter(c => contextIds.has(c.businessContextId)));
+      this.initialAdvancedSearch.set(this.selectedContexts().length > 0);
     });
   }
 }

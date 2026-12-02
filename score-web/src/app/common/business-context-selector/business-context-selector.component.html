@@ -1,8 +1,8 @@
 <div class="business-context-selector d-flex" [style.width]="fittingWidth()">
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-form-field>
     <mat-label>Business Context</mat-label>
     <mat-select [ngModel]="selected()" (ngModelChange)="selectedChange.emit($event)" [compareWith]="compareContext"
-                [multiple]="true" placeholder="Business Context" panelClass="score-business-context-selector-panel">
+                [multiple]="true" panelClass="score-business-context-selector-panel">
       <mat-select-trigger class="d-flex">
         <span class="business-context-name">{{ selected().length > 0 ? selected()[0].name : '' }}</span>
         @if (selected().length > 1) {

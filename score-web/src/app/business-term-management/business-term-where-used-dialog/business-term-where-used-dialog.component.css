@@ -16,46 +16,13 @@ score-business-term-where-used-dialog score-dialog-page.bt-usage-dialog .dialog-
   overflow-y: auto;
 }
 
-/* The filters in a box, as the search box of a list is: [Branch] | [Business Context]. */
-.bt-usage-filter {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 1rem;
-  padding: 8px;
+/* Left space of the advanced search, matching the branch selector above it, as in score-table-view. */
+.bt-usage-advanced-search {
+  padding-left: 14.5rem;
 }
 
-/* The line that parts the branch from the rest of the filters, as in the search box of a list. */
-.bt-usage-filter .bt-usage-filter-divider {
-  align-self: stretch;
-  margin: 4px 0;
-  border-left: 1px solid rgba(0, 0, 0, 0.12);
-}
-
-/* Both selectors have the room of a branch selector around them, and no hint line under them. The line between them is as far
-   from the arrow of the branch as it is from the text of the business context. */
-.bt-usage-filter score-branch-selector .branch-selector {
-  padding-right: 1rem;
-}
-
-.bt-usage-filter score-business-context-selector .business-context-selector {
-  padding: 0 0.5rem 0 1rem;
-}
-
-.bt-usage-filter .mat-mdc-form-field-subscript-wrapper {
-  display: none;
-}
-
-/* No border on the selectors, as in the search box of a list: the placeholder says what each is while none is chosen. */
-.bt-usage-filter .mdc-notched-outline {
-  display: none;
-}
-
-.bt-usage-filter .mat-mdc-form-field-infix {
-  padding-top: 10px !important;
-}
-
-.bt-usage-filter .mat-form-field-hide-placeholder .mat-mdc-select-placeholder {
-  color: var(--mat-select-placeholder-text-color);
-  -webkit-text-fill-color: var(--mat-select-placeholder-text-color);
+@media (max-width: 600px) {
+  .bt-usage-advanced-search {
+    padding-left: 0;
+  }
 }

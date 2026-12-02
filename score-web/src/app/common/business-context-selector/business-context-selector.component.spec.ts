@@ -57,5 +57,11 @@ describe('BusinessContextSelectorComponent', () => {
     const fixed = create([ctx(1, 'EU')], []);
     TestBed.createComponent(BusinessContextSelectorComponent); // a second one must not share the width
     expect(fixed.fittingWidth()).toBe('10rem');
+    TestBed.resetTestingModule();
+
+    const fixture = TestBed.createComponent(BusinessContextSelectorComponent);
+    fixture.componentRef.setInput('businessContexts', [ctx(1, 'EU')]);
+    fixture.componentRef.setInput('width', '100%');
+    expect(fixture.componentInstance.fittingWidth()).toBe('100%');
   });
 });

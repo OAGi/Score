@@ -78,11 +78,93 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
     expect(dialog.selectedContextIds()).toEqual([2, 1]);
   });
 
-  it('draws the selector above the BIEs, and the BIEs that are left', () => {
+  it('draws the search bar with the branch selector on the left and the business context selector in advanced search, above the BIEs', () => {
     const html = readFileSync(join(process.cwd(), DIR + '.html'), 'utf8');
-    expect(html).toMatch(/<mat-card class="bt-usage-filter">\s*<score-branch-selector multiple[\s\S]*bt-usage-filter-divider[\s\S]*<score-business-context-selector/);
+    expect(html).toMatch(/<score-search-bar[\s\S]*\(searchTriggered\)="onSearch\(\)"[\s\S]*<div branchSelector[\s\S]*<score-branch-selector multiple[\s\S]*<mat-divider[\s\S]*<div advancedSearchContent[\s\S]*<score-business-context-selector[\s\S]*<\/score-search-bar>/);
     expect(html).toContain('@for (usage of shownUsages()');
     expect(html).toContain('[highlightedContexts]="selectedContextIds()"');
+  });
+
+  // ----- the search input -----
+
+  const withNodes = (id: number, propertyTerm: string,
+                     nodes: { name: string; displayName?: string }[],
+                     releaseId = 1, releaseNum = '10.12', displayName?: string, ...contexts: ReturnType<typeof ctx>[]) => ({
+    ...withContexts(id, ...contexts),
+    propertyTerm,
+    displayName,
+    releaseId,
+    releaseNum,
+    nodes: nodes.map((n, i) => ({
+      bieType: 'BBIE', bieId: id * 10 + i, path: 'p' + i, hashPath: 'h' + i,
+      name: n.name, displayName: n.displayName, assignments: []
+    }))
+  });
+
+  it('filters the BIEs by the root or assigned node name/displayName only when search is triggered, updates the title, and combines with branch and business context', () => {
+    const retail = ctx(1, 'Retail');
+    const eu = ctx(2, 'EU');
+    const dialog = create([
+      withNodes(1, 'Party', [{name: 'Government Issued Party Identifier', displayName: 'National ID'}], 1, '10.12', 'My Party', retail),
+      withNodes(2, 'Party', [{name: 'Tax Identifier'}], 1, '10.12', undefined, eu),
+      withNodes(3, 'Invoice', [{name: 'Government Agency Code'}], 2, '10.13.3', undefined, retail),
+    ]);
+    dialog.ngOnInit();
+
+    // Typing alone does not filter or change the applied search text until Enter or Search is triggered.
+    dialog.searchText.set('my');
+    expect(dialog.appliedSearchText()).toBe('');
+    expect(dialog.shownUsages().length).toBe(3);
+    expect(dialog.title).toBe('Where Used: 3 BIEs');
+
+    // Triggering search matches root displayName ('My Party').
+    dialog.onSearch();
+    expect(dialog.appliedSearchText()).toBe('my');
+    expect(dialog.shownUsages().map(u => u.topLevelAsbiepId)).toEqual([1]);
+    expect(dialog.title).toBe('Where Used: 1 BIE');
+
+    // Searching by root propertyTerm ('party') matches both BIEs whose root is 'Party'.
+    dialog.searchText.set('party');
+    dialog.onSearch();
+    expect(dialog.shownUsages().map(u => u.topLevelAsbiepId)).toEqual([1, 2]);
+    expect(dialog.title).toBe('Where Used: 2 BIEs');
+
+    // Searching by assigned node displayName or name matches the BIEs containing those nodes once triggered.
+    dialog.searchText.set('national');
+    dialog.onSearch();
+    expect(dialog.shownUsages().map(u => u.topLevelAsbiepId)).toEqual([1]);
+
+    dialog.searchText.set('government');
+    dialog.onSearch();
+    expect(dialog.shownUsages().map(u => u.topLevelAsbiepId)).toEqual([1, 3]);
+    expect(dialog.title).toBe('Where Used: 2 BIEs');
+
+    dialog.selectedReleases.set(dialog.releases().filter(r => r.releaseId === 1));
+    expect(dialog.shownUsages().map(u => u.topLevelAsbiepId)).toEqual([1]);
+    expect(dialog.title).toBe('Where Used: 1 BIE');
+
+    dialog.selectedContexts.set([eu]);
+    expect(dialog.shownUsages()).toEqual([]);
+    expect(dialog.title).toBe('Nothing found');
+
+    dialog.selectedReleases.set([]);
+    dialog.selectedContexts.set([]);
+    dialog.searchText.set('   ');
+    expect(dialog.shownUsages().map(u => u.topLevelAsbiepId)).toEqual([1, 3]);
+    dialog.onSearch();
+    expect(dialog.shownUsages().length).toBe(3);
+  });
+
+  it('opens advanced search by default only when business contexts are pre-selected', () => {
+    const retail = ctx(1, 'Retail');
+    const withoutPreselected = create([withContexts(1, retail)]);
+    withoutPreselected.ngOnInit();
+    expect(withoutPreselected.initialAdvancedSearch()).toBe(false);
+    TestBed.resetTestingModule();
+
+    const withPreselected = create([withContexts(1, retail)], {businessContextIds: [1]});
+    withPreselected.ngOnInit();
+    expect(withPreselected.initialAdvancedSearch()).toBe(true);
   });
 
   // ----- the branch selector -----
@@ -185,7 +267,7 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
     const css = readFileSync(join(process.cwd(), DIR + '.css'), 'utf8');
 
     it('draws each BIE with the tree of a usage, named after the term', () => {
-      expect(html).toMatch(/<score-business-term-usage-tree \[usage\]="usage" \[businessTerm\]="data\.businessTerm"\s+\[highlightedContexts\]="selectedContextIds\(\)"\/>/);
+      expect(html).toMatch(/<score-business-term-usage-tree \[usage\]="usage" \[businessTerm\]="data\.businessTerm"\s+\[highlightedContexts\]="selectedContextIds\(\)"\s+\[searchText\]="appliedSearchText\(\)"\/>/);
     });
 
     it('scrolls the body of the dialog only: the title stays and the dialog does not scroll as a whole', () => {

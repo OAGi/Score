@@ -1,9 +1,11 @@
 import {CommonModule} from '@angular/common';
-import {ChangeDetectionStrategy, Component, inject, Input, OnInit, ViewEncapsulation, AfterViewInit, OnDestroy, ElementRef, NgZone} from '@angular/core';
-import {forkJoin, Observable, of} from 'rxjs';
+import {ChangeDetectionStrategy, Component, inject, Input, OnChanges, OnInit, SimpleChanges, ViewEncapsulation, AfterViewInit, OnDestroy, ElementRef, NgZone} from '@angular/core';
+import {forkJoin, Observable, of, Subscription} from 'rxjs';
 import {finalize, map, switchMap} from 'rxjs/operators';
 import {WebPageInfoService} from '../../basis/basis.service';
 import {AuthService} from '../../authentication/auth.service';
+import {isQuoted, matchesName} from '../../common/list-search/name-search';
+import {HighlightSearch} from '../../common/utility';
 import {BieEditAbieNode} from '../../bie-management/bie-edit/domain/bie-edit-node';
 import {BieEditService} from '../../bie-management/bie-edit/domain/bie-edit.service';
 import {
@@ -91,18 +93,27 @@ function keyOfNode(node: BieFlatNode): string | undefined {
   }
 }
 
-/** Only the nodes that the business term is assigned to stay, and the way to them. */
+/** Only the nodes that the business term is assigned to (filtered by search query when any child node matches) stay, and the way to them. */
 class AssignedNodeFilter implements TreeNodeFilter<BieFlatNode> {
   readonly id = ASSIGNED_FILTER;
   active = false;
   readonly keepAncestors = true;
 
-  constructor(private readonly assigned: ReadonlyMap<string, BusinessTermUsageAssignment[]>) {
+  constructor(private readonly assigned: ReadonlyMap<string, BusinessTermUsageAssignment[]>,
+              private readonly query: () => string,
+              private readonly filterChildren: () => boolean) {
   }
 
   accepts(node: BieFlatNode): boolean {
     const key = keyOfNode(node);
-    return key !== undefined && this.assigned.has(key);
+    if (key === undefined || !this.assigned.has(key)) {
+      return false;
+    }
+    if (!this.filterChildren()) {
+      return true;
+    }
+    const query = this.query().trim();
+    return !query || matchesName(query, node.displayName, node.name);
   }
 }
 
@@ -131,6 +142,21 @@ const BADGE_GAP = 6;
  * first drawn (the data source of the BIE editor collapses the rows under a row that is collapsed, so they would come back closed).
  */
 export class UsageTreeDataSource extends BieFlatNodeDataSource<BieFlatNode> {
+  /** Rebuilds the rows from the root after the search filter changes, expanding from the root when `forceExpand` is set or it was already expanded. */
+  refilter(forceExpand = false): void {
+    const root = this.data[0];
+    if (!root) {
+      return;
+    }
+    const shouldExpand = forceExpand || this.isExpanded(root);
+    this.collapse(root);
+    root.expandable = undefined;
+    this.data = [root];
+    if (shouldExpand) {
+      this.toggle(root);
+    }
+  }
+
   override toggle(node: BieFlatNode): void {
     if (!node) {
       return;
@@ -162,7 +188,7 @@ export interface UsageTree {
  */
 @Component({
   selector: 'score-business-term-usage-tree',
-  imports: [A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule, CommonModule, TreeViewportComponent, TreeNodeDecorationsComponent],
+  imports: [A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule, CommonModule, TreeViewportComponent, TreeNodeDecorationsComponent, HighlightSearch],
   templateUrl: './business-term-usage-tree.component.html',
   // The tree's own sheet (the one `score-tree-viewport` brings along, not view-encapsulated) is also the one of the rows drawn
   // before any tree is: it is added to the page when the first tree is made, which is too late for them.
@@ -170,13 +196,14 @@ export interface UsageTree {
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager
 })
-export class BusinessTermUsageTreeComponent implements OnInit, AfterViewInit, OnDestroy {
+export class BusinessTermUsageTreeComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private bieEditService = inject(BieEditService);
   private ccNodeService = inject(CcNodeService);
   private auth = inject(AuthService);
   private host = inject(ElementRef<HTMLElement>);
   private zone = inject(NgZone);
   private resizeObserver?: ResizeObserver;
+  private expandSub?: Subscription;
   readonly webPageInfo = inject(WebPageInfoService);
 
   @Input({required: true}) usage: BusinessTermUsage;
@@ -185,6 +212,9 @@ export class BusinessTermUsageTreeComponent implements OnInit, AfterViewInit, On
 
   /** The business contexts that are chosen in the filter above: their badges are highlighted, and are always among those shown. */
   @Input() highlightedContexts: readonly number[] = [];
+
+  /** Search text entered in the parent dialog: only assigned nodes whose name or displayName matches stay in the expanded tree. */
+  @Input() searchText = '';
 
   isHighlighted(businessContext: BusinessContextSummary): boolean {
     return this.highlightedContexts.includes(businessContext.businessContextId);
@@ -223,6 +253,26 @@ export class BusinessTermUsageTreeComponent implements OnInit, AfterViewInit, On
 
   ngOnInit(): void {
     this.cardinality.restore();
+    if (this.hasMatchingAssignedNode()) {
+      this.expand();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['searchText'] || changes['searchText'].firstChange) {
+      return;
+    }
+    const expandForChild = this.hasMatchingAssignedNode();
+    if (this.tree) {
+      (this.tree.dataSource as UsageTreeDataSource).refilter?.(expandForChild);
+    } else if (expandForChild) {
+      this.expand();
+    }
+  }
+
+  private hasMatchingAssignedNode(): boolean {
+    const query = this.searchText.trim();
+    return !!query && (this.usage.nodes ?? []).some(node => matchesName(query, node.displayName, node.name));
   }
 
   ngAfterViewInit(): void {
@@ -236,6 +286,7 @@ export class BusinessTermUsageTreeComponent implements OnInit, AfterViewInit, On
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
+    this.expandSub?.unsubscribe();
   }
 
   /** Measures the border and the badges (the hidden copy of them that is always drawn), and gives the result to `fitTo`. */
@@ -260,7 +311,43 @@ export class BusinessTermUsageTreeComponent implements OnInit, AfterViewInit, On
       return;
     }
     this.loading = true;
-    this.toTree(this.usage).pipe(finalize(() => this.loading = false)).subscribe(tree => this.tree = tree);
+    this.expandSub = this.toTree(this.usage).pipe(finalize(() => this.loading = false)).subscribe(tree => this.tree = tree);
+  }
+
+  /** Whether the collapsed root row matches the current search text. */
+  get isRootHighlighted(): boolean {
+    const query = this.searchText.trim();
+    return !!query && matchesName(query, this.usage.displayName, this.usage.propertyTerm);
+  }
+
+  /** The keyword to highlight on the collapsed root row. */
+  get rootHighlightKeyword(): string {
+    if (!this.isRootHighlighted) {
+      return '';
+    }
+    const q = this.searchText.trim();
+    return isQuoted(q) ? q.slice(1, -1) : q;
+  }
+
+  /** Whether a node in the expanded tree matches the current search text (root or assigned node). */
+  isHighlightedNode(node: BieFlatNode): boolean {
+    const query = this.searchText.trim();
+    if (!query) {
+      return false;
+    }
+    if (node.level === 0) {
+      return matchesName(query, node.displayName, node.name);
+    }
+    return this.assignmentsOf(node).length > 0 && matchesName(query, node.displayName, node.name);
+  }
+
+  /** The keyword to highlight on a node: the trimmed (and unquoted) search text for matching nodes, empty otherwise. */
+  highlightKeywordFor(node: BieFlatNode): string {
+    if (!this.isHighlightedNode(node)) {
+      return '';
+    }
+    const q = this.searchText.trim();
+    return isQuoted(q) ? q.slice(1, -1) : q;
   }
 
   /** Whether a node has the icon that opens the BIE at it: its top-level ASBIEP has, and a node that the term is assigned to. */
@@ -333,7 +420,7 @@ export class BusinessTermUsageTreeComponent implements OnInit, AfterViewInit, On
     };
     load(dataSource.data[0]);
 
-    database.filters.add(new AssignedNodeFilter(assigned));
+    database.filters.add(new AssignedNodeFilter(assigned, () => this.searchText, () => this.hasMatchingAssignedNode()));
     database.filters.setActive(ASSIGNED_FILTER, true);
 
     // Expand what leads to an assigned node: the rows are what the filter lets stay, so each one that has children is on the way.

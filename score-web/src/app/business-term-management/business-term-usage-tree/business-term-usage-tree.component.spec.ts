@@ -18,9 +18,9 @@ function usage(id: number): BusinessTermUsage {
     owner: {userId: 1, loginId: 'owner', username: 'Owner'} as any,
     lastUpdated: {who: {userId: 2, loginId: 'updater', username: 'Updater'} as any, when: new Date('2026-01-01T00:00:00')},
     nodes: [
-      {bieType: 'BBIE', bieId: 11, path: 'ASBIEP-1>ABIE-1>BBIE-11', hashPath: 'bbie-hash',
+      {bieType: 'BBIE', bieId: 11, path: 'ASBIEP-1>ABIE-1>BBIE-11', hashPath: 'bbie-hash', name: 'Tax Identifier',
         assignments: [{assignedBizTermId: 101, typeCode: 'Synonym', primaryIndicator: true}]},
-      {bieType: 'ASBIE', bieId: 12, path: 'ASBIEP-1>ABIE-1>ASBIE-12', hashPath: 'asbie-hash',
+      {bieType: 'ASBIE', bieId: 12, path: 'ASBIEP-1>ABIE-1>ASBIE-12', hashPath: 'asbie-hash', name: 'Party Header',
         assignments: [{assignedBizTermId: 102, typeCode: null, primaryIndicator: false}]}
     ]
   };
@@ -213,11 +213,15 @@ describe('BusinessTermUsageTreeComponent', () => {
       all.filter(n => n.level === 0).forEach(add);
       return rows;
     };
-    Object.defineProperty(source, 'data', {get: visible});
+    let overridden: typeof all | undefined;
+    Object.defineProperty(source, 'data', {
+      get: () => overridden ?? visible(),
+      set: (value: typeof all) => { overridden = value; }
+    });
     source.isExpandable = (n: any) => n.expandable;
     source.isExpanded = (n: any) => expanded.has(n.name);
-    source.expand = (n: any) => expanded.add(n.name);
-    source.collapse = (n: any) => { expanded.delete(n.name); n.children.forEach((c: string) => source.collapse(byName.get(c))); };
+    source.expand = (n: any) => { overridden = undefined; expanded.add(n.name); };
+    source.collapse = (n: any) => { overridden = undefined; expanded.delete(n.name); n.children.forEach((c: string) => source.collapse(byName.get(c))); };
     source.rows = () => visible().map(n => n.name);
     source.byName = byName;
     return source;
@@ -252,6 +256,116 @@ describe('BusinessTermUsageTreeComponent', () => {
     source.toggle(source.byName.get('a'));
     expect(source.rows()).toEqual(['a', 'b']);
     expect(() => source.toggle(undefined)).not.toThrow();
+  });
+
+  it('rebuilds rows from the root on refilter while preserving expanded state, and auto-expands or refilters on searchText', () => {
+    const source = dataSourceOf();
+    const a = source.byName.get('a');
+
+    // When collapsed, refilter(false) keeps it collapsed; refilter(true) expands it from the root.
+    source.refilter(false);
+    expect(source.isExpanded(a)).toBe(false);
+    expect(source.data.map((n: any) => n.name)).toEqual(['a']);
+
+    source.refilter(true);
+    expect(source.isExpanded(a)).toBe(true);
+    expect(source.rows()).toEqual(['a', 'a1', 'a1x', 'a1xx', 'a2', 'b']);
+
+    // When already expanded, refilter(false) preserves its expanded state.
+    a.expandable = true;
+    source.refilter(false);
+    expect(source.isExpanded(a)).toBe(true);
+    expect(source.rows()).toEqual(['a', 'a1', 'a1x', 'a1xx', 'a2', 'b']);
+
+    // ngOnInit auto-expands only when searchText matches an assigned child node (not when only root matches).
+    const withoutQuery = create();
+    const expandWithout = vi.spyOn(withoutQuery, 'expand');
+    withoutQuery.ngOnInit();
+    expect(expandWithout).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+
+    const rootOnly = create();
+    rootOnly.searchText = 'Order';
+    const expandRootOnly = vi.spyOn(rootOnly, 'expand');
+    rootOnly.ngOnInit();
+    expect(expandRootOnly).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+
+    const withQuery = create();
+    withQuery.searchText = 'Identifier';
+    const expandWith = vi.spyOn(withQuery, 'expand').mockImplementation(() => {});
+    withQuery.ngOnInit();
+    expect(expandWith).toHaveBeenCalledTimes(1);
+    TestBed.resetTestingModule();
+
+    // ngOnChanges expands an unloaded tree only when an assigned child node matches (ignoring firstChange),
+    // and calls refilter(true/false) on a loaded tree.
+    const unloaded = create();
+    const expandUnloaded = vi.spyOn(unloaded, 'expand').mockImplementation(() => {});
+    unloaded.searchText = 'Identifier';
+    unloaded.ngOnChanges({searchText: {currentValue: 'Identifier', previousValue: undefined, firstChange: true, isFirstChange: () => true}});
+    expect(expandUnloaded).not.toHaveBeenCalled();
+    unloaded.searchText = 'Order';
+    unloaded.ngOnChanges({searchText: {currentValue: 'Order', previousValue: '', firstChange: false, isFirstChange: () => false}});
+    expect(expandUnloaded).not.toHaveBeenCalled();
+    unloaded.searchText = 'Identifier';
+    unloaded.ngOnChanges({searchText: {currentValue: 'Identifier', previousValue: 'Order', firstChange: false, isFirstChange: () => false}});
+    expect(expandUnloaded).toHaveBeenCalledTimes(1);
+    TestBed.resetTestingModule();
+
+    const loaded = create();
+    const refilter = vi.fn();
+    loaded.tree = {dataSource: {refilter} as any, assigned: new Map()};
+    loaded.searchText = 'tax';
+    loaded.ngOnChanges({searchText: {currentValue: 'tax', previousValue: '', firstChange: false, isFirstChange: () => false}});
+    expect(refilter).toHaveBeenCalledWith(true);
+    loaded.searchText = 'Order';
+    loaded.ngOnChanges({searchText: {currentValue: 'Order', previousValue: 'tax', firstChange: false, isFirstChange: () => false}});
+    expect(refilter).toHaveBeenCalledWith(false);
+    loaded.searchText = '';
+    loaded.ngOnChanges({searchText: {currentValue: '', previousValue: 'Order', firstChange: false, isFirstChange: () => false}});
+    expect(refilter).toHaveBeenCalledWith(false);
+  });
+
+  // ----- highlighting matched text in root and assigned nodes -----
+
+  it('highlights matching root and assigned nodes under an active search, not intermediate ancestors or non-matching nodes', () => {
+    const u = usage(77);
+    u.displayName = 'My Purchase Order';
+    const component = create(u);
+    component.tree = tree(component.usage);
+    component.searchText = '  Purchase  ';
+
+    const rootNode = {level: 0, bieType: 'ASBIEP', name: 'Purchase Order', displayName: 'My Purchase Order'} as any;
+    const ancestorNode = {level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way', name: 'Purchase Header'} as any;
+    const assignedMatch = {level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', name: 'Purchase Identifier'} as any;
+    const assignedNonMatch = {level: 2, bieType: 'ASBIEP', asbieHashPath: 'asbie-hash', name: 'Tax Code'} as any;
+
+    expect(component.isRootHighlighted).toBe(true);
+    expect(component.rootHighlightKeyword).toBe('Purchase');
+
+    expect(component.isHighlightedNode(rootNode)).toBe(true);
+    expect(component.isHighlightedNode(ancestorNode)).toBe(false);
+    expect(component.isHighlightedNode(assignedMatch)).toBe(true);
+    expect(component.isHighlightedNode(assignedNonMatch)).toBe(false);
+
+    expect(component.highlightKeywordFor(rootNode)).toBe('Purchase');
+    expect(component.highlightKeywordFor(ancestorNode)).toBe('');
+    expect(component.highlightKeywordFor(assignedMatch)).toBe('Purchase');
+    expect(component.highlightKeywordFor(assignedNonMatch)).toBe('');
+
+    component.searchText = '"My Purchase"';
+    expect(component.isRootHighlighted).toBe(true);
+    expect(component.rootHighlightKeyword).toBe('My Purchase');
+    expect(component.highlightKeywordFor(rootNode)).toBe('My Purchase');
+    expect(component.isHighlightedNode(assignedMatch)).toBe(false);
+
+    component.searchText = '   ';
+    expect(component.isRootHighlighted).toBe(false);
+    expect(component.rootHighlightKeyword).toBe('');
+    expect(component.isHighlightedNode(rootNode)).toBe(false);
+    expect(component.isHighlightedNode(assignedMatch)).toBe(false);
+    expect(component.highlightKeywordFor(assignedMatch)).toBe('');
   });
 
   // ----- the business contexts in the border -----
@@ -373,7 +487,7 @@ describe('BusinessTermUsageTreeComponent', () => {
       expect(html).toMatch(/@if \(isLinkable\(node\)\) \{\s*<mat-icon class="bt-usage-open"[\s\S]*?\(click\)="open\(node, \$event\)"[\s\S]*?>open_in_new<\/mat-icon>/);
       expect(html).not.toMatch(/<span class="node-label[^>]*\(click\)/);
       // Before: the icon of the row opens it (and does not expand it); the chevron and the rest of the row expand.
-      expect(html).toMatch(/<span class="node-label asbiep">\{\{ usage\.propertyTerm \}\}<\/span>\s*<mat-icon class="bt-usage-open"[\s\S]*?\(click\)="openBie\(\$event\)"/);
+      expect(html).toMatch(/<span class="node-label asbiep"\s+\[class\.inside\]="isRootHighlighted"\s+\[innerHTML\]="\(usage\.displayName \? usage\.displayName : usage\.propertyTerm\) \| highlight : rootHighlightKeyword : \['bg-warning'\]"><\/span>\s*<mat-icon class="bt-usage-open"[\s\S]*?\(click\)="openBie\(\$event\)"/);
       expect(html).toContain('(click)="expand()"');
       expect(html).toContain('aria-label="Open in a new tab"');
       // The hand is on the icon, not on the row nor the text, and nothing is underlined.
@@ -401,6 +515,11 @@ describe('BusinessTermUsageTreeComponent', () => {
       expect(css).toMatch(/\.bt-usage-tree \.bt-usage-header\s*\{[^}]*position:\s*absolute[^}]*right:\s*8px/);
       // It follows the width of the place it is in, not the window.
       expect(css).toMatch(/score-business-term-usage-tree\s*\{[^}]*container-type:\s*inline-size/);
+    });
+
+    it('highlights matched text inside assigned node labels with the highlight pipe', () => {
+      expect(html).toContain('[class.inside]="isHighlightedNode(node)"');
+      expect(html).toContain('[innerHTML]="(node.displayName ? node.displayName : node.name) | highlight : highlightKeywordFor(node) : [\'bg-warning\']"');
     });
   });
 });

@@ -30,8 +30,10 @@
       <ng-template #content let-node>
         <span class="node-label"
               [class]="[node.type.toLowerCase()]"
+              [class.inside]="isHighlightedNode(node)"
               [class.deprecated]="node.deprecated"
-              [matTooltip]="node.deprecated ? 'Deprecated' : ''">{{ node.displayName ? node.displayName : node.name }}</span>
+              [matTooltip]="node.deprecated ? 'Deprecated' : ''"
+              [innerHTML]="(node.displayName ? node.displayName : node.name) | highlight : highlightKeywordFor(node) : ['bg-warning']"></span>
         <score-tree-decorations [node]="node" [decorators]="decorators"/>
         <!-- The way to the BIE at this node: from this icon (after the cardinality), and not from the text. -->
         @if (isLinkable(node)) {
@@ -66,7 +68,9 @@
             <mat-icon class="mat-icon-rtl-mirror">chevron_right</mat-icon>
           }
         </button>
-        <span class="node-label asbiep">{{ usage.propertyTerm }}</span>
+        <span class="node-label asbiep"
+              [class.inside]="isRootHighlighted"
+              [innerHTML]="(usage.displayName ? usage.displayName : usage.propertyTerm) | highlight : rootHighlightKeyword : ['bg-warning']"></span>
         <mat-icon class="bt-usage-open" role="button" tabindex="0" aria-label="Open in a new tab" matTooltip="Open in a new tab"
                   (click)="openBie($event)" (keydown.enter)="openBie($event)">open_in_new</mat-icon>
         <ng-container [ngTemplateOutlet]="stateBadge" [ngTemplateOutletContext]="{$implicit: usage}"/>
