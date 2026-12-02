@@ -245,8 +245,10 @@ public class BieOpenApiSchemaBuilder {
         }
 
         String nameForList = name + "List";
-        if (!schemas.containsKey(nameForList)) {
-            schemas.put(nameForList, properties);
+        // The array also holds what belongs to one association (such as nillable), so only an identical one is shared.
+        Object shared = schemas.putIfAbsent(nameForList, properties);
+        if (shared != null && !shared.equals(properties)) {
+            return properties;
         }
 
         Map<String, Object> refProperties = new HashMap<>();

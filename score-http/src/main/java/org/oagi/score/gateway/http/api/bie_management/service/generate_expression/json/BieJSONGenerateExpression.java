@@ -335,8 +335,10 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
         }
 
         String nameForList = name + "List";
-        if (!definitions.containsKey(nameForList)) {
-            definitions.put(nameForList, properties);
+        // The array also holds what belongs to one association (such as nillable), so only an identical one is shared.
+        Object shared = definitions.putIfAbsent(nameForList, properties);
+        if (shared != null && !shared.equals(properties)) {
+            return properties;
         }
 
         Map<String, Object> refProperties = new HashMap<>();

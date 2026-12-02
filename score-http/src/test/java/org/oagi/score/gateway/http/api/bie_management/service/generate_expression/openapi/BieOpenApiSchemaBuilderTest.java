@@ -205,4 +205,20 @@ class BieOpenApiSchemaBuilderTest {
         List<Object> alternatives = (List<Object>) ((Map<String, Object>) list.get("items")).get("oneOf");
         assertEquals(ref(), alternatives.get(1));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reusedAsbie_array_sharesTheListSchemaOnlyWithAnIdenticalOne() {
+        for (BieOpenApiDialect dialect : new BieOpenApiDialect[]{BieOpenApi30Dialect.INSTANCE, BieOpenApi31Dialect.INSTANCE}) {
+            Map<String, Object> schemas = new LinkedHashMap<>();
+            Map<String, Object> shared = Collections.singletonMap("$ref", "#/components/schemas/ReusedList");
+
+            assertEquals(shared, reusedAsbieProperty(dialect, false, -1, schemas));
+            Map<String, Object> nillable = reusedAsbieProperty(dialect, true, -1, schemas);
+            assertEquals("array", nillable.get("type"), "a nillable association does not take the stored list");
+            assertFalse(ref().equals(nillable.get("items")), "its items admit null");
+            assertEquals(shared, reusedAsbieProperty(dialect, false, -1, schemas));
+            assertEquals(ref(), ((Map<String, Object>) schemas.get("ReusedList")).get("items"));
+        }
+    }
 }
