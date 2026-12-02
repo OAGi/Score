@@ -2,6 +2,8 @@ package org.oagi.score.gateway.http.api.cc_management.model;
 
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -274,6 +276,11 @@ public class CacheFirstCcDocument implements CcDocument {
     @Override
     public AgencyIdListSummaryRecord getAgencyIdList(AgencyIdListManifestId agencyIdListManifestId) {
         return lookup(d -> d.getAgencyIdList(agencyIdListManifestId));
+    }
+
+    @Override
+    public AgencyIdListValueSummaryRecord getAgencyIdListValue(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return lookup(d -> d.getAgencyIdListValue(agencyIdListValueManifestId));
     }
 
     @Override

@@ -8,6 +8,8 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordKeys;
 import org.apache.commons.lang3.tuple.Pair;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
 import org.oagi.score.gateway.http.cache.RecordCache;
 import org.oagi.score.gateway.http.cache.RecordCacheProperties;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
@@ -1144,6 +1146,15 @@ public class CachedCcDocument implements CcDocument {
             return null;
         }
         return cached(AgencyIdListRecordKeys.key(agencyIdListManifestId.value()), () -> query.getAgencyIdListSummary(agencyIdListManifestId));
+    }
+
+    @Override
+    public AgencyIdListValueSummaryRecord getAgencyIdListValue(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        if (agencyIdListValueManifestId == null) {
+            return null;
+        }
+        return repositoryFactory.agencyIdListQueryRepository(requester)
+                .getAgencyIdListValueSummary(agencyIdListValueManifestId);
     }
 
     @Override

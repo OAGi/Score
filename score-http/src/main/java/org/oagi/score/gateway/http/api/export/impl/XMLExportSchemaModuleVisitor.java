@@ -12,6 +12,7 @@ import org.jdom2.input.SAXBuilder;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
@@ -50,6 +51,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -673,6 +675,12 @@ public class XMLExportSchemaModuleVisitor implements ExportSchemaModuleVisitor {
         simpleContentElement.addContent(extensionElement);
     }
 
+    /**
+     * The name of an Agency ID List that states the agency, the ID and the version of the list, such as
+     * {@code clm63055D16B_AgencyIdentification}. A list may be named otherwise.
+     */
+    static final Pattern AGENCY_ID_LIST_NAME = Pattern.compile("clm([0-9])([^D_]+)(D[^_]*)_.*");
+
     private void setDocumentationForBdtSc(Element attributeElement, BDTSimple bdtSimple, BDTSC dtSc) {
         if (!shouldEmitCctsAnnotationElements()) {
             return;
@@ -787,97 +795,153 @@ public class XMLExportSchemaModuleVisitor implements ExportSchemaModuleVisitor {
             ccts_SupplementaryComponentValueDomain.addContent(ccts_DefaultIndicator);
             ccts_DefaultIndicator.setText("True");
 
-            String schemeOrListID = null;
-            String schemeOrListVersionID = null;
-            String schemeOrListAgencyID = null;
-            String schemeOrListModificationAllowedIndicator = null;
+            SchemeOrListInfo info = resolveSchemeOrList(agencyIdList, codeList, bdtSimple);
+            if (info == null || (!hasLength(info.id()) && !hasLength(info.versionId()) && !hasLength(info.agencyId()))) {
+                return;
+            }
 
-            if (agencyIdList != null) {
-                String name = agencyIdList.name();
-                name = name.substring("clm".length(), name.length());
+            if (hasLength(info.id())) {
+                Element ccts_SchemeOrListID = new Element("ccts_SchemeOrListID", OAGI_NS);
+                ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListID);
+                ccts_SchemeOrListID.setText(info.id());
+            }
 
-                schemeOrListAgencyID = "" + name.charAt(0);
-                name = name.substring(1);
+            if (hasLength(info.versionId())) {
+                Element ccts_SchemeOrListVersionID = new Element("ccts_SchemeOrListVersionID", OAGI_NS);
+                ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListVersionID);
+                ccts_SchemeOrListVersionID.setText(info.versionId());
+            }
 
-                schemeOrListID = name.substring(0, name.indexOf('D'));
+            if (hasLength(info.agencyId())) {
+                Element ccts_SchemeOrListAgencyID = new Element("ccts_SchemeOrListAgencyID", OAGI_NS);
+                ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListAgencyID);
+                ccts_SchemeOrListAgencyID.setText(info.agencyId());
+            }
 
-                name = name.substring(0, name.indexOf('_'));
-                schemeOrListVersionID = name.substring(schemeOrListID.length(), name.length());
+            if (hasLength(info.modificationAllowedIndicator())) {
+                Element ccts_SchemeOrListModificationAllowedIndicator = new Element("ccts_SchemeOrListModificationAllowedIndicator", OAGI_NS);
+                ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListModificationAllowedIndicator);
+                ccts_SchemeOrListModificationAllowedIndicator.setText(info.modificationAllowedIndicator());
+            }
+        }
+    }
 
-                schemeOrListModificationAllowedIndicator = "False";
-            } else if (codeList != null) {
-                String name = codeList.name();
+    record SchemeOrListInfo(
+            String id,
+            String versionId,
+            String agencyId,
+            String modificationAllowedIndicator) {
+    }
 
-                while (name.startsWith("oacl")) {
-                    codeList = ccDocument.getCodeList(codeList.basedCodeListManifestId());
-                    if (codeList == null) {
-                        break;
-                    }
-                    name = codeList.name();
+    SchemeOrListInfo resolveSchemeOrList(
+            AgencyIdListSummaryRecord agencyIdList,
+            CodeListSummaryRecord codeList,
+            BDTSimple bdtSimple) {
+        if (agencyIdList != null) {
+            String rawName = agencyIdList.name();
+            if (rawName != null) {
+                Matcher name = AGENCY_ID_LIST_NAME.matcher(rawName);
+                if (name.matches()) {
+                    return new SchemeOrListInfo(name.group(2), name.group(3), name.group(1), "False");
                 }
+            }
+            return new SchemeOrListInfo(
+                    agencyIdList.listId(),
+                    agencyIdList.versionId(),
+                    agencyIdValueOf(agencyIdList.agencyIdListValueManifestId()),
+                    "False");
+        } else if (codeList != null) {
+            CodeListSummaryRecord resolved = codeList;
+            String name = resolved.name();
 
-                if (!name.startsWith("clm")) {
-                    return;
+            while (name != null && name.startsWith("oacl")) {
+                CodeListSummaryRecord based = ccDocument.getCodeList(resolved.basedCodeListManifestId());
+                if (based == null) {
+                    break;
                 }
+                resolved = based;
+                name = resolved.name();
+            }
 
-                name = name.substring("clm".length(), name.length());
-
-                if (Character.isDigit(name.charAt(0))) {
-                    schemeOrListAgencyID = "" + name.charAt(0);
-                    name = name.substring(1);
-                } else {
+            if (name != null && name.startsWith("clm") && name.indexOf('_') > "clm".length() + 1) {
+                String trimmed = name.substring("clm".length());
+                String schemeOrListAgencyID;
+                if (Character.isDigit(trimmed.charAt(0))) {
+                    schemeOrListAgencyID = "" + trimmed.charAt(0);
+                    trimmed = trimmed.substring(1);
+                } else if (trimmed.length() >= 4) {
                     schemeOrListAgencyID = "IANA";
-                    name = name.substring(4);
+                    trimmed = trimmed.substring(4);
+                } else {
+                    return fallbackCodeListInfo(resolved, bdtSimple);
                 }
 
-                name = name.substring(0, name.indexOf('_'));
+                int underscoreIdx = trimmed.indexOf('_');
+                if (underscoreIdx <= 0) {
+                    return fallbackCodeListInfo(resolved, bdtSimple);
+                }
+                trimmed = trimmed.substring(0, underscoreIdx);
 
-                String lastEightChars = name.substring(name.length() - 8, name.length());
-                if (lastEightChars.matches("[0-9]{8}")) {
+                String schemeOrListVersionID;
+                if (trimmed.length() > 8 && trimmed.substring(trimmed.length() - 8).matches("[0-9]{8}")) {
+                    String lastEightChars = trimmed.substring(trimmed.length() - 8);
                     schemeOrListVersionID =
                             lastEightChars.substring(0, 4) + "-" +
                                     lastEightChars.substring(4, 6) + "-" +
                                     lastEightChars.substring(6, 8);
-                    name = name.substring(0, name.length() - 8);
+                    trimmed = trimmed.substring(0, trimmed.length() - 8);
+                } else if (trimmed.length() > 1) {
+                    schemeOrListVersionID = "" + trimmed.charAt(trimmed.length() - 1);
+                    trimmed = trimmed.substring(0, trimmed.length() - 1);
                 } else {
-                    schemeOrListVersionID = "" + name.charAt(name.length() - 1);
-                    name = name.substring(0, name.length() - 1);
+                    return fallbackCodeListInfo(resolved, bdtSimple);
                 }
 
-                schemeOrListID = name;
-
-                switch (schemeOrListID) {
-                    case "CharacterSetCode":
-                    case "MIMEMediaType":
-                        schemeOrListModificationAllowedIndicator = "True";
-                        break;
-                    case "42173A":
-                        if (bdtSimple.getName().startsWith("Rate")) {
-                            schemeOrListModificationAllowedIndicator = "False";
-                        } else {
-                            schemeOrListModificationAllowedIndicator = "True";
-                        }
-                        break;
-                    default:
-                        schemeOrListModificationAllowedIndicator = "False";
-                }
+                String schemeOrListID = trimmed;
+                return new SchemeOrListInfo(
+                        schemeOrListID,
+                        schemeOrListVersionID,
+                        schemeOrListAgencyID,
+                        modificationAllowedIndicator(schemeOrListID, bdtSimple));
             }
 
-            Element ccts_SchemeOrListID = new Element("ccts_SchemeOrListID", OAGI_NS);
-            ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListID);
-            ccts_SchemeOrListID.setText(schemeOrListID);
+            return fallbackCodeListInfo(resolved, bdtSimple);
+        }
+        return null;
+    }
 
-            Element ccts_SchemeOrListVersionID = new Element("ccts_SchemeOrListVersionID", OAGI_NS);
-            ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListVersionID);
-            ccts_SchemeOrListVersionID.setText(schemeOrListVersionID);
+    private SchemeOrListInfo fallbackCodeListInfo(CodeListSummaryRecord codeList, BDTSimple bdtSimple) {
+        String id = codeList.listId();
+        return new SchemeOrListInfo(
+                id,
+                codeList.versionId(),
+                agencyIdValueOf(codeList.agencyIdListValueManifestId()),
+                modificationAllowedIndicator(id, bdtSimple));
+    }
 
-            Element ccts_SchemeOrListAgencyID = new Element("ccts_SchemeOrListAgencyID", OAGI_NS);
-            ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListAgencyID);
-            ccts_SchemeOrListAgencyID.setText(schemeOrListAgencyID);
+    private String agencyIdValueOf(AgencyIdListValueManifestId manifestId) {
+        if (manifestId == null || ccDocument == null) {
+            return null;
+        }
+        AgencyIdListValueSummaryRecord value = ccDocument.getAgencyIdListValue(manifestId);
+        return (value != null) ? value.value() : null;
+    }
 
-            Element ccts_SchemeOrListModificationAllowedIndicator = new Element("ccts_SchemeOrListModificationAllowedIndicator", OAGI_NS);
-            ccts_SupplementaryComponentValueDomain.addContent(ccts_SchemeOrListModificationAllowedIndicator);
-            ccts_SchemeOrListModificationAllowedIndicator.setText(schemeOrListModificationAllowedIndicator);
+    private static String modificationAllowedIndicator(String schemeOrListID, BDTSimple bdtSimple) {
+        if (schemeOrListID == null) {
+            return "False";
+        }
+        switch (schemeOrListID) {
+            case "CharacterSetCode":
+            case "MIMEMediaType":
+                return "True";
+            case "42173A":
+                if (bdtSimple != null && bdtSimple.getName() != null && bdtSimple.getName().startsWith("Rate")) {
+                    return "False";
+                }
+                return "True";
+            default:
+                return "False";
         }
     }
 

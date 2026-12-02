@@ -3,6 +3,8 @@ package org.oagi.score.gateway.http.api.cc_management.model;
 import org.apache.commons.lang3.tuple.Pair;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -85,6 +87,7 @@ public class CcDocumentImpl implements CcDocument {
     private Map<NamespaceId, NamespaceSummaryRecord> namespaceMapByNamespaceId;
     private Map<CodeListManifestId, CodeListSummaryRecord> codeListMapByCodeListManifestId;
     private Map<AgencyIdListManifestId, AgencyIdListSummaryRecord> agencyMapByAgencyIdListManifestId;
+    private Map<AgencyIdListValueManifestId, AgencyIdListValueSummaryRecord> agencyIdListValueMapByManifestId;
     private Map<BlobContentManifestId, BlobContentSummaryRecord> blobContentMapByBlobContentManifestId;
 
     public CcDocumentImpl(ScoreUser requester, RepositoryFactory repositoryFactory, ReleaseId releaseId) {
@@ -224,6 +227,10 @@ public class CcDocumentImpl implements CcDocument {
 
             List<AgencyIdListSummaryRecord> agencyIdListList = agencyIdListListFuture.get();
             agencyMapByAgencyIdListManifestId = agencyIdListList.stream().collect(Collectors.toMap(AgencyIdListSummaryRecord::agencyIdListManifestId, Function.identity()));
+            agencyIdListValueMapByManifestId = agencyIdListList.stream()
+                    .filter(list -> list.valueList() != null)
+                    .flatMap(list -> list.valueList().stream())
+                    .collect(Collectors.toMap(AgencyIdListValueSummaryRecord::agencyIdListValueManifestId, Function.identity(), (a, b) -> a));
 
             List<BlobContentSummaryRecord> blobContentList = blobContentListFuture.get();
             blobContentMapByBlobContentManifestId = blobContentList.stream().collect(Collectors.toMap(BlobContentSummaryRecord::blobContentManifestId, Function.identity()));
@@ -429,6 +436,11 @@ public class CcDocumentImpl implements CcDocument {
     @Override
     public AgencyIdListSummaryRecord getAgencyIdList(AgencyIdListManifestId agencyIdListManifestId) {
         return agencyMapByAgencyIdListManifestId.get(agencyIdListManifestId);
+    }
+
+    @Override
+    public AgencyIdListValueSummaryRecord getAgencyIdListValue(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return (agencyIdListValueManifestId != null) ? agencyIdListValueMapByManifestId.get(agencyIdListValueManifestId) : null;
     }
 
     @Override
