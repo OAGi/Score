@@ -11,6 +11,7 @@ import {BUSINESS_TERM_TABLE} from '../domain/business-term.table';
 import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
 import { base64Decode, HighlightSearch } from '../../common/utility';
 import {createTableColumns, ScoreTableViewComponent} from '../../common/score-table';
+import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
 import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
 import {businessTermCompactRecord} from '../domain/business-term-compact';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
@@ -59,7 +60,8 @@ export class AssignBusinessTermBtComponent {
   /** While the BIEs are being checked. */
   readonly busy = signal(false);
 
-  readonly load = (params: HttpParams) => this.businessTermService.getBusinessTermListPage(params);
+  readonly load = (params: HttpParams) => this.businessTermService.getBusinessTermListPage(params)
+    .pipe(selectionClearedOnLoad(() => this.selection));
   readonly rowKey = (row: BusinessTermListEntry) => row.businessTermId;
 
   constructor() {

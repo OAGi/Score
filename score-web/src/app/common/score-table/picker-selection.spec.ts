@@ -17,6 +17,7 @@ import {CodeListUpliftComponent} from '../../code-list-management/code-list-upli
 import {OasDocConfirmMessageDialogComponent} from '../../bie-management/openapi-doc/oas-doc-confirm-message-dialog/oas-doc-confirm-message-dialog.component';
 import {BiePackageBieDialogComponent} from '../../bie-management/bie-package/bie-package-add-bie-dialog/bie-package-bie-dialog.component';
 import {AssignBusinessTermBieComponent} from '../../business-term-management/assign-business-term/assign-business-term-bie.component';
+import {AssignBusinessTermBtComponent} from '../../business-term-management/assign-business-term/assign-business-term-bt.component';
 import {AssignedBusinessTermListComponent} from '../../business-term-management/assigned-business-term-list/assigned-business-term-list.component';
 import {OasDocAssignDialogComponent} from '../../bie-management/openapi-doc/oas-doc-assign-dialog/oas-doc-assign-dialog.component';
 import {TransferOwnershipDialogComponent} from '../transfer-ownership-dialog/transfer-ownership-dialog.component';
@@ -74,6 +75,7 @@ describe('pickers of one row, when the list loads', () => {
     ['CreateBdtDialogComponent', CreateBdtDialogComponent, 'ccListService'],
     ['BieCreateAsccpComponent', BieCreateAsccpComponent, 'ccListService'],
     ['CodeListUpliftComponent', CodeListUpliftComponent, 'service'],
+    ['AssignBusinessTermBtComponent', AssignBusinessTermBtComponent, 'businessTermService'],
     ['OasDocConfirmMessageDialogComponent', OasDocConfirmMessageDialogComponent, 'bieListService'],
     ['TransferOwnershipDialogComponent', TransferOwnershipDialogComponent, 'accountService'],
     ['TransferOwnershipListComponent', TransferOwnershipListComponent, 'service'],
