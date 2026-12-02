@@ -1374,20 +1374,22 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
         Element restrictionNode = newElement("restriction");
         String base = xbt.builtInType();
-        String builtInType = base;
+        boolean lengthAllowed;
         if (hasLength(xbt.schemaDefinition())) {
             // The facets restrict the XBT itself, so what its schema content restricts still holds.
             addXbtSimpleType(xbt);
             base = xbtTypeRef(xbt);
-            builtInType = builtInAncestorOf(xbt);
-        } else if (!base.startsWith(XSD_NAMESPACE.getPrefix())) {
-            base = builtInType = XSD_NAMESPACE.getPrefix() + ":" + "token";
+            lengthAllowed = supportsLengthFacets(xbt);
+        } else {
+            if (!base.startsWith(XSD_NAMESPACE.getPrefix())) {
+                base = XSD_NAMESPACE.getPrefix() + ":" + "token";
+            }
+            lengthAllowed = supportsLengthFacets(base);
         }
         restrictionNode.setAttribute("base", base);
         xbtNode.addContent(restrictionNode);
 
         // The length facets are not allowed on the numeric, date and time types, so an invalid schema is not written for them.
-        boolean lengthAllowed = builtInType != null && supportsLengthFacets(builtInType);
         if (lengthAllowed && facet.minLength() != null) {
             Element minLengthNode = newElement("minLength");
             minLengthNode.setAttribute("value", facet.minLength().toString());
@@ -1407,6 +1409,83 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         schemaNode.addContent(xbtNode);
 
         return qualified(name);
+    }
+
+    /**
+     * Determines length-facet eligibility from the XBT's schema definition when present, falling back to
+     * {@link #builtInAncestorOf(XbtSummaryRecord)} only when no restriction base, list, or union can be resolved.
+     */
+    private boolean supportsLengthFacets(XbtSummaryRecord xbt) {
+        return supportsLengthFacets(xbt, new HashSet<>());
+    }
+
+    private boolean supportsLengthFacets(XbtSummaryRecord xbt, Set<XbtSummaryRecord> visited) {
+        if (xbt == null || !visited.add(xbt)) {
+            return false;
+        }
+        if (hasLength(xbt.schemaDefinition())) {
+            return supportsLengthFacetsFromContent(parseXbtSchemaDefinition(xbt), xbt, visited);
+        }
+        if (xbt.builtInType() != null && xbt.builtInType().startsWith(XSD_NAMESPACE.getPrefix() + ":")) {
+            return supportsLengthFacets(xbt.builtInType());
+        }
+        String ancestor = builtInAncestorOf(xbt);
+        return ancestor != null && supportsLengthFacets(ancestor);
+    }
+
+    private boolean supportsLengthFacetsFromContent(Element simpleTypeBody, XbtSummaryRecord owner,
+                                                    Set<XbtSummaryRecord> visited) {
+        for (Element child : simpleTypeBody.getChildren()) {
+            if (!XSD_NAMESPACE.getURI().equals(child.getNamespaceURI())) {
+                continue;
+            }
+            String childName = child.getName();
+            if ("restriction".equals(childName)) {
+                String restrictionBase = child.getAttributeValue("base");
+                if (hasLength(restrictionBase)) {
+                    restrictionBase = restrictionBase.trim();
+                    int colon = restrictionBase.indexOf(':');
+                    if (colon > 0) {
+                        Namespace ns = child.getNamespace(restrictionBase.substring(0, colon));
+                        if (ns != null && XSD_NAMESPACE.getURI().equals(ns.getURI())) {
+                            return supportsLengthFacets(restrictionBase);
+                        }
+                    }
+                    String localBase = (colon >= 0) ? restrictionBase.substring(colon + 1) : restrictionBase;
+                    XbtSummaryRecord referenced = resolveReferencedXbt(owner, localBase);
+                    if (referenced != null) {
+                        return supportsLengthFacets(referenced, visited);
+                    }
+                } else {
+                    for (Element nested : child.getChildren()) {
+                        if (XSD_NAMESPACE.getURI().equals(nested.getNamespaceURI())
+                                && "simpleType".equals(nested.getName())) {
+                            return supportsLengthFacetsFromContent(nested, owner, visited);
+                        }
+                    }
+                }
+                String ancestor = builtInAncestorOf(owner);
+                return ancestor != null && supportsLengthFacets(ancestor);
+            } else if ("list".equals(childName)) {
+                return true;
+            } else if ("union".equals(childName)) {
+                return false;
+            }
+        }
+        String ancestor = builtInAncestorOf(owner);
+        return ancestor != null && supportsLengthFacets(ancestor);
+    }
+
+    private XbtSummaryRecord resolveReferencedXbt(XbtSummaryRecord owner, String localBase) {
+        if (generationContext == null) {
+            return null;
+        }
+        XbtSummaryRecord parent = (owner.subTypeOfXbtId() != null)
+                ? generationContext.getXbt(owner.subTypeOfXbtId()) : null;
+        if (parent != null && localBase.equals(parent.builtInType())) {
+            return parent;
+        }
+        return generationContext.findXbtByBuiltInType(localBase);
     }
 
     /**
@@ -1451,6 +1530,18 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             xbtNode.setAttribute("id", ID_ATTRIBUTE_PREFIX + ScoreGuidUtils.randomGuid());
         }
 
+        Element content = parseXbtSchemaDefinition(xbt);
+        for (Content child : content.removeContent()) {
+            xbtNode.addContent(child);
+        }
+
+        if (baseXbt != null && hasLength(baseXbt.schemaDefinition())) {
+            qualifyBaseXbtReferences(xbtNode, baseXbt.builtInType());
+        }
+        return xbtNode;
+    }
+
+    private Element parseXbtSchemaDefinition(XbtSummaryRecord xbt) {
         try {
             StringBuilder sb = new StringBuilder();
             // To read the content, it must has defined 'xsd:schema' as a parent.
@@ -1459,19 +1550,10 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             sb.append(xbt.schemaDefinition());
             sb.append("</xsd:schema>");
 
-            Element content = new SAXBuilder().build(
-                    new StringReader(sb.toString())).getRootElement();
-            for (Content child : content.removeContent()) {
-                xbtNode.addContent(child);
-            }
+            return new SAXBuilder().build(new StringReader(sb.toString())).getRootElement();
         } catch (JDOMException | IOException e) {
-            throw new IllegalStateException("Error occurs while the schema content loads for " + name, e);
+            throw new IllegalStateException("Error occurs while the schema content loads for " + xbt.builtInType(), e);
         }
-
-        if (baseXbt != null && hasLength(baseXbt.schemaDefinition())) {
-            qualifyBaseXbtReferences(xbtNode, baseXbt.builtInType());
-        }
-        return xbtNode;
     }
 
     /**

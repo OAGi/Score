@@ -32,6 +32,7 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +68,10 @@ public interface CcDocument {
     XbtSummaryRecord getXbt(XbtManifestId xbtManifestId);
 
     List<XbtSummaryRecord> getXbtListByName(String name);
+
+    default List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return Collections.emptyList();
+    }
 
     List<AccSummaryRecord> getAccListByBasedAccManifestId(AccManifestId basedAccManifestId);
 

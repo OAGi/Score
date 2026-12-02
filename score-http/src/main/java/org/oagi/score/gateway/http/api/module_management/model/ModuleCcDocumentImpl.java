@@ -180,6 +180,11 @@ public class ModuleCcDocumentImpl implements ModuleCcDocument {
     }
 
     @Override
+    public List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return delegate.getXbtListByBuiltInType(builtInType);
+    }
+
+    @Override
     public List<AccSummaryRecord> getAccListByBasedAccManifestId(AccManifestId basedAccManifestId) {
         return delegate.getAccListByBasedAccManifestId(basedAccManifestId);
     }

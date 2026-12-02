@@ -224,6 +224,11 @@ public class CacheFirstCcDocument implements CcDocument {
     }
 
     @Override
+    public List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return lookup(d -> d.getXbtListByBuiltInType(builtInType));
+    }
+
+    @Override
     public List<AccSummaryRecord> getAccListByBasedAccManifestId(AccManifestId basedAccManifestId) {
         return lookup(d -> d.getAccListByBasedAccManifestId(basedAccManifestId));
     }

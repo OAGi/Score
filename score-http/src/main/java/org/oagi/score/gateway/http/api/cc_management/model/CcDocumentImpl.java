@@ -79,6 +79,7 @@ public class CcDocumentImpl implements CcDocument {
     private Map<Pair<ReleaseId, DtScId>, List<DtScAwdPriSummaryRecord>> dtScAwdPriMap;
     private Map<XbtManifestId, XbtSummaryRecord> xbtMap;
     private Map<String, List<XbtSummaryRecord>> xbtMapByName;
+    private Map<String, List<XbtSummaryRecord>> xbtMapByBuiltInType;
     private Map<TagId, TagSummaryRecord> tagMap;
     private Map<AccManifestId, List<AccManifestTagSummaryRecord>> tagMapByAccManifestId;
     private Map<AsccpManifestId, List<AsccpManifestTagSummaryRecord>> tagMapByAsccpManifestId;
@@ -203,6 +204,9 @@ public class CcDocumentImpl implements CcDocument {
             List<XbtSummaryRecord> xbtList = xbtListFuture.get();
             xbtMap = xbtList.stream().collect(Collectors.toMap(XbtSummaryRecord::xbtManifestId, Function.identity()));
             xbtMapByName = xbtList.stream().collect(groupingBy(XbtSummaryRecord::name));
+            xbtMapByBuiltInType = xbtList.stream()
+                    .filter(e -> e.builtInType() != null)
+                    .collect(groupingBy(XbtSummaryRecord::builtInType));
 
             List<TagSummaryRecord> tagList = tagListFuture.get();
             tagMap = tagList.stream().collect(Collectors.toMap(TagSummaryRecord::tagId, Function.identity()));
@@ -336,6 +340,11 @@ public class CcDocumentImpl implements CcDocument {
     @Override
     public List<XbtSummaryRecord> getXbtListByName(String name) {
         return xbtMapByName.getOrDefault(name, Collections.emptyList());
+    }
+
+    @Override
+    public List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return (builtInType != null) ? xbtMapByBuiltInType.getOrDefault(builtInType, Collections.emptyList()) : Collections.emptyList();
     }
 
     @Override
