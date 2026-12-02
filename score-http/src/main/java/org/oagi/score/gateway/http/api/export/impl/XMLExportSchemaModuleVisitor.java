@@ -1159,7 +1159,7 @@ public class XMLExportSchemaModuleVisitor implements ExportSchemaModuleVisitor {
                     if (acc.isGroup()) {
                         Element groupElement = new Element("group", XSD_NS);
 
-                        String ref = Utility.toCamelCase(asccp.propertyTerm());
+                        String ref = namingStrategy.asccpName(asccp);
                         groupElement.setAttribute("ref", attachNamespacePrefixIfExists(ref, acc.namespaceId()));
                         groupElement.setAttribute("id", ID_ATTIBUTE_PREFIX + ascc.guid());
                         setCardinalities(groupElement, ascc.cardinality().min(), ascc.cardinality().max());
@@ -1172,11 +1172,11 @@ public class XMLExportSchemaModuleVisitor implements ExportSchemaModuleVisitor {
                         Element element = new Element("element", XSD_NS);
 
                         if (asccp.reusable() && isGloballyAssignedAsccp(asccp)) {
-                            String ref = Utility.toCamelCase(asccp.propertyTerm());
+                            String ref = namingStrategy.asccpName(asccp);
                             element.setAttribute("ref", attachNamespacePrefixIfExists(ref, asccp.namespaceId()));
                         } else {
-                            element.setAttribute("name", Utility.toCamelCase(asccp.propertyTerm()));
-                            String typeName = Utility.toCamelCase(asccp.den().substring((asccp.propertyTerm() + ". ").length())) + "Type";
+                            element.setAttribute("name", namingStrategy.asccpName(asccp));
+                            String typeName = namingStrategy.asccpTypeName(asccp, acc);
                             element.setAttribute("type", attachNamespacePrefixIfExists(typeName, acc.namespaceId()));
                         }
 

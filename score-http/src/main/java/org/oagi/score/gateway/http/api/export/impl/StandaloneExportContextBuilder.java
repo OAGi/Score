@@ -29,6 +29,7 @@ import org.springframework.data.util.Pair;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.oagi.score.gateway.http.api.export.model.Namespace.newNamespace;
@@ -152,6 +153,8 @@ public class StandaloneExportContextBuilder implements SchemaModuleTraversal {
         return path;
     }
 
+    private static final Pattern UNSAFE_PATH_CHARS = Pattern.compile("[\\s/\\\\:*?\"<>|#%\\[\\]{}^`\\p{Cntrl}]");
+
     private String getPath(AsccpManifestId asccpManifestId) {
         AsccpSummaryRecord asccp = ccDocument.getAsccp(asccpManifestId);
         AccSummaryRecord roleOfAcc = ccDocument.getAcc(asccp.roleOfAccManifestId());
@@ -163,16 +166,28 @@ public class StandaloneExportContextBuilder implements SchemaModuleTraversal {
         } else {
             term = asccp.propertyTerm() + roleOfAcc.objectClassTerm();
         }
-        // the path is the name of one file, so leave out the spaces and what a file name cannot hold
-        String path = term.replaceAll("[ /\\\\:*?\"<>|\\p{Cntrl}]", "").replace("Identifier", "ID");
+        // the path is the name of one file, so leave out spaces and what a file name or URI reference cannot hold
+        String basePath = sanitizePath(term);
+        String path = basePath;
         synchronized (pathCounter) {
-            int count = pathCounter.getOrDefault(path, 0);
+            int count = pathCounter.getOrDefault(basePath, 0);
             if (count > 0) {
-                path = path + "_" + count;
+                path = basePath + "_" + count;
             }
-            pathCounter.put(path, count + 1);
+            pathCounter.put(basePath, count + 1);
         }
         return path;
+    }
+
+    static String sanitizePath(String term) {
+        if (term == null) {
+            return "Schema";
+        }
+        String sanitized = UNSAFE_PATH_CHARS.matcher(term).replaceAll("").replace("Identifier", "ID");
+        if (sanitized.isEmpty() || sanitized.chars().allMatch(c -> c == '.')) {
+            return "Schema";
+        }
+        return sanitized;
     }
 
     private void addASCCP(SchemaModule parentSchemaModule, AsccpManifestId asccpManifestId, boolean ignoreReusableIndicator) {

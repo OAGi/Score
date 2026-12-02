@@ -51,6 +51,7 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 import org.oagi.score.gateway.http.common.util.Utility;
+import org.oagi.score.gateway.http.common.util.XmlNameSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -941,9 +942,9 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             return "Schema";
         }
         if (hasLength(asccp.propertyTerm())) {
-            return asccp.propertyTerm().replaceAll("\\s+", "");
+            return XmlNameSanitizer.sanitizeNCName(asccp.propertyTerm().replaceAll("\\s+", ""));
         }
-        return Utility.first(asccp.den(), true);
+        return XmlNameSanitizer.sanitizeNCName(Utility.first(asccp.den(), true));
     }
 
     private String resolveTopLevelElementName(AsccpSummaryRecord asccp, TopLevelAsbiepId topLevelAsbiepId) {
@@ -1242,7 +1243,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
     public Element generateASBIEP(AsbiepSummaryRecord asbiep, Element parent) {
         AsccpSummaryRecord asccp = generationContext.getAsccp(asbiep.basedAsccpManifestId());
-        parent.setAttribute("name", Utility.first(asccp.den(), true));
+        parent.setAttribute("name", XmlNameSanitizer.sanitizeNCName(Utility.first(asccp.den(), true)));
 
         setDefinition(parent, asbiep.definition(), getNamespace(generationContext, asccp.namespaceId()));
         setOptionalDocumentation(parent, asbiep, asccp);
@@ -1252,7 +1253,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
     public Element handleElementBBIE(BbieSummaryRecord bbie, Element eNode) {
         BccSummaryRecord bcc = generationContext.queryBasedBCC(bbie);
-        eNode.setAttribute("name", Utility.second(bcc.den(), true));
+        eNode.setAttribute("name", XmlNameSanitizer.sanitizeNCName(Utility.second(bcc.den(), true)));
         if (option.isBieGuid()) {
             eNode.setAttribute("id", ID_ATTRIBUTE_PREFIX + bbie.getGuid());
         }
@@ -1283,7 +1284,10 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
     public Element handleAttributeBBIE(BbieSummaryRecord bbie, Element eNode) {
         BccSummaryRecord bcc = generationContext.queryBasedBCC(bbie);
-        eNode.setAttribute("name", Utility.second(bcc.den(), false));
+        String sanitizedName = XmlNameSanitizer.sanitizeNCName(Utility.second(bcc.den(), true));
+        eNode.setAttribute("name", hasLength(sanitizedName)
+                ? Character.toLowerCase(sanitizedName.charAt(0)) + sanitizedName.substring(1)
+                : sanitizedName);
         if (option.isBieGuid()) {
             eNode.setAttribute("id", ID_ATTRIBUTE_PREFIX + bbie.getGuid());
         }
@@ -1679,7 +1683,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         DtSummaryRecord dt = generationContext.getDt(dtSc.ownerDtManifestId());
         String representationTerm = dtSc.representationTerm();
         String propertyTerm = dtSc.propertyTerm();
-        aNode.setAttribute("name", toName(propertyTerm, representationTerm, rt -> {
+        aNode.setAttribute("name", XmlNameSanitizer.sanitizeNCName(toName(propertyTerm, representationTerm, rt -> {
             if ("Text".equals(rt)) {
                 return "";
             }
@@ -1687,7 +1691,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
                 return "ID";
             }
             return rt;
-        }, false));
+        }, false)));
 
         if (bbieSc.cardinality().min() >= 1) {
             aNode.setAttribute("use", "required");
