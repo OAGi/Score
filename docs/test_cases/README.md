@@ -133,6 +133,7 @@
 	- [Test Case 24.1 - Reuse a BIE](/docs/test_cases/TestSuite24.md#test-case-241)
 	- [Test Case 24.2 - Create a Top-level BIE from a BIE node](/docs/test_cases/TestSuite24.md#test-case-242)
 	- [Test Case 24.3 - Search the text of a BIE](/docs/test_cases/TestSuite24.md#test-case-243)
+	- [Test Case 24.4 - Copy a BIE](/docs/test_cases/TestSuite24.md#test-case-244)
 - [Test Suite 25 - Developer BIE Management](/docs/test_cases/TestSuite25.md)
 	- [Test Case 25.1 - Reuse a BIE](/docs/test_cases/TestSuite25.md#test-case-251)
 	- [Test Case 25.2 - Create a Top-level BIE from a BIE node](/docs/test_cases/TestSuite25.md#test-case-252)

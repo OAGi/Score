@@ -51,7 +51,7 @@ Base and inherited source BIEs can both be uplifted. The uplifted root is a new 
 The uplifted BIE should include the nodes along with their details with the following rules.
 
 ##### Test Assertion #29.1.6.a
-If a node was enabled, it should be also enabled in the uplifted BIE. All its details should be transferred as well.
+If a node was enabled, it should be also enabled in the uplifted BIE. All its details (including the `BBIE.is_null` flag when set on a nillable BBIE) should be transferred as well.
 ##### Test Assertion #29.1.6.b
 If a node is not enabled, it should not be enabled in the uplifted BIE. In addition to that, its details should not be transferred.
 
@@ -100,6 +100,8 @@ Before uplift, Next opens the Uplift BIE Report. Rows show source and target pat
 
 #### Test Assertion #29.1.13
 Tree expansion should reflect the nested reused BIE path in BIE uplift page if the source BIE has the nested reuse BIE. 
+#### Test Assertion #29.1.14
+Assigned Business Terms (including the Preferred indicator and Type Code) on enabled `ASBIE` and `BBIE` nodes in the source BIE should be transferred to the corresponding mapped nodes in the uplifted BIE.
 
 ### Test Step Pre-condition:
 1. Published releases in the `connectSpec` library are available for the uplift paths exercised by the suite, including older source releases (`10.8.6`, `10.8.7.1`, `10.8.8`) and newer target release `10.9`.
@@ -118,6 +120,7 @@ Tree expansion should reflect the nested reused BIE path in BIE uplift page if t
 7. Verify primitive-value transfer through both system mapping and manual mapping, including cases where the target primitive is allowed and cases where the target node falls back to its default primitive because the source value is not allowed. (Assertions [#29.1.9.a](#test-assertion-2919a), [#29.1.9.b](#test-assertion-2919b), [#29.1.9.c](#test-assertion-2919c))
 8. Verify developer and end-user code-list or agency-list transfer through both system mapping and manual mapping, including uplifted target-release list reuse where available and defaulting behavior where the source list is not valid for the target node. (Assertions [#29.1.10.a](#test-assertion-29110a), [#29.1.10.b](#test-assertion-29110b), [#29.1.11.a](#test-assertion-29111a), [#29.1.11.b](#test-assertion-29111b))
 9. Prepare an uplift with unmatched nodes and open the pre-uplift report and verify path-specific unmatched rows (including nodes with code/agency lists), reuse statuses, and the View Issues Only filter. (Assertion [#29.1.12](#test-assertion-29112))
+10. Prepare a source BIE with `BBIE.is_null` enabled on a nillable BBIE and with Business Terms (including Preferred indicator and Type Code) assigned to enabled `ASBIE` and `BBIE` nodes, uplift the BIE, and verify that the uplifted `BBIE` preserves `is_null` and the uplifted `ASBIE`/`BBIE` nodes retain the assigned Business Terms, Preferred indicators, and Type Codes. (Assertions [#29.1.6.a](#test-assertion-2916a), [#29.1.14](#test-assertion-29114))
 
 ### Automated coverage and assertion IDs
 
@@ -147,6 +150,8 @@ The implementation is [TC_29_1_BIEUplifting.java](../../score-e2e/src/test/java/
 | `it_should_be_transferred_to_the_target_bbie_or_bbie_sc_node_in_case_scenario_2` | `TC_29_1_TA_10_b` |
 | `it_should_be_transferred_to_the_target_bbie_or_bbie_sc_node_in_case_scenario_3` | `TC_29_1_TA_11_a, TC_29_1_TA_11_b` |
 | `paths_of_unmapped_source_nodes_including_the_code_list_and_agency_id_list_nodes` | `TC_29_1_TA_12` |
+| `uplift_preserves_bbie_is_null` | `TC_29_1_TA_6_a (BBIE is_null)` |
+| `uplift_transfers_assigned_business_terms_on_asbie_and_bbie` | `TC_29_1_TA_14` |
 
 The E2E cases use representative BBIE/BBIE_SC, list, reuse, and extension fixtures; this table does not imply every release/list/state combination is covered. Additional focused checks are in [BieUpliftingServiceTest](../../score-http/src/test/java/org/oagi/score/gateway/http/api/bie_management/service/BieUpliftingServiceTest.java) for primitive/list identity, identifier fallback and allowed target manifests, and [report-dialog.component.spec.ts](../../score-web/src/app/bie-management/bie-uplift/report-dialog/report-dialog.component.spec.ts) for report filtering and CSV escaping. The E2E report case verifies rendered rows, filter behavior, and Download availability; downloaded file contents are not currently checked by E2E.
 

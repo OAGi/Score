@@ -149,3 +149,20 @@ An expression that mixes a condition on the text, which the server judges, with 
 2. Search for the text with an expression on the definition, and verify that the search bar reports one match. (Assertion [#24.3.1](#test-assertion-2431))
 3. Save the BIE, reload the page, and search again with the same expression; verify one match. Search with an expression whose text is nowhere and verify no match. (Assertion [#24.3.2](#test-assertion-2432))
 4. Search with an expression that adds `used = true` to the condition on the text and verify one match, then with one that negates the condition on the text and asks for an ABIE node and verify no match. (Assertion [#24.3.3](#test-assertion-2433))
+
+
+## Test Case 24.4
+Copy a BIE
+### Test Assertion:
+#### Test Assertion #24.4.1
+When copying a BIE, assigned Business Terms (including the Preferred indicator and Type Code) on used `ASBIE` and `BBIE` nodes are copied to the new BIE while the source BIE retains its existing Business Term assignments.
+
+### Test Step Pre-condition:
+1. An end user owns a top-level BIE with a used `ASBIE` node and a used `BBIE` node, each having an assigned Business Term (with Preferred indicator and Type Code configured).
+2. At least one target Business Context exists for the copied BIE.
+
+### Test Step:
+1. The end user signs in, opens the source BIE in the BIE editor, and assigns distinct Business Terms (with Preferred indicator and Type Code) to a used `ASBIE` node and a used `BBIE` node.
+2. Navigate to Copy BIE, select the target Business Context and the source BIE, and execute the copy operation.
+3. Open the newly copied BIE in the BIE editor and verify that the assigned Business Terms, Preferred indicators, and Type Codes are present on the corresponding `ASBIE` and `BBIE` nodes. (Assertion [#24.4.1](#test-assertion-2441))
+4. Reopen the source BIE and verify that its assigned Business Terms, Preferred indicators, and Type Codes remain intact. (Assertion [#24.4.1](#test-assertion-2441))
