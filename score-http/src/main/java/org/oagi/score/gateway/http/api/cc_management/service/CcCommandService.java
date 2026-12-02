@@ -181,6 +181,16 @@ public class CcCommandService {
         }
     }
 
+    /**
+     * The value constraint requested by a BCC/BCCP update. A request that carries neither a Default nor a Fixed Value
+     * yields an empty constraint (not null), so that the stored values are cleared instead of left untouched.
+     */
+    static ValueConstraint valueConstraintOf(String defaultValue, String fixedValue) {
+        return hasLength(fixedValue) ?
+                new ValueConstraint(null, fixedValue) :
+                new ValueConstraint(hasLength(defaultValue) ? defaultValue : null, null);
+    }
+
     private void makeLog(ScoreUser requester, AccManifestId accManifestId, LogAction action) {
         makeLog(requester, accManifestId, action, LogUtils.generateHash());
     }
@@ -975,9 +985,7 @@ public class CcCommandService {
                         new Cardinality(request.cardinalityMin(), request.cardinalityMax()) : null,
                 request.deprecated(),
                 request.nillable(),
-                hasLength(request.fixedValue()) ?
-                        new ValueConstraint(null, request.fixedValue()) :
-                        (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
+                valueConstraintOf(request.defaultValue(), request.fixedValue()),
                 new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, acc.accManifestId(), LogAction.Modified);
@@ -1039,9 +1047,7 @@ public class CcCommandService {
                 request.nillable(),
                 request.deprecated(),
                 request.namespaceId(),
-                hasLength(request.fixedValue()) ?
-                        new ValueConstraint(null, request.fixedValue()) :
-                        (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
+                valueConstraintOf(request.defaultValue(), request.fixedValue()),
                 new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, bccp.bccpManifestId(), LogAction.Modified);
