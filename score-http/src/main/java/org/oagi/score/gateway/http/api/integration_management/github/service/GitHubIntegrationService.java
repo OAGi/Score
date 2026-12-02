@@ -20,8 +20,10 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,10 +38,12 @@ import static org.springframework.util.StringUtils.hasText;
  * Per-user GitHub connection: OAuth authorization-code flow + token storage in Redis.
  * Issue #1533. The access token and connection metadata live ONLY in Redis (never in the DB),
  * keyed by the Score user id. A short-lived state -> {userId, returnUrl} mapping protects the
- * callback (CSRF) and carries the user across the redirect so the callback need not be authenticated.
+ * connect flow, and the unauthenticated OAuth callback only issues a short-lived single-use
+ * handoff token that the authenticated SPA exchanges via {@code POST /integration/github/complete}
+ * after verifying the authenticated user matches the initiating {@code userId}.
  *
  * <p>This service owns the business rules and local state (token/scope/login + issue-ETag storage in
- * Redis, OAuth state, webhook HMAC, the in-process project-refs cache, board field selection and the
+ * Redis, OAuth state/handoff, webhook HMAC, the in-process project-refs cache, board field selection and the
  * anti-clobber guard); every actual call to GitHub is delegated to {@link GitHubApiClient}, so changing
  * how we talk to GitHub never touches this class.</p>
  */
@@ -52,6 +56,10 @@ public class GitHubIntegrationService {
     /** The OAuth scopes GitHub granted a user, captured at callback so the UI can tell if board sync works. */
     private static final String SCOPE_KEY = NS + "scope:";
     private static final String STATE_KEY = NS + "state:";
+    private static final String HANDOFF_KEY = NS + "handoff:";
+    private static final Duration HANDOFF_TTL = Duration.ofSeconds(60);
+    private static final int HANDOFF_TOKEN_BYTES = 32;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final String CONNECTED_USERS = NS + "connected-users";
     /** Cached ETag of an issue's last fetched representation, keyed by repo coordinates (resource-global). */
     private static final String ISSUE_ETAG_KEY = NS + "issue-etag:";
@@ -127,43 +135,105 @@ public class GitHubIntegrationService {
     }
 
     /**
-     * Completes the callback: validates state, exchanges the code for an access token, fetches the
-     * GitHub login, and persists the token + login in Redis. Returns the page to return to (may be empty).
-     * Returns {@code null} if the state is invalid/expired or the token exchange failed.
+     * Step 1 of callback handling (unauthenticated): verifies that {@code state} exists in Redis,
+     * stores {@code (code, state)} under a short-lived single-use handoff token, and returns the SPA
+     * callback URL carrying only the handoff token. Does NOT exchange the OAuth code or persist any
+     * GitHub credentials. Returns {@code null} when {@code code} or {@code state} is missing, the
+     * state does not exist in Redis, or {@code webBaseUrl} is not configured.
      */
-    public String completeCallback(String code, String state) {
-        Object raw = redisTemplate.opsForValue().get(STATE_KEY + state);
-        if (raw == null) {
+    public String createCallbackHandoff(String code, String state) {
+        if (!hasText(code) || !hasText(state)) {
             return null;
         }
-        redisTemplate.delete(STATE_KEY + state);
-        Map<?, ?> stateData = (Map<?, ?>) raw;
-        String userId = String.valueOf(stateData.get("userId"));
+        String webBaseUrl = getWebBaseUrl();
+        if (!hasText(webBaseUrl)) {
+            return null;
+        }
+        if (!Boolean.TRUE.equals(redisTemplate.hasKey(STATE_KEY + state))) {
+            return null;
+        }
+
+        byte[] tokenBytes = new byte[HANDOFF_TOKEN_BYTES];
+        SECURE_RANDOM.nextBytes(tokenBytes);
+        String handoff = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+
+        Map<String, String> handoffData = new HashMap<>();
+        handoffData.put("code", code);
+        handoffData.put("state", state);
+        redisTemplate.opsForValue().set(HANDOFF_KEY + handoff, handoffData, HANDOFF_TTL);
+
+        return UriComponentsBuilder.fromUriString(webBaseUrl)
+                .path("/integration/github/callback")
+                .queryParam("handoff", handoff)
+                .build()
+                .toUriString();
+    }
+
+    /**
+     * Step 2 of callback handling (authenticated): atomically consumes the single-use {@code handoff}
+     * token and its associated {@code state} entry from Redis, verifies that {@code requester} matches
+     * the user who initiated {@link #beginConnect}, and only then exchanges the OAuth code for a token
+     * and persists it in Redis.
+     */
+    public CompleteConnectResult completeConnect(ScoreUser requester, String handoff) {
+        if (requester == null || requester.userId() == null || !hasText(handoff)) {
+            return new CompleteConnectResult(CompleteConnectStatus.INVALID_HANDOFF, null);
+        }
+        Object rawHandoff = redisTemplate.opsForValue().getAndDelete(HANDOFF_KEY + handoff);
+        if (!(rawHandoff instanceof Map<?, ?> handoffData)) {
+            return new CompleteConnectResult(CompleteConnectStatus.INVALID_HANDOFF, null);
+        }
+        String code = (handoffData.get("code") == null) ? null : handoffData.get("code").toString();
+        String state = (handoffData.get("state") == null) ? null : handoffData.get("state").toString();
+        if (!hasText(code) || !hasText(state)) {
+            return new CompleteConnectResult(CompleteConnectStatus.INVALID_HANDOFF, null);
+        }
+
+        Object rawState = redisTemplate.opsForValue().getAndDelete(STATE_KEY + state);
+        if (!(rawState instanceof Map<?, ?> stateData)) {
+            return new CompleteConnectResult(CompleteConnectStatus.INVALID_HANDOFF, null);
+        }
+
+        String stateUserId = (stateData.get("userId") == null) ? null : stateData.get("userId").toString();
+        String requesterUserId = String.valueOf(requester.userId());
+        if (!hasText(stateUserId) || !stateUserId.equals(requesterUserId)) {
+            return new CompleteConnectResult(CompleteConnectStatus.USER_MISMATCH, null);
+        }
+
         String returnUrl = (stateData.get("returnUrl") == null) ? "" : stateData.get("returnUrl").toString();
-        // Re-validated here (on top of beginConnect's check) so the value this method returns — which the
-        // controller passes straight to sendRedirect — can never be an off-site URL.
+        // Re-validated here (on top of beginConnect's check) so the returned URL can never be off-site.
         if (!isSafeReturnUrl(returnUrl)) {
             returnUrl = "";
         }
 
         GitHubApiClient.OAuthToken token = gitHubApiClient.exchangeOAuthCode(code, state);
         if (token == null || !hasText(token.accessToken())) {
-            return null;
+            return new CompleteConnectResult(CompleteConnectStatus.TOKEN_EXCHANGE_FAILED, null);
         }
         String accessToken = token.accessToken();
         String login = gitHubApiClient.fetchLogin(accessToken);
 
-        redisTemplate.opsForValue().set(TOKEN_KEY + userId, accessToken);
+        redisTemplate.opsForValue().set(TOKEN_KEY + requesterUserId, accessToken);
         if (login != null) {
-            redisTemplate.opsForValue().set(LOGIN_KEY + userId, login);
+            redisTemplate.opsForValue().set(LOGIN_KEY + requesterUserId, login);
         }
         // The token-exchange response carries the granted scopes (comma-separated); store them so the
         // status can tell whether this user can write the project board or must reconnect (issue #1533).
         if (token.scope() != null) {
-            redisTemplate.opsForValue().set(SCOPE_KEY + userId, token.scope());
+            redisTemplate.opsForValue().set(SCOPE_KEY + requesterUserId, token.scope());
         }
-        redisTemplate.opsForSet().add(CONNECTED_USERS, userId);
-        return returnUrl;
+        redisTemplate.opsForSet().add(CONNECTED_USERS, requesterUserId);
+        return new CompleteConnectResult(CompleteConnectStatus.SUCCESS, returnUrl);
+    }
+
+    public enum CompleteConnectStatus {
+        SUCCESS,
+        INVALID_HANDOFF,
+        USER_MISMATCH,
+        TOKEN_EXCHANGE_FAILED
+    }
+
+    public record CompleteConnectResult(CompleteConnectStatus status, String returnUrl) {
     }
 
     /**

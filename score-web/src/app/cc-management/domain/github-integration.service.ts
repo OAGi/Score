@@ -1,7 +1,8 @@
 import {Injectable, inject} from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
+import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
 import {Observable, shareReplay, tap, map} from 'rxjs';
 import {PageResponse} from '../../basis/basis';
+import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
 
 export interface GithubStatus {
   enabled: boolean;
@@ -237,6 +238,18 @@ export class GithubIntegrationService {
   /** Full-page redirect target that starts the OAuth connect flow and returns to {@code returnUrl}. */
   connectUrl(returnUrl: string): string {
     return '/api/integration/github/connect?returnUrl=' + encodeURIComponent(returnUrl);
+  }
+
+  /**
+   * Completes the two-step GitHub OAuth handoff for the signed-in user.
+   * Clears any cached status on completion so subsequent views fetch the fresh connection state.
+   */
+  completeConnect(handoff: string): Observable<{returnUrl?: string}> {
+    return this.http.post<{returnUrl?: string}>(
+      '/api/integration/github/complete',
+      {handoff},
+      {context: new HttpContext().set(SUPPRESS_ERROR_ALERT, true)}
+    ).pipe(tap(() => this.clearStatus()));
   }
 
   /**

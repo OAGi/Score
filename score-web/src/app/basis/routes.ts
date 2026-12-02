@@ -114,6 +114,12 @@ export const SCORE_WEBAPP_ROUTES: Routes = [
     loadChildren: () => import('../message-management/message-management.routes').then(m => m.MESSAGE_MANAGEMENT_ROUTES)
   },
   {
+    path: 'integration/github/callback',
+    loadComponent: () => import('./github-callback/github-callback.component').then(m => m.GithubCallbackComponent),
+    canActivate: [AuthService],
+    title: 'GitHub Connection'
+  },
+  {
     path: 'about',
     children: [
       {

@@ -43,7 +43,9 @@ import static org.springframework.util.StringUtils.hasText;
 /**
  * Per-user GitHub connection endpoints (issue #1533).
  * Reached by the SPA as /api/integration/github/* (the dev proxy / gateway strips the /api prefix).
- * The /callback endpoint is permitAll (see SecurityConfiguration) and protected by the OAuth state token.
+ * The /callback endpoint is permitAll (see SecurityConfiguration) and only issues a short-lived
+ * single-use handoff token to the SPA; the authenticated /complete endpoint verifies the signed-in
+ * user matches the initiating user before exchanging the OAuth code.
  */
 @RestController
 @Tag(name = "Integration - GitHub", description = "Per-user GitHub account connection")
@@ -101,6 +103,12 @@ public class GitHubIntegrationController {
 
     public record IssueLookupResponseItem(String ccType, BigInteger manifestId,
                                           List<GitHubIssueLinkService.LinkedIssue> issues) {
+    }
+
+    public record CompleteConnectRequest(String handoff) {
+    }
+
+    public record CompleteConnectResponse(String returnUrl) {
     }
 
     /** Parses a request component type into a supported {@link CcType}; the type is required. */
@@ -219,16 +227,39 @@ public class GitHubIntegrationController {
         response.sendRedirect(service.beginConnect(requester, returnUrl));
     }
 
-    /** OAuth callback: exchanges the code for a token, persists it, and returns the user to the SPA. */
+    /**
+     * OAuth callback (permitAll): validates that {@code state} exists in Redis, stores a short-lived
+     * single-use handoff token, and redirects the browser to the SPA callback route without exchanging
+     * the authorization code or exposing {@code code}/{@code state} in the SPA URL.
+     */
     @GetMapping("/callback")
     public void callback(@RequestParam(name = "code", required = false) String code,
                          @RequestParam(name = "state", required = false) String state,
                          HttpServletResponse response) throws IOException {
-        String returnUrl = null;
+        String redirectUrl = null;
         if (hasText(code) && hasText(state)) {
-            returnUrl = service.completeCallback(code, state);
+            redirectUrl = service.createCallbackHandoff(code, state);
         }
-        response.sendRedirect(hasText(returnUrl) ? returnUrl : service.getWebBaseUrl());
+        response.sendRedirect(hasText(redirectUrl) ? redirectUrl : service.getWebBaseUrl());
+    }
+
+    /**
+     * Completes the OAuth connection for the authenticated user by consuming the single-use handoff token
+     * issued by {@link #callback}, verifying that the authenticated user matches the initiating user
+     * before exchanging the OAuth code, and returning the validated {@code returnUrl}.
+     */
+    @PostMapping("/complete")
+    public ResponseEntity<CompleteConnectResponse> complete(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestBody(required = false) CompleteConnectRequest request) {
+        ScoreUser requester = sessionService.asScoreUser(user);
+        String handoff = (request == null) ? null : request.handoff();
+        GitHubIntegrationService.CompleteConnectResult result = service.completeConnect(requester, handoff);
+        return switch (result.status()) {
+            case SUCCESS -> ResponseEntity.ok(new CompleteConnectResponse(result.returnUrl()));
+            case USER_MISMATCH -> ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            case INVALID_HANDOFF, TOKEN_EXCHANGE_FAILED -> ResponseEntity.badRequest().build();
+        };
     }
 
     /** Disconnects the current user's GitHub account. */

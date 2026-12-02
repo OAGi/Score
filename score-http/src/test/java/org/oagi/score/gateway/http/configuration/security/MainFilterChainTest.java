@@ -128,11 +128,25 @@ class MainFilterChainTest {
         String read() {
             return "read";
         }
+
+        @GetMapping("/integration/github/callback")
+        String githubCallback() {
+            return "callback";
+        }
+
+        @PostMapping("/integration/github/complete")
+        String githubComplete() {
+            return "complete";
+        }
     }
 
     private SessionService sessionService;
 
     private MockMvc mvc() {
+        return mvc(false);
+    }
+
+    private MockMvc mvc(boolean githubEnabled) {
         sessionService = mock(SessionService.class);
         AppUserDetailsService userDetailsService = mock(AppUserDetailsService.class);
         when(userDetailsService.loadUserByUsername("alice")).thenReturn(
@@ -143,6 +157,9 @@ class MainFilterChainTest {
                 new User("bob", new BCryptPasswordEncoder().encode("secret"), false, true, true, true,
                         List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"))));
 
+        GitHubIntegrationProperties gitHubProps = new GitHubIntegrationProperties();
+        ReflectionTestUtils.setField(gitHubProps, "enabled", githubEnabled);
+
         securityConfiguration = new SecurityConfiguration();
         ReflectionTestUtils.setField(securityConfiguration, "userDetailsService", userDetailsService);
         ReflectionTestUtils.setField(securityConfiguration, "sessionService", sessionService);
@@ -150,7 +167,7 @@ class MainFilterChainTest {
         ReflectionTestUtils.setField(securityConfiguration, "authenticationSuccessHandler", mock(ScoreAuthenticationSuccessHandler.class));
         ReflectionTestUtils.setField(securityConfiguration, "clientRegistrationRepository", mock(ScoreClientRegistrationRepository.class));
         ReflectionTestUtils.setField(securityConfiguration, "applicationConfigurationService", mock(ApplicationConfigurationQueryService.class));
-        ReflectionTestUtils.setField(securityConfiguration, "gitHubIntegrationProperties", new GitHubIntegrationProperties());
+        ReflectionTestUtils.setField(securityConfiguration, "gitHubIntegrationProperties", gitHubProps);
         ReflectionTestUtils.setField(securityConfiguration, "passkeyProperties", new PasskeyProperties("", "", ""));
         ReflectionTestUtils.setField(securityConfiguration, "passkeyAuthenticationProvider", mock(
                 org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyAuthenticationProvider.class));
@@ -285,5 +302,22 @@ class MainFilterChainTest {
         mvc.perform(withOrigin(get("/ai/models"), session, null)).andExpect(status().isForbidden());
         mvc.perform(withOrigin(post("/logout"), session, APP)).andExpect(status().isOk());
         mvc.perform(withOrigin(get("/stub/read"), session, null)).andExpect(status().isUnauthorized());
+    }
+
+    // ---- GitHub OAuth handoff endpoints ----
+
+    @Test
+    void githubCallbackIsPermitAllWhenEnabledButCompleteRequiresAuthentication() throws Exception {
+        MockMvc mvc = mvc(true);
+
+        // /callback stays permitAll so GitHub can redirect the browser there even across hosts.
+        mvc.perform(withOrigin(get("/integration/github/callback"), null, null)).andExpect(status().isOk());
+        // /complete must NOT be permitAll: unauthenticated requests are rejected with 401.
+        mvc.perform(withOrigin(post("/integration/github/complete"), null, APP)).andExpect(status().isUnauthorized());
+
+        // Authenticated same-origin POST to /complete succeeds, while cross-origin POST is rejected.
+        MockHttpSession session = signedIn(mvc);
+        mvc.perform(withOrigin(post("/integration/github/complete"), session, EVIL)).andExpect(status().isForbidden());
+        mvc.perform(withOrigin(post("/integration/github/complete"), session, APP)).andExpect(status().isOk());
     }
 }
