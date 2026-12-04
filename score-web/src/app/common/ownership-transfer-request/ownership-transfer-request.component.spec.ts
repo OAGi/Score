@@ -99,7 +99,7 @@ describe('OwnershipTransferRequestComponent', () => {
     const { fixture, page } = render();
     let accepted = 0, cancelled = 0;
     fixture.componentInstance.accept.subscribe(() => accepted++);
-    fixture.componentInstance.cancel.subscribe(() => cancelled++);
+    fixture.componentInstance.dismiss.subscribe(() => cancelled++);
 
     (page.querySelector('[data-id="accept"]') as HTMLButtonElement).click();
     (page.querySelector('[data-id="cancel"]') as HTMLButtonElement).click();
@@ -116,7 +116,7 @@ describe('OwnershipTransferRequestComponent', () => {
   it('shows a problem with a way back, and no item, when the request cannot be shown', () => {
     const { page, text, fixture } = render({ problem: 'The requested BIE is unavailable.', backLabel: 'Back to BIE list' });
     let back = 0;
-    fixture.componentInstance.cancel.subscribe(() => back++);
+    fixture.componentInstance.dismiss.subscribe(() => back++);
 
     expect(text('problem')).toContain('The requested BIE is unavailable.');
     expect(page.querySelector('score-work-item-card')).toBeNull();

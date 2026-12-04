@@ -1,5 +1,4 @@
 const FORBIDDEN_CHARACTERS = /[\\/:*?"<>|]/;
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;
 
 /**

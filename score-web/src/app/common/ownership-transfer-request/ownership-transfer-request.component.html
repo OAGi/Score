@@ -11,7 +11,7 @@
         <p class="warning" data-id="problem"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ problem }}</p>
       </div>
       <div class="actions panel-body">
-        <button mat-stroked-button data-id="back" (click)="cancel.emit()">{{ backLabel }}</button>
+        <button mat-stroked-button data-id="back" (click)="dismiss.emit()">{{ backLabel }}</button>
       </div>
     } @else if (item) {
       <div class="panel-body">
@@ -43,7 +43,7 @@
       </div>
       <div class="actions panel-body">
         <button mat-flat-button color="primary" data-id="accept" [disabled]="!canAccept" (click)="accept.emit()">Accept</button>
-        <button mat-stroked-button data-id="cancel" [disabled]="busy" (click)="cancel.emit()">Cancel</button>
+        <button mat-stroked-button data-id="cancel" [disabled]="busy" (click)="dismiss.emit()">Cancel</button>
       </div>
     }
   </div>

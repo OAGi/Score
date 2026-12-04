@@ -43,7 +43,7 @@ export class OwnershipTransferRequestComponent {
   @Input() busy = false;
 
   @Output() accept = new EventEmitter<void>();
-  @Output() cancel = new EventEmitter<void>();
+  @Output() dismiss = new EventEmitter<void>();
 
   /** The first letter of a login ID, for the round mark of the user. */
   initial(loginId: string | undefined): string {
