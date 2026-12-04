@@ -1,6 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.BieListEntryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;

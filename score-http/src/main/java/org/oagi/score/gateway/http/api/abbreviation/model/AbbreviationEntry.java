@@ -1,4 +1,4 @@
-package org.oagi.score.gateway.http.api.abbreviation_management.model;
+package org.oagi.score.gateway.http.api.abbreviation.model;
 
 import java.util.Arrays;
 import java.util.List;

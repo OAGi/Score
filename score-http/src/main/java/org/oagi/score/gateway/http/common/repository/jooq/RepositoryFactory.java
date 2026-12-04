@@ -1,8 +1,8 @@
 package org.oagi.score.gateway.http.common.repository.jooq;
 
 import org.jooq.DSLContext;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationProvider;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationProvider;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountCommandRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountQueryRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.ScoreUserQueryRepository;

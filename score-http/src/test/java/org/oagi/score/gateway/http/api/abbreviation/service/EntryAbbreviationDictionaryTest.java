@@ -1,8 +1,8 @@
-package org.oagi.score.gateway.http.api.abbreviation_management.service;
+package org.oagi.score.gateway.http.api.abbreviation.service;
 
 import org.junit.jupiter.api.Test;
-import org.oagi.score.gateway.http.api.abbreviation_management.model.RelatedQuery;
-import org.oagi.score.gateway.http.api.abbreviation_management.model.RelatedQuery.Type;
+import org.oagi.score.gateway.http.api.abbreviation.model.RelatedQuery;
+import org.oagi.score.gateway.http.api.abbreviation.model.RelatedQuery.Type;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 
 import java.math.BigInteger;

@@ -1,4 +1,4 @@
-package org.oagi.score.gateway.http.api.abbreviation_management.service;
+package org.oagi.score.gateway.http.api.abbreviation.service;
 
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.springframework.stereotype.Component;

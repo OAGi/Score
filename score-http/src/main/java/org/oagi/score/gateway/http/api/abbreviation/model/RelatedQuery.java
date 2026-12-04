@@ -1,4 +1,4 @@
-package org.oagi.score.gateway.http.api.abbreviation_management.model;
+package org.oagi.score.gateway.http.api.abbreviation.model;
 
 /**
  * A search that means the same as another, or is about the same, and how it is related to it.

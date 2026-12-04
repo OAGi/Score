@@ -1,11 +1,11 @@
-package org.oagi.score.gateway.http.api.abbreviation_management.service;
+package org.oagi.score.gateway.http.api.abbreviation.service;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry;
+import org.oagi.score.gateway.http.api.abbreviation.model.AbbreviationEntry;
 
 import java.util.List;
 import java.util.stream.Stream;
 
-import static org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry.related;
+import static org.oagi.score.gateway.http.api.abbreviation.model.AbbreviationEntry.related;
 
 /**
  * The abbreviations of the ADAPT Standard library, read from the names and the definitions of the components, the data

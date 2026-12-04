@@ -1,6 +1,6 @@
 package org.oagi.score.gateway.http.common.filter;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.springframework.util.StringUtils;

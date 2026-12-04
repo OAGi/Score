@@ -5,7 +5,7 @@ import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.TableField;
 import org.jooq.types.ULong;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccSummaryRecord;

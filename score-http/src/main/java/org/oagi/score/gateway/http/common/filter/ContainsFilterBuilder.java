@@ -3,7 +3,7 @@ package org.oagi.score.gateway.http.common.filter;
 import org.apache.commons.lang3.stream.Streams;
 import org.jooq.Condition;
 import org.jooq.Field;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;

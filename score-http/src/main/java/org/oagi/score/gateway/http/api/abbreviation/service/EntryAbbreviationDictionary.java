@@ -1,9 +1,9 @@
-package org.oagi.score.gateway.http.api.abbreviation_management.service;
+package org.oagi.score.gateway.http.api.abbreviation.service;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry;
-import org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry.Relation;
-import org.oagi.score.gateway.http.api.abbreviation_management.model.RelatedQuery;
-import org.oagi.score.gateway.http.api.abbreviation_management.model.RelatedQuery.Type;
+import org.oagi.score.gateway.http.api.abbreviation.model.AbbreviationEntry;
+import org.oagi.score.gateway.http.api.abbreviation.model.AbbreviationEntry.Relation;
+import org.oagi.score.gateway.http.api.abbreviation.model.RelatedQuery;
+import org.oagi.score.gateway.http.api.abbreviation.model.RelatedQuery.Type;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.oagi.score.gateway.http.common.filter.DamerauLevenshtein;
 

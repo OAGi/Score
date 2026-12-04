@@ -2,7 +2,7 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 
 import com.google.common.collect.Streams;
 import org.apache.commons.lang3.tuple.Pair;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChangesResponse;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcRefactorValidationResponse;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.model.RelatedQuery;
+import org.oagi.score.gateway.http.api.abbreviation.model.RelatedQuery;
 
 import java.util.List;
 

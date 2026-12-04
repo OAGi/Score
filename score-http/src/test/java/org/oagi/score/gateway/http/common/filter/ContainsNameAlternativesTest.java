@@ -6,9 +6,9 @@ import org.jooq.SQLDialect;
 import org.jooq.conf.ParamType;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
-import org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.EntryAbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.model.AbbreviationEntry;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation.service.EntryAbbreviationDictionary;
 
 import java.util.Collection;
 import java.util.List;
