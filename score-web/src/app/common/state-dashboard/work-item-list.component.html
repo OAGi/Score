@@ -1,0 +1,15 @@
+@if (isLoading) {
+  <div class="work-skeleton-grid" aria-busy="true" aria-label="Loading recent work">
+    @for (slot of skeletonSlots; track slot) {
+      <score-work-item-card/>
+    }
+  </div>
+} @else if (items && items.length) {
+  <score-carousel [perView]="perView" [perViewMedium]="perViewMedium" [perViewNarrow]="perViewNarrow">
+    @for (card of items; track card.link) {
+      <score-work-item-card [item]="card"/>
+    }
+  </score-carousel>
+} @else {
+  <div class="work-empty">{{ emptyText }}</div>
+}

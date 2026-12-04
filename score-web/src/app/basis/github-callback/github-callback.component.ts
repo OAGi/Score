@@ -44,7 +44,7 @@ export function resolveSafeReturnUrl(
 @Component({
   standalone: true,
   selector: 'score-github-callback',
-  template: '<div class="p-4 text-muted">Completing GitHub connection…</div>',
+  templateUrl: './github-callback.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GithubCallbackComponent implements OnInit {

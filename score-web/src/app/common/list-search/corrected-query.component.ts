@@ -24,62 +24,8 @@ export interface QueryCorrection {
   selector: 'score-corrected-query',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The live region has to be there before its text, or the text is not announced.
-  template: `
-    <div role="status">
-      @if (correction(); as correction) {
-        <div class="corrected-query">
-          No results for “{{ correction.requested }}”. Showing results for <b>“{{ correction.shown }}”</b>.
-        </div>
-      }
-      @if (alsoSearched().length > 0) {
-        <div class="corrected-query also-searched">
-          @if (allShown()) {
-            Including results with related terms
-            (<button type="button" class="link" aria-expanded="true" (click)="toggle()">hide</button>).
-          } @else if (alsoSearched().length === 1) {
-            Including results for <b>“{{ alsoSearched()[0].query }}”</b>.
-          } @else {
-            Including results for <b>“{{ alsoSearched()[0].query }}”</b> and
-            <button type="button" class="link" aria-expanded="false" (click)="toggle()">{{ alsoSearched().length - 1 }} more</button>.
-          }
-          Search only for “<button type="button" class="link search-only" (click)="searchOnly.emit()">{{ searchedTerm() }}</button>”
-          @if (allShown()) {
-            <ul class="related-terms">
-              @for (group of groups(); track group.type) {
-                <li>{{ group.heading }}: <b>{{ group.terms }}</b></li>
-              }
-            </ul>
-          }
-        </div>
-      }
-    </div>`,
-  styles: `
-    :host {
-      display: block;
-    }
-
-    .corrected-query {
-      margin-left: 1rem;
-      font-size: 13px;
-    }
-
-    .related-terms {
-      margin: 0.25rem 0 0;
-      padding-left: 1.25rem;
-    }
-
-    .link {
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--mat-sys-primary, #1a73e8);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .link:hover {
-      text-decoration: underline;
-    }`
+  templateUrl: './corrected-query.component.html',
+  styleUrl: './corrected-query.component.css',
 })
 export class CorrectedQueryComponent {
   readonly correction = input<QueryCorrection | null>(null);

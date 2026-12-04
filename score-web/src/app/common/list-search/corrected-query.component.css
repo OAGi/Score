@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.corrected-query {
+  margin-left: 1rem;
+  font-size: 13px;
+}
+
+.related-terms {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mat-sys-primary, #1a73e8);
+  font: inherit;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
