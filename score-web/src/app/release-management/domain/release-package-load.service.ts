@@ -58,4 +58,9 @@ export class ReleasePackageLoadService {
   rollback(id: number): Observable<PackageLoadJob> {
     return this.http.post<PackageLoadJob>(URL + '/' + id + '/rollback', null);
   }
+
+  /** Discards a load that is over, with the data kept for its undo. */
+  discard(id: number): Observable<void> {
+    return this.http.delete<void>(URL + '/' + id);
+  }
 }

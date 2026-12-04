@@ -26,7 +26,7 @@ import {MatIcon} from '@angular/material/icon';
 import {MatProgressBar} from '@angular/material/progress-bar';
 import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription} from '@angular/material/expansion';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 
 /** Where the dialog is: the package comes, it is looked at, it is loaded. */
 const DOTS_MS = 400;
@@ -74,6 +74,7 @@ export function errorMessage(err: unknown): string {
         MatExpansionPanelDescription,
         MatProgressSpinner,
         DatePipe,
+        NgTemplateOutlet,
     ],
 })
 export class ReleasePackageLoadDialogComponent implements OnInit {
@@ -100,6 +101,7 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
   readonly upload = signal<PackageUpload | undefined>(undefined);
   readonly checking = signal(false);
   readonly starting = signal(false);
+  readonly discarding = signal(false);
   readonly preflight = signal<PackagePreflight | undefined>(undefined);
   /** The libraries of the package, the ones that need a look first: those the package is behind in, then those it changes. */
   readonly libraries = computed(() => {
@@ -358,6 +360,46 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
       this.service.rollback(job.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: started => this.follow(started),
         error: err => this.error.set(errorMessage(err))
+      });
+    });
+  }
+
+  /** The retention of the server, as the days (or the hours) the data kept for an undo stays. */
+  get retentionText(): string {
+    const seconds = this.settings()?.retentionSeconds ?? 0;
+    if (seconds >= 86400) {
+      const days = Math.round(seconds / 86400);
+      return days + (days === 1 ? ' day' : ' days');
+    }
+    const hours = Math.max(1, Math.round(seconds / 3600));
+    return hours + (hours === 1 ? ' hour' : ' hours');
+  }
+
+  /** When the server removes what is kept for the undo of the load (it checks about once an hour). */
+  expiresAt(job: PackageLoadJob): Date {
+    return new Date(new Date(job.lastUpdateTimestamp).getTime() + (this.settings()?.retentionSeconds ?? 0) * 1000);
+  }
+
+  discard(job: PackageLoadJob) {
+    const config = this.confirmDialogService.newConfig();
+    config.data.header = 'Delete the data kept for the undo of ' + (job.releaseNum ?? job.packageFileName) + '?';
+    config.data.content = ['The data from before the update is deleted from the database. The update can no longer be undone.'];
+    config.data.action = 'Delete';
+    this.confirmDialogService.open(config).afterClosed().subscribe(result => {
+      if (!result) {
+        return;
+      }
+      this.error.set(undefined);
+      this.discarding.set(true);
+      this.service.discard(job.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          this.discarding.set(false);
+          this.backToStart();
+        },
+        error: err => {
+          this.discarding.set(false);
+          this.error.set(errorMessage(err));
+        }
       });
     });
   }

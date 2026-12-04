@@ -71,7 +71,8 @@ public class ReleasePackageLoadController {
     public record StartRequest(String uploadId) {
     }
 
-    public record SettingsResponse(long maxPackageSize, boolean available, String problem, List<String> grantStatements) {
+    public record SettingsResponse(long maxPackageSize, boolean available, String problem, List<String> grantStatements,
+                                   long retentionSeconds) {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -112,7 +113,8 @@ public class ReleasePackageLoadController {
         List<String> problems = service.unavailable(requester);
         return new SettingsResponse(properties.getMaxPackageSize(), problems.isEmpty(),
                 problems.isEmpty() ? null : String.join("; ", problems),
-                problems.isEmpty() ? List.of() : service.grantStatements(requester));
+                problems.isEmpty() ? List.of() : service.grantStatements(requester),
+                properties.getRetention().toSeconds());
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -158,5 +160,12 @@ public class ReleasePackageLoadController {
     @PostMapping(value = "/{id:[\\d]+}/rollback")
     public JobResponse rollback(ScoreUser requester, @PathVariable("id") BigInteger id) {
         return JobResponse.of(service.rollback(requester, new ReleasePackageLoadJobId(id)));
+    }
+
+    @Operation(summary = "Discard a load that is over, with the data it keeps for an undo (it can no longer be undone)")
+    @AccessControl(requiredAnyRole = {ADMINISTRATOR}, errorMessage = ReleasePackageLoadMessages.ONLY_ADMINISTRATOR)
+    @DeleteMapping(value = "/{id:[\\d]+}")
+    public void discard(ScoreUser requester, @PathVariable("id") BigInteger id) {
+        service.discard(requester, new ReleasePackageLoadJobId(id));
     }
 }

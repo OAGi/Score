@@ -270,3 +270,9 @@
   transform: scale(0.65);
   transform-origin: top right;
 }
+
+.recent-job-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}

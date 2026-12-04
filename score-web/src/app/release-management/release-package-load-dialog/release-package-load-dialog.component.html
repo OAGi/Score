@@ -46,11 +46,7 @@
         </div>
 
         @if (undoable; as last) {
-          <div class="recent-job">
-            <span>The latest update, <b>{{ last.releaseNum ?? last.packageFileName }}</b>, succeeded
-              ({{ last.lastUpdateTimestamp | date: 'yyyy-MM-dd HH:mm' }}). The update can be undone.</span>
-            <button mat-stroked-button type="button" (click)="rollback(last)">Undo</button>
-          </div>
+          <ng-container [ngTemplateOutlet]="undoBox" [ngTemplateOutletContext]="{$implicit: last}"></ng-container>
         }
         }
       }
@@ -160,6 +156,10 @@
                 </div>
               </mat-expansion-panel>
             }
+
+            @if (current.state === 'SUCCEEDED') {
+              <ng-container [ngTemplateOutlet]="undoBox" [ngTemplateOutletContext]="{$implicit: current}"></ng-container>
+            }
           </div>
         }
       }
@@ -172,6 +172,21 @@
       </div>
     }
   </div>
+
+  <ng-template #undoBox let-last>
+    <div class="recent-job">
+      <div>
+        <div>The update <b>{{ last.releaseNum ?? last.packageFileName }}</b> succeeded
+          ({{ last.lastUpdateTimestamp | date: 'yyyy-MM-dd HH:mm' }}). Until the data kept from before the update is discarded, the update can be undone.</div>
+        <div class="pt-1">If you do not need to undo it, the data is kept for {{ retentionText }} after the update and is removed
+          from the database automatically at about {{ expiresAt(last) | date: 'yyyy-MM-dd HH:mm' }}. You can also delete it now; the update can then no longer be undone.</div>
+      </div>
+      <span class="recent-job-actions">
+        <button mat-stroked-button type="button" [disabled]="discarding()" (click)="rollback(last)">Undo</button>
+        <button mat-stroked-button type="button" color="warn" [disabled]="discarding()" (click)="discard(last)">Delete</button>
+      </span>
+    </div>
+  </ng-template>
 
   <ng-container ngProjectAs="[dialogActions]">
     @switch (step()) {

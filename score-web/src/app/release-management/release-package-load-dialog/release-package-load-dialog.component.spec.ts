@@ -30,7 +30,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   function create(recent: PackageLoadJob[] = []): ReleasePackageLoadDialogComponent {
     service = {
-      settings: vi.fn(() => of({maxPackageSize: 1000, available: true, problem: null, grantStatements: []})),
+      settings: vi.fn(() => of({maxPackageSize: 1000, available: true, problem: null, grantStatements: [], retentionSeconds: 604800})),
       upload: vi.fn(),
       discardUpload: vi.fn(() => of(undefined)),
       preflight: vi.fn(() => of(OK)),
@@ -62,7 +62,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   it('copies the GRANT statements without the clipboard API of a secure context, and says when it cannot', () => {
     const dialog = create();
-    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: null, grantStatements: ['GRANT 1;', 'GRANT 2;']}));
+    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: null, grantStatements: ['GRANT 1;', 'GRANT 2;'], retentionSeconds: 604800}));
     dialog.ngOnInit();
     const copy = vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(true);
     const open = TestBed.inject(MatSnackBar).open as ReturnType<typeof vi.fn>;
@@ -86,7 +86,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   it('is told that loads are not available when the database user may not make the schemas they need', () => {
     const dialog = create();
-    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: 'the database user cannot make a schema', grantStatements: ['GRANT ALL PRIVILEGES ON `oagi\\_load\\_%`.* TO \'oagi\'@\'%\';']}));
+    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: 'the database user cannot make a schema', grantStatements: ['GRANT ALL PRIVILEGES ON `oagi\\_load\\_%`.* TO \'oagi\'@\'%\';'], retentionSeconds: 604800}));
     dialog.ngOnInit();
 
     expect(dialog.settings()?.available).toBe(false);
