@@ -29,7 +29,7 @@
     </mat-tab-group>
   </section>
 
-  @if (library?.libraryId) {
+  @if (isDeveloper && library?.libraryId) {
     <score-github-issues [libraryId]="library.libraryId" [username]="userToken.username"
       [stateStyle]="stateStyleOf"/>
   }
