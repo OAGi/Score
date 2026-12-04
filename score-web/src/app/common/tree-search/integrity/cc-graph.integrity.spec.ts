@@ -1,7 +1,7 @@
-import {describe, expect, it} from 'vitest';
-import {BACKEND, ENABLED} from './integrity-env';
-import {COMPONENT_TYPES, GraphNode, RELEASES, graphOf, sampleRoots} from './cc-graph-support';
-import {CcRelease} from './cc-sql-oracle';
+import { describe, expect, it } from 'vitest';
+import { BACKEND, ENABLED } from './integrity-env';
+import { COMPONENT_TYPES, GraphNode, RELEASES, graphOf, sampleRoots } from './cc-graph-support';
+import { CcRelease } from './cc-sql-oracle';
 
 /**
  * What the in-browser attributes of the component trees are made of: the CC graph the backend serves. For roots of
@@ -24,7 +24,7 @@ describe.skipIf(!ENABLED)('CC graph against SQL (' + BACKEND + ')', () => {
       expect(roots.length).toBeGreaterThan(2);
       let compared = 0;
       for (const root of roots) {
-        const {graph} = await graphOf(root.type, root.id);
+        const { graph } = await graphOf(root.type, root.id);
         const want = data.reachable(root.type, root.id);
         const types: Record<string, Set<number>> = {ACC: want.accs, ASCC: want.asccs, ASCCP: want.asccps, BCC: want.bccs,
           BCCP: want.bccps, DT: want.dts, DT_SC: want.dtScs};
@@ -34,7 +34,7 @@ describe.skipIf(!ENABLED)('CC graph against SQL (' + BACKEND + ')', () => {
         }
         for (const node of Object.values(graph.nodes)) {
           const where = `${node.type} ${node.manifestId}`;
-          const tags = (n: GraphNode) => ((n['tagList'] as {name: string}[]) ?? []).map(t => t.name).sort();
+          const tags = (n: GraphNode) => ((n['tagList'] as { name: string }[]) ?? []).map(t => t.name).sort();
           switch (node.type) {
             case 'ACC': {
               const a = data.accs.get(node.manifestId);

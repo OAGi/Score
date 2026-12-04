@@ -79,12 +79,12 @@ export interface PackageLoadSettings {
 
 /** The steps of a load that goes on, in the order it goes through them. */
 export const LOAD_STEPS: { state: PackageLoadState; label: string }[] = [
-  {state: 'PREFLIGHT', label: 'Checking the package'},
-  {state: 'LOADING', label: 'Loading the contents of the package'},
-  {state: 'MIGRATING', label: 'Updating the data to this version of the application'},
-  {state: 'COPYING', label: 'Copying the work of the users (saving is paused briefly)'},
-  {state: 'VERIFYING', label: 'Checking that the loaded data is complete'},
-  {state: 'SWAPPING', label: 'Putting the loaded data in place'},
+  { state: 'PREFLIGHT', label: 'Checking the package' },
+  { state: 'LOADING', label: 'Loading the contents of the package' },
+  { state: 'MIGRATING', label: 'Updating the data to this version of the application' },
+  { state: 'COPYING', label: 'Copying the work of the users (saving is paused briefly)' },
+  { state: 'VERIFYING', label: 'Checking that the loaded data is complete' },
+  { state: 'SWAPPING', label: 'Putting the loaded data in place' },
 ];
 
 /** How far a load is, as a share of its steps (0 to 100); a load that has ended is all of it. */

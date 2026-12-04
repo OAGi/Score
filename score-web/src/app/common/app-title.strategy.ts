@@ -1,6 +1,6 @@
-import {inject, Injectable} from '@angular/core';
-import {Title} from '@angular/platform-browser';
-import {RouterStateSnapshot, TitleStrategy} from '@angular/router';
+import { inject, Injectable } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
 export const APP_TITLE = 'connectCenter';
 

@@ -1,11 +1,11 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit} from '@angular/core';
-import {WorkItemCard} from '../../common/state-dashboard/work-item-card.component';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {OwnershipTransferRequestComponent, RequestWarning} from '../../common/ownership-transfer-request/ownership-transfer-request.component';
-import {AuthService} from '../../authentication/auth.service';
-import {CcListService} from '../cc-list/domain/cc-list.service';
-import {MailService} from '../../common/score-mail.service';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { WorkItemCard } from '../../common/state-dashboard/work-item-card.component';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { OwnershipTransferRequestComponent, RequestWarning } from '../../common/ownership-transfer-request/ownership-transfer-request.component';
+import { AuthService } from '../../authentication/auth.service';
+import { CcListService } from '../cc-list/domain/cc-list.service';
+import { MailService } from '../../common/score-mail.service';
 
 /**
  * The page that the link of a core component ownership transfer request opens, for an ACC, an ASCCP, a BCCP and a DT. It
@@ -14,10 +14,10 @@ import {MailService} from '../../common/score-mail.service';
  * written or changed by hand names nothing.
  */
 @Component({
-  selector: 'score-cc-accept-ownership-transfer-request',
-  templateUrl: 'cc-accept-ownership-transfer-request.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [OwnershipTransferRequestComponent]
+  imports: [OwnershipTransferRequestComponent],
+  selector: 'score-cc-accept-ownership-transfer-request',
+  templateUrl: 'cc-accept-ownership-transfer-request.component.html'
 })
 export class CcAcceptOwnershipTransferRequestComponent implements OnInit {
   private service = inject(CcListService);
@@ -84,7 +84,7 @@ export class CcAcceptOwnershipTransferRequestComponent implements OnInit {
    * whom it refuses (403) is told so, and every other reason (a written, changed or expired link) is an invalid request.
    */
   private refuse(reason: 'denied' | 'invalid' | 'answered' | 'changed'): void {
-    this.router.navigate(['/request-unavailable'], {queryParams: {reason}, replaceUrl: true});
+    this.router.navigate(['/request-unavailable'], { queryParams: { reason }, replaceUrl: true });
   }
 
   private loadCc(): void {
@@ -102,14 +102,14 @@ export class CcAcceptOwnershipTransferRequestComponent implements OnInit {
           : '/core_component/' + this.ccType.toLowerCase() + '/' + this.manifestId,
         state: cc.state,
         stateClass: 'cc-state',
-        meta: [{label: 'Release', value: cc.release?.releaseNum}],
-        details: [{label: 'Definition', value: cc.definition?.content ?? cc.definition, placeholder: 'No definition'}],
+        meta: [{ label: 'Release', value: cc.release?.releaseNum }],
+        details: [{ label: 'Definition', value: cc.definition?.content ?? cc.definition, placeholder: 'No definition' }],
         updatedWhen: cc.lastUpdated?.when
       };
       this.warnings = !this.canTransfer
-        ? [{id: 'not-owner', text: 'You are not the owner of this core component, so you cannot transfer it.'}]
+        ? [{ id: 'not-owner', text: 'You are not the owner of this core component, so you cannot transfer it.' }]
         : (cc.state !== 'WIP'
-          ? [{id: 'not-wip', text: `Only a core component in the 'WIP' state can be transferred, and this one is in the '${cc.state}' state.`}]
+          ? [{ id: 'not-wip', text: `Only a core component in the 'WIP' state can be transferred, and this one is in the '${cc.state}' state.` }]
           : []);
     }, err => {
       this.loading = false;
@@ -143,7 +143,7 @@ export class CcAcceptOwnershipTransferRequestComponent implements OnInit {
         duration: warning ? 8000 : 3000,
       });
       // The request is done: its link cannot be used again. Nothing is lost if this fails, as the component has another owner now.
-      this.mail.endOwnershipTransferRequest(this.token).subscribe({error: () => {}});
+      this.mail.endOwnershipTransferRequest(this.token).subscribe({ error: () => {} });
       this.router.navigateByUrl(this.listUrl);
     }, _ => {
       this.busy = false;

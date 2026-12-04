@@ -1,4 +1,4 @@
-import {BieListEntry} from '../../bie-list/domain/bie-list';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
 import {
   addDialogData,
   BiePackageBieDialogComponent,
@@ -6,9 +6,9 @@ import {
 } from './bie-package-bie-dialog.component';
 
 describe('BiePackageBieDialogComponent', () => {
-  const biePackage = {biePackageId: 1, libraryId: 2};
+  const biePackage = { biePackageId: 1, libraryId: 2 };
   const webPageInfo = {};
-  const selected = {den: 'Order. Details', topLevelAsbiepId: 7} as unknown as BieListEntry;
+  const selected = { den: 'Order. Details', topLevelAsbiepId: 7 } as unknown as BieListEntry;
 
   it('should be defined', () => {
     expect(BiePackageBieDialogComponent).toBeTruthy();

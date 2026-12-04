@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {AuthShellComponent} from '../auth-shell/auth-shell.component';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
 export type UnavailableReason = 'denied' | 'answered' | 'changed' | 'invalid';
 
@@ -19,10 +19,10 @@ function toReason(value: string | null): UnavailableReason {
  * </ul>
  */
 @Component({
-  selector: 'score-request-unavailable',
-  templateUrl: './request-unavailable.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [AuthShellComponent]
+  imports: [AuthShellComponent],
+  selector: 'score-request-unavailable',
+  templateUrl: './request-unavailable.component.html'
 })
 export class RequestUnavailableComponent {
   private route = inject(ActivatedRoute);

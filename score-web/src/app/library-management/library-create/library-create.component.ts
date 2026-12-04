@@ -1,24 +1,24 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import {LibraryDetails} from '../domain/library';
+import { LibraryDetails } from '../domain/library';
 import { FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {LibraryService} from '../domain/library.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
+import { LibraryService } from '../domain/library.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
 import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatButton} from '@angular/material/button';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-    selector: 'score-library-create',
-    templateUrl: './library-create.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './library-create.component.css',
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton],
+  selector: 'score-library-create',
+  styleUrl: './library-create.component.css',
+  templateUrl: './library-create.component.html'
 })
 export class LibraryCreateComponent {
   private readonly uriPattern = '\\w+:(\\/?\\/?)[^\\s]+';
@@ -40,11 +40,11 @@ export class LibraryCreateComponent {
   ngOnInit() {
     this.library = new LibraryDetails();
 
-    this.linkForm = new FormControl({value: this.library.link, disabled: !this.isAdmin},
+    this.linkForm = new FormControl({ value: this.library.link, disabled: !this.isAdmin },
         Validators.pattern(this.uriPattern));
-    this.namespaceUriForm = new FormControl({value: this.library.namespaceUri, disabled: !this.isAdmin},
+    this.namespaceUriForm = new FormControl({ value: this.library.namespaceUri, disabled: !this.isAdmin },
         [Validators.required, Validators.pattern(this.uriPattern)]);
-    this.namespacePrefixForm = new FormControl({value: this.library.namespacePrefix, disabled: !this.isAdmin});
+    this.namespacePrefixForm = new FormControl({ value: this.library.namespacePrefix, disabled: !this.isAdmin });
   }
 
   get isDisabled() {

@@ -1,23 +1,23 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {FindUsagesDialogService} from './domain/find-usages-dialog.service';
-import {AsccpFlatNode, BccpFlatNode, CcFlatNode, CcFlatNodeDatabase, CcFlatNodeDataSource, DtFlatNode} from '../domain/cc-flat-tree';
-import {getKey, next} from '../../common/flat-tree';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {forkJoin} from 'rxjs';
-import {finalize} from 'rxjs/operators';
-import {CcGraph, CcGraphNode} from '../domain/core-component-node';
-import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {AuthService} from '../../authentication/auth.service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { FindUsagesDialogService } from './domain/find-usages-dialog.service';
+import { AsccpFlatNode, BccpFlatNode, CcFlatNode, CcFlatNodeDatabase, CcFlatNodeDataSource, DtFlatNode } from '../domain/cc-flat-tree';
+import { getKey, next } from '../../common/flat-tree';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { forkJoin } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+import { CcGraph, CcGraphNode } from '../domain/core-component-node';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { AuthService } from '../../authentication/auth.service';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf} from '@angular/cdk/overlay';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIconButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf } from '@angular/cdk/overlay';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 export class FindUsagesCcFlatNodeDatabase<T extends CcFlatNode> extends CcFlatNodeDatabase<T> {
   toAsccpNode(asccpNode: CcGraphNode, parent: CcFlatNode) {
@@ -96,11 +96,11 @@ export class FindUsagesCcFlatNodeDatabase<T extends CcFlatNode> extends CcFlatNo
 }
 
 @Component({
-    selector: 'score-find-usages-dialog',
-    templateUrl: './find-usages-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./find-usages-dialog.component.css'],
-    imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf, MatTooltip, MatIconButton, MatIcon]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf, MatTooltip, MatIconButton, MatIcon],
+  selector: 'score-find-usages-dialog',
+  styleUrl: './find-usages-dialog.component.css',
+  templateUrl: './find-usages-dialog.component.html'
 })
 export class FindUsagesDialogComponent implements OnInit {
   private dialogRef = inject<MatDialogRef<FindUsagesDialogComponent>>(MatDialogRef);
@@ -124,7 +124,7 @@ export class FindUsagesDialogComponent implements OnInit {
 
   hasBasedAcc: boolean;
 
-  @ViewChild('virtualScroll', {static: true}) public virtualScroll: CdkVirtualScrollViewport;
+  @ViewChild('virtualScroll', { static: true }) public virtualScroll: CdkVirtualScrollViewport;
   virtualScrollItemSize = 33;
 
   get minBufferPx(): number {

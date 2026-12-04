@@ -1,11 +1,11 @@
-import {TestBed} from '@angular/core/testing';
-import {ActivatedRoute, Router, convertToParamMap} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {of, throwError} from 'rxjs';
-import {vi} from 'vitest';
-import {GithubCallbackComponent, resolveSafeReturnUrl} from './github-callback.component';
-import {GithubIntegrationService} from '../../cc-management/domain/github-integration.service';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { GithubCallbackComponent, resolveSafeReturnUrl } from './github-callback.component';
+import { GithubIntegrationService } from '../../cc-management/domain/github-integration.service';
 
 describe('resolveSafeReturnUrl', () => {
   const origin = 'https://score.example.org';
@@ -53,17 +53,17 @@ describe('GithubCallbackComponent', () => {
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: {snapshot: {queryParamMap: convertToParamMap(handoff === null ? {} : {handoff})}}
+          useValue: { snapshot: { queryParamMap: convertToParamMap(handoff === null ? {} : { handoff }) } }
         },
-        {provide: Router, useValue: {navigateByUrl}},
-        {provide: MatSnackBar, useValue: {open}},
-        {provide: GithubIntegrationService, useValue: {completeConnect}},
+        { provide: Router, useValue: { navigateByUrl } },
+        { provide: MatSnackBar, useValue: { open } },
+        { provide: GithubIntegrationService, useValue: { completeConnect } },
       ]
     });
 
     const fixture = TestBed.createComponent(GithubCallbackComponent);
     fixture.detectChanges();
-    return {navigateByUrl, open, completeConnect};
+    return { navigateByUrl, open, completeConnect };
   }
 
   afterEach(() => {
@@ -71,52 +71,52 @@ describe('GithubCallbackComponent', () => {
   });
 
   it('completes the handoff and navigates to the returned safe path', () => {
-    const {completeConnect, navigateByUrl, open} = setup('handoff-abc', of({returnUrl: '/core_component/acc/9'}));
+    const { completeConnect, navigateByUrl, open } = setup('handoff-abc', of({ returnUrl: '/core_component/acc/9' }));
 
     expect(completeConnect).toHaveBeenCalledWith('handoff-abc');
-    expect(navigateByUrl).toHaveBeenCalledWith('/core_component/acc/9', {replaceUrl: true});
+    expect(navigateByUrl).toHaveBeenCalledWith('/core_component/acc/9', { replaceUrl: true });
     expect(open).not.toHaveBeenCalled();
   });
 
   it('falls back to root when returnUrl is blank or off-site', () => {
-    const {navigateByUrl} = setup('handoff-abc', of({returnUrl: 'https://evil.example/phish'}));
-    expect(navigateByUrl).toHaveBeenCalledWith('/', {replaceUrl: true});
+    const { navigateByUrl } = setup('handoff-abc', of({ returnUrl: 'https://evil.example/phish' }));
+    expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
   });
 
   it('shows a snackbar and navigates to root when handoff query param is missing', () => {
-    const {completeConnect, navigateByUrl, open} = setup(null, of({}));
+    const { completeConnect, navigateByUrl, open } = setup(null, of({}));
 
     expect(completeConnect).not.toHaveBeenCalled();
     expect(open).toHaveBeenCalled();
-    expect(navigateByUrl).toHaveBeenCalledWith('/', {replaceUrl: true});
+    expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
   });
 
   it('shows an error snackbar and navigates to root on 403 user mismatch', () => {
-    const {navigateByUrl, open} = setup(
+    const { navigateByUrl, open } = setup(
       'handoff-mismatch',
-      throwError(() => new HttpErrorResponse({status: 403}))
+      throwError(() => new HttpErrorResponse({ status: 403 }))
     );
 
     expect(open).toHaveBeenCalledWith(
       'GitHub connection could not be completed for this account.',
       '',
-      {duration: 5000}
+      { duration: 5000 }
     );
-    expect(navigateByUrl).toHaveBeenCalledWith('/', {replaceUrl: true});
+    expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
   });
 
   it('shows an error snackbar and navigates to root on 400 expired handoff', () => {
-    const {navigateByUrl, open} = setup(
+    const { navigateByUrl, open } = setup(
       'handoff-expired',
-      throwError(() => new HttpErrorResponse({status: 400}))
+      throwError(() => new HttpErrorResponse({ status: 400 }))
     );
 
     expect(open).toHaveBeenCalledWith(
       'GitHub connection failed or expired. Please try again.',
       '',
-      {duration: 5000}
+      { duration: 5000 }
     );
-    expect(navigateByUrl).toHaveBeenCalledWith('/', {replaceUrl: true});
+    expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
   });
 });
 
@@ -126,13 +126,13 @@ describe('GithubIntegrationService.completeConnect', () => {
   });
 
   it('POSTs to /api/integration/github/complete and clears cached status', () => {
-    const get = vi.fn().mockReturnValue(of({enabled: true, connected: false}));
-    const post = vi.fn().mockReturnValue(of({returnUrl: '/core_component/acc/1'}));
+    const get = vi.fn().mockReturnValue(of({ enabled: true, connected: false }));
+    const post = vi.fn().mockReturnValue(of({ returnUrl: '/core_component/acc/1' }));
 
     TestBed.configureTestingModule({
       providers: [
         GithubIntegrationService,
-        {provide: HttpClient, useValue: {get, post}},
+        { provide: HttpClient, useValue: { get, post } },
       ]
     });
 
@@ -141,14 +141,14 @@ describe('GithubIntegrationService.completeConnect', () => {
     service.getStatus().subscribe();
     expect(get).toHaveBeenCalledTimes(1);
 
-    let response: {returnUrl?: string} | undefined;
+    let response: { returnUrl?: string } | undefined;
     service.completeConnect('tok-1').subscribe(r => response = r);
     expect(post).toHaveBeenCalledWith(
       '/api/integration/github/complete',
-      {handoff: 'tok-1'},
-      expect.objectContaining({context: expect.anything()})
+      { handoff: 'tok-1' },
+      expect.objectContaining({ context: expect.anything() })
     );
-    expect(response).toEqual({returnUrl: '/core_component/acc/1'});
+    expect(response).toEqual({ returnUrl: '/core_component/acc/1' });
 
     // Status cache was invalidated, so the next getStatus() hits the backend again.
     service.getStatus().subscribe();

@@ -1,53 +1,53 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpParams, HttpResponse} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {PageResponse} from '../../../basis/basis';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { PageResponse } from '../../../basis/basis';
 import {
   ReviseBiePackageResponse,
   BieListInBiePackageRequest, BiePackageDetails, BiePackageListEntry, BiePackageManifest
 } from './bie-package';
-import {map} from 'rxjs/operators';
-import {BieListEntry} from '../../bie-list/domain/bie-list';
-import {BieExpressOption} from '../../bie-express/domain/generate-expression';
+import { map } from 'rxjs/operators';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
+import { BieExpressOption } from '../../bie-express/domain/generate-expression';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BiePackageService {
   private http = inject(HttpClient);
 
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getBiePackageListPage(params: HttpParams): Observable<PageResponse<BiePackageListEntry>> {
-    return this.http.get<PageResponse<BiePackageListEntry>>('/api/bie-packages', {params}).pipe(
-        map((res: PageResponse<BiePackageListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<BiePackageListEntry>>('/api/bie-packages', { params }).pipe(
+      map((res: PageResponse<BiePackageListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
   get(biePackageId: number): Observable<BiePackageDetails> {
     return this.http.get<BiePackageDetails>('/api/bie-packages/' + biePackageId).pipe(
-        map((res: BiePackageDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: BiePackageDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -92,29 +92,29 @@ export class BiePackageService {
 
   /** A page of the BIEs of a package, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getBieListInBiePackagePage(biePackageId: number, params: HttpParams): Observable<PageResponse<BieListEntry>> {
-    return this.http.get<PageResponse<BieListEntry>>('/api/bie-packages/' + biePackageId + '/bies', {params}).pipe(
-        map((res: PageResponse<BieListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            source: (!!elm.source) ? {
-              ...elm.source,
-              when: new Date(elm.source.when),
-            } : undefined,
-            based: (!!elm.based) ? {
-              ...elm.based,
-              when: new Date(elm.based.when),
-            } : undefined,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<BieListEntry>>('/api/bie-packages/' + biePackageId + '/bies', { params }).pipe(
+      map((res: PageResponse<BieListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          source: (!!elm.source) ? {
+            ...elm.source,
+            when: new Date(elm.source.when),
+          } : undefined,
+          based: (!!elm.based) ? {
+            ...elm.based,
+            when: new Date(elm.based.when),
+          } : undefined,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -149,7 +149,7 @@ export class BiePackageService {
       return this.http.delete('/api/bie-packages/' + biePackageIdList[0]);
     } else {
       return this.http.delete('/api/bie-packages', {
-        body: {biePackageIdList}
+        body: { biePackageIdList }
       });
     }
   }
@@ -182,7 +182,7 @@ export class BiePackageService {
       return this.http.delete('/api/bie-packages/' + biePackageId + '/bies/' + topLevelAsbiepIdList[0]);
     } else {
       return this.http.delete('/api/bie-packages/' + biePackageId + '/bies', {
-        body: {topLevelAsbiepIdList}
+        body: { topLevelAsbiepIdList }
       });
     }
   }

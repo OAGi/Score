@@ -1,6 +1,6 @@
-import {TestBed} from '@angular/core/testing';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {SetWeightDialogComponent, SetWeightDialogData} from './set-weight-dialog.component';
+import { TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { SetWeightDialogComponent, SetWeightDialogData } from './set-weight-dialog.component';
 
 /**
  * #1638 "Set order weight…" dialog — result contract (MatDialogRef.close):
@@ -18,41 +18,41 @@ describe('SetWeightDialogComponent (#1638)', () => {
     TestBed.configureTestingModule({
       imports: [SetWeightDialogComponent],
       providers: [
-        {provide: MatDialogRef, useValue: {close: (v: unknown) => (closed = v)}},
-        {provide: MAT_DIALOG_DATA, useValue: data}
+        { provide: MatDialogRef, useValue: { close: (v: unknown) => (closed = v) } },
+        { provide: MAT_DIALOG_DATA, useValue: data }
       ]
     });
     return TestBed.createComponent(SetWeightDialogComponent).componentInstance;
   }
 
   it('prefills from currentWeight and reports hasCurrent', () => {
-    const c = create({name: 'Identifier', currentWeight: 7});
+    const c = create({ name: 'Identifier', currentWeight: 7 });
     expect(c.weight).toBe(7);
     expect(c.hasCurrent).toBe(true);
     expect(c.isValid()).toBe(true);
   });
 
   it('starts empty (null) and invalid when there is no current weight', () => {
-    const c = create({name: 'Identifier'});
+    const c = create({ name: 'Identifier' });
     expect(c.weight).toBeNull();
     expect(c.hasCurrent).toBe(false);
     expect(c.isValid()).toBe(false);
   });
 
   it('save() closes with the integer weight, truncating decimals', () => {
-    const c = create({name: 'X'});
+    const c = create({ name: 'X' });
     c.weight = 5.9 as unknown as number;
     c.save();
     expect(closed).toBe(5);
 
-    const d = create({name: 'X'});
+    const d = create({ name: 'X' });
     d.weight = -3.7 as unknown as number;
     d.save();
     expect(closed).toBe(-3);
   });
 
   it('save() is a no-op while invalid (null / NaN)', () => {
-    const c = create({name: 'X'});
+    const c = create({ name: 'X' });
     c.weight = null;
     c.save();
     expect(closed).toBe(SENTINEL);
@@ -64,7 +64,7 @@ describe('SetWeightDialogComponent (#1638)', () => {
   });
 
   it('save() accepts an explicit zero weight', () => {
-    const c = create({name: 'X'});
+    const c = create({ name: 'X' });
     c.weight = 0;
     expect(c.isValid()).toBe(true);
     c.save();
@@ -72,13 +72,13 @@ describe('SetWeightDialogComponent (#1638)', () => {
   });
 
   it('reset() closes with null (reset to default)', () => {
-    const c = create({name: 'X', currentWeight: 9});
+    const c = create({ name: 'X', currentWeight: 9 });
     c.reset();
     expect(closed).toBeNull();
   });
 
   it('cancel() closes with undefined (no change)', () => {
-    const c = create({name: 'X', currentWeight: 9});
+    const c = create({ name: 'X', currentWeight: 9 });
     c.cancel();
     expect(closed).toBeUndefined();
   });

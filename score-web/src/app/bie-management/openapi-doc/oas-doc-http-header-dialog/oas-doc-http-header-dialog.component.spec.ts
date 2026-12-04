@@ -1,8 +1,8 @@
-import {TestBed} from '@angular/core/testing';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {OasDocHttpHeader} from '../domain/openapi-doc';
-import {newHttpHeader} from '../domain/oas-doc-http-header-form';
-import {OasDocHttpHeaderDialogComponent} from './oas-doc-http-header-dialog.component';
+import { TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { OasDocHttpHeader } from '../domain/openapi-doc';
+import { newHttpHeader } from '../domain/oas-doc-http-header-form';
+import { OasDocHttpHeaderDialogComponent } from './oas-doc-http-header-dialog.component';
 
 /** Issue #1791: the dialog is one form for a request parameter and a response header; what differs is what the location allows. */
 describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
@@ -10,19 +10,19 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
   function open(header: OasDocHttpHeader, isNew = true, others: OasDocHttpHeader[] = [], extra: any = {}) {
     TestBed.resetTestingModule(); // a test may open more than one dialog
     const close = vi.fn();
-    const data = {header, isNew, scopeLabel: '', others, ...extra};
+    const data = { header, isNew, scopeLabel: '', others, ...extra };
     TestBed.configureTestingModule({
-      providers: [{provide: MatDialogRef, useValue: {close}}, {provide: MAT_DIALOG_DATA, useValue: data}]
+      providers: [{ provide: MatDialogRef, useValue: { close } }, { provide: MAT_DIALOG_DATA, useValue: data }]
     });
     const dialog = TestBed.runInInjectionContext(() => new OasDocHttpHeaderDialogComponent(data));
-    return {dialog, close};
+    return { dialog, close };
   }
 
   const saved = (close: any): OasDocHttpHeader => close.mock.calls[0][0].header;
 
   describe('a request parameter', () => {
     it('is in the query at first, serialized with a schema in the default style', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       expect(dialog.location).toBe('query');
       expect(dialog.serialization).toBe('schema');
       expect(dialog.styleChoice).toBe('form'); // the default of the query
@@ -33,7 +33,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('starts a new cookie with content, which OpenAPI recommends for it, and warns once it is a schema', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.location = 'cookie';
 
       expect(dialog.serialization).toBe('content');
@@ -45,7 +45,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('warns of a header only when its value is not URL-safe, as the example is written', () => {
-      const {dialog} = open({...newHttpHeader('REQUEST', 1), in: 'header'});
+      const { dialog } = open({ ...newHttpHeader('REQUEST', 1), in: 'header' });
       expect(dialog.warnings).toEqual([]);
       dialog.exampleText = '"a; b=c"';
       expect(dialog.warnings).toHaveLength(1);
@@ -56,14 +56,14 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('leaves an existing cookie as it is serialized', () => {
-      const cookie: OasDocHttpHeader = {...newHttpHeader('REQUEST', 1), name: 'session', in: 'header'};
-      const {dialog} = open(cookie, false);
+      const cookie: OasDocHttpHeader = { ...newHttpHeader('REQUEST', 1), name: 'session', in: 'header' };
+      const { dialog } = open(cookie, false);
       dialog.location = 'cookie';
       expect(dialog.serialization).toBe('schema');
     });
 
     it('drops the style the new location does not have', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.styleChoice = 'deepObject';
       dialog.header.allowReserved = true;
       dialog.location = 'path';
@@ -75,7 +75,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('has allow reserved as a list of false (the default) and true, and keeps only true', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       expect(dialog.allowReservedChoice).toBe('false');
       dialog.allowReservedChoice = 'true';
       expect(dialog.header.allowReserved).toBe(true);
@@ -85,14 +85,14 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('has the allow reserved of a query parameter only', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       expect(dialog.isQueryParameter).toBe(true);
       dialog.location = 'header';
       expect(dialog.isQueryParameter).toBe(false);
     });
 
     it('saves a path parameter as required, whatever it was', () => {
-      const {dialog, close} = open({...newHttpHeader('REQUEST', 1), name: 'id'});
+      const { dialog, close } = open({ ...newHttpHeader('REQUEST', 1), name: 'id' });
       dialog.location = 'path';
       dialog.header.required = false;
       dialog.save();
@@ -102,19 +102,19 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('saves the style, explode and allowReserved that were chosen', () => {
-      const {dialog, close} = open({...newHttpHeader('REQUEST', 1), name: 'filter'});
+      const { dialog, close } = open({ ...newHttpHeader('REQUEST', 1), name: 'filter' });
       dialog.schemaText = '{"type":"object"}';
       dialog.styleChoice = 'deepObject';
       dialog.explodeChoice = 'true';
       dialog.header.allowReserved = true;
       dialog.save();
 
-      expect(saved(close)).toMatchObject({in: 'query', style: 'deepObject', explode: true, allowReserved: true});
+      expect(saved(close)).toMatchObject({ in: 'query', style: 'deepObject', explode: true, allowReserved: true });
       expect('contentMediaType' in saved(close)).toBe(false);
     });
 
     it('keeps a style that is not the default, and not the one that is', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.styleChoice = 'pipeDelimited';
       expect(dialog.header.style).toBe('pipeDelimited');
       dialog.styleChoice = 'form';
@@ -122,14 +122,14 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('does not touch the explode when the style that is picked is the one it has', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.explodeChoice = 'false';
       dialog.styleChoice = 'form'; // it is form already
       expect(dialog.header.explode).toBe(false);
     });
 
     it('shows the explode of the style as the default, and goes to the default of another style', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       expect(dialog.explodeChoice).toBe('true');
       expect(dialog.defaultExplodeOfStyle).toBe(true);
 
@@ -142,7 +142,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('goes back to the default of the style when the style changes, whatever explode was picked', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.explodeChoice = 'false'; // not the default of form
       expect(dialog.header.explode).toBe(false);
 
@@ -152,7 +152,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('goes back to the default of the style when the location changes', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.explodeChoice = 'false';
       dialog.location = 'path'; // matrix: false
       expect('explode' in dialog.header).toBe(false);
@@ -162,7 +162,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('does not keep what is the default of the style as an explode of its own', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.explodeChoice = 'true'; // the default of form
       expect('explode' in dialog.header).toBe(false);
       dialog.explodeChoice = 'false';
@@ -172,7 +172,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('needs explode for deepObject, which it sets, and says so when it is taken away', () => {
-      const {dialog} = open(newHttpHeader('REQUEST', 1));
+      const { dialog } = open(newHttpHeader('REQUEST', 1));
       dialog.schemaText = '{"type":"object"}';
       dialog.styleChoice = 'deepObject';
       expect(dialog.header.explode).toBe(true);
@@ -186,19 +186,19 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('saves explode false apart from the default, which is no explode at all', () => {
-      const {dialog, close} = open({...newHttpHeader('REQUEST', 1), name: 'ids'});
+      const { dialog, close } = open({ ...newHttpHeader('REQUEST', 1), name: 'ids' });
       dialog.explodeChoice = 'false';
       dialog.save();
       expect(saved(close).explode).toBe(false);
 
-      const other = open({...newHttpHeader('REQUEST', 1), name: 'ids'});
+      const other = open({ ...newHttpHeader('REQUEST', 1), name: 'ids' });
       other.dialog.save();
       expect('explode' in saved(other.close)).toBe(false);
       expect('style' in saved(other.close)).toBe(false);
     });
 
     it('saves content without a style, explode or allowReserved', () => {
-      const {dialog, close} = open({...newHttpHeader('REQUEST', 1), name: 'filter'});
+      const { dialog, close } = open({ ...newHttpHeader('REQUEST', 1), name: 'filter' });
       dialog.styleChoice = 'pipeDelimited';
       dialog.explodeChoice = 'true';
       dialog.header.allowReserved = true;
@@ -214,7 +214,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('remembers the media type when it goes back to a schema and then to content again', () => {
-      const {dialog} = open({...newHttpHeader('REQUEST', 1), name: 'x'});
+      const { dialog } = open({ ...newHttpHeader('REQUEST', 1), name: 'x' });
       dialog.setSerialization('content');
       dialog.header.contentMediaType = 'application/json';
       dialog.setSerialization('schema');
@@ -223,7 +223,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('does not save an invalid media type', () => {
-      const {dialog, close} = open({...newHttpHeader('REQUEST', 1), name: 'x'});
+      const { dialog, close } = open({ ...newHttpHeader('REQUEST', 1), name: 'x' });
       dialog.setSerialization('content');
       dialog.header.contentMediaType = 'text';
       expect(dialog.isValid).toBe(false);
@@ -234,7 +234,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
 
   describe('a response header', () => {
     it('is the same form with the location fixed to a header', () => {
-      const {dialog} = open(newHttpHeader('RESPONSE', 1));
+      const { dialog } = open(newHttpHeader('RESPONSE', 1));
       expect(dialog.isRequest).toBe(false);
       expect(dialog.location).toBe('header');
       dialog.location = 'cookie'; // the select is disabled; nothing changes anyway
@@ -244,7 +244,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('is saved without a location, and with content when it is given', () => {
-      const {dialog, close} = open({...newHttpHeader('RESPONSE', 1), name: 'x-total'});
+      const { dialog, close } = open({ ...newHttpHeader('RESPONSE', 1), name: 'x-total' });
       dialog.setSerialization('content');
       dialog.save();
 
@@ -255,7 +255,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('does not take a style of a query', () => {
-      const {dialog} = open({...newHttpHeader('RESPONSE', 1), name: 'x-total'});
+      const { dialog } = open({ ...newHttpHeader('RESPONSE', 1), name: 'x-total' });
       dialog.header.style = 'form';
       expect(dialog.isValid).toBe(false);
     });
@@ -263,7 +263,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
 
   describe('what the dialog knows of the operation and of the document', () => {
     it('refuses a path parameter that is not in the path of the operation, and takes one that is', () => {
-      const {dialog} = open({...newHttpHeader('REQUEST', 1), name: 'other', in: 'path'}, true, [], {resourcePath: '/things/{id}'});
+      const { dialog } = open({ ...newHttpHeader('REQUEST', 1), name: 'other', in: 'path' }, true, [], { resourcePath: '/things/{id}' });
       expect(dialog.isValid).toBe(false);
       expect(dialog.errors.name).toContain('has no {other}');
       dialog.header.name = 'id';
@@ -271,17 +271,17 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('refuses what OpenAPI 3.0 has not, and takes it in 3.1', () => {
-      const header = {...newHttpHeader('REQUEST', 1), name: 'x-trace', in: 'header' as const};
-      const v30 = open(header, true, [], {openApiVersion: '3.0'}).dialog;
+      const header = { ...newHttpHeader('REQUEST', 1), name: 'x-trace', in: 'header' as const };
+      const v30 = open(header, true, [], { openApiVersion: '3.0' }).dialog;
       v30.schemaText = '{"type":["string","null"]}';
       expect(v30.errors.schema).toContain('3.0');
-      const v31 = open(header, true, [], {openApiVersion: '3.1'}).dialog;
+      const v31 = open(header, true, [], { openApiVersion: '3.1' }).dialog;
       v31.schemaText = '{"type":["string","null"]}';
       expect(v31.isValid).toBe(true);
     });
 
     it('refuses a style that is not for the type of the schema', () => {
-      const {dialog} = open({...newHttpHeader('REQUEST', 1), name: 'ids'});
+      const { dialog } = open({ ...newHttpHeader('REQUEST', 1), name: 'ids' });
       dialog.styleChoice = 'pipeDelimited';
       expect(dialog.errors.serialization).toContain('array or object');
       dialog.schemaText = '{"type":"array","items":{"type":"string"}}';
@@ -289,7 +289,7 @@ describe('OasDocHttpHeaderDialogComponent (#1791)', () => {
     });
 
     it('warns of a Cookie header and of an example that is not of the type', () => {
-      const {dialog} = open({...newHttpHeader('REQUEST', 1), name: 'Cookie', in: 'header'});
+      const { dialog } = open({ ...newHttpHeader('REQUEST', 1), name: 'Cookie', in: 'header' });
       dialog.schemaText = '{"type":"integer"}';
       dialog.exampleText = '"abc"';
       expect(dialog.warnings.some(w => w.includes('cookie location'))).toBe(true);

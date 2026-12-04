@@ -1,12 +1,12 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatSelectModule} from '@angular/material/select';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
-import {ScoreMatSelectComponent} from './score-mat-select.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
+import { ScoreMatSelectComponent } from './score-mat-select.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -46,7 +46,7 @@ describe('ScoreMatSelectComponent', () => {
   let host: HostComponent;
 
   async function render(multiple = false, disabled = false, clearable = true) {
-    await TestBed.configureTestingModule({imports: [HostComponent, NoopAnimationsModule]}).compileComponents();
+    await TestBed.configureTestingModule({ imports: [HostComponent, NoopAnimationsModule] }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     host.multiple = multiple;

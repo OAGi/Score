@@ -1,4 +1,4 @@
-import {NgClass} from '@angular/common';
+import { NgClass } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -14,8 +14,8 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import {MatIcon} from '@angular/material/icon';
-import {ModuleElement, Tile} from '../domain/module';
+import { MatIcon } from '@angular/material/icon';
+import { ModuleElement, Tile } from '../domain/module';
 
 const SCROLL_EPSILON = 4;
 
@@ -25,11 +25,11 @@ export interface ModuleFinderElementEvent {
 }
 
 @Component({
-  selector: 'score-module-finder',
-  templateUrl: './module-finder.component.html',
-  styleUrls: ['./module-finder.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, MatIcon],
+  selector: 'score-module-finder',
+  styleUrl: './module-finder.component.css',
+  templateUrl: './module-finder.component.html',
 })
 export class ModuleFinderComponent implements AfterViewInit, DoCheck, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
@@ -76,11 +76,11 @@ export class ModuleFinderComponent implements AfterViewInit, DoCheck, OnDestroy 
   }
 
   onElementClick(tile: Tile, element: ModuleElement): void {
-    this.elementClick.emit({tile, element});
+    this.elementClick.emit({ tile, element });
   }
 
   onEditClick(tile: Tile, element: ModuleElement): void {
-    this.editClick.emit({tile, element});
+    this.editClick.emit({ tile, element });
   }
 
   onAddClick(tile: Tile): void {
@@ -103,7 +103,7 @@ export class ModuleFinderComponent implements AfterViewInit, DoCheck, OnDestroy 
     const firstColumn = wrapper.querySelector('.finder-grid') as HTMLElement | null;
     const step = firstColumn?.offsetWidth || Math.max(wrapper.clientWidth / 2, 200);
     if (typeof wrapper.scrollBy === 'function') {
-      wrapper.scrollBy({left: direction * step, behavior: 'smooth'});
+      wrapper.scrollBy({ left: direction * step, behavior: 'smooth' });
     } else {
       wrapper.scrollLeft += direction * step;
     }
@@ -132,7 +132,7 @@ export class ModuleFinderComponent implements AfterViewInit, DoCheck, OnDestroy 
       }
       if (scrollToEnd && wrapper.scrollWidth - wrapper.clientWidth > SCROLL_EPSILON) {
         if (typeof wrapper.scrollTo === 'function') {
-          wrapper.scrollTo({left: wrapper.scrollWidth, behavior: 'smooth'});
+          wrapper.scrollTo({ left: wrapper.scrollWidth, behavior: 'smooth' });
         } else {
           wrapper.scrollLeft = wrapper.scrollWidth;
         }

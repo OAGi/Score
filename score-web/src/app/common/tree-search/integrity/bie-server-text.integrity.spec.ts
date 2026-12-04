@@ -1,5 +1,5 @@
-import {describe, expect, it} from 'vitest';
-import {BACKEND, ENABLED, backend, lit, sql} from './integrity-env';
+import { describe, expect, it } from 'vitest';
+import { BACKEND, ENABLED, backend, lit, sql } from './integrity-env';
 
 /**
  * The text of a BIE that the backend searches (`BieSearchAttribute`) against an independent SQL count: for every
@@ -74,12 +74,12 @@ function expected(owner: number, attribute: string, operator: Operator, value: s
 }
 
 interface Answer {
-  matches: Record<string, {table: string, hashPath: string, path: string}[]>;
+  matches: Record<string, { table: string, hashPath: string, path: string }[]>;
 }
 
 async function asked(owner: number, attribute: string, operator: Operator, value: string, caseSensitive: boolean): Promise<string[]> {
   const answer = await backend<Answer>('/profile_bie/' + owner + '/search-nodes', {
-    predicates: [{id: 'p', attribute, operator, value, caseSensitive}]
+    predicates: [{ id: 'p', attribute, operator, value, caseSensitive }]
   });
   return [...new Set((answer.matches['p'] ?? []).map(k => k.table + '|' + k.hashPath))].sort();
 }

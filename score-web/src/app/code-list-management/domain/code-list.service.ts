@@ -1,17 +1,17 @@
-import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {Observable} from 'rxjs';
-import {askToWriteNewLog, logOptions} from '../../common/log-not-found/log-not-found';
-import {CodeListCreateResponse, CodeListDetails, CodeListListEntry, CodeListListEntryRequest, CodeListSummary} from './code-list';
-import {CorrectedPageResponse, PageResponse} from '../../basis/basis';
-import {Comment} from '../../cc-management/domain/core-component-node';
-import {map} from 'rxjs/operators';
-import {AgencyIdListValueSummary} from '../../agency-id-list-management/domain/agency-id-list';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { Observable } from 'rxjs';
+import { askToWriteNewLog, logOptions } from '../../common/log-not-found/log-not-found';
+import { CodeListCreateResponse, CodeListDetails, CodeListListEntry, CodeListListEntryRequest, CodeListSummary } from './code-list';
+import { CorrectedPageResponse, PageResponse } from '../../basis/basis';
+import { Comment } from '../../cc-management/domain/core-component-node';
+import { map } from 'rxjs/operators';
+import { AgencyIdListValueSummary } from '../../agency-id-list-management/domain/agency-id-list';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { SUPPRESS_ERROR_ALERT } from '../../authentication/auth.service';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class CodeListService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
@@ -21,7 +21,7 @@ export class CodeListService {
     const params = new HttpParams()
         .set('releaseId', releaseId.toString());
 
-    return this.http.get<CodeListSummary[]>('/api/code-lists/summaries', {params});
+    return this.http.get<CodeListSummary[]>('/api/code-lists/summaries', { params });
   }
 
   getCodeListList(request: CodeListListEntryRequest): Observable<PageResponse<CodeListListEntry>> {
@@ -81,30 +81,11 @@ export class CodeListService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getCodeListListPage(params: HttpParams): Observable<CorrectedPageResponse<CodeListListEntry>> {
-    return this.http.get<CorrectedPageResponse<CodeListListEntry>>('/api/code-lists', {params}).pipe(
-        map((res: CorrectedPageResponse<CodeListListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
-        }))
-    );
-  }
-
-  getCodeListDetails(manifestId): Observable<CodeListDetails> {
-    return this.http.get<CodeListDetails>('/api/code-lists/' + manifestId).pipe(
-        map((elm: CodeListDetails) => ({
+    return this.http.get<CorrectedPageResponse<CodeListListEntry>>('/api/code-lists', { params }).pipe(
+      map((res: CorrectedPageResponse<CodeListListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
           ...elm,
-          agencyIdListValue: elm.agencyIdListValue || new AgencyIdListValueSummary(),
-          namespace: elm.namespace || new NamespaceSummary(),
           created: {
             ...elm.created,
             when: new Date(elm.created.when),
@@ -114,6 +95,25 @@ export class CodeListService {
             when: new Date(elm.lastUpdated.when),
           }
         }))
+      }))
+    );
+  }
+
+  getCodeListDetails(manifestId): Observable<CodeListDetails> {
+    return this.http.get<CodeListDetails>('/api/code-lists/' + manifestId).pipe(
+      map((elm: CodeListDetails) => ({
+        ...elm,
+        agencyIdListValue: elm.agencyIdListValue || new AgencyIdListValueSummary(),
+        namespace: elm.namespace || new NamespaceSummary(),
+        created: {
+          ...elm.created,
+          when: new Date(elm.created.when),
+        },
+        lastUpdated: {
+          ...elm.lastUpdated,
+          when: new Date(elm.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -227,7 +227,7 @@ export class CodeListService {
       params = params.set('codeListManifestId', '' + codeList.codeListManifestId);
     }
 
-    return this.http.get<boolean>('/api/code-lists/check-uniqueness', {params});
+    return this.http.get<boolean>('/api/code-lists/check-uniqueness', { params });
   }
 
   checkNameUniqueness(codeList: CodeListDetails): Observable<boolean> {
@@ -238,7 +238,7 @@ export class CodeListService {
       params = params.set('codeListManifestId', '' + codeList.codeListManifestId);
     }
 
-    return this.http.get<boolean>('/api/code-lists/check-name-uniqueness', {params});
+    return this.http.get<boolean>('/api/code-lists/check-name-uniqueness', { params });
   }
 
   makeNewRevision(codeList: CodeListDetails, recreateLog = false): Observable<any> {
@@ -272,7 +272,7 @@ export class CodeListService {
     const params = new HttpParams()
         .set('targetReleaseId', targetReleaseId.toString());
 
-    return this.http.post<any>('/api/code-lists/' + codeList.codeListManifestId + '/uplift', {}, {params});
+    return this.http.post<any>('/api/code-lists/' + codeList.codeListManifestId + '/uplift', {}, { params });
   }
 
   postComment(reference: string, text: string, prevCommentId?: number): Observable<any> {

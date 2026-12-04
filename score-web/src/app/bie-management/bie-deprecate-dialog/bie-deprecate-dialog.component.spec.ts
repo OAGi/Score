@@ -1,4 +1,4 @@
-import {BieDeprecateDialogComponent} from './bie-deprecate-dialog.component';
+import { BieDeprecateDialogComponent } from './bie-deprecate-dialog.component';
 
 describe('BieDeprecateDialogComponent', () => {
   it('should be defined', () => {

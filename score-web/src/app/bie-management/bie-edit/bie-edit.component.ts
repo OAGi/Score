@@ -1,15 +1,15 @@
-import {CcSearchService, ccServerSearchOf} from '../../cc-management/domain/cc-server-search';
-import {CARDINALITY_MAX_PATTERN} from '../../common/cardinality-max-pattern';
+import { CcSearchService, ccServerSearchOf } from '../../cc-management/domain/cc-server-search';
+import { CARDINALITY_MAX_PATTERN } from '../../common/cardinality-max-pattern';
 import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, QueryList, Renderer2, ViewChild, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
-import {HttpErrorResponse} from '@angular/common/http';
-import {faRecycle, faSitemap} from '@fortawesome/free-solid-svg-icons';
-import {BieEditService} from '../bie-edit/domain/bie-edit.service';
-import {catchError, finalize, map, startWith, switchMap} from 'rxjs/operators';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { faRecycle, faSitemap } from '@fortawesome/free-solid-svg-icons';
+import { BieEditService } from '../bie-edit/domain/bie-edit.service';
+import { catchError, finalize, map, startWith, switchMap } from 'rxjs/operators';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Location, NgTemplateOutlet, AsyncPipe } from '@angular/common';
-import {firstValueFrom, forkJoin, Observable, of, ReplaySubject} from 'rxjs';
-import {BieViewOrderService} from '../../cc-management/model-browser/domain/bie-view-order.service';
-import {BusinessContextService} from '../../context-management/business-context/domain/business-context.service';
+import { firstValueFrom, forkJoin, Observable, of, ReplaySubject } from 'rxjs';
+import { BieViewOrderService } from '../../cc-management/model-browser/domain/bie-view-order.service';
+import { BusinessContextService } from '../../context-management/business-context/domain/business-context.service';
 import {
   BieDetailUpdateRequest,
   BieDetailUpdateResponse,
@@ -37,44 +37,44 @@ import {
   BieFlatNodeDataSourceSearcher,
   ChangeListener
 } from '../domain/bie-flat-tree';
-import {BieTreeRowHost, BieTreeViewportComponent} from './bie-tree-viewport/bie-tree-viewport.component';
-import {TreeViewportNodeKey} from '../../common/tree-viewport/tree-viewport.component';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { BieTreeRowHost, BieTreeViewportComponent } from './bie-tree-viewport/bie-tree-viewport.component';
+import { TreeViewportNodeKey } from '../../common/tree-viewport/tree-viewport.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AbstractControl, FormControl, FormGroupDirective, NgForm, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   BusinessContext,
   BusinessContextListRequest,
   BusinessContextSummary
 } from '../../context-management/business-context/domain/business-context';
-import {COMMA, ENTER} from '@angular/cdk/keycodes';
-import {MatSort} from '@angular/material/sort';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {BusinessTermService} from '../../business-term-management/domain/business-term.service';
-import {AssignedBtListRequest, AssignedBusinessTermDetails, AssignedBusinessTermListEntry} from '../../business-term-management/domain/business-term';
-import {BieBusinessTermAssignDialogComponent} from './bie-business-term-assign-dialog/bie-business-term-assign-dialog.component';
-import {CdkOverlayOrigin, ConnectedPosition, CdkConnectedOverlay} from '@angular/cdk/overlay';
-import {AuthService} from '../../authentication/auth.service';
+import { COMMA, ENTER } from '@angular/cdk/keycodes';
+import { MatSort } from '@angular/material/sort';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { BusinessTermService } from '../../business-term-management/domain/business-term.service';
+import { AssignedBtListRequest, AssignedBusinessTermDetails, AssignedBusinessTermListEntry } from '../../business-term-management/domain/business-term';
+import { BieBusinessTermAssignDialogComponent } from './bie-business-term-assign-dialog/bie-business-term-assign-dialog.component';
+import { CdkOverlayOrigin, ConnectedPosition, CdkConnectedOverlay } from '@angular/cdk/overlay';
+import { AuthService } from '../../authentication/auth.service';
 import { base64Decode, hashCode, loadBooleanProperty, saveBooleanProperty, UnboundedPipe, SeparatePipe } from '../../common/utility';
-import {PageRequest} from '../../basis/basis';
-import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatOption} from '@angular/material/autocomplete';
-import {ReuseBieDialogComponent} from '../bie-edit/reuse-bie-dialog/reuse-bie-dialog.component';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {RxStompService} from '../../common/score-rx-stomp';
-import {ErrorStateMatcher} from '@angular/material/core';
-import {MatChipGrid, MatChipRow, MatChipAvatar, MatChipRemove, MatChipInput} from '@angular/material/chips';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MultiActionsSnackBarComponent} from '../../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
-import {BieListDialogComponent} from '../bie-list-dialog/bie-list-dialog.component';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {CcNodeService} from '../../cc-management/domain/core-component-node.service';
-import {BieStateTransitionFlowService} from '../domain/bie-state-transition-flow.service';
-import {StateDependencySelection} from '../domain/state-dependency-target';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
+import { PageRequest } from '../../basis/basis';
+import { MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatOption } from '@angular/material/autocomplete';
+import { ReuseBieDialogComponent } from '../bie-edit/reuse-bie-dialog/reuse-bie-dialog.component';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { RxStompService } from '../../common/score-rx-stomp';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { MatChipGrid, MatChipRow, MatChipAvatar, MatChipRemove, MatChipInput } from '@angular/material/chips';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MultiActionsSnackBarComponent } from '../../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
+import { BieListDialogComponent } from '../bie-list-dialog/bie-list-dialog.component';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { CcNodeService } from '../../cc-management/domain/core-component-node.service';
+import { BieStateTransitionFlowService } from '../domain/bie-state-transition-flow.service';
+import { StateDependencySelection } from '../domain/state-dependency-target';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
 import {
   AssignBieForOasDoc,
   BieForOasDoc,
@@ -86,37 +86,37 @@ import {
 } from '../openapi-doc/domain/openapi-doc';
 import {
 } from '../openapi-doc/domain/oas-operation-validation';
-import {OpenAPIService} from '../openapi-doc/domain/openapi.service';
-import {OasDocChangeChecker} from '../openapi-doc/domain/oas-doc-change-checker';
-import {applyDerivedOperations, OasDocChangeResult, OasDocChangeSet, OasDocViolation} from '../openapi-doc/domain/oas-doc-change';
-import {BieOasDocAddDialogComponent} from './bie-oas-doc-add-dialog/bie-oas-doc-add-dialog.component';
-import {OasDocSecurityRequirementDialogComponent} from '../openapi-doc/oas-doc-security-requirement-dialog/oas-doc-security-requirement-dialog.component';
+import { OpenAPIService } from '../openapi-doc/domain/openapi.service';
+import { OasDocChangeChecker } from '../openapi-doc/domain/oas-doc-change-checker';
+import { applyDerivedOperations, OasDocChangeResult, OasDocChangeSet, OasDocViolation } from '../openapi-doc/domain/oas-doc-change';
+import { BieOasDocAddDialogComponent } from './bie-oas-doc-add-dialog/bie-oas-doc-add-dialog.component';
+import { OasDocSecurityRequirementDialogComponent } from '../openapi-doc/oas-doc-security-requirement-dialog/oas-doc-security-requirement-dialog.component';
 import {
   OasDocConfirmMessageDialogComponent,
   OasDocConfirmMessageDialogResult
 } from '../openapi-doc/oas-doc-confirm-message-dialog/oas-doc-confirm-message-dialog.component';
-import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
-import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {BieStatusDecorator} from '../domain/bie-tree-decorators';
+import { CardinalityDecorator } from '../../common/tree-viewport/cardinality-decorator';
+import { TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { BieStatusDecorator } from '../domain/bie-tree-decorators';
 import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
-import {MatFormField, MatLabel, MatSuffix, MatError, MatHint} from '@angular/material/form-field';
-import {MatIcon} from '@angular/material/icon';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIconButton, MatButton} from '@angular/material/button';
-import {MatCard, MatCardContent, MatCardSubtitle} from '@angular/material/card';
+import { MatFormField, MatLabel, MatSuffix, MatError, MatHint } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent, MatCardSubtitle } from '@angular/material/card';
 import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
 import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
-import {MatBadge} from '@angular/material/badge';
-import {MatMenu, MatMenuItem} from '@angular/material/menu';
-import {MatDivider} from '@angular/material/list';
-import {MatTabGroup, MatTab, MatTabLabel} from '@angular/material/tabs';
-import {MatInput} from '@angular/material/input';
-import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription} from '@angular/material/expansion';
-import {MatSelect} from '@angular/material/select';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import { MatBadge } from '@angular/material/badge';
+import { MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatDivider } from '@angular/material/list';
+import { MatTabGroup, MatTab, MatTabLabel } from '@angular/material/tabs';
+import { MatInput } from '@angular/material/input';
+import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
+import { MatSelect } from '@angular/material/select';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
 import { BieCreateBizCtxComponent } from '../bie-create/bie-create-biz-ctx.component';
-import {buildNodeLink} from '../../common/node-link';
+import { buildNodeLink } from '../../common/node-link';
 
 /**
  * Adding or removing a binding is saved at once when the server says that it can be (as it always was). Set to `false` to leave saving
@@ -125,11 +125,11 @@ import {buildNodeLink} from '../../common/node-link';
 const UPDATE_OAS_AFTER_ADD = true;
 
 @Component({
-    selector: 'score-bie-edit',
-    templateUrl: './bie-edit.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bie-edit.component.css'],
-    imports: [SidenavPageComponent, MatFormField, MatLabel, MatChipGrid, MatChipRow, CdkOverlayOrigin, MatIcon, MatChipAvatar, MatTooltip, FormsModule, MatIconButton, MatChipRemove, MatChipInput, MatSuffix, MatError, CdkConnectedOverlay, MatCard, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatBadge, MatMenu, MatMenuItem, MatCheckbox, BieTreeViewportComponent, MatDivider, MatTabGroup, MatTab, MatInput, MatAutocompleteTrigger, ReactiveFormsModule, MatAutocomplete, MatOption, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatSelect, MatHint, MatIconButtonSizesModule, MatTabLabel, NgTemplateOutlet, MatCardContent, MatSelectSearchComponent, MatCardSubtitle, AsyncPipe, UnboundedPipe, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SidenavPageComponent, MatFormField, MatLabel, MatChipGrid, MatChipRow, CdkOverlayOrigin, MatIcon, MatChipAvatar, MatTooltip, FormsModule, MatIconButton, MatChipRemove, MatChipInput, MatSuffix, MatError, CdkConnectedOverlay, MatCard, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatBadge, MatMenu, MatMenuItem, MatCheckbox, BieTreeViewportComponent, MatDivider, MatTabGroup, MatTab, MatInput, MatAutocompleteTrigger, ReactiveFormsModule, MatAutocomplete, MatOption, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatSelect, MatHint, MatIconButtonSizesModule, MatTabLabel, NgTemplateOutlet, MatCardContent, MatSelectSearchComponent, MatCardSubtitle, AsyncPipe, UnboundedPipe, SeparatePipe],
+  selector: 'score-bie-edit',
+  styleUrl: './bie-edit.component.css',
+  templateUrl: './bie-edit.component.html'
 })
 export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListener<BieFlatNode>, BieTreeRowHost {
 
@@ -282,10 +282,10 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   valueDomainTypes = [ValueDomainType.Primitive, ValueDomainType.Code, ValueDomainType.Agency];
 
   /* business term management (in-place BIE-editor Business Terms — Issue #1754) */
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild(MatSort, { static: true }) sort: MatSort;
+  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
-  @ViewChild(BieTreeViewportComponent, {static: true}) treeViewport: BieTreeViewportComponent;
+  @ViewChild(BieTreeViewportComponent, { static: true }) treeViewport: BieTreeViewportComponent;
 
   contextMenuItem: BieFlatNode;
   /**
@@ -297,14 +297,14 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   @ViewChild('businessContextInput') businessContextInput: ElementRef<HTMLInputElement>;
   @ViewChild('matAutocomplete') matAutocomplete: MatAutocomplete;
   @ViewChildren('businessTermChipGrid') businessTermChipGrids: QueryList<MatChipGrid>;
-  @ViewChildren('businessTermChipGrid', {read: ElementRef}) businessTermChipGridElements: QueryList<ElementRef<HTMLElement>>;
+  @ViewChildren('businessTermChipGrid', { read: ElementRef }) businessTermChipGridElements: QueryList<ElementRef<HTMLElement>>;
 
   preferencesInfo: PreferencesInfo;
   HIDE_UNUSED_PROPERTY_KEY = 'BIE-Settings-Hide-Unused';
 
   /** Shows the cardinality of the nodes, unless the user hides it. */
   readonly cardinality = new CardinalityDecorator<BieFlatNode>(
-    {userToken: () => this.auth.getUserToken(), key: 'BIE-Settings-Hide-Cardinality'});
+    { userToken: () => this.auth.getUserToken(), key: 'BIE-Settings-Hide-Cardinality' });
 
   /** What the tree shows after the names of the nodes, in this order. */
   readonly decorators: TreeNodeDecorator<BieFlatNode>[] = [this.cardinality,
@@ -596,7 +596,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
   }
 
-  onTreeKey({event}: TreeViewportNodeKey<BieFlatNode>) {
+  onTreeKey({ event }: TreeViewportNodeKey<BieFlatNode>) {
     if (event.code === 'Space') {
       this.toggleTreeUsed(this.cursorNode);
       event.preventDefault();
@@ -1226,7 +1226,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     if (!this.isChanged || this.isValid) {
       return false;
     }
-    this.snackBar.open('It cannot be saved as it is. Fix what is marked, then try again.', '', {duration: 5000});
+    this.snackBar.open('It cannot be saved as it is. Fix what is marked, then try again.', '', { duration: 5000 });
     return true;
   }
 
@@ -1808,9 +1808,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   hoverCardOrigin: CdkOverlayOrigin | null = null;
   hoverCardOpen = false;
   hoverCardPositions: ConnectedPosition[] = [
-    {originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6},
-    {originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6},
-    {originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6}
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6 }
   ];
   private hoverOpenTimer: ReturnType<typeof setTimeout> | null = null;
   private hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1919,7 +1919,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       ? (this.selectedNode.displayName || this.selectedNode.name)
       : '';
     const dialogConfig = new MatDialogConfig();
-    dialogConfig.data = {bieId, bieType, den, libraryId: this.rootNode.libraryId};
+    dialogConfig.data = { bieId, bieType, den, libraryId: this.rootNode.libraryId };
     dialogConfig.autoFocus = false;
     dialogConfig.width = '90vw';
     dialogConfig.maxWidth = '90vw';
@@ -1951,13 +1951,13 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       }
       this.businessTermService.deleteAssignments([assigned]).subscribe({
         next: () => {
-          this.snackBar.open('Business term assignment removed.', '', {duration: 3000});
+          this.snackBar.open('Business term assignment removed.', '', { duration: 3000 });
           this.reloadBusinessTerms(assigned.bieId, assigned.bieType);
         },
         error: (err: HttpErrorResponse) => {
           const message = (err && err.error && err.error.message)
             ? err.error.message : 'Failed to remove the business term assignment.';
-          this.snackBar.open(message, '', {duration: 5000});
+          this.snackBar.open(message, '', { duration: 5000 });
         }
       });
     });
@@ -1980,13 +1980,13 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         // Reflect immediately in the open popover, then refresh the chips (a demoted sibling loses its star).
         assigned.primaryIndicator = checked;
         this.snackBar.open(checked ? 'Set as the preferred business term.' : 'Cleared the preferred business term.',
-          '', {duration: 3000});
+          '', { duration: 3000 });
         this.reloadBusinessTerms(assigned.bieId, assigned.bieType);
       },
       error: (err: HttpErrorResponse) => {
         const message = (err && err.error && err.error.message)
           ? err.error.message : 'Failed to update the preferred business term.';
-        this.snackBar.open(message, '', {duration: 5000});
+        this.snackBar.open(message, '', { duration: 5000 });
       }
     });
   }
@@ -2077,7 +2077,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       return;
     }
     if (nextTypeCode.length > 30) {
-      this.snackBar.open('Type Code must be 30 characters or fewer.', '', {duration: 5000});
+      this.snackBar.open('Type Code must be 30 characters or fewer.', '', { duration: 5000 });
       return;
     }
 
@@ -2101,7 +2101,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             this.typeCodeEditAssignedBizTermId = null;
             this.typeCodeEditValue = '';
             this.clearTypeCodeEditError();
-            this.snackBar.open('Type Code updated.', '', {duration: 3000});
+            this.snackBar.open('Type Code updated.', '', { duration: 3000 });
             this.reloadBusinessTerms(assigned.bieId, assigned.bieType);
           },
           error: (err: HttpErrorResponse) => {
@@ -2113,7 +2113,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
               this.focusTypeCodeEditInput(assigned.assignedBizTermId);
               return;
             }
-            this.snackBar.open(message, '', {duration: 5000});
+            this.snackBar.open(message, '', { duration: 5000 });
           }
         });
       },
@@ -2121,7 +2121,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         this.typeCodeEditSaving = false;
         const message = (err && err.error && err.error.message)
           ? err.error.message : 'Failed to validate the Type Code.';
-        this.snackBar.open(message, '', {duration: 5000});
+        this.snackBar.open(message, '', { duration: 5000 });
       }
     });
   }
@@ -2419,7 +2419,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
     const isWhitespace = control.value.toString().trim().length === 0;
     const isValid = !isWhitespace;
-    return isValid ? null : {whitespace: true};
+    return isValid ? null : { whitespace: true };
   }
 
   _setCardinalityMinFormControl(detailNode?: BieFlatNode) {
@@ -2464,8 +2464,8 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
 
     this.bieCardinalityMin = new FormControl({
-        value: bieCardinalityMin,
-        disabled
+      value: bieCardinalityMin,
+      disabled
       }, [
         Validators.required,
         Validators.pattern('[0-9]+'),
@@ -2477,7 +2477,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             return null;
           }
           if (Number(control.value) > bieCardinalityMax) {
-            return {max: 'Cardinality Min must be less than or equals to ' + bieCardinalityMax};
+            return { max: 'Cardinality Min must be less than or equals to ' + bieCardinalityMax };
           }
           return null;
         }
@@ -2543,8 +2543,8 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
 
     this.bieCardinalityMax = new FormControl({
-        value: new UnboundedPipe().transform(bieCardinalityMax),
-        disabled
+      value: new UnboundedPipe().transform(bieCardinalityMax),
+      disabled
       }, [
         Validators.required,
         Validators.pattern(CARDINALITY_MAX_PATTERN),
@@ -2560,7 +2560,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             return null;
           }
           if (controlValue < bieCardinalityMin) {
-            return {min: 'Cardinality Max must be greater than ' + bieCardinalityMin};
+            return { min: 'Cardinality Max must be greater than ' + bieCardinalityMin };
           }
           return null;
         },
@@ -2576,7 +2576,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
 
           if ((controlValue === -1 && ccCardinalityMax > -1) ||
             (controlValue > ccCardinalityMax)) {
-            return {min: 'Cardinality Max must be less than or equals to ' + ccCardinalityMax};
+            return { min: 'Cardinality Max must be less than or equals to ' + ccCardinalityMax };
           }
           return null;
         },
@@ -2631,8 +2631,8 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
 
     this.facetMinimumLength = new FormControl({
-        value: bieMinLength,
-        disabled
+      value: bieMinLength,
+      disabled
       }, [
         Validators.pattern('\\s*|\\d+'),
         // validatorFn for minimum value
@@ -2646,10 +2646,10 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             return null;
           }
           if (num < 0) {
-            return {min: 'Minimum Length must be greater than or equals to 0'};
+            return { min: 'Minimum Length must be greater than or equals to 0' };
           }
           if (!!bieMaxLength && num > bieMaxLength) {
-            return {max: 'Minimum Length ' + num + ' must be less than or equals to ' + bieMaxLength};
+            return { max: 'Minimum Length ' + num + ' must be less than or equals to ' + bieMaxLength };
           }
           return null;
         }
@@ -2702,8 +2702,8 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
 
     this.facetMaximumLength = new FormControl({
-        value: new UnboundedPipe().transform(bieMaxLength),
-        disabled
+      value: new UnboundedPipe().transform(bieMaxLength),
+      disabled
       }, [
         Validators.pattern('\\s*|\\d+'),
         // validatorFn for minimum value
@@ -2717,10 +2717,10 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
             return null;
           }
           if (num < 0) {
-            return {min: 'Maximum Length must be greater than or equals to 0'};
+            return { min: 'Maximum Length must be greater than or equals to 0' };
           }
           if (!!bieMinLength && num < bieMinLength) {
-            return {min: 'Maximum Length ' + num + ' must be greater than ' + bieMinLength};
+            return { min: 'Maximum Length ' + num + ' must be greater than ' + bieMinLength };
           }
           return null;
         }
@@ -2782,7 +2782,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         try {
           const regexp = new RegExp(value);
         } catch (e) {
-          return {pattern: 'The pattern \'' + value + '\' is invalid.'};
+          return { pattern: 'The pattern \'' + value + '\' is invalid.' };
         }
 
         return null;
@@ -2819,7 +2819,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     this.facetPatternTestErrorStateMatcher = new BiePatternTestShowOnDirtyErrorStateMatcher(this.facetPattern);
   }
 
-  onChangeFixedOrDefault(value: string, select?: {value: any}) {
+  onChangeFixedOrDefault(value: string, select?: { value: any }) {
     if (this.isBbiepDetail()) {
       const bbie = this.asBbiepDetail().bbie;
       const previousValue = bbie.fixedOrDefault;
@@ -2889,7 +2889,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
     }
   }
 
-  onChangeFixedValue(value: string, input?: {value: string}) {
+  onChangeFixedValue(value: string, input?: { value: string }) {
     if (!this.isBbiepDetail()) {
       return;
     }
@@ -3478,7 +3478,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
         return;
       }
       seen.add(key);
-      operations.push({title: this.oasDocLabel(b), op});
+      operations.push({ title: this.oasDocLabel(b), op });
     });
     return operations;
   }
@@ -3581,7 +3581,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       case 'invalid':
       case 'failed':
         this.oasUpdateAfterAddPending = false;
-        this.snackBar.open('It cannot be saved as it is. Fix what is marked, then click Update.', '', {duration: 5000});
+        this.snackBar.open('It cannot be saved as it is. Fix what is marked, then click Update.', '', { duration: 5000 });
         break;
       default:
         break;
@@ -3604,7 +3604,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   private buildOasChangeSet(): OasDocChangeSet {
     this.oasCheckedFingerprint = this.oasFingerprint();
     return {
-      operations: this.oasBindings.filter(b => b.isChanged && !b.isNew), headers: {upserts: [], removed: []},
+      operations: this.oasBindings.filter(b => b.isChanged && !b.isNew), headers: { upserts: [], removed: [] },
       added: this.oasBindings.filter(b => b.isNew), removed: this.removedOasBindings
     };
   }
@@ -3612,7 +3612,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   /** The change set of one document: a binding is of one document. */
   private oasChangeSetOf(oasDocId: number): OasDocChangeSet {
     return {
-      operations: this.oasBindings.filter(b => b.oasDocId === oasDocId && b.isChanged && !b.isNew), headers: {upserts: [], removed: []},
+      operations: this.oasBindings.filter(b => b.oasDocId === oasDocId && b.isChanged && !b.isNew), headers: { upserts: [], removed: [] },
       added: this.oasBindings.filter(b => b.oasDocId === oasDocId && b.isNew),
       removed: this.removedOasBindings.filter(b => b.oasDocId === oasDocId)
     };
@@ -3626,7 +3626,7 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   private checkOasBindings(changeSet: OasDocChangeSet): Observable<OasDocChangeResult> {
     const oasDocIds = this.oasDocIds();
     if (oasDocIds.length === 0) {
-      return of({valid: true, violations: [], httpHeaders: [], operations: []});
+      return of({ valid: true, violations: [], httpHeaders: [], operations: [] });
     }
     return forkJoin(oasDocIds.map(oasDocId => this.openAPIService.checkChanges(oasDocId, this.oasChangeSetOf(oasDocId)))).pipe(
       map(results => ({
@@ -3668,11 +3668,11 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   }
 
   oasOperationIdErrorStateMatcher(b: BieForOasDoc): ErrorStateMatcher {
-    return {isErrorState: () => !(b.operationId || '').trim() || this.isOasOperationIdDuplicate(b)};
+    return { isErrorState: () => !(b.operationId || '').trim() || this.isOasOperationIdDuplicate(b) };
   }
 
   oasBodySlotErrorStateMatcher(b: BieForOasDoc): ErrorStateMatcher {
-    return {isErrorState: () => this.isOasBodySlotDuplicate(b)};
+    return { isErrorState: () => this.isOasBodySlotDuplicate(b) };
   }
 
   /** The verb was changed: the server makes the Operation ID of it (and a GET has no Request body). */
@@ -3762,15 +3762,15 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
       // Send only what was changed of this document, exactly as the OpenAPI Document editor does (so an unchanged operation's
       // per-op security/error response is never needlessly re-persisted). The server checks them again as it saves.
       return this.openAPIService.saveChanges(oasDocId, this.oasChangeSetOf(oasDocId)).pipe(
-        map(() => ({oasDocId, ok: true, error: null as HttpErrorResponse})),
-        catchError((error: HttpErrorResponse) => of({oasDocId, ok: false, error}))
+        map(() => ({ oasDocId, ok: true, error: null as HttpErrorResponse })),
+        catchError((error: HttpErrorResponse) => of({ oasDocId, ok: false, error }))
       );
     });
     this.loading = true;
     forkJoin(requests).pipe(finalize(() => this.loading = false)).subscribe(resultsByDoc => {
       const failures = resultsByDoc.filter(r => !r.ok);
       if (failures.length === 0) {
-        this.snackBar.open(this.oasUpdateMessage ?? 'Updated OpenAPI Document information.', '', {duration: 3000});
+        this.snackBar.open(this.oasUpdateMessage ?? 'Updated OpenAPI Document information.', '', { duration: 3000 });
         this.oasUpdateMessage = undefined;
         this.reloadOasBindings();
         return;
@@ -3790,9 +3790,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
           const saved = new BieEditAbieNode(rootNode).bieForOasDocList.filter(b => savedDocIds.has(b.oasDocId));
           this.rootNode.bieForOasDocList = [...this.oasBindings.filter(b => !savedDocIds.has(b.oasDocId)), ...saved];
           this.seedOasCommittedErrorTypes();
-          this.snackBar.open(message, '', {duration: 5000});
+          this.snackBar.open(message, '', { duration: 5000 });
         },
-        error: () => this.snackBar.open(message + ' The saved OpenAPI Documents could not be refreshed; reload the page before updating again.', '', {duration: 8000})
+        error: () => this.snackBar.open(message + ' The saved OpenAPI Documents could not be refreshed; reload the page before updating again.', '', { duration: 8000 })
       });
     });
   }
@@ -3825,9 +3825,9 @@ export class BieEditComponent implements OnInit, DoCheck, OnDestroy, ChangeListe
   // These reuse the OpenAPI Document editor's dialogs and persist through the same save path.
 
   oasErrorResponseBodyTypeOptions: { value: string; label: string }[] = [
-    {value: 'NONE', label: 'No Response Body'},
-    {value: 'PROBLEM_DETAILS', label: 'IETF Problem Details'},
-    {value: 'CONFIRM_MESSAGE', label: 'OAGi Confirm Message'}
+    { value: 'NONE', label: 'No Response Body' },
+    { value: 'PROBLEM_DETAILS', label: 'IETF Problem Details' },
+    { value: 'CONFIRM_MESSAGE', label: 'OAGi Confirm Message' }
   ];
   // Remembers each binding's last committed Error Response type so a cancelled ConfirmMessage pick reverts.
   private oasCommittedErrorType = new WeakMap<BieForOasDoc, string>();

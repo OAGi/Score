@@ -83,7 +83,7 @@
                   [disabled]="!editable || element[awdPri].inherited">
                   <span class="{{ codeList.state === 'Deleted' ? 'text-line-through' : '' }}">{{ codeList.name }}</span>
                   <span class="f12 ms-auto pe-2"> ({{ codeList.versionId }}@if (codeList.deprecated) {
-                      <span>, Deprecated</span>
+                    <span>, Deprecated</span>
                     }@if (codeList.state === 'Deleted') {
                       <span>, Deleted</span>
                     })</span>

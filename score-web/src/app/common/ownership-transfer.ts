@@ -1,4 +1,4 @@
-import {ROLE} from '../authentication/domain/role';
+import { ROLE } from '../authentication/domain/role';
 
 /** What the rule needs to know of a user: the roles, as the token of the user or the owner of an item has them. */
 export interface RoleHolder {

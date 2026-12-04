@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogContent} from '@angular/material/dialog';
-import {OagisComponentTypes} from '../../cc-management/domain/core-component-node';
-import {LogChangeSummaryDialogComponent} from '../log-change-summary-dialog/log-change-summary-dialog.component';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogContent } from '@angular/material/dialog';
+import { OagisComponentTypes } from '../../cc-management/domain/core-component-node';
+import { LogChangeSummaryDialogComponent } from '../log-change-summary-dialog/log-change-summary-dialog.component';
 import {
   AccSnapshot,
   AsccpSnapshot,
@@ -12,40 +12,40 @@ import {
   DtSnapshot,
   SnapshotPair
 } from '../domain/log';
-import {LogService} from '../domain/log.service';
-import {forkJoin} from 'rxjs';
-import {MatIconButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
-import {CdkScrollable} from '@angular/cdk/scrolling';
-import {MatCard, MatCardTitle, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatCheckbox} from '@angular/material/checkbox';
+import { LogService } from '../domain/log.service';
+import { forkJoin } from 'rxjs';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { UpperCasePipe } from '@angular/common';
 import { UnboundedPipe } from '../../common/utility';
 
 @Component({
-    selector: 'score-log-compare-dialog',
-    templateUrl: './log-compare-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./log-compare-dialog.component.css'],
-    imports: [
-        MatIconButton,
-        MatTooltip,
-        MatIcon,
-        CdkScrollable,
-        MatDialogContent,
-        MatCard,
-        MatCardTitle,
-        MatCardContent,
-        MatFormField,
-        MatLabel,
-        MatInput,
-        MatCheckbox,
-        UpperCasePipe,
-        UnboundedPipe,
-    ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    MatIconButton,
+    MatTooltip,
+    MatIcon,
+    CdkScrollable,
+    MatDialogContent,
+    MatCard,
+    MatCardTitle,
+    MatCardContent,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatCheckbox,
+    UpperCasePipe,
+    UnboundedPipe,
+  ],
+  selector: 'score-log-compare-dialog',
+  styleUrl: './log-compare-dialog.component.css',
+  templateUrl: './log-compare-dialog.component.html',
 })
 export class LogCompareDialogComponent implements OnInit {
   private service = inject(LogService);
@@ -163,7 +163,7 @@ export class LogCompareDialogComponent implements OnInit {
   /** Marks the supplementary components that were added, deleted or modified, as the associations of an ACC are. */
   setDtScColor(before: DtSnapshot, after: DtSnapshot) {
     // The index is the position in the list, and the color is this mark: neither is a change of the component.
-    const content = (sc: DtScSnapshot) => JSON.stringify({...sc, index: undefined, color: undefined});
+    const content = (sc: DtScSnapshot) => JSON.stringify({ ...sc, index: undefined, color: undefined });
     this.markChanges(before.dtScList, after.dtScList, (a, b) => content(a) !== content(b));
   }
 

@@ -1,8 +1,8 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {SelectionModel} from '@angular/cdk/collections';
-import {AssignBusinessTermBtComponent} from './assign-business-term-bt.component';
-import {BusinessTermListEntry} from '../domain/business-term';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SelectionModel } from '@angular/cdk/collections';
+import { AssignBusinessTermBtComponent } from './assign-business-term-bt.component';
+import { BusinessTermListEntry } from '../domain/business-term';
 
 function bt(id: number, used = false): BusinessTermListEntry {
   const entry = new BusinessTermListEntry();
@@ -42,7 +42,7 @@ describe('AssignBusinessTermBtComponent', () => {
   });
 
   it('enables Create only with a business term chosen', () => {
-    const ctx: any = {selection: new SelectionModel<number>(false, [])};
+    const ctx: any = { selection: new SelectionModel<number>(false, []) };
     ctx.isCreateDisabled = AssignBusinessTermBtComponent.prototype.isCreateDisabled;
     expect(ctx.isCreateDisabled()).toBe(true);
     ctx.selection.select(10);

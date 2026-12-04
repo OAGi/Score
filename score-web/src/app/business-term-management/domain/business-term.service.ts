@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {PageRequest, PageResponse} from '../../basis/basis';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { PageRequest, PageResponse } from '../../basis/basis';
 import {
   AsbieBbieListEntry,
   AssignedBtListRequest,
@@ -13,15 +13,15 @@ import {
   BusinessTermListRequest,
   BusinessTermUsage
 } from './business-term';
-import {BieListRequest} from '../../bie-management/bie-list/domain/bie-list';
-import {map} from 'rxjs/operators';
+import { BieListRequest } from '../../bie-management/bie-list/domain/bie-list';
+import { map } from 'rxjs/operators';
 import {
   BatchImportResult,
   BusinessTermImportRowRequest,
   ParsedFile
 } from '../business-term-import-dialog/business-term-import.model';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BusinessTermService {
   private http = inject(HttpClient);
 
@@ -29,7 +29,7 @@ export class BusinessTermService {
   getBusinessTermList(request: BusinessTermListRequest, byAssignedBies: BieToAssign[]): Observable<PageResponse<BusinessTermListEntry>> {
     let params = new HttpParams();
 
-    const {sortActives, sortDirections} = request.page;
+    const { sortActives, sortDirections } = request.page;
     if (sortActives?.length && sortDirections?.length) {
       params = params.set('orderBy', sortActives.map((sortActive, index) => {
         const sortDirection = sortDirections[index] || sortDirections[0];
@@ -87,21 +87,21 @@ export class BusinessTermService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getBusinessTermListPage(params: HttpParams): Observable<PageResponse<BusinessTermListEntry>> {
-    return this.http.get<PageResponse<BusinessTermListEntry>>('/api/business-terms', {params}).pipe(
-        map((res: PageResponse<BusinessTermListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<BusinessTermListEntry>>('/api/business-terms', { params }).pipe(
+      map((res: PageResponse<BusinessTermListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -165,21 +165,21 @@ export class BusinessTermService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getAsbieBbieListPage(params: HttpParams): Observable<PageResponse<AsbieBbieListEntry>> {
-    return this.http.get<PageResponse<AsbieBbieListEntry>>('/api/business-terms/asbie-bbie', {params}).pipe(
-        map((res: PageResponse<AsbieBbieListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<AsbieBbieListEntry>>('/api/business-terms/asbie-bbie', { params }).pipe(
+      map((res: PageResponse<AsbieBbieListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -189,25 +189,25 @@ export class BusinessTermService {
           .set('asbieIdList', biesToAssign.filter(e => e.bieType === 'ASBIE').map(e => e.bieId.toString()).join(','))
           .set('bbieIdList', biesToAssign.filter(e => e.bieType === 'BBIE').map(e => e.bieId.toString()).join(','))
     }).pipe(
-        map((entries: AsbieBbieListEntry[]) =>
-            entries.map(entry => ({
-              ...entry,
-              created: {
-                ...entry.created,
-                when: new Date(entry.created.when),
-              },
-              lastUpdated: {
-                ...entry.lastUpdated,
-                when: new Date(entry.lastUpdated.when),
-              }
-            }))
-        )
+      map((entries: AsbieBbieListEntry[]) =>
+        entries.map(entry => ({
+          ...entry,
+          created: {
+            ...entry.created,
+            when: new Date(entry.created.when),
+          },
+          lastUpdated: {
+            ...entry.lastUpdated,
+            when: new Date(entry.lastUpdated.when),
+          }
+        }))
+      )
     );
   }
 
   getAssignedBusinessTermList(request: AssignedBtListRequest): Observable<PageResponse<AssignedBusinessTermListEntry>> {
     let params = request.toParams();
-    const {sortActives, sortDirections} = request.page;
+    const { sortActives, sortDirections } = request.page;
     if (sortActives?.length && sortDirections?.length) {
       params = params
         .delete('sortActive')
@@ -230,27 +230,10 @@ export class BusinessTermService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getAssignedBusinessTermListPage(params: HttpParams): Observable<PageResponse<AssignedBusinessTermListEntry>> {
-    return this.http.get<PageResponse<AssignedBusinessTermListEntry>>('/api/business-terms/assign', {params}).pipe(
-        map((res: PageResponse<AssignedBusinessTermListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
-        }))
-    );
-  }
-
-  getAssignedBusinessTerm(type: string, id: number): Observable<AssignedBusinessTermDetails> {
-    return this.http.get<AssignedBusinessTermDetails>('/api/business-terms/assign/' + type.toLowerCase() + '/' + id).pipe(
-        (map((elm: AssignedBusinessTermDetails) => ({
+    return this.http.get<PageResponse<AssignedBusinessTermListEntry>>('/api/business-terms/assign', { params }).pipe(
+      map((res: PageResponse<AssignedBusinessTermListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
           ...elm,
           created: {
             ...elm.created,
@@ -260,7 +243,24 @@ export class BusinessTermService {
             ...elm.lastUpdated,
             when: new Date(elm.lastUpdated.when),
           }
-        })))
+        }))
+      }))
+    );
+  }
+
+  getAssignedBusinessTerm(type: string, id: number): Observable<AssignedBusinessTermDetails> {
+    return this.http.get<AssignedBusinessTermDetails>('/api/business-terms/assign/' + type.toLowerCase() + '/' + id).pipe(
+      (map((elm: AssignedBusinessTermDetails) => ({
+        ...elm,
+        created: {
+          ...elm.created,
+          when: new Date(elm.created.when),
+        },
+        lastUpdated: {
+          ...elm.lastUpdated,
+          when: new Date(elm.lastUpdated.when),
+        }
+      })))
     );
   }
 
@@ -299,7 +299,7 @@ export class BusinessTermService {
    * best-effort per-row result (created / updated / failed).
    */
   importBatch(rows: BusinessTermImportRowRequest[]): Observable<BatchImportResult> {
-    return this.http.post<BatchImportResult>('/api/business-terms/batch', {rows});
+    return this.http.post<BatchImportResult>('/api/business-terms/batch', { rows });
   }
 
   update(businessTerm: BusinessTermDetails): Observable<any> {

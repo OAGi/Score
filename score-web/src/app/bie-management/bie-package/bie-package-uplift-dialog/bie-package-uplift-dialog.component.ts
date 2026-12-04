@@ -1,48 +1,48 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {SelectionModel} from '@angular/cdk/collections';
+import { SelectionModel } from '@angular/cdk/collections';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {forkJoin, ReplaySubject} from 'rxjs';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import { forkJoin, ReplaySubject } from 'rxjs';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Location, NgStyle, NgClass, AsyncPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {MatPaginator, PageEvent} from '@angular/material/paginator';
-import {MatDatepicker} from '@angular/material/datepicker';
-import {finalize} from 'rxjs/operators';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {AccountListService} from '../../../account-management/domain/account-list.service';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {AuthService} from '../../../authentication/auth.service';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {PageRequest} from '../../../basis/basis';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatDatepicker } from '@angular/material/datepicker';
+import { finalize } from 'rxjs/operators';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { AccountListService } from '../../../account-management/domain/account-list.service';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { AuthService } from '../../../authentication/auth.service';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { PageRequest } from '../../../basis/basis';
 import { initFilter, loadLibrary, saveBranch, saveLibrary, SeparatePipe } from '../../../common/utility';
-import {MatMultiSort, MatMultiSortTableDataSource, TableData, MatMultiSortTableSettingsComponent, MatMultiSortHeaderComponent} from 'ngx-mat-multi-sort';
-import {BieListEntry} from '../../bie-list/domain/bie-list';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {BieListInBiePackageRequest, BiePackageDetails} from '../domain/bie-package';
-import {BiePackageService} from '../domain/bie-package.service';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {LibraryService} from '../../../library-management/domain/library.service';
+import { MatMultiSort, MatMultiSortTableDataSource, TableData, MatMultiSortTableSettingsComponent, MatMultiSortHeaderComponent } from 'ngx-mat-multi-sort';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { BieListInBiePackageRequest, BiePackageDetails } from '../domain/bie-package';
+import { BiePackageService } from '../domain/bie-package.service';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { LibraryService } from '../../../library-management/domain/library.service';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
 import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect, MatSelectTrigger} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
-import {MatIcon} from '@angular/material/icon';
-import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatButton} from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatSelectTrigger } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { MatIcon } from '@angular/material/icon';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-    selector: 'score-bie-package-uplift-dialog',
-    templateUrl: './bie-package-uplift-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bie-package-uplift-dialog.component.css'],
-    imports: [DialogPageComponent, TitleWithLibrarySelector, MatProgressSpinner, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatSelectTrigger, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatMultiSortTableSettingsComponent, MatIcon, MatTable, MatMultiSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatMultiSortHeaderComponent, MatCellDef, MatCell, NgStyle, MatTooltip, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, NgClass, MatPaginator, MatButton, AsyncPipe, DatePipe, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, TitleWithLibrarySelector, MatProgressSpinner, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatSelectTrigger, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatMultiSortTableSettingsComponent, MatIcon, MatTable, MatMultiSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatMultiSortHeaderComponent, MatCellDef, MatCell, NgStyle, MatTooltip, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, NgClass, MatPaginator, MatButton, AsyncPipe, DatePipe, SeparatePipe],
+  selector: 'score-bie-package-uplift-dialog',
+  styleUrl: './bie-package-uplift-dialog.component.css',
+  templateUrl: './bie-package-uplift-dialog.component.html'
 })
 export class BiePackageUpliftDialogComponent implements OnInit {
   private biePackageService = inject(BiePackageService);
@@ -64,16 +64,16 @@ export class BiePackageUpliftDialogComponent implements OnInit {
   biePackage: BiePackageDetails = new BiePackageDetails();
 
   displayedColumns = [
-    {id: 'state', name: 'State'},
-    {id: 'branch', name: 'Branch'},
-    {id: 'den', name: 'DEN'},
-    {id: 'owner', name: 'Owner'},
-    {id: 'businessContexts', name: 'Business Contexts'},
-    {id: 'version', name: 'Version'},
-    {id: 'status', name: 'Status'},
-    {id: 'bizTerm', name: 'Business Term'},
-    {id: 'remark', name: 'Remark'},
-    {id: 'lastUpdateTimestamp', name: 'Updated on'},
+    { id: 'state', name: 'State' },
+    { id: 'branch', name: 'Branch' },
+    { id: 'den', name: 'DEN' },
+    { id: 'owner', name: 'Owner' },
+    { id: 'businessContexts', name: 'Business Contexts' },
+    { id: 'version', name: 'Version' },
+    { id: 'status', name: 'Status' },
+    { id: 'bizTerm', name: 'Business Term' },
+    { id: 'remark', name: 'Remark' },
+    { id: 'lastUpdateTimestamp', name: 'Updated on' },
   ];
 
   table: TableData<BieListEntry>;
@@ -99,10 +99,10 @@ export class BiePackageUpliftDialogComponent implements OnInit {
   filteredUpdaterIdList: ReplaySubject<string[]> = new ReplaySubject<string[]>(1);
   states: string[] = ['Production'];
 
-  @ViewChild('dateStart', {static: true}) dateStart: MatDatepicker<any>;
-  @ViewChild('dateEnd', {static: true}) dateEnd: MatDatepicker<any>;
-  @ViewChild(MatMultiSort, {static: true}) sort: MatMultiSort;
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild('dateStart', { static: true }) dateStart: MatDatepicker<any>;
+  @ViewChild('dateEnd', { static: true }) dateEnd: MatDatepicker<any>;
+  @ViewChild(MatMultiSort, { static: true }) sort: MatMultiSort;
+  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
   ngOnInit(): void {
     this.table = new TableData<BieListEntry>(this.displayedColumns, {});
@@ -197,7 +197,7 @@ export class BiePackageUpliftDialogComponent implements OnInit {
         saveLibrary(this.auth.getUserToken(), this.library.libraryId);
       }
       this.mappedLibraries = this.libraries.map(e => {
-        return {library: e, selected: (this.library.libraryId === e.libraryId)};
+        return { library: e, selected: (this.library.libraryId === e.libraryId) };
       });
     }
   }

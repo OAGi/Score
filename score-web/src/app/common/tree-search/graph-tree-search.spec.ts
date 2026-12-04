@@ -1,7 +1,7 @@
-import {FlatNode} from '../flat-tree';
-import {TreeGraphAdapter} from './graph-tree-search';
-import {SearchDag, SearchDagBuilder} from './search-dag';
-import {TreeNodeSearcher, TreeSearchDataSource} from './tree-node-searcher';
+import { FlatNode } from '../flat-tree';
+import { TreeGraphAdapter } from './graph-tree-search';
+import { SearchDag, SearchDagBuilder } from './search-dag';
+import { TreeNodeSearcher, TreeSearchDataSource } from './tree-node-searcher';
 
 interface Node extends FlatNode {
   key: string;
@@ -13,7 +13,7 @@ class Forest {
   readonly nodes: Node[] = [];
   readonly expanded = new Set<Node>();
 
-  constructor(private readonly shape: {[key: string]: string[]}, private readonly names: {[key: string]: string} = {}) {
+  constructor(private readonly shape: { [key: string]: string[] }, private readonly names: { [key: string]: string } = {}) {
   }
 
   make(key: string, parent?: Node): Node {
@@ -64,7 +64,7 @@ class GraphSearcher extends TreeNodeSearcher<Node, TestDataSource> {
   asked: string[][] = [];
   serverError: Error | undefined;
 
-  constructor(dataSource: TestDataSource, private readonly forest: Forest, private readonly shape: {[key: string]: string[]}) {
+  constructor(dataSource: TestDataSource, private readonly forest: Forest, private readonly shape: { [key: string]: string[] }) {
     super(dataSource);
   }
 
@@ -93,7 +93,7 @@ class GraphSearcher extends TreeNodeSearcher<Node, TestDataSource> {
     return new Set(['remark']);
   }
 
-  protected override async resolveServerPredicates(predicates: {value: string}[]): Promise<void> {
+  protected override async resolveServerPredicates(predicates: { value: string }[]): Promise<void> {
     this.asked.push(predicates.map(p => p.value));
     if (this.serverError) {
       throw this.serverError;
@@ -103,22 +103,22 @@ class GraphSearcher extends TreeNodeSearcher<Node, TestDataSource> {
 
 function drain(searcher: GraphSearcher, keyword: string, force = false, from?: Node): Promise<number> {
   return new Promise((resolve, reject) => searcher.search(keyword, from, false, force)
-    .subscribe({next: resolve, error: reject, complete: () => resolve(undefined)}));
+    .subscribe({ next: resolve, error: reject, complete: () => resolve(undefined) }));
 }
 
-function setup(shape: {[key: string]: string[]}, names: {[key: string]: string} = {}) {
+function setup(shape: { [key: string]: string[] }, names: { [key: string]: string } = {}) {
   const forest = new Forest(shape, names);
   const root = forest.make('root');
   const dataSource = new TestDataSource(forest, root);
-  return {searcher: new GraphSearcher(dataSource, forest, shape), dataSource, forest, root};
+  return { searcher: new GraphSearcher(dataSource, forest, shape), dataSource, forest, root };
 }
 
 describe('TreeNodeSearcher on a graph', () => {
-  const shape = {root: ['a', 'b'], a: ['x', 'y'], b: ['a', 'y'], x: [], y: []};
-  const names = {a: 'Alpha', b: 'Beta', x: 'Release', y: 'Identifier'};
+  const shape = { root: ['a', 'b'], a: ['x', 'y'], b: ['a', 'y'], x: [], y: [] };
+  const names = { a: 'Alpha', b: 'Beta', x: 'Release', y: 'Identifier' };
 
   it('counts the matches without building the tree and opens the way to the first one', async () => {
-    const {searcher, dataSource} = setup(shape, names);
+    const { searcher, dataSource } = setup(shape, names);
     const index = await drain(searcher, 'Identifier');
 
     expect(searcher.resultCount).toBe(3);
@@ -131,7 +131,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('steps through the matches in the order the tree shows them', async () => {
-    const {searcher, dataSource} = setup(shape, names);
+    const { searcher, dataSource } = setup(shape, names);
     await drain(searcher, 'Identifier');
 
     const second = await drain(searcher, 'Identifier');
@@ -143,7 +143,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('follows a path of steps', async () => {
-    const {searcher, dataSource} = setup(shape, names);
+    const { searcher, dataSource } = setup(shape, names);
     const index = await drain(searcher, 'Beta/Alpha/Release');
 
     expect(searcher.resultCount).toBe(1);
@@ -152,7 +152,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('marks the matches that are on screen, and only those', async () => {
-    const {searcher, dataSource} = setup(shape, names);
+    const { searcher, dataSource } = setup(shape, names);
     await drain(searcher, 'Alpha/Identifier');
 
     const y = dataSource.data.find(n => n.key === 'y' && (n.parent as Node).key === 'a');
@@ -164,7 +164,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('reports no match without touching the tree', async () => {
-    const {searcher, dataSource} = setup(shape, names);
+    const { searcher, dataSource } = setup(shape, names);
     const index = await drain(searcher, 'Nothing');
 
     expect(index).toBe(-1);
@@ -174,7 +174,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('searches below the selected node only', async () => {
-    const {searcher, forest, root} = setup(shape, names);
+    const { searcher, forest, root } = setup(shape, names);
     const b = forest.childrenOf(root)[1];
     const index = await new Promise<number>(resolve => searcher.search('Identifier', b).subscribe(resolve));
 
@@ -183,7 +183,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('forgets an answer that arrives after the search was reset', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
     const pending = drain(searcher, 'Identifier');
     searcher.resetSearch();
 
@@ -192,7 +192,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('matches the names of a path by what they contain, from the root as anywhere else', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
 
     // the root and the step after it are contained in the names, and the path begins at the root
     expect(await drain(searcher, '/roo/Alp/Identifier')).toBeGreaterThanOrEqual(0);
@@ -207,7 +207,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('says why a search was refused: too many steps for the matcher', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
 
     await drain(searcher, 'Identifier');
     expect(searcher.graphRefusal).toBeUndefined();
@@ -224,7 +224,7 @@ describe('TreeNodeSearcher on a graph', () => {
 
   it('says so when the tree cannot describe itself, and leaves the search ready for the next one', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
     searcher.withoutDag = true;
 
     expect(await drain(searcher, 'Identifier')).toBe(-1);
@@ -240,7 +240,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('searches from the root when the node it was asked to start from is no longer in the tree', async () => {
-    const {searcher, forest} = setup(shape, names);
+    const { searcher, forest } = setup(shape, names);
     const hidden = forest.make('hidden');
 
     expect(await drain(searcher, 'Identifier', false, hidden)).toBeGreaterThanOrEqual(0);
@@ -249,14 +249,14 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('does not ask the server about an expression that has no server attribute', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
     await drain(searcher, 'Identifier');
 
     expect(searcher.asked).toEqual([]);
   });
 
   it('asks the server once for the conditions on server attributes, and searches on with the flags it set', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
 
     await drain(searcher, '//*[remark = "x" or contains(remark, "y")]');
 
@@ -266,7 +266,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('reports a server that fails and leaves the search ready for the next one', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
     searcher.serverError = new Error('down');
 
     expect(await drain(searcher, '//*[remark = "x"]')).toBe(-1);
@@ -278,7 +278,7 @@ describe('TreeNodeSearcher on a graph', () => {
   });
 
   it('refuses a server attribute that is ordered or has no value to compare with', async () => {
-    const {searcher} = setup(shape, names);
+    const { searcher } = setup(shape, names);
 
     expect(await drain(searcher, '//*[remark < "x"]')).toBe(-1);
     expect(searcher.expressionError).toContain('= and != only');
@@ -288,16 +288,16 @@ describe('TreeNodeSearcher on a graph', () => {
 
 /** A tree whose components have a definition that can be edited, as the BIE tree's nodes have. */
 class EditableSearcher extends TreeNodeSearcher<Node, TestDataSource> {
-  readonly definitions: {[key: string]: string} = {};
+  readonly definitions: { [key: string]: string } = {};
   dagBuilt = 0;
 
-  constructor(dataSource: TestDataSource, private readonly forest: Forest, private readonly shape: {[key: string]: string[]}) {
+  constructor(dataSource: TestDataSource, private readonly forest: Forest, private readonly shape: { [key: string]: string[] }) {
     super(dataSource);
   }
 
   protected override graphAdapter(): TreeGraphAdapter<Node> {
     let builder: SearchDagBuilder;
-    const attributes = (key: string) => ({definition: this.definitions[key] ?? ''});
+    const attributes = (key: string) => ({ definition: this.definitions[key] ?? '' });
     return {
       dag: () => {
         this.dagBuilt++;
@@ -320,7 +320,7 @@ class EditableSearcher extends TreeNodeSearcher<Node, TestDataSource> {
 }
 
 describe('TreeNodeSearcher on a graph whose values are edited', () => {
-  const shape = {root: ['a', 'b'], a: ['x'], b: ['y'], x: [], y: []};
+  const shape = { root: ['a', 'b'], a: ['x'], b: ['y'], x: [], y: [] };
   const expression = "*[definition != '']";
 
   function editable() {
@@ -329,14 +329,14 @@ describe('TreeNodeSearcher on a graph whose values are edited', () => {
     const searcher = new EditableSearcher(new TestDataSource(forest, root), forest, shape);
     searcher.definitions['a'] = 'The first';
     searcher.definitions['y'] = 'The last';
-    return {searcher, root};
+    return { searcher, root };
   }
 
   const search = (searcher: EditableSearcher, force = false) => new Promise<number>((resolve, reject) =>
-    searcher.search(expression, undefined, false, force).subscribe({next: resolve, error: reject, complete: () => resolve(undefined)}));
+    searcher.search(expression, undefined, false, force).subscribe({ next: resolve, error: reject, complete: () => resolve(undefined) }));
 
   it('steps through the matches while nothing a search asks about has changed', async () => {
-    const {searcher} = editable();
+    const { searcher } = editable();
     await search(searcher);
     expect(searcher.resultCount).toBe(2);
 
@@ -347,7 +347,7 @@ describe('TreeNodeSearcher on a graph whose values are edited', () => {
   });
 
   it('searches again, from where it started, when an edit has changed what a search finds', async () => {
-    const {searcher} = editable();
+    const { searcher } = editable();
     await search(searcher);
     searcher.definitions['a'] = '';
 
@@ -362,18 +362,18 @@ describe('TreeNodeSearcher on a graph whose values are edited', () => {
   });
 
   it('searches again when the arrows are used after an edit', async () => {
-    const {searcher} = editable();
+    const { searcher } = editable();
     await search(searcher);
     searcher.definitions['y'] = '';
 
-    await new Promise<void>(resolve => searcher.go(1).subscribe({complete: resolve}));
+    await new Promise<void>(resolve => searcher.go(1).subscribe({ complete: resolve }));
 
     expect(searcher.resultCount).toBe(1);
     expect(searcher.searchIndex).toBe(0);
   });
 
   it('does not describe the tree again while a search is running or before there is one', async () => {
-    const {searcher} = editable();
+    const { searcher } = editable();
     const before = searcher.dagBuilt;
     searcher.go(1);
     expect(searcher.dagBuilt).toBe(before);

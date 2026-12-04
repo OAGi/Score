@@ -1,4 +1,4 @@
-import {NamespaceCreateComponent} from './namespace-create.component';
+import { NamespaceCreateComponent } from './namespace-create.component';
 
 describe('NamespaceCreateComponent', () => {
   it('should be defined', () => {

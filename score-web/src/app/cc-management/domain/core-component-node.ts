@@ -1,14 +1,14 @@
-import {AgencyIdList, AgencyIdListSummary} from '../../agency-id-list-management/domain/agency-id-list';
-import {CodeListSummary} from '../../code-list-management/domain/code-list';
-import {compare, emptyToUndefined, hashCode4Array,} from '../../common/utility';
-import {AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, DtFlatNode, DtScFlatNode} from './cc-flat-tree';
-import {ShortTag} from '../../tag-management/domain/tag';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {LogSummary} from '../../log-management/domain/log';
-import {ScoreUser} from '../../authentication/domain/auth';
-import {Cardinality, Definition, ValueConstraint, WhoAndWhen} from '../../basis/basis';
+import { AgencyIdList, AgencyIdListSummary } from '../../agency-id-list-management/domain/agency-id-list';
+import { CodeListSummary } from '../../code-list-management/domain/code-list';
+import { compare, emptyToUndefined, hashCode4Array, } from '../../common/utility';
+import { AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, DtFlatNode, DtScFlatNode } from './cc-flat-tree';
+import { ShortTag } from '../../tag-management/domain/tag';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { LogSummary } from '../../log-management/domain/log';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { Cardinality, Definition, ValueConstraint, WhoAndWhen } from '../../basis/basis';
 
 export class AiGenerationResponse {
   generation: string;
@@ -2267,9 +2267,9 @@ export class CcDtScNodeInfo extends CcNodeInfo {
     // A minimum of 0 is a real value; only a missing previous revision and base SC disables 'Prohibited'.
     if (this.prevCardinalityMin == null && this.baseCardinalityMin == null) {
       this.allowedCardinalities = [
-        {value: 'Prohibited', disabled: true},
-        {value: 'Optional', disabled: false},
-        {value: 'Required', disabled: false}
+        { value: 'Prohibited', disabled: true },
+        { value: 'Optional', disabled: false },
+        { value: 'Required', disabled: false }
       ];
     } else {
       if (this.prevCardinalityMin === 0 && (this.prevCardinalityMax === 1 || this.baseCardinalityMin == null)) {
@@ -2278,9 +2278,9 @@ export class CcDtScNodeInfo extends CcNodeInfo {
         this.isCardinalityEditable = this.baseCardinalityMin !== this.baseCardinalityMax;
       }
       this.allowedCardinalities = [
-        {value: 'Prohibited', disabled: false},
-        {value: 'Optional', disabled: false},
-        {value: 'Required', disabled: false}
+        { value: 'Prohibited', disabled: false },
+        { value: 'Optional', disabled: false },
+        { value: 'Required', disabled: false }
       ];
     }
 

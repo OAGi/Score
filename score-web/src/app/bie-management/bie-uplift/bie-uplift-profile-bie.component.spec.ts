@@ -1,5 +1,5 @@
-import {SelectionModel} from '@angular/cdk/collections';
-import {BieUpliftProfileBieComponent} from './bie-uplift-profile-bie.component';
+import { SelectionModel } from '@angular/cdk/collections';
+import { BieUpliftProfileBieComponent } from './bie-uplift-profile-bie.component';
 
 describe('BieUpliftProfileBieComponent', () => {
   it('should be defined', () => {
@@ -11,13 +11,13 @@ describe('BieUpliftProfileBieComponent', () => {
     const component: any = Object.create(BieUpliftProfileBieComponent.prototype);
     component.releases = [];
     component.selection = new SelectionModel<any>(false, []);
-    component.sourceRelease = {releaseId: 1, releaseNum: '10.13.1'};
-    component.targetRelease = {releaseId: 3, releaseNum: '10.13.3'};
-    component.view = () => ({setFilter});
-    component.sourceReleaseListFilterCtrl = {valueChanges: {subscribe: () => undefined}, setValue: () => undefined};
-    component.targetReleaseListFilterCtrl = {valueChanges: {subscribe: () => undefined}, setValue: () => undefined};
-    component.sourceReleaseFilteredList = {next: () => undefined};
-    component.targetReleaseFilteredList = {next: () => undefined};
+    component.sourceRelease = { releaseId: 1, releaseNum: '10.13.1' };
+    component.targetRelease = { releaseId: 3, releaseNum: '10.13.3' };
+    component.view = () => ({ setFilter });
+    component.sourceReleaseListFilterCtrl = { valueChanges: { subscribe: () => undefined }, setValue: () => undefined };
+    component.targetReleaseListFilterCtrl = { valueChanges: { subscribe: () => undefined }, setValue: () => undefined };
+    component.sourceReleaseFilteredList = { next: () => undefined };
+    component.targetReleaseFilteredList = { next: () => undefined };
 
     component.initReleases([]);
 
@@ -28,16 +28,16 @@ describe('BieUpliftProfileBieComponent', () => {
 
   it('clears the selected BIE when the source branch changes', () => {
     const component: any = Object.create(BieUpliftProfileBieComponent.prototype);
-    component.auth = {getUserToken: () => undefined};
+    component.auth = { getUserToken: () => undefined };
     component.selection = new SelectionModel<any>(false, []);
-    component.selection.select({topLevelAsbiepId: 1});
+    component.selection.select({ topLevelAsbiepId: 1 });
     component.applySourceRelease = () => undefined;
-    component.view = () => ({onSearch: () => undefined});
-    component.targetReleaseListFilterCtrl = {valueChanges: {subscribe: () => undefined}, setValue: () => undefined};
-    component.targetReleaseFilteredList = {next: () => undefined};
-    Object.defineProperty(component, 'targetReleaseList', {get: () => []});
+    component.view = () => ({ onSearch: () => undefined });
+    component.targetReleaseListFilterCtrl = { valueChanges: { subscribe: () => undefined }, setValue: () => undefined };
+    component.targetReleaseFilteredList = { next: () => undefined };
+    Object.defineProperty(component, 'targetReleaseList', { get: () => [] });
 
-    component.onSourceReleaseChange({releaseId: 2, releaseNum: '10.13.2'});
+    component.onSourceReleaseChange({ releaseId: 2, releaseNum: '10.13.2' });
 
     expect(component.selection.selected.length).toBe(0);
   });
@@ -45,12 +45,12 @@ describe('BieUpliftProfileBieComponent', () => {
   it('clears the selected BIE when the releases of the library are initialized', () => {
     const component: any = Object.create(BieUpliftProfileBieComponent.prototype);
     component.selection = new SelectionModel<any>(false, []);
-    component.selection.select({topLevelAsbiepId: 1});
-    component.view = () => ({setFilter: () => undefined});
-    component.sourceReleaseListFilterCtrl = {valueChanges: {subscribe: () => undefined}, setValue: () => undefined};
-    component.targetReleaseListFilterCtrl = {valueChanges: {subscribe: () => undefined}, setValue: () => undefined};
-    component.sourceReleaseFilteredList = {next: () => undefined};
-    component.targetReleaseFilteredList = {next: () => undefined};
+    component.selection.select({ topLevelAsbiepId: 1 });
+    component.view = () => ({ setFilter: () => undefined });
+    component.sourceReleaseListFilterCtrl = { valueChanges: { subscribe: () => undefined }, setValue: () => undefined };
+    component.targetReleaseListFilterCtrl = { valueChanges: { subscribe: () => undefined }, setValue: () => undefined };
+    component.sourceReleaseFilteredList = { next: () => undefined };
+    component.targetReleaseFilteredList = { next: () => undefined };
 
     component.initReleases([]);
 

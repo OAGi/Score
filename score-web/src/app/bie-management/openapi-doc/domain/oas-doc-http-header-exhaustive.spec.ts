@@ -6,7 +6,7 @@ import {
   validateHeaderDraft,
   valueWarnings
 } from './oas-doc-http-header-form';
-import {OasHttpHeaderDirection, OasParameterLocation} from './openapi-doc';
+import { OasHttpHeaderDirection, OasParameterLocation } from './openapi-doc';
 
 /**
  * Issue #1791: every combination of what the dialog of a request parameter or of a response header lets the user give, in
@@ -104,7 +104,7 @@ describe('OasDoc HTTP header dialog: every combination (#1791)', () => {
                       }
                     }
                     const expected = refusal(version, draft);
-                    const errors = validateHeaderDraft(draft, [], 7, {openApiVersion: version, resourcePath: '/things/{id}'});
+                    const errors = validateHeaderDraft(draft, [], 7, { openApiVersion: version, resourcePath: '/things/{id}' });
                     const actual = hasErrors(errors);
                     combinations++;
                     if (!actual) {
@@ -143,7 +143,7 @@ describe('OasDoc HTTP header dialog: every combination (#1791)', () => {
     ];
     const wrong: string[] = [];
     for (const [direction, in_, name, allowed] of cases) {
-      const errors = validateHeaderDraft({name, direction, in: in_ as any, schemaText: '{"type":"string"}', exampleText: ''}, [], undefined);
+      const errors = validateHeaderDraft({ name, direction, in: in_ as any, schemaText: '{"type":"string"}', exampleText: '' }, [], undefined);
       if (hasErrors(errors) === allowed) {
         wrong.push(`${direction} ${in_} '${name}' expected ${allowed ? 'allowed' : 'refused'}`);
       }
@@ -153,7 +153,7 @@ describe('OasDoc HTTP header dialog: every combination (#1791)', () => {
 
   it('knows the path parameter has to be in the path of its operation', () => {
     const path = (name: string, resourcePath: string | undefined, operation?: number) =>
-      validateHeaderDraft({name, direction: 'REQUEST', in: 'path', schemaText: '{"type":"string"}', exampleText: ''}, [], operation, {resourcePath});
+      validateHeaderDraft({ name, direction: 'REQUEST', in: 'path', schemaText: '{"type":"string"}', exampleText: '' }, [], operation, { resourcePath });
     expect(hasErrors(path('id', '/things/{id}', 7))).toBe(false);
     expect(path('other', '/things/{id}', 7).name).toContain('has no {other}');
     expect(path('id', '/things', 7).name).toContain('/things');
@@ -182,20 +182,20 @@ describe('OasDoc HTTP header dialog: every combination (#1791)', () => {
 
   it('warns of what is allowed but probably not meant', () => {
     const w = (name: string, in_: OasParameterLocation | undefined, direction: OasHttpHeaderDirection, schema: any, example: any) =>
-      valueWarnings({name, direction, in: in_}, schema, example, 'schema');
-    expect(w('Cookie', 'header', 'REQUEST', {type: 'string'}, undefined)[0]).toContain('cookie location');
-    expect(w('cookie', undefined, 'REQUEST', {type: 'string'}, undefined).length).toBe(1);
-    expect(w('Cookie', 'cookie', 'REQUEST', {type: 'string'}, undefined)).toEqual([]);
-    expect(w('Cookie', undefined, 'RESPONSE', {type: 'string'}, undefined)).toEqual([]);
-    expect(w('x', 'query', 'REQUEST', {type: 'integer'}, 'abc')[0]).toContain('example is a string');
-    expect(w('x', 'query', 'REQUEST', {type: 'integer'}, 1.5)[0]).toContain('example is a number');
-    expect(w('x', 'query', 'REQUEST', {type: 'integer'}, 3)).toEqual([]);
-    expect(w('x', 'query', 'REQUEST', {type: 'number'}, 1.5)).toEqual([]);
-    expect(w('x', 'query', 'REQUEST', {type: ['string', 'null']}, 'a')).toEqual([]);
-    expect(w('x', 'query', 'REQUEST', {type: 'array'}, ['a'])).toEqual([]);
-    expect(w('x', 'query', 'REQUEST', {type: 'object'}, ['a'])[0]).toContain('example is a array');
-    expect(w('x', 'query', 'REQUEST', {$ref: '#/a'}, 'a')).toEqual([]);
+      valueWarnings({ name, direction, in: in_ }, schema, example, 'schema');
+    expect(w('Cookie', 'header', 'REQUEST', { type: 'string' }, undefined)[0]).toContain('cookie location');
+    expect(w('cookie', undefined, 'REQUEST', { type: 'string' }, undefined).length).toBe(1);
+    expect(w('Cookie', 'cookie', 'REQUEST', { type: 'string' }, undefined)).toEqual([]);
+    expect(w('Cookie', undefined, 'RESPONSE', { type: 'string' }, undefined)).toEqual([]);
+    expect(w('x', 'query', 'REQUEST', { type: 'integer' }, 'abc')[0]).toContain('example is a string');
+    expect(w('x', 'query', 'REQUEST', { type: 'integer' }, 1.5)[0]).toContain('example is a number');
+    expect(w('x', 'query', 'REQUEST', { type: 'integer' }, 3)).toEqual([]);
+    expect(w('x', 'query', 'REQUEST', { type: 'number' }, 1.5)).toEqual([]);
+    expect(w('x', 'query', 'REQUEST', { type: ['string', 'null'] }, 'a')).toEqual([]);
+    expect(w('x', 'query', 'REQUEST', { type: 'array' }, ['a'])).toEqual([]);
+    expect(w('x', 'query', 'REQUEST', { type: 'object' }, ['a'])[0]).toContain('example is a array');
+    expect(w('x', 'query', 'REQUEST', { $ref: '#/a' }, 'a')).toEqual([]);
     // with content the example is the one of the media type
-    expect(valueWarnings({name: 'x', direction: 'REQUEST', in: 'query'}, {type: 'object'}, 'a', 'content')).toEqual([]);
+    expect(valueWarnings({ name: 'x', direction: 'REQUEST', in: 'query' }, { type: 'object' }, 'a', 'content')).toEqual([]);
   });
 });

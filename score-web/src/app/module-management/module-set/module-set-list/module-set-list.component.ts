@@ -1,26 +1,26 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import {finalize} from 'rxjs/operators';
-import {AuthService} from '../../../authentication/auth.service';
-import {LibraryService} from '../../../library-management/domain/library.service';
-import {LibraryChoice} from '../../../library-management/domain/library-choice';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {ModuleService} from '../../domain/module.service';
-import {ModuleSetListEntry} from '../../domain/module';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { finalize } from 'rxjs/operators';
+import { AuthService } from '../../../authentication/auth.service';
+import { LibraryService } from '../../../library-management/domain/library.service';
+import { LibraryChoice } from '../../../library-management/domain/library-choice';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { ModuleService } from '../../domain/module.service';
+import { ModuleSetListEntry } from '../../domain/module';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
 import { ListPageComponent } from '../../../common/list-page/list-page.component';
 import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
 import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
-import {MatIconButton} from '@angular/material/button';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
-import {MatIcon} from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatIcon } from '@angular/material/icon';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
 import { DatePipe } from '@angular/common';
@@ -29,26 +29,26 @@ import { HighlightSearch } from '../../../common/utility';
 const MODULE_SET_TABLE = defineTable({
   storageKey: 'TableColumns-ModuleSetPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'description', label: 'Description', width: '60%', sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'description', label: 'Description', width: '60%', sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true },
   ],
-  fixed: [{id: 'more', position: 'end', width: 40}],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  fixed: [{ id: 'more', position: 'end', width: 40 }],
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
   filters: [
-    {type: 'text', key: 'description', label: 'Description'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
-    {type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn'},
+    { type: 'text', key: 'description', label: 'Description' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
+    { type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn' },
   ],
 });
 
 @Component({
-    selector: 'score-module-set-list',
-    templateUrl: './module-set-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./module-set-list.component.css'],
-    imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatIconButton, MatMenuTrigger, MatIcon, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe, HighlightSearch]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatIconButton, MatMenuTrigger, MatIcon, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe, HighlightSearch],
+  selector: 'score-module-set-list',
+  styleUrl: './module-set-list.component.css',
+  templateUrl: './module-set-list.component.html'
 })
 export class ModuleSetListComponent implements OnInit {
   private service = inject(ModuleService);
@@ -66,8 +66,8 @@ export class ModuleSetListComponent implements OnInit {
     title: moduleSet.name,
     link: '/module_management/module_set/' + moduleSet.moduleSetId,
     subtitle: moduleSet.guid,
-    meta: moduleSet.description ? [{label: 'Description', value: moduleSet.description, priority: 2}] : [],
-    updated: moduleSet.lastUpdated ? {when: moduleSet.lastUpdated.when, by: moduleSet.lastUpdated.who?.loginId} : undefined
+    meta: moduleSet.description ? [{ label: 'Description', value: moduleSet.description, priority: 2 }] : [],
+    updated: moduleSet.lastUpdated ? { when: moduleSet.lastUpdated.when, by: moduleSet.lastUpdated.who?.loginId } : undefined
   }));
 
   readonly columns = createTableColumns(MODULE_SET_TABLE);
@@ -91,7 +91,7 @@ export class ModuleSetListComponent implements OnInit {
   }
 
   private updateExtraParams() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId});
+    this.extraParams.set({ libraryId: '' + this.libraryChoice.library?.libraryId });
   }
 
   onLibraryChange(library?: LibrarySummary) {

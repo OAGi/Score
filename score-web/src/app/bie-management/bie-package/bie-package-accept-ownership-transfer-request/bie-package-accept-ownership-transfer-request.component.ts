@@ -1,12 +1,12 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit} from '@angular/core';
-import {WorkItemCard} from '../../../common/state-dashboard/work-item-card.component';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {OwnershipTransferRequestComponent, RequestWarning} from '../../../common/ownership-transfer-request/ownership-transfer-request.component';
-import {AuthService} from '../../../authentication/auth.service';
-import {MailService} from '../../../common/score-mail.service';
-import {BiePackageService} from '../domain/bie-package.service';
-import {BiePackageDetails} from '../domain/bie-package';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { WorkItemCard } from '../../../common/state-dashboard/work-item-card.component';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { OwnershipTransferRequestComponent, RequestWarning } from '../../../common/ownership-transfer-request/ownership-transfer-request.component';
+import { AuthService } from '../../../authentication/auth.service';
+import { MailService } from '../../../common/score-mail.service';
+import { BiePackageService } from '../domain/bie-package.service';
+import { BiePackageDetails } from '../domain/bie-package';
 
 /**
  * The page that the link of a BIE Package ownership transfer request opens. It names the BIE Package and the user who
@@ -15,10 +15,10 @@ import {BiePackageDetails} from '../domain/bie-package';
  * hand names nothing.
  */
 @Component({
-  selector: 'score-bie-package-accept-ownership-transfer-request',
-  templateUrl: 'bie-package-accept-ownership-transfer-request.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [OwnershipTransferRequestComponent]
+  imports: [OwnershipTransferRequestComponent],
+  selector: 'score-bie-package-accept-ownership-transfer-request',
+  templateUrl: 'bie-package-accept-ownership-transfer-request.component.html'
 })
 export class BiePackageAcceptOwnershipTransferRequestComponent implements OnInit {
   private service = inject(BiePackageService);
@@ -80,7 +80,7 @@ export class BiePackageAcceptOwnershipTransferRequestComponent implements OnInit
    * whom it refuses (403) is told so, and every other reason (a written, changed or expired link) is an invalid request.
    */
   private refuse(reason: 'denied' | 'invalid' | 'answered' | 'changed'): void {
-    this.router.navigate(['/request-unavailable'], {queryParams: {reason}, replaceUrl: true});
+    this.router.navigate(['/request-unavailable'], { queryParams: { reason }, replaceUrl: true });
   }
 
   private loadBiePackage(): void {
@@ -98,18 +98,18 @@ export class BiePackageAcceptOwnershipTransferRequestComponent implements OnInit
         state: biePackage.state,
         stateClass: 'bie-state',
         // A BIE Package can have BIEs of several branches, as the list of BIE Packages shows in its Branch column.
-        meta: [{label: 'Branch', value: (biePackage.releases ?? []).map(release => release.releaseNum).join(', ')}],
+        meta: [{ label: 'Branch', value: (biePackage.releases ?? []).map(release => release.releaseNum).join(', ') }],
         details: [
-          {label: 'Version ID', value: biePackage.versionId},
-          {label: 'Version name', value: biePackage.versionName},
-          {label: 'Description', value: biePackage.description, placeholder: 'No description'}
+          { label: 'Version ID', value: biePackage.versionId },
+          { label: 'Version name', value: biePackage.versionName },
+          { label: 'Description', value: biePackage.description, placeholder: 'No description' }
         ],
         updatedWhen: biePackage.lastUpdated?.when
       };
       this.warnings = !this.canTransfer
-        ? [{id: 'not-owner', text: 'You are not the owner of this BIE Package, so you cannot transfer it.'}]
+        ? [{ id: 'not-owner', text: 'You are not the owner of this BIE Package, so you cannot transfer it.' }]
         : (!this.inTransferableState
-          ? [{id: 'not-wip', text: `Only a BIE Package in the 'WIP' state can be transferred, and this one is in the '${biePackage.state}' state.`}]
+          ? [{ id: 'not-wip', text: `Only a BIE Package in the 'WIP' state can be transferred, and this one is in the '${biePackage.state}' state.` }]
           : []);
     }, err => {
       this.loading = false;
@@ -147,7 +147,7 @@ export class BiePackageAcceptOwnershipTransferRequestComponent implements OnInit
         duration: warning ? 8000 : 3000,
       });
       // The request is done: its link cannot be used again. Nothing is lost if this fails, as the BIE Package has another owner now.
-      this.mail.endOwnershipTransferRequest(this.token).subscribe({error: () => {}});
+      this.mail.endOwnershipTransferRequest(this.token).subscribe({ error: () => {} });
       this.router.navigateByUrl('/bie_package');
     }, _ => {
       this.busy = false;

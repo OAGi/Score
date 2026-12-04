@@ -1,13 +1,13 @@
-import {NO_ERRORS_SCHEMA} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
-import {MatCardModule} from '@angular/material/card';
-import {MatCheckboxModule} from '@angular/material/checkbox';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {CodeListValueDialogComponent} from './code-list-value-dialog.component';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { CodeListValueDialogComponent } from './code-list-value-dialog.component';
 
 describe('CodeListValueDialogComponent', () => {
   const render = (value: string, meaning: string) => {
@@ -15,11 +15,11 @@ describe('CodeListValueDialogComponent', () => {
       imports: [CodeListValueDialogComponent, FormsModule, MatDialogModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatInputModule,
         NoopAnimationsModule],
       providers: [
-        {provide: MatDialogRef, useValue: {close: () => undefined}},
+        { provide: MatDialogRef, useValue: { close: () => undefined } },
         {
           provide: MAT_DIALOG_DATA,
           useValue: {
-            codeListValue: {value, meaning, definition: {}, deprecated: false},
+            codeListValue: { value, meaning, definition: {}, deprecated: false },
             lastRevisionValue: undefined,
             isEditable: true
           }

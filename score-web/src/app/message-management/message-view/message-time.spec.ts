@@ -1,4 +1,4 @@
-import {messageTime} from './message-time';
+import { messageTime } from './message-time';
 
 describe('messageTime', () => {
   const now = new Date(2026, 11, 4, 14, 30);

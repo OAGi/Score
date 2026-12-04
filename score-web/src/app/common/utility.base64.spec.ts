@@ -1,4 +1,4 @@
-import {base64Decode, base64Encode} from './utility';
+import { base64Decode, base64Encode } from './utility';
 
 describe('base64Decode', () => {
   it('reads a space as the "+" that a router turned into a space', () => {

@@ -1,20 +1,20 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {TenantListService} from '../domain/tenant-list.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TenantListService } from '../domain/tenant-list.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatButton} from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-    selector: 'score-tenant-create-component',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './tenant-create.component.html',
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton],
+  selector: 'score-tenant-create-component',
+  templateUrl: './tenant-create.component.html'
 })
 export class TenantCreateComponent implements OnInit {
   private service = inject(TenantListService);

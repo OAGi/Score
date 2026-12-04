@@ -1,17 +1,17 @@
-import {PendingDetailComponent} from './pending-detail/pending-detail.component';
-import {PendingListComponent} from './pending-list/pending-list.component';
-import {allOf, canActivateUser, MULTI_TENANT_ON, ONLY_ADMINISTRATORS} from '../authentication/can-activate-user';
-import {Routes} from '@angular/router';
+import { PendingDetailComponent } from './pending-detail/pending-detail.component';
+import { PendingListComponent } from './pending-list/pending-list.component';
+import { allOf, canActivateUser, MULTI_TENANT_ON, ONLY_ADMINISTRATORS } from '../authentication/can-activate-user';
+import { Routes } from '@angular/router';
 
-import {AccountListComponent} from './account-list/account-list.component';
-import {AccountDetailComponent} from './account-detail/account-detail.component';
-import {AccountCreateComponent} from './account-create/account-create.component';
-import {TenantListComponent} from './tenant-list/tenant-list.component';
-import {TenantBusinessCtxDetailComponent} from './tenant-biz-ctx-detail/tenant-biz-ctx-detail.component';
-import {TenantUserDetailComponent} from './tenant-user-detail/tenant-user-detail.component';
-import {TenantCreateComponent} from './tenant-create/tenant-create.component';
-import {UpdateTenantComponent} from './tenant-update/tenant-update.component';
-import {TransferOwnershipListComponent} from './take-ownership-list/transfer-ownership-list.component';
+import { AccountListComponent } from './account-list/account-list.component';
+import { AccountDetailComponent } from './account-detail/account-detail.component';
+import { AccountCreateComponent } from './account-create/account-create.component';
+import { TenantListComponent } from './tenant-list/tenant-list.component';
+import { TenantBusinessCtxDetailComponent } from './tenant-biz-ctx-detail/tenant-biz-ctx-detail.component';
+import { TenantUserDetailComponent } from './tenant-user-detail/tenant-user-detail.component';
+import { TenantCreateComponent } from './tenant-create/tenant-create.component';
+import { UpdateTenantComponent } from './tenant-update/tenant-update.component';
+import { TransferOwnershipListComponent } from './take-ownership-list/transfer-ownership-list.component';
 
 const administrator = canActivateUser(ONLY_ADMINISTRATORS);
 const tenantAdministrator = canActivateUser(allOf(ONLY_ADMINISTRATORS, MULTI_TENANT_ON));

@@ -1,4 +1,4 @@
-import {OasDoc, OasDocHttpHeader} from './openapi-doc';
+import { OasDoc, OasDocHttpHeader } from './openapi-doc';
 import {
   adaptPresetSchemas,
   adoptServerHeaders,
@@ -26,13 +26,13 @@ describe('OasDoc HTTP header presets (#1791)', () => {
   }
 
   const other: OasDocHttpHeader = {
-    name: 'x-request-id', schema: {type: 'string'},
+    name: 'x-request-id', schema: { type: 'string' },
     direction: 'REQUEST', required: false, oasOperationId: 1
   };
 
   /** The headers of the preset (a request parameter and a response header) for an operation, or the whole document. */
   const both = (oasOperationId?: number, name?: string): OasDocHttpHeader[] =>
-    TRACEPARENT_PRESET.headers.map(header => ({...header, ...(name ? {name} : {}), oasOperationId}));
+    TRACEPARENT_PRESET.headers.map(header => ({ ...header, ...(name ? { name } : {}), oasOperationId }));
 
   it('is a request parameter (optional) and a response header (required), each with a pattern and an example', () => {
     expect(TRACEPARENT_PRESET.name).toBe('traceparent');
@@ -81,7 +81,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
     });
 
     it('is not had because a query parameter of the same name is', () => {
-      const query: OasDocHttpHeader[] = [{...both(1)[0], in: 'query'}, both(1)[1]];
+      const query: OasDocHttpHeader[] = [{ ...both(1)[0], in: 'query' }, both(1)[1]];
       expect(hasPreset(doc(query), TRACEPARENT_PRESET, 1)).toBe(false);
     });
 
@@ -96,7 +96,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
       const oasDoc = doc([]);
       const offer = offerPreset(oasDoc, TRACEPARENT_PRESET, [1, 2, 3]);
 
-      expect(offer).toEqual({added: [1, 2, 3], skipped: [], requestParameters: 3, responseHeaders: 3});
+      expect(offer).toEqual({ added: [1, 2, 3], skipped: [], requestParameters: 3, responseHeaders: 3 });
       expect(oasDoc.httpHeaders.map(h => [h.name, h.oasOperationId, h.direction])).toEqual([
         ['traceparent', 1, 'REQUEST'], ['traceparent', 1, 'RESPONSE'],
         ['traceparent', 2, 'REQUEST'], ['traceparent', 2, 'RESPONSE'],
@@ -121,7 +121,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
       const oasDoc = doc(both(2));
       const offer = offerPreset(oasDoc, TRACEPARENT_PRESET, [1, 2, 3]);
 
-      expect(offer).toEqual({added: [1, 3], skipped: [2], requestParameters: 2, responseHeaders: 2});
+      expect(offer).toEqual({ added: [1, 3], skipped: [2], requestParameters: 2, responseHeaders: 2 });
       expect(oasDoc.httpHeaders.map(h => h.oasOperationId)).toEqual([1, 1, 2, 2, 3, 3]);
     });
 
@@ -129,7 +129,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
       const oasDoc = doc([both(1)[1]]);
       const offer = offerPreset(oasDoc, TRACEPARENT_PRESET, [1]);
 
-      expect(offer).toEqual({added: [1], skipped: [], requestParameters: 1, responseHeaders: 0});
+      expect(offer).toEqual({ added: [1], skipped: [], requestParameters: 1, responseHeaders: 0 });
       expect(oasDoc.httpHeaders.map(h => h.direction)).toEqual(['REQUEST', 'RESPONSE']);
     });
 
@@ -137,7 +137,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
       const oasDoc = doc(both());
       const offer = offerPreset(oasDoc, TRACEPARENT_PRESET, [1, 2]);
 
-      expect(offer).toEqual({added: [], skipped: [1, 2], requestParameters: 0, responseHeaders: 0});
+      expect(offer).toEqual({ added: [], skipped: [1, 2], requestParameters: 0, responseHeaders: 0 });
       expect(oasDoc.httpHeaders.length).toBe(2);
     });
 
@@ -146,7 +146,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
       offerPreset(oasDoc, TRACEPARENT_PRESET, [1, 2]);
       const again = offerPreset(oasDoc, TRACEPARENT_PRESET, [1, 2, 3]);
 
-      expect(again).toEqual({added: [3], skipped: [1, 2], requestParameters: 1, responseHeaders: 1});
+      expect(again).toEqual({ added: [3], skipped: [1, 2], requestParameters: 1, responseHeaders: 1 });
       expect(oasDoc.httpHeaders.length).toBe(6);
     });
 
@@ -189,31 +189,31 @@ describe('OasDoc HTTP header presets (#1791)', () => {
     it('takes the header away from every operation and from the whole document, and counts them', () => {
       const oasDoc = doc([...both(1), ...both(2), ...both()]);
 
-      expect(withdrawPreset(oasDoc, TRACEPARENT_PRESET)).toEqual({removed: 6, requestParameters: 3, responseHeaders: 3});
+      expect(withdrawPreset(oasDoc, TRACEPARENT_PRESET)).toEqual({ removed: 6, requestParameters: 3, responseHeaders: 3 });
       expect(oasDoc.httpHeaders).toEqual([]);
     });
 
     it('leaves a query parameter of the same name', () => {
-      const query: OasDocHttpHeader = {...other, name: 'traceparent', in: 'query'};
+      const query: OasDocHttpHeader = { ...other, name: 'traceparent', in: 'query' };
       const oasDoc = doc([query, ...both(1)]);
 
-      expect(withdrawPreset(oasDoc, TRACEPARENT_PRESET)).toEqual({removed: 2, requestParameters: 1, responseHeaders: 1});
+      expect(withdrawPreset(oasDoc, TRACEPARENT_PRESET)).toEqual({ removed: 2, requestParameters: 1, responseHeaders: 1 });
       expect(oasDoc.httpHeaders).toEqual([query]);
     });
 
     it('leaves the other headers, and removes nothing from a document without the header', () => {
       const oasDoc = doc([other]);
 
-      expect(withdrawPreset(oasDoc, TRACEPARENT_PRESET)).toEqual({removed: 0, requestParameters: 0, responseHeaders: 0});
+      expect(withdrawPreset(oasDoc, TRACEPARENT_PRESET)).toEqual({ removed: 0, requestParameters: 0, responseHeaders: 0 });
       expect(oasDoc.httpHeaders).toEqual([other]);
-      expect(withdrawPreset(doc(undefined), TRACEPARENT_PRESET)).toEqual({removed: 0, requestParameters: 0, responseHeaders: 0});
+      expect(withdrawPreset(doc(undefined), TRACEPARENT_PRESET)).toEqual({ removed: 0, requestParameters: 0, responseHeaders: 0 });
     });
   });
 
   it('keeps the headers in one order: by operation, then by name, then by direction', () => {
-    const oasDoc = doc([{...other, name: 'b', oasOperationId: 2}, {...other, name: 'A', oasOperationId: 1},
-      {...other, name: 'z', oasOperationId: undefined}, {...other, name: 'a', oasOperationId: 2, direction: 'RESPONSE'},
-      {...other, name: 'a', oasOperationId: 2}]);
+    const oasDoc = doc([{ ...other, name: 'b', oasOperationId: 2 }, { ...other, name: 'A', oasOperationId: 1 },
+      { ...other, name: 'z', oasOperationId: undefined }, { ...other, name: 'a', oasOperationId: 2, direction: 'RESPONSE' },
+      { ...other, name: 'a', oasOperationId: 2 }]);
     sortHeaders(oasDoc);
 
     expect(oasDoc.httpHeaders.map(h => h.name + '@' + (h.oasOperationId || 0) + ':' + h.direction))
@@ -221,7 +221,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
   });
 
   describe('linkHeadersToRows', () => {
-    const row = (oasOperationId: number): OasDocHttpHeaderRow => ({oasOperationId, httpHeaders: []});
+    const row = (oasOperationId: number): OasDocHttpHeaderRow => ({ oasOperationId, httpHeaders: [] });
 
     it('gives a row the very objects of the document for its operation', () => {
       const oasDoc = doc([]);
@@ -254,8 +254,8 @@ describe('OasDoc HTTP header presets (#1791)', () => {
     });
 
     it('gives a row the headers of the whole document too, and not those of another operation', () => {
-      const wide: OasDocHttpHeader = {...other, name: 'x-wide', oasOperationId: undefined};
-      const oasDoc = doc([wide, other, {...other, name: 'x-other-op', oasOperationId: 9}]);
+      const wide: OasDocHttpHeader = { ...other, name: 'x-wide', oasOperationId: undefined };
+      const oasDoc = doc([wide, other, { ...other, name: 'x-other-op', oasOperationId: 9 }]);
       const rows = [row(1)];
       linkHeadersToRows(oasDoc, rows);
 
@@ -270,7 +270,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
   });
 
   it('picks the headers of one direction for a column of the table', () => {
-    const response: OasDocHttpHeader = {...other, name: 'x-trace', direction: 'RESPONSE'};
+    const response: OasDocHttpHeader = { ...other, name: 'x-trace', direction: 'RESPONSE' };
     expect(headersOf(undefined, 'REQUEST')).toEqual([]);
     expect(headersOf([], 'RESPONSE')).toEqual([]);
     expect(headersOf([other, response], 'REQUEST')).toEqual([other]);
@@ -279,20 +279,20 @@ describe('OasDoc HTTP header presets (#1791)', () => {
 
   describe('headers the server registered by itself', () => {
     const since = (oasOperationId: number): OasDocHttpHeader => ({
-      name: 'sinceLastDateTime', in: 'query', schema: {type: 'string', format: 'date-time'},
+      name: 'sinceLastDateTime', in: 'query', schema: { type: 'string', format: 'date-time' },
       direction: 'REQUEST', required: false, oasOperationId
     });
     const pathParam = (oasOperationId: number, name: string): OasDocHttpHeader => ({
-      name, in: 'path', schema: {type: 'string'}, direction: 'REQUEST', required: true, oasOperationId
+      name, in: 'path', schema: { type: 'string' }, direction: 'REQUEST', required: true, oasOperationId
     });
 
     it('tells a header from another by operation, direction, location and name', () => {
       expect(headerKey(since(1))).not.toEqual(headerKey(since(2)));
-      expect(headerKey({...since(1), in: 'header'})).not.toEqual(headerKey(since(1)));
-      expect(headerKey({...since(1), direction: 'RESPONSE'})).not.toEqual(headerKey(since(1)));
+      expect(headerKey({ ...since(1), in: 'header' })).not.toEqual(headerKey(since(1)));
+      expect(headerKey({ ...since(1), direction: 'RESPONSE' })).not.toEqual(headerKey(since(1)));
       // a header name is case-insensitive, a query parameter name is not
-      expect(headerKey({...other, in: 'header', name: 'X-Request-Id'})).toEqual(headerKey({...other, in: 'header'}));
-      expect(headerKey({...since(1), name: 'SinceLastDateTime'})).not.toEqual(headerKey(since(1)));
+      expect(headerKey({ ...other, in: 'header', name: 'X-Request-Id' })).toEqual(headerKey({ ...other, in: 'header' }));
+      expect(headerKey({ ...since(1), name: 'SinceLastDateTime' })).not.toEqual(headerKey(since(1)));
     });
 
     it('replaces the headers of a page without changes by the ones of the server', () => {
@@ -302,7 +302,7 @@ describe('OasDoc HTTP header presets (#1791)', () => {
     });
 
     it('keeps what a page with changes has and adds only what the server added', () => {
-      const edited = {...pathParam(1, 'id'), description: 'my edit'};
+      const edited = { ...pathParam(1, 'id'), description: 'my edit' };
       const oasDoc = doc([edited]);
       adoptServerHeaders(oasDoc, [pathParam(1, 'id'), since(1)], true);
       expect(oasDoc.httpHeaders.length).toBe(2);
@@ -338,8 +338,8 @@ describe('OasDoc HTTP header presets (#1791)', () => {
 
     it('is changed back and forth with the version, for the headers of the preset only', () => {
       const oasDoc = doc([other, ...both(1)]);
-      const otherSchema = {type: 'string', example: 'abc'};
-      oasDoc.httpHeaders[0] = {...other, schema: otherSchema};
+      const otherSchema = { type: 'string', example: 'abc' };
+      oasDoc.httpHeaders[0] = { ...other, schema: otherSchema };
       const before = JSON.parse(JSON.stringify(oasDoc.httpHeaders.slice(1)));
 
       adaptPresetSchemas(oasDoc, TRACEPARENT_PRESET, true);
@@ -351,16 +351,16 @@ describe('OasDoc HTTP header presets (#1791)', () => {
     });
 
     it('leaves a schema that has no example, and a header the document has no preset of', () => {
-      const plain = {type: 'string'};
+      const plain = { type: 'string' };
       expect(schemaForVersion(plain, true)).toBe(plain);
       expect(schemaForVersion(plain, false)).toBe(plain);
       expect(() => adaptPresetSchemas(doc(), TRACEPARENT_PRESET, true)).not.toThrow();
     });
 
     it('keeps the examples the schema has when it has both', () => {
-      expect(schemaForVersion({type: 'string', example: 'a', examples: ['b']}, true)).toEqual({type: 'string', examples: ['b']});
-      expect(schemaForVersion({type: 'string', example: 'a', examples: ['b']}, false)).toEqual({type: 'string', example: 'a'});
-      expect(schemaForVersion({type: 'string', example: sample}, true)).toEqual({type: 'string', examples: [sample]});
+      expect(schemaForVersion({ type: 'string', example: 'a', examples: ['b'] }, true)).toEqual({ type: 'string', examples: ['b'] });
+      expect(schemaForVersion({ type: 'string', example: 'a', examples: ['b'] }, false)).toEqual({ type: 'string', example: 'a' });
+      expect(schemaForVersion({ type: 'string', example: sample }, true)).toEqual({ type: 'string', examples: [sample] });
     });
   });
 

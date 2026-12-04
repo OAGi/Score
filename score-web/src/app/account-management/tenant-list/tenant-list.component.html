@@ -33,8 +33,8 @@
     <!-- A narrow screen: the record as one block, not the columns squeezed. -->
     <ng-container *scoreCompactDef="let element">
       <score-record-compact-row [record]="compactRecord(element)">
-          <button actions mat-raised-button color="primary" routerLink="/tenant/users/{{ element.tenantId }}">Manage Users</button>
-          <button actions mat-raised-button color="primary" routerLink="/tenant/bis-ctx/{{ element.tenantId }}">Manage Business Context</button>
+        <button actions mat-raised-button color="primary" routerLink="/tenant/users/{{ element.tenantId }}">Manage Users</button>
+        <button actions mat-raised-button color="primary" routerLink="/tenant/bis-ctx/{{ element.tenantId }}">Manage Business Context</button>
       </score-record-compact-row>
     </ng-container>
   </score-table-view>

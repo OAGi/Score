@@ -1,4 +1,4 @@
-import {APIRequestContext, expect, request as apiRequest, test} from '@playwright/test';
+import { APIRequestContext, expect, request as apiRequest, test } from '@playwright/test';
 
 /**
  * #1638 sibling view order — end-to-end REST round-trip.
@@ -45,35 +45,35 @@ if (!haveLiveEnv) {
   test.describe('#1638 sibling view order — REST round-trip (developer-only, self-cleaning)', () => {
     // Serial: the two tests share one APIRequestContext + one DB row + one beforeAll/afterAll. Under
     // fullyParallel they would split across workers and clobber each other's row via afterAll.
-    test.describe.configure({mode: 'serial'});
+    test.describe.configure({ mode: 'serial' });
 
     let api: APIRequestContext;
     let originalWeight: number | null = null;
 
     const orderPath = `/api/bie-view-order/acc/${ACC}`;
 
-    async function getEntries(): Promise<Array<{asccManifestId: number; bccManifestId: number; weight: number}>> {
+    async function getEntries(): Promise<Array<{ asccManifestId: number; bccManifestId: number; weight: number }>> {
       const res = await api.get(orderPath);
       expect(res.ok(), `GET ${orderPath} -> ${res.status()}`).toBeTruthy();
       return await res.json();
     }
 
     /** The current weight of the target child under the view parent, or null when it is unset. */
-    function weightOfTargetAscc(entries: Array<{asccManifestId: number; weight: number}>): number | null {
+    function weightOfTargetAscc(entries: Array<{ asccManifestId: number; weight: number }>): number | null {
       const hit = entries.find(e => String(e.asccManifestId) === String(ASCC));
       return hit ? hit.weight : null;
     }
 
     /** Upsert (number) or reset/delete (null) the target child's weight under the view parent. */
     async function putWeight(weight: number | null) {
-      const res = await api.put(orderPath, {data: {entries: [{asccManifestId: Number(ASCC), weight}]}});
+      const res = await api.put(orderPath, { data: { entries: [{ asccManifestId: Number(ASCC), weight }] } });
       expect(res.ok(), `PUT ${orderPath} weight=${weight} -> ${res.status()}`).toBeTruthy();
     }
 
     test.beforeAll(async () => {
-      api = await apiRequest.newContext({baseURL: BASE_URL});
+      api = await apiRequest.newContext({ baseURL: BASE_URL });
       // Spring Security form login; the session cookie persists in this context for later calls.
-      const login = await api.post('/api/login', {form: {username: USERNAME!, password: PASSWORD!}});
+      const login = await api.post('/api/login', { form: { username: USERNAME!, password: PASSWORD! } });
       expect(login.ok(), `login -> ${login.status()} (need valid developer credentials)`).toBeTruthy();
       // Snapshot the pre-test weight so afterAll can restore it exactly — no DB pollution.
       originalWeight = weightOfTargetAscc(await getEntries());

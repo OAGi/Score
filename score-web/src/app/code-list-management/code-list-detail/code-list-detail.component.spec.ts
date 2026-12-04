@@ -1,7 +1,7 @@
-import {CodeListDetailComponent} from './code-list-detail.component';
-import {of, ReplaySubject} from 'rxjs';
-import {AgencyIdListSummary, AgencyIdListValueSummary} from '../../agency-id-list-management/domain/agency-id-list';
-import {CodeListDetails, CodeListValueDetails} from '../domain/code-list';
+import { CodeListDetailComponent } from './code-list-detail.component';
+import { of, ReplaySubject } from 'rxjs';
+import { AgencyIdListSummary, AgencyIdListValueSummary } from '../../agency-id-list-management/domain/agency-id-list';
+import { CodeListDetails, CodeListValueDetails } from '../domain/code-list';
 
 describe('CodeListDetailComponent', () => {
   it('should be defined', () => {
@@ -45,7 +45,7 @@ describe('CodeListDetailComponent', () => {
   describe('a Code List whose Agency ID List Value belongs to an Agency ID List that cannot be selected', () => {
     function pageOf(storedValueId: number) {
       const component = Object.create(CodeListDetailComponent.prototype) as CodeListDetailComponent;
-      (component as any).titleService = {setTitle: vi.fn()};
+      (component as any).titleService = { setTitle: vi.fn() };
       (component as any).agencyListFilterCtrl = undefined;
       component.isUpdating = true;
       component.allAgencyIdListValues = [];
@@ -56,16 +56,16 @@ describe('CodeListDetailComponent', () => {
       codeList.name = 'Custom list';
       codeList.listId = 'custom-list';
       codeList.versionId = '1';
-      codeList.log = {revisionNum: 1} as any;
+      codeList.log = { revisionNum: 1 } as any;
       codeList.agencyIdListValue.agencyIdListValueManifestId = storedValueId;
       codeList.agencyIdListValue.name = 'Euro';
       codeList.agencyIdListValue.value = 'EUR';
       codeList.valueList = [];
-      return {component, codeList};
+      return { component, codeList };
     }
 
     it('is not changed by being opened, and keeps the stored value', () => {
-      const {component, codeList} = pageOf(11);
+      const { component, codeList } = pageOf(11);
 
       component._doInit(codeList);
 
@@ -75,7 +75,7 @@ describe('CodeListDetailComponent', () => {
     });
 
     it('can be saved with the stored value when something else is edited', () => {
-      const {component, codeList} = pageOf(11);
+      const { component, codeList } = pageOf(11);
       component._doInit(codeList);
       component.isUpdating = false;
 
@@ -87,7 +87,7 @@ describe('CodeListDetailComponent', () => {
     });
 
     it('drops the stored value only when the user clears it', () => {
-      const {component, codeList} = pageOf(11);
+      const { component, codeList } = pageOf(11);
       component._doInit(codeList);
 
       component.clearUnavailableAgencyIdListValue();
@@ -98,7 +98,7 @@ describe('CodeListDetailComponent', () => {
     });
 
     it('drops the stored value when the user chooses another Agency ID List', () => {
-      const {component, codeList} = pageOf(11);
+      const { component, codeList } = pageOf(11);
       component._doInit(codeList);
       const other = new AgencyIdListValueSummary();
       other.agencyIdListValueManifestId = 12;
@@ -114,14 +114,14 @@ describe('CodeListDetailComponent', () => {
     });
 
     it('does not select another Agency ID List that has a value with the same name', () => {
-      const {component, codeList} = pageOf(11);
+      const { component, codeList } = pageOf(11);
       const sameName = new AgencyIdListValueSummary();
       sameName.agencyIdListValueManifestId = 22;
       sameName.agencyIdListManifestId = 5;
       sameName.name = 'Euro';
       sameName.value = 'EURO';
       component.allAgencyIdListValues = [sameName];
-      component.agencyIdLists = [{agencyIdListManifestId: 5, name: 'Other list'} as any];
+      component.agencyIdLists = [{ agencyIdListManifestId: 5, name: 'Other list' } as any];
 
       component._doInit(codeList);
 
@@ -135,7 +135,7 @@ describe('CodeListDetailComponent', () => {
     });
 
     it('does not report a reference when there is none', () => {
-      const {component, codeList} = pageOf(undefined as any);
+      const { component, codeList } = pageOf(undefined as any);
       component._doInit(codeList);
 
       expect(component.hasUnavailableAgencyIdListValue).toBe(false);
@@ -169,7 +169,7 @@ describe('CodeListDetailComponent', () => {
   it('blocks Code List update and state changes when Namespace is missing', () => {
     const component = Object.create(CodeListDetailComponent.prototype) as CodeListDetailComponent;
     const open = vi.fn();
-    (component as any).snackBar = {open};
+    (component as any).snackBar = { open };
     component.isUpdating = false;
     component.hashCode = 'dirty';
     component.codeList = new CodeListDetails();
@@ -181,12 +181,12 @@ describe('CodeListDetailComponent', () => {
     component.codeList.definition.content = 'definition';
 
     component.update();
-    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', {duration: 3000});
+    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', { duration: 3000 });
 
     open.mockClear();
     component.codeList.state = 'QA';
     component.updateState('WIP');
-    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', {duration: 3000});
+    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', { duration: 3000 });
   });
 
   describe('the Code List value dialog', () => {
@@ -201,23 +201,23 @@ describe('CodeListDetailComponent', () => {
       const result = new CodeListValueDetails();
       result.guid = valueToEdit ? valueToEdit.guid : undefined as any;
       result.value = typed;
-      const snackBar = {open: vi.fn()};
+      const snackBar = { open: vi.fn() };
       (component as any).snackBar = snackBar;
-      (component as any).dialog = {open: () => ({afterClosed: () => of(result)})};
+      (component as any).dialog = { open: () => ({ afterClosed: () => of(result) }) };
       (component as any).view = () => undefined;
       component.isEditable = () => true;
       component.openDialog(valueToEdit);
-      return {component, snackBar};
+      return { component, snackBar };
     }
 
     it('rejects an added Code that differs from an existing one only by surrounding spaces', () => {
-      const {component, snackBar} = open('EA', 'EA ');
+      const { component, snackBar } = open('EA', 'EA ');
       expect(snackBar.open).toHaveBeenCalled();
       expect(component.values.length).toBe(1);
     });
 
     it('adds the Code without its surrounding spaces', () => {
-      const {component, snackBar} = open('EA', ' KG ');
+      const { component, snackBar } = open('EA', ' KG ');
       expect(snackBar.open).not.toHaveBeenCalled();
       expect(component.values.map(v => v.value)).toEqual(['EA', 'KG']);
     });
@@ -226,7 +226,7 @@ describe('CodeListDetailComponent', () => {
       const other = new CodeListValueDetails();
       other.guid = 'g2';
       other.value = 'KG';
-      const {component, snackBar} = open('EA', 'EA ', other);
+      const { component, snackBar } = open('EA', 'EA ', other);
       expect(snackBar.open).toHaveBeenCalled();
       expect(component.values.length).toBe(1);
     });

@@ -44,7 +44,7 @@ export interface StructureChangeReport {
   checkedCount: number;
 }
 
-const SEVERITY_RANK: { [severity: string]: number } = {ERROR: 0, WARNING: 1, INFO: 2};
+const SEVERITY_RANK: { [severity: string]: number } = { ERROR: 0, WARNING: 1, INFO: 2 };
 
 /** The address of a node the way the tree of the screen writes it: <code>ACC-1>ASCC-2>ASCCP-3</code>. */
 export function locationAddress(location: ValidationLocation): string {

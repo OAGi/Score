@@ -1,5 +1,5 @@
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
 
 /** What changes which page of a search is shown, not what the search finds. */
 const PAGE_PARAMS = ['pageIndex', 'pageSize', 'orderBy'];

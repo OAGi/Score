@@ -1,5 +1,5 @@
-import {BdtDetailComponent} from '../bdt-detail/bdt-detail.component';
-import {ValueDomainComponent} from './value-domain.component';
+import { BdtDetailComponent } from '../bdt-detail/bdt-detail.component';
+import { ValueDomainComponent } from './value-domain.component';
 
 describe('ValueDomainComponent value domain type change', () => {
   function component(kind: 'dt' | 'dtSc') {
@@ -9,7 +9,7 @@ describe('ValueDomainComponent value domain type change', () => {
   }
 
   it('drops the code list when the row becomes an agency ID list', () => {
-    const element: any = {type: 'Agency ID List', dtAwdPri: {codeList: {codeListManifestId: 1}}};
+    const element: any = { type: 'Agency ID List', dtAwdPri: { codeList: { codeListManifestId: 1 } } };
     const instance = component('dt');
     let emitted = 0;
     instance.valueDomainChange.subscribe(() => emitted++);
@@ -22,7 +22,7 @@ describe('ValueDomainComponent value domain type change', () => {
   });
 
   it('drops the agency ID list when a supplementary component row becomes a code list', () => {
-    const element: any = {type: 'Code List', dtScAwdPri: {agencyIdList: {agencyIdListManifestId: 1}}};
+    const element: any = { type: 'Code List', dtScAwdPri: { agencyIdList: { agencyIdListManifestId: 1 } } };
 
     component('dtSc').onTypeChange(element);
 
@@ -35,13 +35,13 @@ describe('BdtDetailComponent unselected value domains', () => {
   const unselected = (list: any[]) => (BdtDetailComponent.prototype as any).hasUnselectedValueDomain(list);
 
   it('finds a row whose new list has not been picked', () => {
-    expect(unselected([{xbt: {xbtManifestId: 1}}, {agencyIdList: {}}])).toBe(true);
-    expect(unselected([{codeList: {}}])).toBe(true);
+    expect(unselected([{ xbt: { xbtManifestId: 1 } }, { agencyIdList: {} }])).toBe(true);
+    expect(unselected([{ codeList: {} }])).toBe(true);
   });
 
   it('accepts primitives and picked lists', () => {
     expect(unselected([
-      {xbt: {xbtManifestId: 1}}, {codeList: {codeListManifestId: 2}}, {agencyIdList: {agencyIdListManifestId: 3}}
+      { xbt: { xbtManifestId: 1 } }, { codeList: { codeListManifestId: 2 } }, { agencyIdList: { agencyIdListManifestId: 3 } }
     ])).toBe(false);
   });
 });

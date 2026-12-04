@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {MatToolbarModule} from '@angular/material/toolbar';
-import {MatCardModule} from '@angular/material/card';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 /**
  * The part shared by every screen: the page section with a title toolbar. It knows nothing about the body,
@@ -13,11 +13,11 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
  *  - default          the body of the screen
  */
 @Component({
-  selector: 'score-base-page',
-  templateUrl: './base-page.component.html',
-  styleUrl: './base-page.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatToolbarModule, MatCardModule, MatProgressSpinnerModule]
+  imports: [MatToolbarModule, MatCardModule, MatProgressSpinnerModule],
+  selector: 'score-base-page',
+  styleUrl: './base-page.component.css',
+  templateUrl: './base-page.component.html'
 })
 export class BasePageComponent {
   /** Plain title; leave it `null` when the title is given through `[baseTitle]`. */

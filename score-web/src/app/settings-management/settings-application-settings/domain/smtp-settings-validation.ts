@@ -1,4 +1,4 @@
-import {SMTPSettingsInfo} from './application-settings';
+import { SMTPSettingsInfo } from './application-settings';
 
 export type SmtpField = 'port' | 'fromAddress' | 'oauth2AuthorizationUrl' | 'oauth2TokenUrl' | 'connectionTimeout' | 'readTimeout' | 'writeTimeout';
 

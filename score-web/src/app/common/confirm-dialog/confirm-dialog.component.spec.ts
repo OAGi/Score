@@ -1,4 +1,4 @@
-import {ConfirmDialogComponent} from './confirm-dialog.component';
+import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 describe('ConfirmDialogComponent', () => {
   it('should be defined', () => {

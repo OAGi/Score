@@ -1,5 +1,5 @@
-import {HttpErrorResponse, HttpHeaders} from '@angular/common/http';
-import {BusinessTermImportDialogComponent} from './business-term-import-dialog.component';
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { BusinessTermImportDialogComponent } from './business-term-import-dialog.component';
 
 /**
  * #1754: the import dialog surfaces server errors for the parse + import steps via a single
@@ -14,18 +14,18 @@ describe('BusinessTermImportDialogComponent.errorMessage precedence (#1754)', ()
   it('prefers the X-Error-Message response header', () => {
     const err = new HttpErrorResponse({
       error: 'body message',
-      headers: new HttpHeaders({'X-Error-Message': 'header message'}),
+      headers: new HttpHeaders({ 'X-Error-Message': 'header message' }),
     });
     expect(errorMessage(err, 'fallback')).toBe('header message');
   });
 
   it('falls back to a plain string err.error body when there is no header', () => {
-    const err = new HttpErrorResponse({error: 'body message'});
+    const err = new HttpErrorResponse({ error: 'body message' });
     expect(errorMessage(err, 'fallback')).toBe('body message');
   });
 
   it('uses the fallback when neither a header nor a string body is present', () => {
-    const err = new HttpErrorResponse({error: {some: 'object'}});
+    const err = new HttpErrorResponse({ error: { some: 'object' } });
     expect(errorMessage(err, 'fallback')).toBe('fallback');
   });
 
@@ -50,7 +50,7 @@ describe('BusinessTermImportDialogComponent duplicate (name + URI) pair', () => 
   }
 
   function validate(rows: any[]): any[] {
-    const self: any = {rows, selection: {select: () => {}, deselect: () => {}}, validCount: 0, reviewCount: 0};
+    const self: any = { rows, selection: { select: () => {}, deselect: () => {} }, validCount: 0, reviewCount: 0 };
     revalidateAll.call(self);
     return rows;
   }
@@ -79,11 +79,11 @@ describe('BusinessTermImportDialogComponent navigation during an import', () => 
     (BusinessTermImportDialogComponent.prototype as any).isStepEditable;
 
   it('locks the earlier steps while importing', () => {
-    expect([0, 1].map(i => isStepEditable.call({importing: true, result: null, currentPhaseIndex: 2}, i))).toEqual([false, false]);
+    expect([0, 1].map(i => isStepEditable.call({ importing: true, result: null, currentPhaseIndex: 2 }, i))).toEqual([false, false]);
   });
 
   it('lets the user go back when no import runs', () => {
-    expect([0, 1].map(i => isStepEditable.call({importing: false, result: null, currentPhaseIndex: 2}, i))).toEqual([true, true]);
+    expect([0, 1].map(i => isStepEditable.call({ importing: false, result: null, currentPhaseIndex: 2 }, i))).toEqual([true, true]);
   });
 });
 
@@ -93,13 +93,13 @@ describe('BusinessTermImportDialogComponent dismiss by Escape or backdrop', () =
 
   it('closes through close() when no import runs', () => {
     const close = vi.fn();
-    dismiss.call({importing: false, close});
+    dismiss.call({ importing: false, close });
     expect(close).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the dialog open while the import runs', () => {
     const close = vi.fn();
-    dismiss.call({importing: true, close});
+    dismiss.call({ importing: true, close });
     expect(close).not.toHaveBeenCalled();
   });
 });

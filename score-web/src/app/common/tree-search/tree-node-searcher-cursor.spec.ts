@@ -1,4 +1,4 @@
-import {TreeNodeSearcher} from './tree-node-searcher';
+import { TreeNodeSearcher } from './tree-node-searcher';
 
 interface Node {
   name: string;
@@ -8,7 +8,7 @@ interface Node {
 }
 
 function node(name: string, parent?: Node): Node {
-  const created: Node = {name, parent, children: [], expanded: false};
+  const created: Node = { name, parent, children: [], expanded: false };
   parent?.children.push(created);
   return created;
 }
@@ -36,11 +36,11 @@ describe('TreeNodeSearcher cursor movement', () => {
     const searcher = Object.create(TreeNodeSearcher.prototype) as any;
     searcher.dataSource = dataSource;
     searcher.visibleIndex = (n: Node) => dataSource.data.indexOf(n);
-    return {searcher, a, a1, b, root};
+    return { searcher, a, a1, b, root };
   }
 
   it('steps over a collapsed node without expanding it', () => {
-    const {searcher, a, b, root} = tree();
+    const { searcher, a, b, root } = tree();
 
     expect(searcher.next(a)).toBe(b);
     expect(searcher.prev(a)).toBe(root);
@@ -48,7 +48,7 @@ describe('TreeNodeSearcher cursor movement', () => {
   });
 
   it('opens the ancestors of a hidden node, not the node itself', () => {
-    const {searcher, a, a1, b} = tree();
+    const { searcher, a, a1, b } = tree();
 
     expect(searcher.next(a1)).toBe(b);
     expect(a.expanded).toBe(true);

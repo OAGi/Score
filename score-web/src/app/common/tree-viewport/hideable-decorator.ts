@@ -1,6 +1,6 @@
-import {TreeNodeDecoration, TreeNodeDecorator} from './tree-decorator';
-import {UserToken} from '../../authentication/domain/auth';
-import {loadBooleanProperty, saveBooleanProperty} from '../utility';
+import { TreeNodeDecoration, TreeNodeDecorator } from './tree-decorator';
+import { UserToken } from '../../authentication/domain/auth';
+import { loadBooleanProperty, saveBooleanProperty } from '../utility';
 
 /** Where the choice of a user to hide what a decorator shows is kept. */
 export interface HidePreference {

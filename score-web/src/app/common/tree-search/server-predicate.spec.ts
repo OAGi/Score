@@ -1,5 +1,5 @@
-import {satisfiesServerPredicate, splitServerPredicates} from './server-predicate';
-import {ParseError} from './search-grammar';
+import { satisfiesServerPredicate, splitServerPredicates } from './server-predicate';
+import { ParseError } from './search-grammar';
 
 const SERVER = new Set(['remark', 'definition', 'business_term']);
 
@@ -46,7 +46,7 @@ describe('splitServerPredicates', () => {
 });
 
 describe('satisfiesServerPredicate', () => {
-  const predicate = (operator: any, value: string) => ({id: '0', flag: 'srv_0', attribute: 'remark', operator, value});
+  const predicate = (operator: any, value: string) => ({ id: '0', flag: 'srv_0', attribute: 'remark', operator, value });
 
   it('compares the way the backend does, and an absent text satisfies nothing', () => {
     expect(satisfiesServerPredicate('Price List', predicate('CONTAINS', 'price'), false)).toBe(true);

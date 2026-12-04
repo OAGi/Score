@@ -1,22 +1,22 @@
-import {Routes, UrlMatcher} from '@angular/router';
-import {DisabledActivate, DisabledComponent} from './disabled/disabled.component';
+import { Routes, UrlMatcher } from '@angular/router';
+import { DisabledActivate, DisabledComponent } from './disabled/disabled.component';
 
-import {LogoutComponent} from './logout/logout.component';
-import {JoinComponent} from './join/join.component';
-import {NotFoundComponent} from './not-found/not-found.component';
-import {AuthService} from '../authentication/auth.service';
-import {environment} from '../../environments/environment';
-import {PendingActivate, PendingComponent} from './pending/pending.component';
-import {AboutComponent} from './about/about.component';
-import {ServiceUnavailableComponent} from './service-unavailable/service-unavailable.component';
-import {RequestUnavailableComponent} from './request-unavailable/request-unavailable.component';
+import { LogoutComponent } from './logout/logout.component';
+import { JoinComponent } from './join/join.component';
+import { NotFoundComponent } from './not-found/not-found.component';
+import { AuthService } from '../authentication/auth.service';
+import { environment } from '../../environments/environment';
+import { PendingActivate, PendingComponent } from './pending/pending.component';
+import { AboutComponent } from './about/about.component';
+import { ServiceUnavailableComponent } from './service-unavailable/service-unavailable.component';
+import { RequestUnavailableComponent } from './request-unavailable/request-unavailable.component';
 
 /**
  * Matches (without consuming) any URL whose first segment is one of the given names, so a lazy feature module
  * that declares its own absolute-looking paths (e.g. 'profile_bie', 'profile_bie/express') can be loaded on demand.
  */
 export function firstSegmentMatcher(...names: string[]): UrlMatcher {
-  return (segments) => segments.length > 0 && names.includes(segments[0].path) ? {consumed: []} : null;
+  return (segments) => segments.length > 0 && names.includes(segments[0].path) ? { consumed: [] } : null;
 }
 
 export const SCORE_WEBAPP_ROUTES: Routes = [
@@ -52,13 +52,13 @@ export const SCORE_WEBAPP_ROUTES: Routes = [
     path: 'service-unavailable',
     component: ServiceUnavailableComponent,
     title: 'Service Unavailable',
-    data: {fullScreen: true}
+    data: { fullScreen: true }
   },
   {
     path: 'request-unavailable',
     component: RequestUnavailableComponent,
     title: 'Request Not Available',
-    data: {fullScreen: true}
+    data: { fullScreen: true }
   },
   {
     path: 'join',
@@ -142,6 +142,6 @@ export const SCORE_WEBAPP_ROUTES: Routes = [
     path: '**',
     component: NotFoundComponent,
     title: 'Not Found',
-    data: {fullScreen: true}
+    data: { fullScreen: true }
   }
 ];

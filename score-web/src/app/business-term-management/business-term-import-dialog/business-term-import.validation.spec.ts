@@ -1,4 +1,4 @@
-import {hasAllowedUriScheme, isValidUri, validateImportRow} from './business-term-import.validation';
+import { hasAllowedUriScheme, isValidUri, validateImportRow } from './business-term-import.validation';
 import {
   BUSINESS_TERM_NAME_MAX_LENGTH,
   EXTERNAL_REFERENCE_ID_MAX_LENGTH,
@@ -65,7 +65,7 @@ describe('validateImportRow — server-parity row validation', () => {
 
   it('flags a URI without an http, https or urn scheme', () => {
     for (const uri of ['terms/123', 'ftp://host/x']) {
-      expect(validateImportRow(row({externalReferenceUri: uri}))).toContain(uri + ' is not an absolute http, https or urn URI.');
+      expect(validateImportRow(row({ externalReferenceUri: uri }))).toContain(uri + ' is not an absolute http, https or urn URI.');
     }
   });
 
@@ -74,40 +74,40 @@ describe('validateImportRow — server-parity row validation', () => {
   });
 
   it('requires the business term', () => {
-    expect(validateImportRow(row({businessTerm: ''}))).toContain('The business term is required.');
+    expect(validateImportRow(row({ businessTerm: '' }))).toContain('The business term is required.');
   });
 
   it('flags a business term longer than the limit', () => {
     const long = 'a'.repeat(BUSINESS_TERM_NAME_MAX_LENGTH + 1);
-    expect(validateImportRow(row({businessTerm: long})))
+    expect(validateImportRow(row({ businessTerm: long })))
       .toContain(long + ' is longer than ' + BUSINESS_TERM_NAME_MAX_LENGTH + ' characters limit.');
   });
 
   it('requires the external reference URI', () => {
-    expect(validateImportRow(row({externalReferenceUri: ''})))
+    expect(validateImportRow(row({ externalReferenceUri: '' })))
       .toContain('The external reference URI is required.');
   });
 
   it('flags an invalid external reference URI', () => {
-    expect(validateImportRow(row({externalReferenceUri: 'has space'})))
+    expect(validateImportRow(row({ externalReferenceUri: 'has space' })))
       .toContain('has space is not a valid URI.');
   });
 
   it('flags an external reference id longer than the limit; the id itself is optional', () => {
     const longId = 'x'.repeat(EXTERNAL_REFERENCE_ID_MAX_LENGTH + 1);
-    expect(validateImportRow(row({externalReferenceId: longId})))
+    expect(validateImportRow(row({ externalReferenceId: longId })))
       .toContain(longId + ' is longer than ' + EXTERNAL_REFERENCE_ID_MAX_LENGTH + ' characters limit.');
     // an id at exactly the limit is fine, and an absent id never errors
-    expect(validateImportRow(row({externalReferenceId: 'x'.repeat(EXTERNAL_REFERENCE_ID_MAX_LENGTH)}))).toEqual([]);
-    expect(validateImportRow(row({externalReferenceId: ''}))).toEqual([]);
+    expect(validateImportRow(row({ externalReferenceId: 'x'.repeat(EXTERNAL_REFERENCE_ID_MAX_LENGTH) }))).toEqual([]);
+    expect(validateImportRow(row({ externalReferenceId: '' }))).toEqual([]);
   });
 
   it('does not trim values (mirrors the server hasLength semantics): a single space is a non-empty term', () => {
-    expect(validateImportRow(row({businessTerm: ' '}))).toEqual([]);
+    expect(validateImportRow(row({ businessTerm: ' ' }))).toEqual([]);
   });
 
   it('accumulates multiple errors for a row that violates several rules', () => {
-    const errs = validateImportRow(row({businessTerm: '', externalReferenceUri: 'has space'}));
+    const errs = validateImportRow(row({ businessTerm: '', externalReferenceUri: 'has space' }));
     expect(errs).toContain('The business term is required.');
     expect(errs).toContain('has space is not a valid URI.');
   });

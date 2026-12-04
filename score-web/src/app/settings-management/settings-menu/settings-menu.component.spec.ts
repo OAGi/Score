@@ -1,12 +1,12 @@
-import {TestBed} from '@angular/core/testing';
-import {SettingsMenuComponent} from './settings-menu.component';
-import {AuthService} from '../../authentication/auth.service';
+import { TestBed } from '@angular/core/testing';
+import { SettingsMenuComponent } from './settings-menu.component';
+import { AuthService } from '../../authentication/auth.service';
 
 describe('SettingsMenuComponent', () => {
   function create(active: string | null): SettingsMenuComponent {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [{provide: AuthService, useValue: {isAdmin: () => true}}]
+      providers: [{ provide: AuthService, useValue: { isAdmin: () => true } }]
     });
     const component = TestBed.runInInjectionContext(() => new SettingsMenuComponent());
     component.active = active;

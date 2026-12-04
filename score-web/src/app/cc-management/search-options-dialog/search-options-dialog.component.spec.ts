@@ -1,4 +1,4 @@
-import {SearchOptionsDialogComponent} from './search-options-dialog.component';
+import { SearchOptionsDialogComponent } from './search-options-dialog.component';
 
 describe('SearchOptionsDialogComponent', () => {
   it('should be defined', () => {

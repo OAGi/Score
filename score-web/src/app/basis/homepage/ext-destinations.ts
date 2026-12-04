@@ -1,5 +1,5 @@
-import {Destination} from '../../common/destinations/destinations';
-import {encodeListQuery} from '../../common/state-progress-bar/state-progress-bar';
+import { Destination } from '../../common/destinations/destinations';
+import { encodeListQuery } from '../../common/state-progress-bar/state-progress-bar';
 
 /** How many User Extension Groups a user has in a state in a release, as the summary API returns it. */
 export interface ExtReleaseCount {
@@ -11,8 +11,8 @@ export interface ExtReleaseCount {
 }
 
 /** The newest release first. */
-function byRelease(a: {releaseNum: string}, b: {releaseNum: string}): number {
-  return b.releaseNum.localeCompare(a.releaseNum, undefined, {numeric: true});
+function byRelease(a: { releaseNum: string }, b: { releaseNum: string }): number {
+  return b.releaseNum.localeCompare(a.releaseNum, undefined, { numeric: true });
 }
 
 /**
@@ -25,12 +25,12 @@ export function extDestinations(
   state?: string,
   username?: string
 ): Destination[] {
-  const byReleaseId = new Map<number, {releaseNum: string, count: number}>();
+  const byReleaseId = new Map<number, { releaseNum: string, count: number }>();
   for (const e of counts ?? []) {
     if ((state !== undefined && e.state !== state) || (username !== undefined && e.ownerUsername !== username)) {
       continue;
     }
-    const entry = byReleaseId.get(e.releaseId) ?? {releaseNum: e.releaseNum, count: 0};
+    const entry = byReleaseId.get(e.releaseId) ?? { releaseNum: e.releaseNum, count: 0 };
     entry.count += e.count;
     byReleaseId.set(e.releaseId, entry);
   }
@@ -42,11 +42,11 @@ export function extDestinations(
       route: '/core_component',
       queryParams: {
         q: encodeListQuery([
-          ...(state ? [{key: 'states', value: state}] : []),
-          ...(username ? [{key: 'ownerLoginIdList', value: username}] : []),
-          {key: 'releaseId', value: releaseId},
-          {key: 'types', value: ['ACC']},
-          {key: 'componentTypes', value: [componentType]}
+          ...(state ? [{ key: 'states', value: state }] : []),
+          ...(username ? [{ key: 'ownerLoginIdList', value: username }] : []),
+          { key: 'releaseId', value: releaseId },
+          { key: 'types', value: ['ACC'] },
+          { key: 'componentTypes', value: [componentType] }
         ])
       }
     }));

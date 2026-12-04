@@ -1,8 +1,8 @@
-import {MatSidenav} from '@angular/material/sidenav';
-import {Observable, Subscription} from 'rxjs';
-import {CcAccNodeInfo, CcAsccpNodeInfo, CcBccpNodeInfo, CcDtNodeInfo, CcDtScNodeInfo, CcNodeInfo, Comment} from './core-component-node';
-import {CcNodeService} from './core-component-node.service';
-import {receiveCommentEvent} from './receive-comment-event';
+import { MatSidenav } from '@angular/material/sidenav';
+import { Observable, Subscription } from 'rxjs';
+import { CcAccNodeInfo, CcAsccpNodeInfo, CcBccpNodeInfo, CcDtNodeInfo, CcDtScNodeInfo, CcNodeInfo, Comment } from './core-component-node';
+import { CcNodeService } from './core-component-node.service';
+import { receiveCommentEvent } from './receive-comment-event';
 
 /** What a comment panel needs to show the comments that others post to a thread that its page does not listen to. */
 export interface CommentTopics {

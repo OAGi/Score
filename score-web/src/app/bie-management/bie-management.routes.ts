@@ -1,9 +1,9 @@
-import {BIE_EXPRESS_ROUTES} from './bie-express/bie-express.routes';
-import {BIE_PACKAGE_ROUTES} from './bie-package/bie-package.routes';
+import { BIE_EXPRESS_ROUTES } from './bie-express/bie-express.routes';
+import { BIE_PACKAGE_ROUTES } from './bie-package/bie-package.routes';
 
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {AuthService} from '../authentication/auth.service';
+import { AuthService } from '../authentication/auth.service';
 
 /** The OpenAPI Documents are opened less than the BIEs: their screens, and the JSON editor, come when they are first opened. */
 

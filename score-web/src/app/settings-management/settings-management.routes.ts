@@ -1,13 +1,13 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {canActivateUser, ONLY_ADMINISTRATORS} from '../authentication/can-activate-user';
-import {SettingsAccountComponent} from './settings-account/settings-account.component';
+import { canActivateUser, ONLY_ADMINISTRATORS } from '../authentication/can-activate-user';
+import { SettingsAccountComponent } from './settings-account/settings-account.component';
 
-import {SettingsApplicationSettingsComponent} from './settings-application-settings/settings-application-settings.component';
+import { SettingsApplicationSettingsComponent } from './settings-application-settings/settings-application-settings.component';
 
-import {EmailValidationComponent} from './email-validation/email-validation.component';
-import {SettingsMailTemplatesComponent} from './settings-mail-templates/settings-mail-templates.component';
-import {SettingsPreferencesComponent} from './settings-preferences/settings-preferences.component';
+import { EmailValidationComponent } from './email-validation/email-validation.component';
+import { SettingsMailTemplatesComponent } from './settings-mail-templates/settings-mail-templates.component';
+import { SettingsPreferencesComponent } from './settings-preferences/settings-preferences.component';
 
 const signedIn = canActivateUser();
 /** A user who may not change the application settings goes to the first page of the account settings. */
@@ -22,21 +22,21 @@ export const SETTINGS_MANAGEMENT_ROUTES: Routes = [
   {
     path: 'settings/account/personal-info',
     component: SettingsAccountComponent,
-    data: {section: 'personal-info'},
+    data: { section: 'personal-info' },
     canActivate: [signedIn],
     title: 'Personal Info'
   },
   {
     path: 'settings/account/password',
     component: SettingsAccountComponent,
-    data: {section: 'password'},
+    data: { section: 'password' },
     canActivate: [signedIn],
     title: 'Change password'
   },
   {
     path: 'settings/account/passkeys',
     component: SettingsAccountComponent,
-    data: {section: 'passkeys'},
+    data: { section: 'passkeys' },
     canActivate: [signedIn],
     title: 'Passkeys'
   },
@@ -60,28 +60,28 @@ export const SETTINGS_MANAGEMENT_ROUTES: Routes = [
   {
     path: 'settings/application_settings/features',
     component: SettingsApplicationSettingsComponent,
-    data: {section: 'features'},
+    data: { section: 'features' },
     canActivate: [administrator],
     title: 'Application Features'
   },
   {
     path: 'settings/application_settings/smtp',
     component: SettingsApplicationSettingsComponent,
-    data: {section: 'smtp'},
+    data: { section: 'smtp' },
     canActivate: [administrator],
     title: 'SMTP Settings'
   },
   {
     path: 'settings/application_settings/filename-expressions',
     component: SettingsApplicationSettingsComponent,
-    data: {section: 'filename-expressions'},
+    data: { section: 'filename-expressions' },
     canActivate: [administrator],
     title: 'Filename Expressions'
   },
   {
     path: 'settings/application_settings/web-page',
     component: SettingsApplicationSettingsComponent,
-    data: {section: 'web-page'},
+    data: { section: 'web-page' },
     canActivate: [administrator],
     title: 'Web Page Settings'
   },

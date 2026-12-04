@@ -8,7 +8,7 @@
  * `SEARCH_INTEGRITY_DOCKER` names the docker container that runs MariaDB (database `oagi`, user and password `oagi`);
  * `SEARCH_INTEGRITY_USER` and `SEARCH_INTEGRITY_PASSWORD` are the application login (default `oagis`).
  */
-import {execFileSync} from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
 export const BACKEND = process.env['SEARCH_INTEGRITY_BACKEND'];
 export const ENABLED = !!BACKEND;
@@ -18,7 +18,7 @@ const CONTAINER = process.env['SEARCH_INTEGRITY_DOCKER'] ?? 'beautiful_bassi';
 /** Rows of an SQL query as arrays of strings (NULL is the string `NULL`). */
 export function sql(query: string): string[][] {
   const out = execFileSync('docker', ['exec', '-i', CONTAINER, 'mariadb', '-uoagi', '-poagi', 'oagi', '--default-character-set=utf8mb3',
-    '-N', '-B', '--quick', '-e', query], {encoding: 'utf8', maxBuffer: 1 << 30});
+    '-N', '-B', '--quick', '-e', query], { encoding: 'utf8', maxBuffer: 1 << 30 });
   return out.split('\n').filter(line => line.length > 0).map(line => line.split('\t'));
 }
 
@@ -38,7 +38,7 @@ async function login(): Promise<string> {
   if (!cookie) {
     const response = await fetch(BACKEND + '/login', {
       method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         username: process.env['SEARCH_INTEGRITY_USER'] ?? 'oagis',
         password: process.env['SEARCH_INTEGRITY_PASSWORD'] ?? 'oagis'
@@ -56,7 +56,7 @@ async function login(): Promise<string> {
 export async function backend<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(BACKEND + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: {Cookie: await login(), ...(body === undefined ? {} : {'Content-Type': 'application/json'})},
+    headers: { Cookie: await login(), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   if (!response.ok) {

@@ -1,6 +1,6 @@
-import {HttpParams} from '@angular/common/http';
-import {base64Encode} from '../utility';
-import {Destination} from '../destinations/destinations';
+import { HttpParams } from '@angular/common/http';
+import { base64Encode } from '../utility';
+import { Destination } from '../destinations/destinations';
 
 export interface StateProgressBarItem {
   name: string;
@@ -16,7 +16,7 @@ export interface StateProgressBarItem {
 }
 
 /** The `q` query parameter that the list pages read their filter from. */
-export function encodeListQuery(params: {key: string, value: any}[]): string {
+export function encodeListQuery(params: { key: string, value: any }[]): string {
   let httpParams = new HttpParams();
   for (const param of params) {
     httpParams = httpParams.set(param.key, param.value);

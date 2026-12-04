@@ -1,31 +1,31 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {BieListEntry} from '../../bie-list/domain/bie-list';
-import {BieListService} from '../../bie-list/domain/bie-list.service';
-import {bieLinkQuery, BIE_FILTERS as F, BIE_TABLE} from '../../bie-list/domain/bie.table';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {LibraryService} from '../../../library-management/domain/library.service';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
+import { BieListService } from '../../bie-list/domain/bie-list.service';
+import { bieLinkQuery, BIE_FILTERS as F, BIE_TABLE } from '../../bie-list/domain/bie.table';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { LibraryService } from '../../../library-management/domain/library.service';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
 import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
-import {MatDivider} from '@angular/material/list';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatDivider } from '@angular/material/list';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { PastTensePipe } from '../../../common/utility';
-import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
+import { selectionClearedOnLoad } from '../../../common/score-table/selection-cleared-on-load';
 
 export interface OasDocConfirmMessageDialogResult {
   topLevelAsbiepId: number;
@@ -63,11 +63,11 @@ const CONFIRM_MESSAGE_TABLE = defineTable({
 });
 
 @Component({
-    selector: 'score-oas-doc-confirm-message-dialog',
-    templateUrl: './oas-doc-confirm-message-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./oas-doc-confirm-message-dialog.component.css'],
-    imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe, PastTensePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe, PastTensePipe],
+  selector: 'score-oas-doc-confirm-message-dialog',
+  styleUrl: './oas-doc-confirm-message-dialog.component.css',
+  templateUrl: './oas-doc-confirm-message-dialog.component.html'
 })
 export class OasDocConfirmMessageDialogComponent {
   dialogRef = inject<MatDialogRef<OasDocConfirmMessageDialogComponent>>(MatDialogRef);
@@ -163,7 +163,7 @@ export class OasDocConfirmMessageDialogComponent {
     this.ready.set(!!this.library && !!this.release);
     if (this.ready()) {
       this.view().setFilter('releaseIds', ['' + this.release.releaseId]);
-      this.extraParams.set({libraryId: '' + this.library.libraryId, access: 'CanView'});
+      this.extraParams.set({ libraryId: '' + this.library.libraryId, access: 'CanView' });
     }
   }
 

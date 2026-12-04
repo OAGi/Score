@@ -1,6 +1,6 @@
-import {HttpClient, HttpEvent, HttpHeaders, HttpParams} from '@angular/common/http';
-import {Injectable, inject} from '@angular/core';
-import {Observable} from 'rxjs';
+import { HttpClient, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 import {
   PackageLoadJob,
   PackageLoadLogPage,
@@ -12,7 +12,7 @@ import {
 const URL = '/api/release-package-loads';
 
 /** The loads of release packages, which are for administrators. */
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ReleasePackageLoadService {
   private http = inject(HttpClient);
 
@@ -24,7 +24,7 @@ export class ReleasePackageLoadService {
   upload(file: File): Observable<HttpEvent<PackageUpload>> {
     return this.http.put<PackageUpload>(URL + '/uploads', file, {
       params: new HttpParams().set('fileName', file.name),
-      headers: new HttpHeaders({'Content-Type': 'application/zip'}),
+      headers: new HttpHeaders({ 'Content-Type': 'application/zip' }),
       reportProgress: true,
       observe: 'events'
     });
@@ -39,11 +39,11 @@ export class ReleasePackageLoadService {
   }
 
   start(uploadId: string): Observable<PackageLoadJob> {
-    return this.http.post<PackageLoadJob>(URL, {uploadId});
+    return this.http.post<PackageLoadJob>(URL, { uploadId });
   }
 
   recent(limit = 10): Observable<PackageLoadJob[]> {
-    return this.http.get<PackageLoadJob[]>(URL, {params: new HttpParams().set('limit', limit)});
+    return this.http.get<PackageLoadJob[]>(URL, { params: new HttpParams().set('limit', limit) });
   }
 
   get(id: number): Observable<PackageLoadJob> {
@@ -52,7 +52,7 @@ export class ReleasePackageLoadService {
 
   /** What the server logged for the load after the message number given. */
   log(id: number, after: number): Observable<PackageLoadLogPage> {
-    return this.http.get<PackageLoadLogPage>(URL + '/' + id + '/log', {params: new HttpParams().set('after', after)});
+    return this.http.get<PackageLoadLogPage>(URL + '/' + id + '/log', { params: new HttpParams().set('after', after) });
   }
 
   rollback(id: number): Observable<PackageLoadJob> {

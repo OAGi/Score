@@ -1,10 +1,10 @@
-import {componentsOf, DagSearchResult, DagSearchScope} from './dag-path-search';
-import {DagContextHost, DagNodeContext} from './dag-node-context';
-import {GraphSearchSession, openGraphSearchSession} from './graph-search-session';
-import {PathPattern} from './path-pattern';
-import {SearchDag, sameSearchDag} from './search-dag';
-import {AttrLookup, AttrValue} from './search-expression';
-import {IdentifiableNode, identityOfNode} from './tree-node-identity';
+import { componentsOf, DagSearchResult, DagSearchScope } from './dag-path-search';
+import { DagContextHost, DagNodeContext } from './dag-node-context';
+import { GraphSearchSession, openGraphSearchSession } from './graph-search-session';
+import { PathPattern } from './path-pattern';
+import { SearchDag, sameSearchDag } from './search-dag';
+import { AttrLookup, AttrValue } from './search-expression';
+import { IdentifiableNode, identityOfNode } from './tree-node-identity';
 
 /** The node shape a tree must offer to be searched through its DAG. */
 export interface GraphSearchNode extends IdentifiableNode {

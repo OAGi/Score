@@ -1,4 +1,4 @@
-import {BusinessContext} from '../../../context-management/business-context/domain/business-context';
+import { BusinessContext } from '../../../context-management/business-context/domain/business-context';
 import {
   AbieDetail,
   AsbieDetail,
@@ -9,8 +9,8 @@ import {
   BieEditNodeDetail,
   ChangeListener
 } from '../../domain/bie-flat-tree';
-import {hashCode4Array} from '../../../common/utility';
-import {BieForOasDoc} from '../../openapi-doc/domain/openapi-doc';
+import { hashCode4Array } from '../../../common/utility';
+import { BieForOasDoc } from '../../openapi-doc/domain/openapi-doc';
 
 export class BieEditNode {
   ccManifestId: number;

@@ -1,16 +1,16 @@
-import {ChangeDetectionStrategy, Component, inject, viewChild} from '@angular/core';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ContextSchemeListEntry} from '../domain/context-scheme';
-import {ContextSchemeService} from '../domain/context-scheme.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ContextSchemeListEntry } from '../domain/context-scheme';
+import { ContextSchemeService } from '../domain/context-scheme.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
 import { ListPageComponent } from '../../../common/list-page/list-page.component';
 import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { RouterLink } from '@angular/router';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
@@ -20,26 +20,26 @@ import { DatePipe } from '@angular/common';
 const CONTEXT_SCHEME_TABLE = defineTable({
   storageKey: 'TableColumns-ContextSchemePage',
   columns: [
-    {id: 'schemeName', label: 'Name', width: 0, sortable: true},
-    {id: 'contextCategoryName', label: 'Context Category', width: 400, sortable: true},
-    {id: 'schemeId', label: 'Scheme ID', width: 200, sortable: true},
-    {id: 'schemeAgencyId', label: 'Agency ID', width: 200, sortable: true},
-    {id: 'schemeVersionId', label: 'Version', width: 200, sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true},
+    { id: 'schemeName', label: 'Name', width: 0, sortable: true },
+    { id: 'contextCategoryName', label: 'Context Category', width: 400, sortable: true },
+    { id: 'schemeId', label: 'Scheme ID', width: 200, sortable: true },
+    { id: 'schemeAgencyId', label: 'Agency ID', width: 200, sortable: true },
+    { id: 'schemeVersionId', label: 'Version', width: 200, sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true },
   ],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
   filters: [
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
-    {type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn'},
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
+    { type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn' },
   ],
 });
 
 @Component({
-    selector: 'score-context-scheme',
-    templateUrl: './context-scheme-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe],
+  selector: 'score-context-scheme',
+  templateUrl: './context-scheme-list.component.html'
 })
 export class ContextSchemeListComponent {
   private service = inject(ContextSchemeService);
@@ -56,11 +56,11 @@ export class ContextSchemeListComponent {
         label: 'Context Category', value: scheme.contextCategory.name,
         link: '/context_management/context_category/' + scheme.contextCategory.contextCategoryId
       }] : []),
-      ...(scheme.schemeId ? [{label: 'Scheme ID', value: scheme.schemeId, priority: 1 as const}] : []),
-      ...(scheme.schemeAgencyId ? [{label: 'Agency ID', value: scheme.schemeAgencyId, priority: 2 as const}] : []),
-      ...(scheme.schemeVersionId ? [{label: 'Version', value: scheme.schemeVersionId, priority: 3 as const}] : [])
+      ...(scheme.schemeId ? [{ label: 'Scheme ID', value: scheme.schemeId, priority: 1 as const }] : []),
+      ...(scheme.schemeAgencyId ? [{ label: 'Agency ID', value: scheme.schemeAgencyId, priority: 2 as const }] : []),
+      ...(scheme.schemeVersionId ? [{ label: 'Version', value: scheme.schemeVersionId, priority: 3 as const }] : [])
     ],
-    updated: scheme.lastUpdated ? {when: scheme.lastUpdated.when, by: scheme.lastUpdated.who?.loginId} : undefined
+    updated: scheme.lastUpdated ? { when: scheme.lastUpdated.when, by: scheme.lastUpdated.who?.loginId } : undefined
   }));
 
   readonly columns = createTableColumns(CONTEXT_SCHEME_TABLE);

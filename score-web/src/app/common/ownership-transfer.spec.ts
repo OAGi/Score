@@ -1,10 +1,10 @@
-import {canReceiveOwnership, hasRoleOf, transferDialogRoles} from './ownership-transfer';
+import { canReceiveOwnership, hasRoleOf, transferDialogRoles } from './ownership-transfer';
 
-const developer = {roles: ['developer']};
-const endUser = {roles: ['end-user']};
-const endUserOfTheServer = {roles: ['end_user']};
-const administratorDeveloper = {roles: ['developer', 'admin']};
-const administratorEndUser = {roles: ['end-user', 'admin']};
+const developer = { roles: ['developer'] };
+const endUser = { roles: ['end-user'] };
+const endUserOfTheServer = { roles: ['end_user'] };
+const administratorDeveloper = { roles: ['developer', 'admin'] };
+const administratorEndUser = { roles: ['end-user', 'admin'] };
 
 describe('ownership transfer rule', () => {
   describe('the roles of the Transfer Ownership dialog', () => {
@@ -19,7 +19,7 @@ describe('ownership transfer rule', () => {
     });
 
     it('leave out what the account list does not know, as the token of a user may have more', () => {
-      expect(transferDialogRoles('roles-of-owner', {roles: ['pending', 'developer', 'something']})).toEqual(['developer']);
+      expect(transferDialogRoles('roles-of-owner', { roles: ['pending', 'developer', 'something'] })).toEqual(['developer']);
       expect(transferDialogRoles('roles-of-owner', undefined)).toEqual([]);
     });
 
@@ -28,7 +28,7 @@ describe('ownership transfer rule', () => {
       expect(transferDialogRoles('kind-of-owner', endUser)).toEqual(['end-user']);
       expect(transferDialogRoles('kind-of-owner', administratorEndUser)).toEqual(['end-user']);
       expect(transferDialogRoles('kind-of-owner', administratorDeveloper)).toEqual(['developer']);
-      expect(transferDialogRoles('kind-of-owner', {roles: []})).toEqual(['end-user']);
+      expect(transferDialogRoles('kind-of-owner', { roles: [] })).toEqual(['end-user']);
     });
   });
 
@@ -73,7 +73,7 @@ describe('ownership transfer rule', () => {
     });
 
     it('is anybody when the owner has no known role, as the dialog then has no role to filter by', () => {
-      expect(canReceiveOwnership('roles-of-owner', {roles: []}, developer)).toBe(true);
+      expect(canReceiveOwnership('roles-of-owner', { roles: [] }, developer)).toBe(true);
     });
   });
 });

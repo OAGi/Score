@@ -1,6 +1,6 @@
-import {of} from 'rxjs';
-import {AgencyIdListDetailComponent} from './agency-id-list-detail.component';
-import {AgencyIdListDetails, AgencyIdListValueDetails} from '../domain/agency-id-list';
+import { of } from 'rxjs';
+import { AgencyIdListDetailComponent } from './agency-id-list-detail.component';
+import { AgencyIdListDetails, AgencyIdListValueDetails } from '../domain/agency-id-list';
 
 describe('AgencyIdListDetailComponent', () => {
   it('should be defined', () => {
@@ -10,7 +10,7 @@ describe('AgencyIdListDetailComponent', () => {
   it('blocks Agency ID List update and state changes when Namespace is missing', () => {
     const component = Object.create(AgencyIdListDetailComponent.prototype) as AgencyIdListDetailComponent;
     const open = vi.fn();
-    (component as any).snackBar = {open};
+    (component as any).snackBar = { open };
     component.isUpdating = false;
     component.hashCode = 'dirty';
     component.agencyIdList = new AgencyIdListDetails();
@@ -22,12 +22,12 @@ describe('AgencyIdListDetailComponent', () => {
     component.agencyIdList.definition.content = 'definition';
 
     component.update();
-    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', {duration: 3000});
+    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', { duration: 3000 });
 
     open.mockClear();
     component.agencyIdList.state = 'QA';
     component.updateState('WIP');
-    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', {duration: 3000});
+    expect(open).toHaveBeenLastCalledWith('Namespace is required', '', { duration: 3000 });
   });
 
   describe('isAvailable', () => {
@@ -66,8 +66,8 @@ describe('AgencyIdListDetailComponent', () => {
       const component = Object.create(AgencyIdListDetailComponent.prototype) as any;
       component.agencyIdList = new AgencyIdListDetails();
       component.agencyIdList.agencyIdListValue.agencyIdListValueManifestId = chosen;
-      component.valueFilterCtrl = {value: ''};
-      component.valueFilteredList = {next: vi.fn()};
+      component.valueFilterCtrl = { value: '' };
+      component.valueFilteredList = { next: vi.fn() };
       component.view = () => undefined;
       const remaining = [value(1, 'One')];
 
@@ -82,14 +82,14 @@ describe('AgencyIdListDetailComponent', () => {
     const create = (result: AgencyIdListValueDetails, existing: AgencyIdListValueDetails[]) => {
       const component = Object.create(AgencyIdListDetailComponent.prototype) as AgencyIdListDetailComponent;
       const open = vi.fn();
-      (component as any).snackBar = {open};
-      (component as any).auth = {getUserToken: () => ({roles: []})};
-      (component as any).dialog = {open: () => ({afterClosed: () => of(result)})};
+      (component as any).snackBar = { open };
+      (component as any).auth = { getUserToken: () => ({ roles: [] }) };
+      (component as any).dialog = { open: () => ({ afterClosed: () => of(result) }) };
       component.agencyIdList = new AgencyIdListDetails();
       component.values = existing;
       component.isEditable = () => true;
       component._updateDataSource = vi.fn() as any;
-      return {component, open};
+      return { component, open };
     };
 
     const value = (guid: string, text: string, developerDefault: boolean) => {
@@ -102,7 +102,7 @@ describe('AgencyIdListDetailComponent', () => {
 
     it('keeps the defaults of other values when the added value is a duplicate', () => {
       const existing = [value('a', 'A', true), value('b', 'B', false)];
-      const {component, open} = create(value(undefined as any, 'B', true), existing);
+      const { component, open } = create(value(undefined as any, 'B', true), existing);
       component.openDialog();
       expect(open).toHaveBeenCalled();
       expect(existing[0].developerDefault).toBe(true);
@@ -110,7 +110,7 @@ describe('AgencyIdListDetailComponent', () => {
 
     it('clears the defaults of other values when the added value is accepted', () => {
       const existing = [value('a', 'A', true)];
-      const {component} = create(value(undefined as any, 'C', true), existing);
+      const { component } = create(value(undefined as any, 'C', true), existing);
       component.openDialog();
       expect(existing[0].developerDefault).toBe(false);
     });

@@ -1,32 +1,32 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {SelectionModel} from '@angular/cdk/collections';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {CcListEntry} from '../../cc-list/domain/cc-list';
-import {CcListService} from '../../cc-list/domain/cc-list.service';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {CC_DIALOG_FILTERS as F, DT_DIALOG_TABLE, ccStateOptions, pickableCcStates, withPickableStates} from '../../domain/cc-dialog.table';
-import {CcListComponent} from '../../cc-list/cc-list.component';
-import {forkJoin} from 'rxjs';
-import {TagService} from '../../../tag-management/domain/tag.service';
-import {NamespaceService} from '../../../namespace-management/domain/namespace.service';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { SelectionModel } from '@angular/cdk/collections';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { CcListEntry } from '../../cc-list/domain/cc-list';
+import { CcListService } from '../../cc-list/domain/cc-list.service';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { CC_DIALOG_FILTERS as F, DT_DIALOG_TABLE, ccStateOptions, pickableCcStates, withPickableStates } from '../../domain/cc-dialog.table';
+import { CcListComponent } from '../../cc-list/cc-list.component';
+import { forkJoin } from 'rxjs';
+import { TagService } from '../../../tag-management/domain/tag.service';
+import { NamespaceService } from '../../../namespace-management/domain/namespace.service';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { CcCompactRowComponent } from '../../cc-compact-row/cc-compact-row.component';
 import { ScoreDetailDefDirective } from '../../../common/score-table/score-detail-def.directive';
-import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatCard, MatCardHeader, MatCardSubtitle, MatCardContent } from '@angular/material/card';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { HighlightSearch, SeparatePipe } from '../../../common/utility';
-import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
+import { selectionClearedOnLoad } from '../../../common/score-table/selection-cleared-on-load';
 
 const CREATE_BDT_TABLE = defineTable({
   ...DT_DIALOG_TABLE,
@@ -35,11 +35,11 @@ const CREATE_BDT_TABLE = defineTable({
 });
 
 @Component({
-    selector: 'score-create-bdt-dialog',
-    templateUrl: './create-bdt-dialog.component.html',
-    styleUrls: ['./create-bdt-dialog.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, MatIcon, DatePipe, HighlightSearch, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatTooltip, ScoreCompactDefDirective, CcCompactRowComponent, ScoreDetailDefDirective, MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatButton, MatIcon, DatePipe, HighlightSearch, SeparatePipe],
+  selector: 'score-create-bdt-dialog',
+  styleUrl: './create-bdt-dialog.component.css',
+  templateUrl: './create-bdt-dialog.component.html'
 })
 export class CreateBdtDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<CcListComponent>>(MatDialogRef);
@@ -56,7 +56,7 @@ export class CreateBdtDialogComponent implements OnInit {
 
   readonly ready = signal(false);
   readonly extraParams = signal<Record<string, string>>({});
-  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({states: this.states});
+  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({ states: this.states });
 
   readonly load = (params: HttpParams) => this.ccListService.getCcListPage(withPickableStates(params, this.pickable))
     .pipe(selectionClearedOnLoad(() => this.selection));
@@ -85,8 +85,8 @@ export class CreateBdtDialogComponent implements OnInit {
     ]).subscribe(([namespaces, tags]) => {
       this.filterOptions.set({
         states: this.states,
-        namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri})),
-        tags: tags.map(e => ({value: e.name, label: e.name}))
+        namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })),
+        tags: tags.map(e => ({ value: e.name, label: e.name }))
       });
       this.ready.set(true);
     });

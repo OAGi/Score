@@ -1,17 +1,17 @@
-import {ChangeDetectionStrategy, Component, inject, viewChild} from '@angular/core';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {map} from 'rxjs/operators';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {OasDoc, toMinorOpenApiVersion} from '../domain/openapi-doc';
-import {OpenAPIService} from '../domain/openapi.service';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { map } from 'rxjs/operators';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { OasDoc, toMinorOpenApiVersion } from '../domain/openapi-doc';
+import { OpenAPIService } from '../domain/openapi.service';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
 import { ListPageComponent } from '../../../common/list-page/list-page.component';
 import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { RouterLink } from '@angular/router';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
@@ -22,20 +22,20 @@ import { HighlightSearch } from '../../../common/utility';
 const OPEN_API_DOCUMENT_TABLE = defineTable({
   storageKey: 'TableColumns-OpenAPIDocumentPage',
   columns: [
-    {id: 'title', label: 'Title', width: 0, sortable: true},
-    {id: 'openAPIVersion', label: 'OpenAPI Version', width: 140, sortable: true},
-    {id: 'version', label: 'Version', header: 'Document Version', width: 140, sortable: true},
-    {id: 'licenseName', label: 'License Name', width: 200, sortable: true},
-    {id: 'description', label: 'Description', width: 400, sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', sortLabel: 'Last Update Timestamp', width: 160, sortable: true},
+    { id: 'title', label: 'Title', width: 0, sortable: true },
+    { id: 'openAPIVersion', label: 'OpenAPI Version', width: 140, sortable: true },
+    { id: 'version', label: 'Version', header: 'Document Version', width: 140, sortable: true },
+    { id: 'licenseName', label: 'License Name', width: 200, sortable: true },
+    { id: 'description', label: 'Description', width: 400, sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', sortLabel: 'Last Update Timestamp', width: 160, sortable: true },
   ],
   // Several sorts, which the endpoint takes as lists.
   sortParam: 'sortActives',
-  defaultSort: [{active: 'lastUpdateTimestamp', direction: 'desc'}],
-  search: {key: 'title', placeholder: 'Search by Title'},
+  defaultSort: [{ active: 'lastUpdateTimestamp', direction: 'desc' }],
+  search: { key: 'title', placeholder: 'Search by Title' },
   filters: [
-    {type: 'text', key: 'description', label: 'Description'},
-    {type: 'updater', key: 'updaterUsernameList', label: 'Updater'},
+    { type: 'text', key: 'description', label: 'Description' },
+    { type: 'updater', key: 'updaterUsernameList', label: 'Updater' },
     {
       type: 'dateRange', key: 'updatedDate', label: 'Updated',
       httpStart: 'updateStart', httpEnd: 'updateEnd', urlStart: 'updateStart', urlEnd: 'updateEnd'
@@ -44,10 +44,10 @@ const OPEN_API_DOCUMENT_TABLE = defineTable({
 });
 
 @Component({
-    selector: 'score-oas-doc-list',
-    templateUrl: './oas-doc-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch],
+  selector: 'score-oas-doc-list',
+  templateUrl: './oas-doc-list.component.html'
 })
 export class OasDocListComponent {
   private openAPIService = inject(OpenAPIService);
@@ -62,12 +62,12 @@ export class OasDocListComponent {
     link: '/profile_bie/express/oas_doc/' + doc.oasDocId,
     subtitle: doc.guid,
     meta: [
-      ...(doc.openAPIVersion ? [{label: 'OpenAPI', value: doc.openAPIVersion}] : []),
-      ...(doc.version ? [{label: 'Version', value: doc.version, priority: 1 as const}] : []),
-      ...(doc.licenseName ? [{label: 'License', value: doc.licenseName, priority: 2 as const}] : []),
-      ...(doc.description ? [{label: 'Description', value: doc.description, priority: 3 as const}] : [])
+      ...(doc.openAPIVersion ? [{ label: 'OpenAPI', value: doc.openAPIVersion }] : []),
+      ...(doc.version ? [{ label: 'Version', value: doc.version, priority: 1 as const }] : []),
+      ...(doc.licenseName ? [{ label: 'License', value: doc.licenseName, priority: 2 as const }] : []),
+      ...(doc.description ? [{ label: 'Description', value: doc.description, priority: 3 as const }] : [])
     ],
-    updated: doc.lastUpdateTimestamp ? {when: doc.lastUpdateTimestamp, by: doc.lastUpdatedBy?.loginId} : undefined
+    updated: doc.lastUpdateTimestamp ? { when: doc.lastUpdateTimestamp, by: doc.lastUpdatedBy?.loginId } : undefined
   }));
 
   readonly columns = createTableColumns(OPEN_API_DOCUMENT_TABLE);

@@ -1,5 +1,5 @@
-import {of, throwError} from 'rxjs';
-import {AssignedBusinessTermDetailComponent} from './assigned-business-term-detail.component';
+import { of, throwError } from 'rxjs';
+import { AssignedBusinessTermDetailComponent } from './assigned-business-term-detail.component';
 
 describe('AssignedBusinessTermDetailComponent', () => {
   it('should be defined', () => {
@@ -9,26 +9,26 @@ describe('AssignedBusinessTermDetailComponent', () => {
   describe('preferred business term overwrite warning', () => {
     function setup(primaryList: { assignedBizTermId: number }[]) {
       const component = Object.create(AssignedBusinessTermDetailComponent.prototype) as any;
-      component.service = {findIfPrimaryExist: vi.fn(() => of({list: primaryList, length: primaryList.length}))};
+      component.service = { findIfPrimaryExist: vi.fn(() => of({ list: primaryList, length: primaryList.length })) };
       component.confirmDialogService = {
-        newConfig: () => ({data: {}}),
-        open: vi.fn(() => ({afterClosed: () => of(false)}))
+        newConfig: () => ({ data: {} }),
+        open: vi.fn(() => ({ afterClosed: () => of(false) }))
       };
       component.doUpdate = vi.fn();
       return component;
     }
 
-    const edited = {assignedBizTermId: 5, bieId: 1, bieType: 'ASBIE', primaryIndicator: true} as any;
+    const edited = { assignedBizTermId: 5, bieId: 1, bieType: 'ASBIE', primaryIndicator: true } as any;
 
     it('updates without a warning when the edited assignment is the only preferred one', () => {
-      const component = setup([{assignedBizTermId: 5}]);
+      const component = setup([{ assignedBizTermId: 5 }]);
       component.checkIfPrimaryWillBeOverwrittenAndDoUpdate(edited);
       expect(component.confirmDialogService.open).not.toHaveBeenCalled();
       expect(component.doUpdate).toHaveBeenCalledWith(edited);
     });
 
     it('warns when another assignment of the node is preferred', () => {
-      const component = setup([{assignedBizTermId: 5}, {assignedBizTermId: 6}]);
+      const component = setup([{ assignedBizTermId: 5 }, { assignedBizTermId: 6 }]);
       component.checkIfPrimaryWillBeOverwrittenAndDoUpdate(edited);
       expect(component.confirmDialogService.open).toHaveBeenCalled();
       expect(component.doUpdate).not.toHaveBeenCalled();
@@ -37,7 +37,7 @@ describe('AssignedBusinessTermDetailComponent', () => {
   describe('the optional Type Code', () => {
     function isDisabled(typeCode: any) {
       const component = Object.create(AssignedBusinessTermDetailComponent.prototype) as any;
-      component.assignedBusinessTerm = {assignedBizTermId: 5, bieType: 'ASBIE', primaryIndicator: false, typeCode};
+      component.assignedBusinessTerm = { assignedBizTermId: 5, bieType: 'ASBIE', primaryIndicator: false, typeCode };
       return component.isDisabled();
     }
 
@@ -49,10 +49,10 @@ describe('AssignedBusinessTermDetailComponent', () => {
   describe('updating an assignment with an empty Type Code', () => {
     function setup(unique: boolean) {
       const component = Object.create(AssignedBusinessTermDetailComponent.prototype) as any;
-      component.service = {checkAssignmentUniqueness: vi.fn(() => of(unique))};
+      component.service = { checkAssignmentUniqueness: vi.fn(() => of(unique)) };
       component.confirmDialogService = {
-        newConfig: () => ({data: {}}),
-        open: vi.fn(() => ({afterClosed: () => of(false)}))
+        newConfig: () => ({ data: {} }),
+        open: vi.fn(() => ({ afterClosed: () => of(false) }))
       };
       component.checkIfPrimaryWillBeOverwrittenAndDoUpdate = vi.fn();
       component.assignedBusinessTerm = {
@@ -93,11 +93,11 @@ describe('AssignedBusinessTermDetailComponent', () => {
   describe('opening an assignment that cannot be loaded', () => {
     function open(query: any, result: any) {
       const component = Object.create(AssignedBusinessTermDetailComponent.prototype) as any;
-      component.route = {snapshot: {queryParams: query}};
-      component.service = {getAssignedBusinessTerm: vi.fn(() => result)};
-      component.titleService = {setTitle: vi.fn()};
-      component.snackBar = {open: vi.fn()};
-      component.router = {navigateByUrl: vi.fn()};
+      component.route = { snapshot: { queryParams: query } };
+      component.service = { getAssignedBusinessTerm: vi.fn(() => result) };
+      component.titleService = { setTitle: vi.fn() };
+      component.snackBar = { open: vi.fn() };
+      component.router = { navigateByUrl: vi.fn() };
       component.ngOnInit();
       return component;
     }
@@ -108,20 +108,20 @@ describe('AssignedBusinessTermDetailComponent', () => {
       const component = open({}, of(undefined));
       expect(component.service.getAssignedBusinessTerm).not.toHaveBeenCalled();
       expect(component.snackBar.open).toHaveBeenCalledWith(
-        'The requested business term assignment is unavailable.', '', {duration: 3000});
+        'The requested business term assignment is unavailable.', '', { duration: 3000 });
       expect(component.router.navigateByUrl).toHaveBeenCalledWith(list);
     });
 
     it.each([404, 400])('says the assignment is unavailable for %i', status => {
-      const component = open({type: 'ASBIE', id: '5'}, throwError(() => ({status})));
+      const component = open({ type: 'ASBIE', id: '5' }, throwError(() => ({ status })));
       expect(component.snackBar.open).toHaveBeenCalledWith(
-        'The requested business term assignment is unavailable.', '', {duration: 3000});
+        'The requested business term assignment is unavailable.', '', { duration: 3000 });
       expect(component.router.navigateByUrl).toHaveBeenCalledWith(list);
     });
 
     it('says there is no access permission for 403', () => {
-      const component = open({type: 'ASBIE', id: '5'}, throwError(() => ({status: 403})));
-      expect(component.snackBar.open).toHaveBeenCalledWith('You do not have access permission.', '', {duration: 3000});
+      const component = open({ type: 'ASBIE', id: '5' }, throwError(() => ({ status: 403 })));
+      expect(component.snackBar.open).toHaveBeenCalledWith('You do not have access permission.', '', { duration: 3000 });
       expect(component.router.navigateByUrl).toHaveBeenCalledWith(list);
     });
   });

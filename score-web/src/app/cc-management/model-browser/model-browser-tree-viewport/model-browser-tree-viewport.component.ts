@@ -1,13 +1,13 @@
-import {CdkDragDrop, CdkDragMove} from '@angular/cdk/drag-drop';
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, ViewEncapsulation} from '@angular/core';
-import {MatMenuPanel} from '@angular/material/menu';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {TreeViewportComponent, TreeViewportNodeKey} from '../../../common/tree-viewport/tree-viewport.component';
-import {ModelBrowserNode, ModelBrowserNodeDataSource, ModelBrowserNodeDataSourceSearcher} from '../domain/model-browser-node';
-import {TreeNodeDecorationsComponent} from '../../../common/tree-viewport/tree-node-decorations.component';
-import {TreeNodeDecorator} from '../../../common/tree-viewport/tree-decorator';
+import { CdkDragDrop, CdkDragMove } from '@angular/cdk/drag-drop';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, ViewEncapsulation } from '@angular/core';
+import { MatMenuPanel } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TreeViewportComponent, TreeViewportNodeKey } from '../../../common/tree-viewport/tree-viewport.component';
+import { ModelBrowserNode, ModelBrowserNodeDataSource, ModelBrowserNodeDataSourceSearcher } from '../domain/model-browser-node';
+import { TreeNodeDecorationsComponent } from '../../../common/tree-viewport/tree-node-decorations.component';
+import { TreeNodeDecorator } from '../../../common/tree-viewport/tree-decorator';
 
-import {HighlightSearch} from '../../../common/utility';
+import { HighlightSearch } from '../../../common/utility';
 
 export interface ChoiceGuide {
   offset: number;
@@ -28,18 +28,18 @@ export interface ModelBrowserTreeRowHost {
 
 /** The node tree of the model browser: choice branch guides, name, cardinality and order weight per row. */
 @Component({
-  selector: 'score-model-browser-tree-viewport',
-  templateUrl: './model-browser-tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './model-browser-tree-viewport.component.css',
   encapsulation: ViewEncapsulation.None,
-  imports: [TreeViewportComponent, HighlightSearch, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
+  imports: [TreeViewportComponent, HighlightSearch, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent],
+  selector: 'score-model-browser-tree-viewport',
+  styleUrl: './model-browser-tree-viewport.component.css',
+  templateUrl: './model-browser-tree-viewport.component.html'
 })
 export class ModelBrowserTreeViewportComponent {
 
-  @Input({required: true}) dataSource: ModelBrowserNodeDataSource<ModelBrowserNode>;
-  @Input({required: true}) searcher: ModelBrowserNodeDataSourceSearcher<ModelBrowserNode>;
-  @Input({required: true}) host: ModelBrowserTreeRowHost;
+  @Input({ required: true }) dataSource: ModelBrowserNodeDataSource<ModelBrowserNode>;
+  @Input({ required: true }) searcher: ModelBrowserNodeDataSourceSearcher<ModelBrowserNode>;
+  @Input({ required: true }) host: ModelBrowserTreeRowHost;
   @Input() cursorNode: ModelBrowserNode | undefined;
   @Input() height: number;
   /** Menu of a node that has children, and of a leaf node. */
@@ -61,7 +61,7 @@ export class ModelBrowserTreeViewportComponent {
   @Output() dragMoved = new EventEmitter<CdkDragMove>();
   @Output() dragEnded = new EventEmitter<void>();
 
-  @ViewChild(TreeViewportComponent, {static: true}) tree: TreeViewportComponent<ModelBrowserNode>;
+  @ViewChild(TreeViewportComponent, { static: true }) tree: TreeViewportComponent<ModelBrowserNode>;
 
   readonly menuOf = (node: ModelBrowserNode) =>
     this.dataSource.isExpandable(node) ? this.contextMenu : this.leafContextMenu;

@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {CommentDrawerControl, SidenavPageComponent} from './sidenav-page.component';
+import { ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { CommentDrawerControl, SidenavPageComponent } from './sidenav-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -14,7 +14,7 @@ import {CommentDrawerControl, SidenavPageComponent} from './sidenav-page.compone
     </score-sidenav-page>`
 })
 class HostComponent {
-  @ViewChild(SidenavPageComponent, {static: true}) page!: SidenavPageComponent;
+  @ViewChild(SidenavPageComponent, { static: true }) page!: SidenavPageComponent;
   control: CommentDrawerControl | null = null;
   title: string | null = 'Detail';
   loading = false;
@@ -26,7 +26,7 @@ function commentControl(): CommentDrawerControl {
   return {
     comments: [{
       commentId: 1, prevCommentId: null, text: 'Hello', hidden: false, isNew: false, isEditing: false,
-      created: {who: {loginId: 'tester'}, when: new Date()}, timestamp: new Date()
+      created: { who: { loginId: 'tester' }, when: new Date() }, timestamp: new Date()
     } as any],
     commentMessage: '', replyCommentId: null, replyMessage: '', replyOpened: false,
     closeCommentSlide: () => {}, deleteComment: () => {}, openEditComment: () => {}, editComment: () => {},
@@ -46,7 +46,7 @@ describe('SidenavPageComponent', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({imports: [NoopAnimationsModule]});
+    TestBed.configureTestingModule({ imports: [NoopAnimationsModule] });
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
   });

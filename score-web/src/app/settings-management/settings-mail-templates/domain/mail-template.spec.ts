@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   EditableMailTemplate,
   isMailTemplateChanged,
@@ -13,11 +13,11 @@ function editable(values: Partial<EditableMailTemplate> = {}): EditableMailTempl
     name: 'bie-ownership-transfer-acceptance', title: 'Acceptance', subject: 'Accepted', contentType: 'text/html',
     template: '<p>${bie_name}</p>',
     placeholders: [
-      {name: 'bie_name', description: 'Name', sample: 'PO'},
-      {name: 'recipientName', description: 'Recipient', sample: 'Bob'}
+      { name: 'bie_name', description: 'Name', sample: 'PO' },
+      { name: 'recipientName', description: 'Recipient', sample: 'Bob' }
     ]
   };
-  return {saved, subject: saved.subject, contentType: saved.contentType, template: saved.template, preview: '', ...values};
+  return { saved, subject: saved.subject, contentType: saved.contentType, template: saved.template, preview: '', ...values };
 }
 
 describe('placeholdersIn', () => {
@@ -33,14 +33,14 @@ describe('mailTemplateErrors', () => {
   });
 
   it('needs a subject of at most the stored length', () => {
-    expect(mailTemplateErrors(editable({subject: '  '})).subject).toBeTruthy();
-    expect(mailTemplateErrors(editable({subject: 'x'.repeat(MAX_SUBJECT_LENGTH + 1)})).subject).toBeTruthy();
-    expect(mailTemplateErrors(editable({subject: 'x'.repeat(MAX_SUBJECT_LENGTH)})).subject).toBeUndefined();
+    expect(mailTemplateErrors(editable({ subject: '  ' })).subject).toBeTruthy();
+    expect(mailTemplateErrors(editable({ subject: 'x'.repeat(MAX_SUBJECT_LENGTH + 1) })).subject).toBeTruthy();
+    expect(mailTemplateErrors(editable({ subject: 'x'.repeat(MAX_SUBJECT_LENGTH) })).subject).toBeUndefined();
   });
 
   it('needs content, and names a placeholder that the mail does not fill', () => {
-    expect(mailTemplateErrors(editable({template: ' '})).template).toBeTruthy();
-    const message = mailTemplateErrors(editable({template: '${bie_name} ${recipientName} ${typo} ${bieLink}'})).template;
+    expect(mailTemplateErrors(editable({ template: ' ' })).template).toBeTruthy();
+    const message = mailTemplateErrors(editable({ template: '${bie_name} ${recipientName} ${typo} ${bieLink}' })).template;
     expect(message).toContain('${typo}');
     expect(message).toContain('${bieLink}');
     expect(message).not.toContain('bie_name');
@@ -71,15 +71,15 @@ describe('placeholderProblems', () => {
 
 describe('mailTemplateErrors for a placeholder that is not closed', () => {
   it('says so', () => {
-    expect(mailTemplateErrors(editable({template: '<p>${bie_name</p>'})).template).toContain('not closed');
+    expect(mailTemplateErrors(editable({ template: '<p>${bie_name</p>' })).template).toContain('not closed');
   });
 });
 
 describe('isMailTemplateChanged', () => {
   it('is true for each part that differs from what is stored', () => {
     expect(isMailTemplateChanged(editable())).toBe(false);
-    expect(isMailTemplateChanged(editable({subject: 'Other'}))).toBe(true);
-    expect(isMailTemplateChanged(editable({contentType: 'text/plain'}))).toBe(true);
-    expect(isMailTemplateChanged(editable({template: 'x ${bie_name}'}))).toBe(true);
+    expect(isMailTemplateChanged(editable({ subject: 'Other' }))).toBe(true);
+    expect(isMailTemplateChanged(editable({ contentType: 'text/plain' }))).toBe(true);
+    expect(isMailTemplateChanged(editable({ template: 'x ${bie_name}' }))).toBe(true);
   });
 });

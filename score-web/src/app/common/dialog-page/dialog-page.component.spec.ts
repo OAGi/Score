@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatDialogRef} from '@angular/material/dialog';
-import {DialogPageComponent} from './dialog-page.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialogRef } from '@angular/material/dialog';
+import { DialogPageComponent } from './dialog-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -34,7 +34,7 @@ describe('DialogPageComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HostComponent],
-      providers: [{provide: MatDialogRef, useValue: {close: () => undefined}}]
+      providers: [{ provide: MatDialogRef, useValue: { close: () => undefined } }]
     });
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;

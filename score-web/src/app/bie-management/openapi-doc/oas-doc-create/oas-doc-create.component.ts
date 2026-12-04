@@ -1,30 +1,30 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {OasDoc} from '../domain/openapi-doc';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {OpenAPIService} from '../domain/openapi.service';
+import { OasDoc } from '../domain/openapi-doc';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { OpenAPIService } from '../domain/openapi.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {httpUrlValidator, optionalEmailValidator} from '../oas-doc-url.validator';
-import {BusinessContextService} from '../../../context-management/business-context/domain/business-context.service';
-import {AccountListService} from '../../../account-management/domain/account-list.service';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
+import { httpUrlValidator, optionalEmailValidator } from '../oas-doc-url.validator';
+import { BusinessContextService } from '../../../context-management/business-context/domain/business-context.service';
+import { AccountListService } from '../../../account-management/domain/account-list.service';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatInput} from '@angular/material/input';
-import {MatButton} from '@angular/material/button';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-    selector: 'score-oas-doc-create',
-    templateUrl: './oas-doc-create.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./oas-doc-create.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton, TranslatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton, TranslatePipe],
+  selector: 'score-oas-doc-create',
+  styleUrl: './oas-doc-create.component.css',
+  templateUrl: './oas-doc-create.component.html'
 })
 export class OasDocCreateComponent implements OnInit {
   private bizCtxService = inject(BusinessContextService);

@@ -1,20 +1,20 @@
-import {TestBed} from '@angular/core/testing';
-import {Component} from '@angular/core';
-import {provideRouter, Router, Routes} from '@angular/router';
-import {firstSegmentMatcher} from './routes';
+import { TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { firstSegmentMatcher } from './routes';
 
-@Component({template: '', standalone: true}) class StubComponent {}
-@Component({template: '', standalone: true}) class NotFoundStub {}
+@Component({ template: '' }) class StubComponent {}
+@Component({ template: '' }) class NotFoundStub {}
 
 describe('firstSegmentMatcher', () => {
   const loaded: string[] = [];
 
   // The lazy feature declares its own full paths, like the real feature modules do, including nested prefixes.
   const featureRoutes: Routes = [
-    {path: 'profile_bie', component: StubComponent},
-    {path: 'profile_bie/express', component: StubComponent},
-    {path: 'profile_bie/express/oas_doc', component: StubComponent},
-    {path: 'bie_package/:id', component: StubComponent},
+    { path: 'profile_bie', component: StubComponent },
+    { path: 'profile_bie/express', component: StubComponent },
+    { path: 'profile_bie/express/oas_doc', component: StubComponent },
+    { path: 'bie_package/:id', component: StubComponent },
   ];
 
   const routes: Routes = [
@@ -25,12 +25,12 @@ describe('firstSegmentMatcher', () => {
         return Promise.resolve(featureRoutes);
       }
     },
-    {path: '**', component: NotFoundStub}
+    { path: '**', component: NotFoundStub }
   ];
 
   beforeEach(() => {
     loaded.length = 0;
-    TestBed.configureTestingModule({providers: [provideRouter(routes)]});
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
 
   async function urlFor(path: string): Promise<string> {

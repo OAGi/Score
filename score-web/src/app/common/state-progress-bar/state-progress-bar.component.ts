@@ -1,14 +1,14 @@
-import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {StateProgressBarItem, stateProgressBarQuery} from './state-progress-bar';
-import {MatTooltip} from '@angular/material/tooltip';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { StateProgressBarItem, stateProgressBarQuery } from './state-progress-bar';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 
 @Component({
-    selector: 'score-state-progress-bar',
-    templateUrl: './state-progress-bar.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./state-progress-bar.component.css'],
-    imports: [MatTooltip, RouterLink]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [MatTooltip, RouterLink],
+  selector: 'score-state-progress-bar',
+  styleUrl: './state-progress-bar.component.css',
+  templateUrl: './state-progress-bar.component.html'
 })
 export class StateProgressBarComponent implements OnInit {
 

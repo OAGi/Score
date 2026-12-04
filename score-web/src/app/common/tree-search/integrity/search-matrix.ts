@@ -1,4 +1,4 @@
-import {Rows} from './cc-tree-oracle';
+import { Rows } from './cc-tree-oracle';
 
 /**
  * Every combination of what the search grammar offers, as an expression and the meaning it has on the rows of a node
@@ -51,7 +51,7 @@ const lower = (s: string) => s.toLowerCase();
 /** The cases for the attributes, from the values the data has (`values`: the distinct texts and numbers of each attribute). */
 export function attributeCases(attributes: Attributes, values: Record<string, (string | number)[]>): Case[] {
   const cases: Case[] = [];
-  const add = (group: string, condition: string, test: Test) => cases.push({group, condition, test});
+  const add = (group: string, condition: string, test: Test) => cases.push({ group, condition, test });
 
   for (const name of attributes.text) {
     const samples = (values[name] ?? []).map(String).filter(v => !v.includes('"') && !v.includes('\'') && v.length > 0).slice(0, 4);
@@ -177,7 +177,7 @@ export function booleanCases(atoms: Case[], count: number, seed = 1817): Case[] 
       case 8: condition = `not(not(${a.condition}))`; test = r => a.test(r); break;
       default: condition = `(${a.condition}) and not(${b.condition} or ${c.condition})`; test = r => a.test(r) && !(b.test(r) || c.test(r)); break;
     }
-    result.push({group: 'boolean ' + shape, condition, test});
+    result.push({ group: 'boolean ' + shape, condition, test });
   }
   return result;
 }

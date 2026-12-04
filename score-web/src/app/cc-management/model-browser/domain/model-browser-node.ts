@@ -1,15 +1,15 @@
-import {associationIdKey, cardinalityKey, componentSearchAttributes, NodeCardinality} from '../../../common/tree-search/component-search-attributes';
-import {AttrValue} from '../../../common/tree-search/search-expression';
-import {MODEL_BROWSER_SEARCH_ATTRIBUTES, SearchAttribute} from '../../../common/tree-search/search-suggest';
-import {ServerPredicate} from '../../../common/tree-search/server-predicate';
-import {CcKey, CcPlace, CcSearchRoot, CcServerMarks, CcServerSearch} from '../../domain/cc-server-search';
-import {CollectionViewer, DataSource, SelectionChange} from '@angular/cdk/collections';
-import {ChangeListener} from '../../../bie-management/domain/bie-flat-tree';
-import {describeTree, TreeGraphAdapter} from '../../../common/tree-search/graph-tree-search';
-import {SearchDag, SearchDagBuilder} from '../../../common/tree-search/search-dag';
-import {TreeNodeSearcher} from '../../../common/tree-search/tree-node-searcher';
-import {FlatNode, getKey} from '../../../common/flat-tree';
-import {BehaviorSubject, forkJoin, Observable, Subject} from 'rxjs';
+import { associationIdKey, cardinalityKey, componentSearchAttributes, NodeCardinality } from '../../../common/tree-search/component-search-attributes';
+import { AttrValue } from '../../../common/tree-search/search-expression';
+import { MODEL_BROWSER_SEARCH_ATTRIBUTES, SearchAttribute } from '../../../common/tree-search/search-suggest';
+import { ServerPredicate } from '../../../common/tree-search/server-predicate';
+import { CcKey, CcPlace, CcSearchRoot, CcServerMarks, CcServerSearch } from '../../domain/cc-server-search';
+import { CollectionViewer, DataSource, SelectionChange } from '@angular/cdk/collections';
+import { ChangeListener } from '../../../bie-management/domain/bie-flat-tree';
+import { describeTree, TreeGraphAdapter } from '../../../common/tree-search/graph-tree-search';
+import { SearchDag, SearchDagBuilder } from '../../../common/tree-search/search-dag';
+import { TreeNodeSearcher } from '../../../common/tree-search/tree-node-searcher';
+import { FlatNode, getKey } from '../../../common/flat-tree';
+import { BehaviorSubject, forkJoin, Observable, Subject } from 'rxjs';
 import {
   AccDetails,
   AsccDetails,
@@ -23,9 +23,9 @@ import {
   DtScAwdPriDetails,
   DtScDetails
 } from '../../domain/core-component-node';
-import {hashCode4String, sha256} from '../../../common/utility';
-import {CcNodeService} from '../../domain/core-component-node.service';
-import {applyViewOrder, asccViewOrderKey, bccViewOrderKey, BieViewOrderEntry} from './bie-view-order';
+import { hashCode4String, sha256 } from '../../../common/utility';
+import { CcNodeService } from '../../domain/core-component-node.service';
+import { applyViewOrder, asccViewOrderKey, bccViewOrderKey, BieViewOrderEntry } from './bie-view-order';
 
 export interface ModelBrowserNode extends FlatNode {
 
@@ -1609,7 +1609,7 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
   private _viewOrderMap: Map<string, number> = new Map<string, number>();
   /** Bumped whenever the sibling order changes, which invalidates a search DAG built from the old order. */
   private _viewOrderVersion = 0;
-  private _searchGraph: {version: number, root: T, marks: CcServerMarks | undefined, dag: SearchDag, builder: SearchDagBuilder} | undefined;
+  private _searchGraph: { version: number, root: T, marks: CcServerMarks | undefined, dag: SearchDag, builder: SearchDagBuilder } | undefined;
 
   dataSource: ModelBrowserNodeDataSource<T>;
 
@@ -1663,7 +1663,7 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
     // Flatten groups/choices first (structural recursion, no sorting), then apply the view order
     // ONCE at this expanded node using ITS acc as the view parent — so weights set under the
     // displayed parent match the keys used here, regardless of intervening group nesting (#1638).
-    const {attributes, nodes} = this.flatten(node);
+    const { attributes, nodes } = this.flatten(node);
     const viewParentAccManifestId = this.viewParentAccManifestId(node);
     return this.sortByViewOrder(viewParentAccManifestId, attributes)
       .concat(this.sortByViewOrder(viewParentAccManifestId, nodes));
@@ -1673,7 +1673,7 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
    * Recursively flatten a node's children into the attributes-first partition WITHOUT sorting.
    * Preserves the exact pre-#1638 partitioning (attribute groups + attribute BCCs => attributes).
    */
-  private flatten(node: T): {attributes: T[], nodes: T[]} {
+  private flatten(node: T): { attributes: T[], nodes: T[] } {
     const nodes: T[] = [];
     const attributes: T[] = [];
     node.children.map(e => e as T).forEach(e => {
@@ -1694,11 +1694,11 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
         }
       }
     });
-    return {attributes, nodes};
+    return { attributes, nodes };
   }
 
   /** A view parent's flattened children in seq_key (default, pre-weight) order, by partition. */
-  seqKeyPartitions(node: T): {attributes: T[], nodes: T[]} {
+  seqKeyPartitions(node: T): { attributes: T[], nodes: T[] } {
     return this.flatten(node);
   }
 
@@ -1975,11 +1975,11 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
    * component), so the names and the order are exactly the tree's; rebuilt when the sibling order changes. Undefined
    * when the tree cannot be described (a node of a type the graph does not know).
    */
-  searchGraph(root: T, marks?: CcServerMarks): {dag: SearchDag, recordOf: (node: T) => number} | undefined {
+  searchGraph(root: T, marks?: CcServerMarks): { dag: SearchDag, recordOf: (node: T) => number } | undefined {
     if (!this._searchGraph || this._searchGraph.version !== this._viewOrderVersion || this._searchGraph.root !== root
       || this._searchGraph.marks !== marks) {
       try {
-        this._searchGraph = {version: this._viewOrderVersion, root, marks, ...this.buildSearchGraph(root, marks)};
+        this._searchGraph = { version: this._viewOrderVersion, root, marks, ...this.buildSearchGraph(root, marks) };
       } catch (e) {
         this._searchGraph = undefined;
         return undefined;
@@ -1995,7 +1995,7 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
     };
   }
 
-  private buildSearchGraph(root: T, marks?: CcServerMarks): {dag: SearchDag, builder: SearchDagBuilder} {
+  private buildSearchGraph(root: T, marks?: CcServerMarks): { dag: SearchDag, builder: SearchDagBuilder } {
     const builder = new SearchDagBuilder();
     const representatives: T[] = [];
     const keyOf = (node: T): string => {
@@ -2006,7 +2006,7 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
       return key;
     };
     const record = (node: T): number => {
-      const {index, created} = builder.record(keyOf(node), [node.name], this.identityKey(node), browserSearchAttributes(node, marks));
+      const { index, created } = builder.record(keyOf(node), [node.name], this.identityKey(node), browserSearchAttributes(node, marks));
       if (created) {
         representatives.push(node);
       }
@@ -2017,7 +2017,7 @@ export class ModelBrowserNodeDatabase<T extends ModelBrowserNode> {
       const node = representatives[i];
       builder.setChildren(builder.indexOf(keyOf(node)), this.children(node).map(child => record(child)));
     }
-    return {dag: builder.build(), builder};
+    return { dag: builder.build(), builder };
   }
 
   /** What makes two tree nodes the same component: they show the same thing and so have the same name and children. */
@@ -2067,7 +2067,7 @@ export class ModelBrowserNodeDataSourceSearcher<T extends ModelBrowserNode>
               private database: ModelBrowserNodeDatabase<T>,
               private serverSearch?: CcServerSearch) {
     super(dataSource);
-    (this as {searchAttributes: SearchAttribute[]}).searchAttributes = serverSearch ?
+    (this as { searchAttributes: SearchAttribute[] }).searchAttributes = serverSearch ?
       MODEL_BROWSER_SEARCH_ATTRIBUTES : MODEL_BROWSER_SEARCH_ATTRIBUTES.filter(a => a.source !== 'server');
     this.serverNames = serverSearch ?
       new Set(MODEL_BROWSER_SEARCH_ATTRIBUTES.filter(a => a.source === 'server').map(a => a.name.toLowerCase())) : new Set();
@@ -2081,8 +2081,8 @@ export class ModelBrowserNodeDataSourceSearcher<T extends ModelBrowserNode>
   protected override async resolveServerPredicates(predicates: ServerPredicate[], caseSensitive: boolean): Promise<void> {
     const self = this.dataSource.data[0]?.self;
     const root: CcSearchRoot | undefined = self instanceof ModelBrowserBccpNode ?
-      {type: 'BCCP', manifestId: self.bccpNode.manifestId}
-      : self instanceof ModelBrowserAccNode ? {type: 'ASCCP', manifestId: self.asccpNode.manifestId} : undefined;
+      { type: 'BCCP', manifestId: self.bccpNode.manifestId }
+      : self instanceof ModelBrowserAccNode ? { type: 'ASCCP', manifestId: self.asccpNode.manifestId } : undefined;
     if (!root) {
       throw new Error('The tree has no root to search in.');
     }
@@ -2110,7 +2110,7 @@ export class ModelBrowserNodeDataSourceSearcher<T extends ModelBrowserNode>
 
 
 /** The model browser shows core components the way a BIE is shown, so a node searches as the BIE node it stands for. */
-const BIE_TYPE_OF_CC_TYPE: Record<string, string> = {ACC: 'ABIE', ASCCP: 'ASBIEP', BCCP: 'BBIEP', BDT_SC: 'BBIE_SC'};
+const BIE_TYPE_OF_CC_TYPE: Record<string, string> = { ACC: 'ABIE', ASCCP: 'ASBIEP', BCCP: 'BBIEP', BDT_SC: 'BBIE_SC' };
 
 /** What a search predicate can ask about a node of the model browser. */
 function browserSearchAttributes(node: ModelBrowserNode, marks?: CcServerMarks): Record<string, AttrValue> {
@@ -2133,16 +2133,16 @@ function browserPlace(node: ModelBrowserNode): CcPlace {
   const self = node.self;
   const association = browserAssociation(node);
   const associationKey: CcKey | undefined = association ?
-    {type: self instanceof ModelBrowserBccpNode ? 'bcc' : 'ascc', manifestId: association.manifestId} : undefined;
-  const component: CcKey | undefined = self instanceof ModelBrowserBccpNode ? {type: 'bccp', manifestId: self.bccpNode.manifestId}
-    : self instanceof ModelBrowserBdtScNode ? {type: 'dtSc', manifestId: self.bdtScNode.manifestId}
-      : self instanceof ModelBrowserAsccpNode ? {type: 'asccp', manifestId: self.asccpNode.manifestId}
-        : self instanceof ModelBrowserAccNode ? {type: 'acc', manifestId: self.accNode.manifestId} : undefined;
+    { type: self instanceof ModelBrowserBccpNode ? 'bcc' : 'ascc', manifestId: association.manifestId } : undefined;
+  const component: CcKey | undefined = self instanceof ModelBrowserBccpNode ? { type: 'bccp', manifestId: self.bccpNode.manifestId }
+    : self instanceof ModelBrowserBdtScNode ? { type: 'dtSc', manifestId: self.bdtScNode.manifestId }
+      : self instanceof ModelBrowserAsccpNode ? { type: 'asccp', manifestId: self.asccpNode.manifestId }
+        : self instanceof ModelBrowserAccNode ? { type: 'acc', manifestId: self.accNode.manifestId } : undefined;
   return {
     own: associationKey ?? component,
     association: associationKey,
     component: self instanceof ModelBrowserAsccpNode || self instanceof ModelBrowserBccpNode ? component : undefined,
-    type: self instanceof ModelBrowserBccpNode ? {type: 'dt', manifestId: self.bdtNode.manifestId} : undefined
+    type: self instanceof ModelBrowserBccpNode ? { type: 'dt', manifestId: self.bdtNode.manifestId } : undefined
   };
 }
 
@@ -2157,5 +2157,5 @@ function browserCardinality(node: ModelBrowserNode): NodeCardinality | undefined
   const self = node.self;
   const edge = self instanceof ModelBrowserBccpNode ? self.bccNode : self instanceof ModelBrowserBdtScNode ? self.bdtScNode
     : self instanceof ModelBrowserAsccpNode ? self.asccNode : undefined;
-  return edge ? {min: edge.cardinalityMin, max: edge.cardinalityMax} : undefined;
+  return edge ? { min: edge.cardinalityMin, max: edge.cardinalityMax } : undefined;
 }

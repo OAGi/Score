@@ -8,14 +8,14 @@ describe('GitHub Issues', () => {
     defaultRepository: true,
     issue: {
       linkId: null, repoOwner: 'OAGi', repoName: 'oagis', issueNumber, state: 'open',
-      assignees: assignees.map(login => ({login}))
+      assignees: assignees.map(login => ({ login }))
     },
     components: []
   });
 
   const milestones = (...titles: string[]) => sortMilestones(titles.map(title => milestone(title)));
   const milestone = (title: string, openCount = 1) =>
-    ({title, openCount, closedCount: 0, myOpenCount: 0, myClosedCount: 0});
+    ({ title, openCount, closedCount: 0, myOpenCount: 0, myClosedCount: 0 });
 
   it('lists the highest version first, then the other milestones, then none', () => {
     expect(milestones('10.13.2', NO_MILESTONE, 'Backlog', '10.13.10').map(m => m.title))
@@ -43,21 +43,21 @@ describe('GitHub Issues', () => {
   it('makes one block of an issue, without an assignee line when nobody is assigned', () => {
     const record = compactIssue(entry(7, ['a', 'b']));
     expect(record.meta.map(m => m.value)).toEqual(['#7', 'a, b']);
-    expect(record.updated).toEqual({when: '2026-01-01T00:00:00', label: 'Linked'});
+    expect(record.updated).toEqual({ when: '2026-01-01T00:00:00', label: 'Linked' });
     expect(record.title).toBe('#7');
     expect(compactIssue(entry(8)).meta.length).toBe(1);
   });
 
   it('names an issue by its number in the default repository, and with its repository elsewhere', () => {
     expect(issueLabel(entry(7))).toBe('#7');
-    const elsewhere = {...entry(7), defaultRepository: false};
+    const elsewhere = { ...entry(7), defaultRepository: false };
     expect(issueLabel(elsewhere)).toBe('OAGi/oagis#7');
     expect(compactIssue(elsewhere).meta[0].value).toBe('OAGi/oagis#7');
   });
 
   it('links each component type to its page', () => {
     const link = (ccType: string) =>
-      componentLink({ccType, manifestId: 5, name: '', state: '', ownerLoginId: '', releaseNum: ''});
+      componentLink({ ccType, manifestId: 5, name: '', state: '', ownerLoginId: '', releaseNum: '' });
     expect(link('ACC')).toBe('/core_component/acc/5');
     expect(link('BCCP')).toBe('/core_component/bccp/5');
     expect(link('DT')).toBe('/data_type/5');

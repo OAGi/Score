@@ -1,6 +1,6 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
 
 export const ASCCP_DETAIL_ROUTES: Routes = [
   {
@@ -10,7 +10,7 @@ export const ASCCP_DETAIL_ROUTES: Routes = [
         path: 'accept-ownership-transfer-request',
         loadComponent: () => import('../cc-accept-ownership-transfer-request/cc-accept-ownership-transfer-request.component').then(m => m.CcAcceptOwnershipTransferRequestComponent),
         canActivate: [AuthService],
-        data: {ccType: 'ASCCP'},
+        data: { ccType: 'ASCCP' },
         title: 'Core Component'
       },
       {

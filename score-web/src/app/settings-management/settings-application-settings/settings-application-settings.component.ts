@@ -1,15 +1,15 @@
 import { Component, HostListener, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
-import {SettingsApplicationSettingsService} from './domain/settings-application-settings.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {WebPageInfo} from '../../basis/about/domain/about';
-import {DomSanitizer, SafeHtml, SafeResourceUrl} from '@angular/platform-browser';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {EMPTY, forkJoin, Observable, of, Subject} from 'rxjs';
-import {catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {ApplicationSettingsInfo, SMTP_SECRETS, SmtpSecret} from './domain/application-settings';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
+import { SettingsApplicationSettingsService } from './domain/settings-application-settings.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { WebPageInfo } from '../../basis/about/domain/about';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { EMPTY, forkJoin, Observable, of, Subject } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { ApplicationSettingsInfo, SMTP_SECRETS, SmtpSecret } from './domain/application-settings';
 import {
   detectOAuth2Preset,
   isMicrosoftPreset,
@@ -28,24 +28,24 @@ import {
   toggleTlsProtocol,
   validateSmtpSettings
 } from './domain/smtp-settings-validation';
-import {MailService} from '../../common/score-mail.service';
-import {HttpErrorResponse} from '@angular/common/http';
+import { MailService } from '../../common/score-mail.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { BasePageComponent } from '../../common/base-page/base-page.component';
 import { SettingsMenuComponent } from '../settings-menu/settings-menu.component';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatToolbar} from '@angular/material/toolbar';
-import {MatLabel, MatFormField} from '@angular/material/form-field';
-import {MatButton, MatIconButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatLabel, MatFormField } from '@angular/material/form-field';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
-import {MatCheckbox} from '@angular/material/checkbox';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { FilenameExpressionInputComponent } from './filename-expression-input.component';
 import { NgTemplateOutlet, NgStyle } from '@angular/common';
-import {CdkTextareaAutosize} from '@angular/cdk/text-field';
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { MarkdownComponent } from 'ngx-markdown';
-import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
-import {MatInput} from '@angular/material/input';
-import {MatIcon} from '@angular/material/icon';
+import { MARKDOWN_PROVIDERS } from '../../common/markdown-providers';
+import { MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
 
 export type ApplicationSettingsSection = 'features' | 'smtp' | 'filename-expressions' | 'web-page';
 
@@ -57,12 +57,12 @@ const APPLICATION_SETTINGS_SECTIONS: Record<ApplicationSettingsSection, string> 
 };
 
 @Component({
-    selector: 'score-settings-application-settings',
-    templateUrl: './settings-application-settings.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./settings-application-settings.component.css'],
-    imports: [BasePageComponent, SettingsMenuComponent, MatCard, MatToolbar, MatCardContent, MatLabel, MatButton, MatTooltip, FormsModule, MatCheckbox, FilenameExpressionInputComponent, NgTemplateOutlet, CdkTextareaAutosize, MarkdownComponent, NgStyle, MatFormField, MatInput, MatIcon, MatIconButton],
-    providers: [MARKDOWN_PROVIDERS]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [BasePageComponent, SettingsMenuComponent, MatCard, MatToolbar, MatCardContent, MatLabel, MatButton, MatTooltip, FormsModule, MatCheckbox, FilenameExpressionInputComponent, NgTemplateOutlet, CdkTextareaAutosize, MarkdownComponent, NgStyle, MatFormField, MatInput, MatIcon, MatIconButton],
+  providers: [MARKDOWN_PROVIDERS],
+  selector: 'score-settings-application-settings',
+  styleUrl: './settings-application-settings.component.css',
+  templateUrl: './settings-application-settings.component.html'
 })
 export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -465,7 +465,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
 
   /** Saves the SMTP settings; a secret that was not typed is left as it is stored. */
   private saveSmtpSettings(): Observable<any> {
-    const smtpSettingsInfo = {...this.applicationSettingsInfo.smtpSettingsInfo};
+    const smtpSettingsInfo = { ...this.applicationSettingsInfo.smtpSettingsInfo };
     // Omitted keeps a stored secret; only a typed one replaces it and an empty one (Clear) removes it.
     for (const secret of SMTP_SECRETS) {
       if (!smtpSettingsInfo[secret]) {
@@ -481,7 +481,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     smtpSettingsInfo.readTimeout = Number(smtpSettingsInfo.readTimeout) || 0;
     smtpSettingsInfo.writeTimeout = Number(smtpSettingsInfo.writeTimeout) || 0;
 
-    return this.settingsService.update({smtpSettingsInfo} as ApplicationSettingsInfo).pipe(tap(_ => {
+    return this.settingsService.update({ smtpSettingsInfo } as ApplicationSettingsInfo).pipe(tap(_ => {
       const stored = this.applicationSettingsInfo.smtpSettingsInfo;
       for (const secret of SMTP_SECRETS) {
         if (smtpSettingsInfo[secret] !== undefined) {
@@ -541,7 +541,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     if (!code && !error) {
       return;
     }
-    this.router.navigate([], {queryParams: {}, replaceUrl: true});
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
     if (error || !code || !state) {
       this.snackBar.open('The sign-in at the mail provider was not completed' + (error ? ' (' + error + ').' : '.'), 'Close', {
         duration: 8000,
@@ -745,7 +745,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
       this.setFilenamePreview('bie-schema', preview.sampleFilename, preview.sampleDuplicateFilename);
       if (!this.bieSchemaSamples) {
         this.bieSchemaSamples = {
-          values: {...preview.sampleValues},
+          values: { ...preview.sampleValues },
           businessContextNames: [...preview.sampleBusinessContextNames]
         };
       }
@@ -773,7 +773,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
       this.setFilenamePreview('bie-package-schema', preview.sampleFilename, preview.sampleDuplicateFilename);
       if (!this.biePackageSchemaSamples) {
         this.biePackageSchemaSamples = {
-          values: {...preview.sampleValues},
+          values: { ...preview.sampleValues },
           businessContextNames: [...preview.sampleBusinessContextNames]
         };
       }
@@ -785,7 +785,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     return {
       expression: this.applicationSettingsInfo?.bieSchemaFilenameExpression || '',
       duplicateHandlerExpression: this.applicationSettingsInfo?.bieSchemaFilenameDuplicateHandlerExpression || '',
-      sampleValues: this.bieSchemaSamples ? {...this.bieSchemaSamples.values} : undefined,
+      sampleValues: this.bieSchemaSamples ? { ...this.bieSchemaSamples.values } : undefined,
       sampleBusinessContextNames: this.bieSchemaSamples ? [...this.bieSchemaSamples.businessContextNames] : undefined,
       sampleResetCount: this.sampleResetCount
     };
@@ -795,7 +795,7 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     return {
       expression: this.applicationSettingsInfo?.biePackageSchemaFilenameExpression || '',
       duplicateHandlerExpression: this.applicationSettingsInfo?.biePackageSchemaFilenameDuplicateHandlerExpression || '',
-      sampleValues: this.biePackageSchemaSamples ? {...this.biePackageSchemaSamples.values} : undefined,
+      sampleValues: this.biePackageSchemaSamples ? { ...this.biePackageSchemaSamples.values } : undefined,
       sampleBusinessContextNames: this.biePackageSchemaSamples ? [...this.biePackageSchemaSamples.businessContextNames] : undefined,
       sampleResetCount: this.sampleResetCount
     };

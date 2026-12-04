@@ -9,7 +9,7 @@ const EXCEPTIONS: readonly (readonly [singular: string, plural: string])[] = [
 ];
 
 /** Words of the list that also have the plural that their ending tells. */
-const ALSO_REGULAR: Readonly<Record<string, string>> = {index: 'indexes', person: 'persons'};
+const ALSO_REGULAR: Readonly<Record<string, string>> = { index: 'indexes', person: 'persons' };
 
 const exceptionSingulars = (plural: string) => EXCEPTIONS.filter(e => e[1] === plural).map(e => e[0]);
 const exceptionPlurals = (singular: string) => EXCEPTIONS.filter(e => e[0] === singular).map(e => e[1]);

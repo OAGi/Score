@@ -1,10 +1,10 @@
-import {describe, expect, it} from 'vitest';
-import {BACKEND, ENABLED, sql} from './integrity-env';
-import {graphOf, sampleRoots} from './cc-graph-support';
-import {ModelBrowserAccNode, ModelBrowserAsccpNode, ModelBrowserNode, ModelBrowserNodeDatabase, ModelBrowserNodeDataSource} from '../../../cc-management/model-browser/domain/model-browser-node';
-import {CcGraph} from '../../../cc-management/domain/core-component-node';
-import {DagPathSearch} from '../dag-path-search';
-import {PathPattern} from '../path-pattern';
+import { describe, expect, it } from 'vitest';
+import { BACKEND, ENABLED, sql } from './integrity-env';
+import { graphOf, sampleRoots } from './cc-graph-support';
+import { ModelBrowserAccNode, ModelBrowserAsccpNode, ModelBrowserNode, ModelBrowserNodeDatabase, ModelBrowserNodeDataSource } from '../../../cc-management/model-browser/domain/model-browser-node';
+import { CcGraph } from '../../../cc-management/domain/core-component-node';
+import { DagPathSearch } from '../dag-path-search';
+import { PathPattern } from '../path-pattern';
 
 /**
  * The model browser shows the component trees the way a BIE is shown: its search runs on a graph of the same

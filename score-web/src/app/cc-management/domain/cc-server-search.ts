@@ -1,8 +1,8 @@
-import {Injectable, inject} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {firstValueFrom, Observable} from 'rxjs';
-import {AttrValue} from '../../common/tree-search/search-expression';
-import {ServerPredicate} from '../../common/tree-search/server-predicate';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom, Observable } from 'rxjs';
+import { AttrValue } from '../../common/tree-search/search-expression';
+import { ServerPredicate } from '../../common/tree-search/server-predicate';
 
 /** The component a tree is rooted at, which tells the backend the release to search in. */
 export interface CcSearchRoot {
@@ -28,7 +28,7 @@ export interface CcSearchResponse {
 /** Asks the backend about the definitions of the components of a tree. */
 export type CcServerSearch = (root: CcSearchRoot, predicates: ServerPredicate[], caseSensitive: boolean) => Promise<CcSearchResponse>;
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class CcSearchService {
 
   private http = inject(HttpClient);

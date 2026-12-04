@@ -1,18 +1,18 @@
-import {DecimalPipe} from '@angular/common';
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, Output, ViewChild} from '@angular/core';
-import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
-import {ViewportRuler} from '@angular/cdk/scrolling';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {Observable, of, Subscription} from 'rxjs';
-import {catchError} from 'rxjs/operators';
-import {FormsModule} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInputModule} from '@angular/material/input';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {SearchAttribute, SearchSuggestion, suggestSearch, ValueLookup, valueLookup, withValues} from '../tree-search/search-suggest';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
+import { ViewportRuler } from '@angular/cdk/scrolling';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, of, Subscription } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { SearchAttribute, SearchSuggestion, suggestSearch, ValueLookup, valueLookup, withValues } from '../tree-search/search-suggest';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
 
 /** How long the search bar waits for the typing to pause before it asks for the values of an attribute. */
 const LOOKUP_DELAY_MS = 200;
@@ -21,7 +21,7 @@ const LOOKUP_KEEP_MS = 15000;
 
 /** The suggestions at the caret, each as the whole expression that choosing it leads to. */
 function suggestionsAt(text: string, caret: number, attributes: SearchAttribute[]) {
-  const {from, to, items} = suggestSearch(text, caret, attributes);
+  const { from, to, items } = suggestSearch(text, caret, attributes);
   return items.map(suggestion => ({
     suggestion,
     expression: text.substring(0, from) + suggestion.insert + text.substring(to),
@@ -35,7 +35,7 @@ function lookupKey(lookup: ValueLookup): string {
 
 /** What the search bar needs to scroll to a node: the tree viewport (or a derivative of it). */
 export interface TreeScrollTarget<N = any> {
-  scrollToIndex(index: number, options?: {delay?: number, smooth?: boolean}): void;
+  scrollToIndex(index: number, options?: { delay?: number, smooth?: boolean }): void;
 
   /** Scroll to the node and put the cursor on it. */
   scrollToNode(node: N, delay?: number): void;
@@ -75,11 +75,11 @@ export interface TreeSearcher<N = any> {
 }
 
 @Component({
-  selector: 'score-tree-search-bar',
-  templateUrl: './tree-search-bar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DecimalPipe, FormsModule, MatAutocompleteModule, MatButtonModule, MatIconButtonSizesModule, MatFormFieldModule, MatIconModule, MatInputModule, MatTooltipModule],
+  selector: 'score-tree-search-bar',
   styleUrl: './tree-search-bar.component.css',
-  imports: [DecimalPipe, FormsModule, MatAutocompleteModule, MatButtonModule, MatIconButtonSizesModule, MatFormFieldModule, MatIconModule, MatInputModule, MatTooltipModule]
+  templateUrl: './tree-search-bar.component.html'
 })
 /**
  * The search field of a tree with the buttons that step through the matches. It runs the searches itself and brings
@@ -184,7 +184,7 @@ export class TreeSearchBarComponent<N = any> {
 
   private lookUp(lookup: ValueLookup, text: string, caret: number, attributes: SearchAttribute[]) {
     this.lookupRequest = lookup.attribute.valueSource(lookup.text).pipe(catchError(() => of([] as string[]))).subscribe(values => {
-      this.lookedUp.set(lookupKey(lookup), {values, at: Date.now()});
+      this.lookedUp.set(lookupKey(lookup), { values, at: Date.now() });
       const input = this.searchInput?.nativeElement;
       // what was typed meanwhile has its own lookup; this one is for the field as it was asked
       if (input && input.value === text && (input.selectionStart ?? text.length) === caret && document.activeElement === input) {
@@ -260,14 +260,14 @@ export class TreeSearchBarComponent<N = any> {
         if (index >= 0) {
           this.selectMatch(index);
         }
-        this.tree?.scrollToIndex(index, {delay: 500, smooth: true});
+        this.tree?.scrollToIndex(index, { delay: 500, smooth: true });
       });
   }
 
   onMove(val: number) {
     this.searcher.go(val).subscribe(index => {
       this.selectMatch(index);
-      this.tree?.scrollToIndex(index, {smooth: true});
+      this.tree?.scrollToIndex(index, { smooth: true });
     });
   }
 

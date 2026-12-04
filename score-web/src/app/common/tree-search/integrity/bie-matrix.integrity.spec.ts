@@ -1,6 +1,6 @@
-import {writeFileSync} from 'node:fs';
-import {describe, it} from 'vitest';
-import {ENABLED, lit, sql} from './integrity-env';
+import { writeFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { ENABLED, lit, sql } from './integrity-env';
 
 /**
  * The text of a BIE (what the backend searches) in every operator and function, each judged by an SQL count of the nodes of
@@ -10,22 +10,22 @@ import {ENABLED, lit, sql} from './integrity-env';
  */
 
 /** For each attribute: the node type, and the row (with the column) a node of that type keeps its text in. `{c}` is the column test. */
-const SOURCES: Record<string, {type: string, from: string, key: string, column: string, where?: string}[]> = {
+const SOURCES: Record<string, { type: string, from: string, key: string, column: string, where?: string }[]> = {
   definition: [
-    {type: 'ASBIEP', from: 'asbie c', key: 'c.asbie_id', column: 'c.definition'},
-    {type: 'BBIEP', from: 'bbie c', key: 'c.bbie_id', column: 'c.definition'},
-    {type: 'BBIE_SC', from: 'bbie_sc c', key: 'c.bbie_sc_id', column: 'c.definition'},
-    {type: 'ABIE', from: 'asbiep c join top_level_asbiep t on t.asbiep_id = c.asbiep_id', key: '0', column: 'c.definition'}
+    { type: 'ASBIEP', from: 'asbie c', key: 'c.asbie_id', column: 'c.definition' },
+    { type: 'BBIEP', from: 'bbie c', key: 'c.bbie_id', column: 'c.definition' },
+    { type: 'BBIE_SC', from: 'bbie_sc c', key: 'c.bbie_sc_id', column: 'c.definition' },
+    { type: 'ABIE', from: 'asbiep c join top_level_asbiep t on t.asbiep_id = c.asbiep_id', key: '0', column: 'c.definition' }
   ],
   remark: [
-    {type: 'ASBIEP', from: 'asbie c join asbiep p on p.asbiep_id = c.to_asbiep_id', key: 'c.asbie_id', column: 'p.remark'},
-    {type: 'BBIEP', from: 'bbie c join bbiep p on p.bbiep_id = c.to_bbiep_id', key: 'c.bbie_id', column: 'p.remark'},
-    {type: 'BBIE_SC', from: 'bbie_sc c', key: 'c.bbie_sc_id', column: 'c.remark'},
-    {type: 'ABIE', from: 'asbiep c join top_level_asbiep t on t.asbiep_id = c.asbiep_id', key: '0', column: 'c.remark'}
+    { type: 'ASBIEP', from: 'asbie c join asbiep p on p.asbiep_id = c.to_asbiep_id', key: 'c.asbie_id', column: 'p.remark' },
+    { type: 'BBIEP', from: 'bbie c join bbiep p on p.bbiep_id = c.to_bbiep_id', key: 'c.bbie_id', column: 'p.remark' },
+    { type: 'BBIE_SC', from: 'bbie_sc c', key: 'c.bbie_sc_id', column: 'c.remark' },
+    { type: 'ABIE', from: 'asbiep c join top_level_asbiep t on t.asbiep_id = c.asbiep_id', key: '0', column: 'c.remark' }
   ],
   example: [
-    {type: 'BBIEP', from: 'bbie c', key: 'c.bbie_id', column: 'c.example'},
-    {type: 'BBIE_SC', from: 'bbie_sc c', key: 'c.bbie_sc_id', column: 'c.example'}
+    { type: 'BBIEP', from: 'bbie c', key: 'c.bbie_id', column: 'c.example' },
+    { type: 'BBIE_SC', from: 'bbie_sc c', key: 'c.bbie_sc_id', column: 'c.example' }
   ]
 };
 
@@ -68,10 +68,10 @@ function samples(owner: number, attribute: string): string[] {
 
 describe.skipIf(!ENABLED || !process.env['SEARCH_BIE_MATRIX_OUT'])('matrix of the text of a BIE', () => {
   it('counts every case', () => {
-    const result: Record<string, {group: string, expr: string, want: number}[]> = {};
+    const result: Record<string, { group: string, expr: string, want: number }[]> = {};
     for (const owner of (process.env['SEARCH_BIE_MATRIX_OWNERS'] ?? '').split(',').map(Number)) {
-      const cases: {group: string, expr: string, want: number}[] = [];
-      const add = (group: string, condition: string, want: number) => cases.push({group, expr: '//*[' + condition + ']', want});
+      const cases: { group: string, expr: string, want: number }[] = [];
+      const add = (group: string, condition: string, want: number) => cases.push({ group, expr: '//*[' + condition + ']', want });
       for (const attribute of Object.keys(SOURCES)) {
         const values = [...samples(owner, attribute), 'no such text', ''];
         for (const value of values) {

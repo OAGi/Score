@@ -1,5 +1,5 @@
-import {FormControl} from '@angular/forms';
-import {LibraryCreateComponent} from './library-create.component';
+import { FormControl } from '@angular/forms';
+import { LibraryCreateComponent } from './library-create.component';
 
 describe('LibraryCreateComponent', () => {
   it('should be defined', () => {
@@ -13,7 +13,7 @@ describe('LibraryCreateComponent', () => {
         linkForm: new FormControl(null),
         namespaceUriForm: new FormControl('urn:x')
       });
-    const library = {name: 'L', organization: 'O', domain: 'D', type: 'T'};
+    const library = { name: 'L', organization: 'O', domain: 'D', type: 'T' };
 
     it('is enabled when every required field is filled', () => {
       expect(isDisabled(library)).toBe(false);
@@ -21,7 +21,7 @@ describe('LibraryCreateComponent', () => {
 
     it('is disabled when the type is missing or blank', () => {
       for (const type of [undefined, null, '', '   ']) {
-        expect(isDisabled({...library, type})).toBe(true);
+        expect(isDisabled({ ...library, type })).toBe(true);
       }
     });
   });

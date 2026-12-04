@@ -1,33 +1,33 @@
-import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {provideRouter} from '@angular/router';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {of} from 'rxjs';
-import {By} from '@angular/platform-browser';
-import {Location} from '@angular/common';
-import {base64Decode} from '../utility';
-import {provideLocationMocks} from '@angular/common/testing';
-import {ChangeDetectorRef} from '@angular/core';
-import {AccountListService} from '../../account-management/domain/account-list.service';
-import {ListPageComponent} from '../list-page/list-page.component';
-import {ScoreTableViewComponent} from './score-table-view.component';
-import {SCORE_TABLE} from './score-table';
-import {TableColumnsState} from './table-columns-state';
-import {defineTable} from './table-def';
-import {UserToken} from '../../authentication/domain/auth';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { Location } from '@angular/common';
+import { base64Decode } from '../utility';
+import { provideLocationMocks } from '@angular/common/testing';
+import { ChangeDetectorRef } from '@angular/core';
+import { AccountListService } from '../../account-management/domain/account-list.service';
+import { ListPageComponent } from '../list-page/list-page.component';
+import { ScoreTableViewComponent } from './score-table-view.component';
+import { SCORE_TABLE } from './score-table';
+import { TableColumnsState } from './table-columns-state';
+import { defineTable } from './table-def';
+import { UserToken } from '../../authentication/domain/auth';
 
 const TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'size', label: 'Size', width: 80},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'size', label: 'Size', width: 80 },
   ],
-  defaultSort: {active: 'name', direction: 'asc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'name', direction: 'asc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
 });
 
 const cells = `
@@ -40,11 +40,11 @@ const cells = `
   </ng-container>`;
 
 abstract class Base {
-  columns: TableColumnsState<any> = new TableColumnsState(TABLE, {username: 'view-spec'} as UserToken);
+  columns: TableColumnsState<any> = new TableColumnsState(TABLE, { username: 'view-spec' } as UserToken);
   requests: string[] = [];
   load = (params: HttpParams) => {
     this.requests.push(params.toString());
-    return of({length: 1, list: [{name: 'a', size: 1}]} as any);
+    return of({ length: 1, list: [{ name: 'a', size: 1 }] } as any);
   };
 }
 
@@ -66,10 +66,10 @@ class ListPageHostComponent extends Base {}
 const MULTI_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecMultiPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'size', label: 'Size', width: 80, sortable: true},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'size', label: 'Size', width: 80, sortable: true },
   ],
-  defaultSort: [{active: 'name', direction: 'asc'}],
+  defaultSort: [{ active: 'name', direction: 'asc' }],
 });
 
 const multiCells = `
@@ -82,7 +82,7 @@ const multiCells = `
   template: `<score-table-view [table]="columns" [load]="load" multiSort>${multiCells}</score-table-view>`
 })
 class MultiSortHostComponent extends Base {
-  override columns = new TableColumnsState(MULTI_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(MULTI_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 @Component({
@@ -91,20 +91,20 @@ class MultiSortHostComponent extends Base {
   template: `<score-table-view [table]="columns" [load]="load" multiSort [multiSortSettings]="false">${multiCells}</score-table-view>`
 })
 class MultiSortWithoutChipsHostComponent extends Base {
-  override columns = new TableColumnsState(MULTI_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(MULTI_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 const ROWS_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecRowsPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0},
-    {id: 'size', label: 'Size', width: 80},
+    { id: 'name', label: 'Name', width: 0 },
+    { id: 'size', label: 'Size', width: 80 },
   ],
   fixed: [
-    {id: 'icon', position: 'start', width: 40},
-    {id: 'more', position: 'end', header: 'Menu', width: 60},
+    { id: 'icon', position: 'start', width: 40 },
+    { id: 'more', position: 'end', header: 'Menu', width: 60 },
   ],
-  defaultSort: {active: 'name', direction: 'asc'},
+  defaultSort: { active: 'name', direction: 'asc' },
 });
 
 @Component({
@@ -127,7 +127,7 @@ const ROWS_TABLE = defineTable({
     </score-table-view>`
 })
 class RowsHostComponent extends Base {
-  override columns = new TableColumnsState(ROWS_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(ROWS_TABLE, { username: 'view-spec' } as UserToken);
   selection = new SelectionModel<string>(true, []);
   rowKey = (row: { name: string }) => row.name;
   rowClass = (row: { name: string }) => row.name === 'a' ? ['first', 'invalid-row'] : null;
@@ -154,8 +154,8 @@ class CompactHostComponent extends Base {
 
 const COMPACT_FIXED_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecCompactFixedPage',
-  columns: [{id: 'name', label: 'Name', width: 0}],
-  fixed: [{id: 'more', position: 'end', width: 40}],
+  columns: [{ id: 'name', label: 'Name', width: 0 }],
+  fixed: [{ id: 'more', position: 'end', width: 40 }],
 });
 
 /** A compact row beside a fixed column. */
@@ -170,7 +170,7 @@ const COMPACT_FIXED_TABLE = defineTable({
     </score-table-view>`
 })
 class CompactFixedHostComponent extends Base {
-  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, { username: 'view-spec' } as UserToken);
   selection = new SelectionModel<any>(true, []);
 }
 
@@ -186,7 +186,7 @@ class CompactFixedHostComponent extends Base {
     </score-table-view>`
 })
 class CompactHiddenFixedHostComponent extends Base {
-  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 /** A cell with control flow in it: the query for the header cell of its column then runs again with every row. */
@@ -213,14 +213,14 @@ class ControlFlowCellHostComponent extends Base {}
 const DIALOG_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecDialogPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'size', label: 'Size', width: 80},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'size', label: 'Size', width: 80 },
   ],
-  defaultSort: {active: 'name', direction: 'asc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'name', direction: 'asc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
   filters: [
-    {type: 'updater', key: 'ownerLoginIdList', label: 'Owner'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
+    { type: 'updater', key: 'ownerLoginIdList', label: 'Owner' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
   ],
 });
 
@@ -238,13 +238,13 @@ const DIALOG_TABLE = defineTable({
     </score-table-view>`
 })
 class DialogHostComponent extends Base {
-  override columns = new TableColumnsState(DIALOG_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(DIALOG_TABLE, { username: 'view-spec' } as UserToken);
   selection = new SelectionModel<{ name: string }>(true, []);
   ready = signal(false);
-  extra = signal<Record<string, string | null>>({libraryId: '1', releaseId: '7', states: 'Published,Production', skipped: null});
+  extra = signal<Record<string, string | null>>({ libraryId: '1', releaseId: '7', states: 'Published,Production', skipped: null });
   override load = (params: HttpParams) => {
     this.requests.push(params.toString());
-    return of({length: 2, list: [{name: 'a', size: 1}, {name: 'b', size: 2}]} as any);
+    return of({ length: 2, list: [{ name: 'a', size: 1 }, { name: 'b', size: 2 }] } as any);
   };
 }
 
@@ -258,7 +258,7 @@ class SearchClearsSortHostComponent extends Base {}
 const MULTI_SEARCH_TABLE = defineTable({
   ...MULTI_TABLE,
   storageKey: 'TableColumns-ViewSpecMultiSearchPage',
-  search: {key: 'name', placeholder: 'Search by Name'},
+  search: { key: 'name', placeholder: 'Search by Name' },
 });
 
 @Component({
@@ -267,7 +267,7 @@ const MULTI_SEARCH_TABLE = defineTable({
   template: `<score-table-view [table]="columns" [load]="load" multiSort searchClearsSort>${multiCells}</score-table-view>`
 })
 class MultiSortSearchClearsSortHostComponent extends Base {
-  override columns = new TableColumnsState(MULTI_SEARCH_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(MULTI_SEARCH_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 /** An endpoint that corrects the spelling of one search term. */
@@ -282,13 +282,13 @@ class CorrectingHostComponent extends Base {
     const correctedQuery = params.get('name') === 'idnetifier' ? 'Identifier'
       : params.get('name') === 'bil of materal' && params.get('expandTerms') !== 'false' ? 'Bill of Material' : undefined;
     const alsoSearchedAs = params.get('expandTerms') === 'false' ? undefined
-      : params.get('name') === 'bil of materal' ? [{query: 'BOM', type: 'ABBREVIATION'}]
-      : params.get('name') === 'bill of material' ? [{query: 'BOM', type: 'ABBREVIATION'}]
-      : params.get('name') === 'wgs84' ? [{query: 'WGS 84', type: 'ALIAS'}, {query: 'WGS', type: 'ALIAS'}, {query: 'EPSG:4326', type: 'ALIAS'}]
-      : params.get('name') === 'epsg' ? [{query: 'European Petroleum Survey Group', type: 'FULL_FORM'}, {query: 'WGS84', type: 'ALIAS'},
-        {query: 'WGS 84', type: 'ALIAS'}, {query: 'Well Known Text', type: 'RELATED'}, {query: 'Geometry', type: 'RELATED'}]
+      : params.get('name') === 'bil of materal' ? [{ query: 'BOM', type: 'ABBREVIATION' }]
+      : params.get('name') === 'bill of material' ? [{ query: 'BOM', type: 'ABBREVIATION' }]
+      : params.get('name') === 'wgs84' ? [{ query: 'WGS 84', type: 'ALIAS' }, { query: 'WGS', type: 'ALIAS' }, { query: 'EPSG:4326', type: 'ALIAS' }]
+      : params.get('name') === 'epsg' ? [{ query: 'European Petroleum Survey Group', type: 'FULL_FORM' }, { query: 'WGS84', type: 'ALIAS' },
+        { query: 'WGS 84', type: 'ALIAS' }, { query: 'Well Known Text', type: 'RELATED' }, { query: 'Geometry', type: 'RELATED' }]
       : undefined;
-    return of({length: 1, list: [{name: 'a', size: 1}], correctedQuery, alsoSearchedAs} as any);
+    return of({ length: 1, list: [{ name: 'a', size: 1 }], correctedQuery, alsoSearchedAs } as any);
   };
 }
 
@@ -319,8 +319,8 @@ describe('ScoreTableViewComponent', () => {
     let length = 12;
     fixture.componentInstance.load = (params: HttpParams) => {
       fixture.componentInstance.requests.push(params.toString());
-      const list = Number(params.get('pageIndex')) * 10 < length ? [{name: 'a', size: 1}] : [];
-      return of({length, list} as any);
+      const list = Number(params.get('pageIndex')) * 10 < length ? [{ name: 'a', size: 1 }] : [];
+      return of({ length, list } as any);
     };
     fixture.detectChanges();
     const view = fixture.debugElement.query(By.directive(ScoreTableViewComponent)).componentInstance as ScoreTableViewComponent;
@@ -331,7 +331,7 @@ describe('ScoreTableViewComponent', () => {
     length = 10;
     view.reload();
 
-    expect(fixture.componentInstance.requests.map(r => new HttpParams({fromString: r}).get('pageIndex'))).toEqual(['1', '0']);
+    expect(fixture.componentInstance.requests.map(r => new HttpParams({ fromString: r }).get('pageIndex'))).toEqual(['1', '0']);
     expect(view.paginator().pageIndex).toBe(0);
     expect(view.paginator().length).toBe(10);
     expect(view.dataSource.data.length).toBe(1);
@@ -468,7 +468,7 @@ describe('ScoreTableViewComponent', () => {
 
     it('says that there is no data when the compact layout has no rows, and only then (the columns have their headers)', () => {
       const fixture = TestBed.createComponent(CompactHostComponent);
-      fixture.componentInstance.load = () => of({length: 0, list: []} as any);
+      fixture.componentInstance.load = () => of({ length: 0, list: [] } as any);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
       const message = () => el.querySelector('.no-data') as HTMLElement;
@@ -612,19 +612,19 @@ describe('ScoreTableViewComponent', () => {
     expect(headers()).toEqual(['Name', 'Size']);
 
     const columns = fixture.componentInstance.columns;
-    columns.update([{name: 'Size', selected: true}, {name: 'Name', selected: true}]);
+    columns.update([{ name: 'Size', selected: true }, { name: 'Name', selected: true }]);
     fixture.detectChanges();
     expect(headers()).toEqual(['Size', 'Name']);
 
-    columns.update([{name: 'Size', selected: true}, {name: 'Name', selected: false}]);
+    columns.update([{ name: 'Size', selected: true }, { name: 'Name', selected: false }]);
     fixture.detectChanges();
     expect(headers()).toEqual(['Size']);
   });
 
   describe('in a dialog', () => {
     beforeEach(() => {
-      TestBed.overrideProvider(AccountListService, {useValue: {getAccountNames: () => of(['x', 'y'])}});
-      TestBed.configureTestingModule({providers: [{provide: AccountListService, useValue: {getAccountNames: () => of(['x', 'y'])}}]});
+      TestBed.overrideProvider(AccountListService, { useValue: { getAccountNames: () => of(['x', 'y']) } });
+      TestBed.configureTestingModule({ providers: [{ provide: AccountListService, useValue: { getAccountNames: () => of(['x', 'y']) } }] });
     });
     const render = () => {
       const fixture = TestBed.createComponent(DialogHostComponent);
@@ -653,7 +653,7 @@ describe('ScoreTableViewComponent', () => {
       host.ready.set(true);
       fixture.detectChanges();
 
-      host.extra.set({libraryId: '1', releaseId: '9', states: 'Published'});
+      host.extra.set({ libraryId: '1', releaseId: '9', states: 'Published' });
       fixture.detectChanges();
       expect(host.requests).toHaveLength(2);
       expect(host.requests.at(-1)).toBe('pageIndex=0&pageSize=10&orderBy=%2Bname&libraryId=1&releaseId=9&states=Published');
@@ -736,10 +736,10 @@ describe('ScoreTableViewComponent', () => {
           fixture.detectChanges();
         },
         search() {
-          input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+          input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
           fixture.detectChanges();
           const requests = fixture.componentInstance.requests;
-          return new HttpParams({fromString: requests[requests.length - 1]});
+          return new HttpParams({ fromString: requests[requests.length - 1] });
         }
       };
     }
@@ -771,9 +771,9 @@ describe('ScoreTableViewComponent', () => {
         fixture.detectChanges();
       };
       const search = () => {
-        input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+        input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
         fixture.detectChanges();
-        return new HttpParams({fromString: requests[requests.length - 1]});
+        return new HttpParams({ fromString: requests[requests.length - 1] });
       };
       await fixture.whenStable();
       const count = requests.length;
@@ -810,7 +810,7 @@ describe('ScoreTableViewComponent', () => {
       await fixture.whenStable();
       input.value = text;
       input.dispatchEvent(new Event('input'));
-      input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+      input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
       fixture.detectChanges();
     };
     const notice = () => el.querySelector('.corrected-query')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
@@ -832,7 +832,7 @@ describe('ScoreTableViewComponent', () => {
     await fixture.whenStable();
     input.value = 'bill of material';
     input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
     fixture.detectChanges();
     expect(notice()).toBe('Including results for “BOM”. Search only for “bill of material”');
 
@@ -852,7 +852,7 @@ describe('ScoreTableViewComponent', () => {
     await fixture.whenStable();
     input.value = 'bil of materal';
     input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
     fixture.detectChanges();
     expect(notice()).toBe('Including results for “BOM”. Search only for “Bill of Material”');
 
@@ -875,7 +875,7 @@ describe('ScoreTableViewComponent', () => {
     await fixture.whenStable();
     input.value = 'epsg';
     input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
     fixture.detectChanges();
     expect(notice()).toBe('Including results for “European Petroleum Survey Group” and 4 more. Search only for “epsg”');
 
@@ -899,7 +899,7 @@ describe('ScoreTableViewComponent', () => {
     await fixture.whenStable();
     input.value = 'wgs84';
     input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
     fixture.detectChanges();
     expect(notice()).toBe('Including results for “WGS 84” and 2 more. Search only for “wgs84”');
 
@@ -920,7 +920,7 @@ describe('ScoreTableViewComponent', () => {
     await fixture.whenStable();
     input.value = 'bill of material';
     input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
     fixture.detectChanges();
     expect(notice()).not.toBeNull();
     // A search replaces the entry of the history; only the choice of the term as written adds one.
@@ -952,7 +952,7 @@ describe('ScoreTableViewComponent', () => {
     button.click();
     expect(markForCheck).toHaveBeenCalled();
     markForCheck.mockClear();
-    el.querySelector('tr.element-row mat-checkbox input').dispatchEvent(new Event('change', {bubbles: true}));
+    el.querySelector('tr.element-row mat-checkbox input').dispatchEvent(new Event('change', { bubbles: true }));
     expect(markForCheck).toHaveBeenCalled();
     markForCheck.mockRestore();
   });

@@ -1,9 +1,9 @@
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Injectable, OnInit, inject } from '@angular/core';
-import {BieCreateResponse} from './bie-create-list';
+import { BieCreateResponse } from './bie-create-list';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BieCreateService implements OnInit {
   private http = inject(HttpClient);
 

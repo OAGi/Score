@@ -1,5 +1,5 @@
-import {of} from 'rxjs';
-import {SettingsAccountComponent} from './settings-account.component';
+import { of } from 'rxjs';
+import { SettingsAccountComponent } from './settings-account.component';
 
 describe('SettingsAccountComponent', () => {
   it('should be defined', () => {
@@ -12,12 +12,12 @@ describe('SettingsAccountComponent resend validation request', () => {
   it('sends the saved e-mail even when the field holds an unsaved edit', () => {
     const resend = vi.fn(() => of(null));
     const self = {
-      service: {resendEmailValidationRequest: resend},
-      snackBar: {open: vi.fn()},
+      service: { resendEmailValidationRequest: resend },
+      snackBar: { open: vi.fn() },
       originalEmail: 'a@example.com',
-      emailFormControl: {value: 'b@example.com'},
+      emailFormControl: { value: 'b@example.com' },
     };
     SettingsAccountComponent.prototype.resendEmailValidationRequest.call(self);
-    expect(resend).toHaveBeenCalledWith({email: 'a@example.com'});
+    expect(resend).toHaveBeenCalledWith({ email: 'a@example.com' });
   });
 });

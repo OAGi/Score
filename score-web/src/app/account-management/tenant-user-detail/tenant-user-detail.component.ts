@@ -1,22 +1,22 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {Title} from '@angular/platform-browser';
-import {finalize} from 'rxjs/operators';
-import {AccountListEntry} from '../domain/accounts';
-import {AccountListService} from '../domain/account-list.service';
-import {ACCOUNT_TABLE} from '../domain/account.table';
-import {TenantListService} from '../domain/tenant-list.service';
-import {TenantList} from '../domain/tenants';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
-import {AccountCompactSource, accountCompactRecord} from '../../account-management/domain/account-compact';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Title } from '@angular/platform-browser';
+import { finalize } from 'rxjs/operators';
+import { AccountListEntry } from '../domain/accounts';
+import { AccountListService } from '../domain/account-list.service';
+import { ACCOUNT_TABLE } from '../domain/account.table';
+import { TenantListService } from '../domain/tenant-list.service';
+import { TenantList } from '../domain/tenants';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../common/score-table';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
+import { AccountCompactSource, accountCompactRecord } from '../../account-management/domain/account-compact';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
-import {MatButton} from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
@@ -26,14 +26,14 @@ const TENANT_USER_TABLE = defineTable({
   storageKey: 'TableColumns-TenantManagementForAccountPage',
   // The roles of an account are not a condition of the users of a tenant.
   filters: ACCOUNT_TABLE.filters.filter(f => f.key !== 'roles'),
-  columns: [...ACCOUNT_TABLE.columns, {id: 'manage', label: 'Manage', width: 120}],
+  columns: [...ACCOUNT_TABLE.columns, { id: 'manage', label: 'Manage', width: 120 }],
 });
 
 @Component({
-    selector: 'score-tenant-user-detail',
-    templateUrl: './tenant-user-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ListPageComponent, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent],
+  selector: 'score-tenant-user-detail',
+  templateUrl: './tenant-user-detail.component.html'
 })
 export class TenantUserDetailComponent implements OnInit {
   private service = inject(TenantListService);
@@ -49,7 +49,7 @@ export class TenantUserDetailComponent implements OnInit {
   addUserToTenant = false;
 
   /** What the compact row shows of an account: made once for a row. */
-  readonly compactRecord = memoizeRow((account: AccountCompactSource): CompactRecord => accountCompactRecord(account, {status: true}));
+  readonly compactRecord = memoizeRow((account: AccountCompactSource): CompactRecord => accountCompactRecord(account, { status: true }));
 
   readonly columns = createTableColumns(TENANT_USER_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<AccountListEntry>>(ScoreTableViewComponent);
@@ -84,7 +84,7 @@ export class TenantUserDetailComponent implements OnInit {
   }
 
   private applyParams() {
-    const params: Record<string, string> = {tenantId: '' + this.tenantId};
+    const params: Record<string, string> = { tenantId: '' + this.tenantId };
     if (this.addUserToTenant) {
       params['notConnectedToTenant'] = 'true';
     }

@@ -1,6 +1,6 @@
-import {expect, test} from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-test('loads the application shell', async ({page}) => {
+test('loads the application shell', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/connectCenter/i);

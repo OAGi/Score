@@ -1,18 +1,18 @@
-import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import {
   BieListEntry,
   BieListRequest,
   normalizeBasedTopLevelAsbiepIds,
   SummaryBieInfo
 } from './bie-list';
-import {CorrectedPageResponse, PageResponse} from '../../../basis/basis';
-import {SUPPRESS_ERROR_ALERT} from '../../../authentication/auth.service';
-import {StateDependencySelection, StateDependencyTarget} from '../../domain/state-dependency-target';
+import { CorrectedPageResponse, PageResponse } from '../../../basis/basis';
+import { SUPPRESS_ERROR_ALERT } from '../../../authentication/auth.service';
+import { StateDependencySelection, StateDependencyTarget } from '../../domain/state-dependency-target';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BieListService {
   private http = inject(HttpClient);
 
@@ -130,29 +130,29 @@ export class BieListService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getBieListPage(params: HttpParams): Observable<CorrectedPageResponse<BieListEntry>> {
-    return this.http.get<CorrectedPageResponse<BieListEntry>>('/api/bies', {params}).pipe(
-        map((res: CorrectedPageResponse<BieListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            source: (!!elm.source) ? {
-              ...elm.source,
-              when: new Date(elm.source.when),
-            } : undefined,
-            based: (!!elm.based) ? {
-              ...elm.based,
-              when: new Date(elm.based.when),
-            } : undefined,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<CorrectedPageResponse<BieListEntry>>('/api/bies', { params }).pipe(
+      map((res: CorrectedPageResponse<BieListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          source: (!!elm.source) ? {
+            ...elm.source,
+            when: new Date(elm.source.when),
+          } : undefined,
+          based: (!!elm.based) ? {
+            ...elm.based,
+            when: new Date(elm.based.when),
+          } : undefined,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 

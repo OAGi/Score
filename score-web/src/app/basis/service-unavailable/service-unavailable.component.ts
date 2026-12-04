@@ -1,11 +1,11 @@
-import {HttpClient, HttpContext, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
-import {Router} from '@angular/router';
-import {ActivatedRoute} from '@angular/router';
-import {catchError, map, switchMap, takeUntil} from 'rxjs/operators';
-import {of, Subject, timer} from 'rxjs';
-import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
-import {AuthShellComponent} from '../auth-shell/auth-shell.component';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
+import { of, Subject, timer } from 'rxjs';
+import { SUPPRESS_ERROR_ALERT } from '../../authentication/auth.service';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
 type GatewayHealthState = 'ready' | 'warming' | 'unavailable';
 
@@ -14,10 +14,10 @@ interface GatewayHealthResponse {
 }
 
 @Component({
-    selector: 'score-service-unavailable',
-    templateUrl: './service-unavailable.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [AuthShellComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [AuthShellComponent],
+  selector: 'score-service-unavailable',
+  templateUrl: './service-unavailable.component.html'
 })
 export class ServiceUnavailableComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);

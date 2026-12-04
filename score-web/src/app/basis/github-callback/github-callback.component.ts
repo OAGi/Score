@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, OnInit, inject} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {GithubIntegrationService} from '../../cc-management/domain/github-integration.service';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { GithubIntegrationService } from '../../cc-management/domain/github-integration.service';
 
 /**
  * Resolves a backend-returned {@code returnUrl} to a safe same-origin Angular Router URL.
@@ -42,10 +42,9 @@ export function resolveSafeReturnUrl(
  * {@code returnUrl}.
  */
 @Component({
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'score-github-callback',
   templateUrl: './github-callback.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GithubCallbackComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -56,22 +55,22 @@ export class GithubCallbackComponent implements OnInit {
   ngOnInit(): void {
     const handoff = this.route.snapshot.queryParamMap.get('handoff')?.trim();
     if (!handoff) {
-      this.snackBar.open('GitHub connection failed. Please try again.', '', {duration: 5000});
-      this.router.navigateByUrl('/', {replaceUrl: true});
+      this.snackBar.open('GitHub connection failed. Please try again.', '', { duration: 5000 });
+      this.router.navigateByUrl('/', { replaceUrl: true });
       return;
     }
 
     this.githubService.completeConnect(handoff).subscribe({
       next: (res) => {
         const target = resolveSafeReturnUrl(res?.returnUrl);
-        this.router.navigateByUrl(target, {replaceUrl: true});
+        this.router.navigateByUrl(target, { replaceUrl: true });
       },
       error: (err) => {
         const message = err?.status === 403
           ? 'GitHub connection could not be completed for this account.'
           : 'GitHub connection failed or expired. Please try again.';
-        this.snackBar.open(message, '', {duration: 5000});
-        this.router.navigateByUrl('/', {replaceUrl: true});
+        this.snackBar.open(message, '', { duration: 5000 });
+        this.router.navigateByUrl('/', { replaceUrl: true });
       }
     });
   }

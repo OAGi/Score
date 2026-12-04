@@ -1,7 +1,7 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {ContextSchemeService} from './context-scheme.service';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ContextSchemeService } from './context-scheme.service';
 
 describe('ContextSchemeService uniqueness checks', () => {
   let service: ContextSchemeService;
@@ -75,7 +75,7 @@ describe('ContextSchemeService uniqueness checks', () => {
     service.delete(7, 8).subscribe();
     const req = httpTesting.expectOne('/api/context-schemes');
     expect(req.request.method).toBe('DELETE');
-    expect(req.request.body).toEqual({contextSchemeIdList: [7, 8]});
+    expect(req.request.body).toEqual({ contextSchemeIdList: [7, 8] });
     req.flush({});
   });
 });

@@ -35,7 +35,7 @@ export function messageTime(when: Date | string | number, now: Date = new Date()
   if (isNaN(date.getTime())) {
     return '';
   }
-  const options: Intl.DateTimeFormatOptions = {hour: 'numeric', minute: '2-digit'};
+  const options: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
   if (date.toDateString() !== now.toDateString()) {
     options.month = 'short';
     options.day = 'numeric';

@@ -1,69 +1,69 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {canReceiveOwnership, transferDialogRoles} from '../../common/ownership-transfer';
-import {ROLE} from '../../authentication/domain/role';
-import {HttpErrorResponse, HttpParams} from '@angular/common/http';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {BieListDialogComponent} from '../bie-list-dialog/bie-list-dialog.component';
-import {BieListService} from './domain/bie-list.service';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {SelectionModel} from '@angular/cdk/collections';
-import {Clipboard} from '@angular/cdk/clipboard';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { canReceiveOwnership, transferDialogRoles } from '../../common/ownership-transfer';
+import { ROLE } from '../../authentication/domain/role';
+import { HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { BieListDialogComponent } from '../bie-list-dialog/bie-list-dialog.component';
+import { BieListService } from './domain/bie-list.service';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { SelectionModel } from '@angular/cdk/collections';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {BieListEntry} from './domain/bie-list';
-import {AccountListService} from '../../account-management/domain/account-list.service';
-import {AuthService} from '../../authentication/auth.service';
-import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
-import {AccountList} from '../../account-management/domain/accounts';
-import {Observable, of} from 'rxjs';
-import {PageResponse} from '../../basis/basis';
+import { BieListEntry } from './domain/bie-list';
+import { AccountListService } from '../../account-management/domain/account-list.service';
+import { AuthService } from '../../authentication/auth.service';
+import { TransferOwnershipDialogComponent } from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
+import { AccountList } from '../../account-management/domain/accounts';
+import { Observable, of } from 'rxjs';
+import { PageResponse } from '../../basis/basis';
 import { base64Decode, base64Encode, PastTensePipe } from '../../common/utility';
-import {finalize} from 'rxjs/operators';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {UserToken} from '../../authentication/domain/auth';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {BieDeprecateDialogComponent} from '../bie-deprecate-dialog/bie-deprecate-dialog.component';
-import {BieEditService} from '../bie-edit/domain/bie-edit.service';
-import {MailService} from '../../common/score-mail.service';
-import {MultiActionsSnackBarComponent} from '../../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LibraryChoice} from '../../library-management/domain/library-choice';
-import {LibraryService} from '../../library-management/domain/library.service';
-import {BieDiagramDialogComponent} from '../bie-diagram-dialog/bie-diagram-dialog.component';
-import {BieStateTransitionFlowService} from '../domain/bie-state-transition-flow.service';
-import {StateDependencySelection} from '../domain/state-dependency-target';
-import {BieCreateService} from '../bie-create/domain/bie-create.service';
-import {createTableColumns, defineTable, queryToUrl, ScoreTableViewComponent} from '../../common/score-table';
-import {BIE_FILTERS as F, BIE_TABLE, BIE_URL_FILTERS} from './domain/bie.table';
+import { finalize } from 'rxjs/operators';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { UserToken } from '../../authentication/domain/auth';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { BieDeprecateDialogComponent } from '../bie-deprecate-dialog/bie-deprecate-dialog.component';
+import { BieEditService } from '../bie-edit/domain/bie-edit.service';
+import { MailService } from '../../common/score-mail.service';
+import { MultiActionsSnackBarComponent } from '../../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LibraryChoice } from '../../library-management/domain/library-choice';
+import { LibraryService } from '../../library-management/domain/library.service';
+import { BieDiagramDialogComponent } from '../bie-diagram-dialog/bie-diagram-dialog.component';
+import { BieStateTransitionFlowService } from '../domain/bie-state-transition-flow.service';
+import { StateDependencySelection } from '../domain/state-dependency-target';
+import { BieCreateService } from '../bie-create/domain/bie-create.service';
+import { createTableColumns, defineTable, queryToUrl, ScoreTableViewComponent } from '../../common/score-table';
+import { BIE_FILTERS as F, BIE_TABLE, BIE_URL_FILTERS } from './domain/bie.table';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
 import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
-import {MatIconButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
 import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { BieCompactRowComponent } from '../bie-compact-row/bie-compact-row.component';
-import {selectionClearedOnNewSearch} from '../../common/score-table/selection-on-new-search';
+import { selectionClearedOnNewSearch } from '../../common/score-table/selection-on-new-search';
 
 const BIE_LIST_TABLE = defineTable({
   ...BIE_TABLE,
-  fixed: [{id: 'more', position: 'end'}],
+  fixed: [{ id: 'more', position: 'end' }],
   filters: [F.states, F.businessContext, F.version, F.remark, F.deprecated, F.owner, F.updater, F.updatedDate, F.releaseIds,
     ...BIE_URL_FILTERS],
 });
 
 @Component({
-    selector: 'score-bie-list',
-    templateUrl: './bie-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bie-list.component.css'],
-    imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatMenuTrigger, ScoreCompactDefDirective, BieCompactRowComponent, MatMenu, MatMenuItem, DatePipe, PastTensePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, RouterLink, MatMenuTrigger, ScoreCompactDefDirective, BieCompactRowComponent, MatMenu, MatMenuItem, DatePipe, PastTensePipe],
+  selector: 'score-bie-list',
+  styleUrl: './bie-list.component.css',
+  templateUrl: './bie-list.component.html'
 })
 export class BieListComponent {
   private service = inject(BieListService);
@@ -108,7 +108,7 @@ export class BieListComponent {
   readonly load = (params: HttpParams): Observable<PageResponse<BieListEntry>> => {
     this.clearSelectionOnNewSearch(params);
     return params.has('libraryId') ?
-      this.service.getBieListPage(params) : of({length: 0, page: 0, size: 0, list: []});
+      this.service.getBieListPage(params) : of({ length: 0, page: 0, size: 0, list: [] });
   };
   readonly rowSelectable = (row: BieListEntry) => this.isAdmin || row.owner.loginId === this.username;
 
@@ -126,7 +126,7 @@ export class BieListComponent {
         this.ready.set(true);
         return;
       }
-      this.releaseService.getReleaseSummaryListWithCount('bies', libraryId, ['Published'], {dropEmpty: true}).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('bies', libraryId, ['Published'], { dropEmpty: true }).subscribe(releases => {
         this.initReleases(releases);
         this.ready.set(true);
       });
@@ -135,7 +135,7 @@ export class BieListComponent {
 
   private applyLibrary() {
     const libraryId = this.libraryChoice.library?.libraryId;
-    this.extraParams.set(libraryId ? {libraryId: '' + libraryId} : {});
+    this.extraParams.set(libraryId ? { libraryId: '' + libraryId } : {});
   }
 
   /** The branches that the URL asks for are among those of the library. */
@@ -161,7 +161,7 @@ export class BieListComponent {
       this.view().onSearch();
       return;
     }
-    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], {dropEmpty: true}).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], { dropEmpty: true }).subscribe(releases => {
       this.initReleases(releases);
       // A change of the library's parameter searches by itself.
       this.applyLibrary();
@@ -183,7 +183,7 @@ export class BieListComponent {
 
   linkQuery(extras: { [key: string]: any }): string {
     const q = queryToUrl(BIE_LIST_TABLE, this.view().query);
-    let params = new HttpParams({fromString: base64Decode(q.substring('q='.length))});
+    let params = new HttpParams({ fromString: base64Decode(q.substring('q='.length)) });
     Object.keys(extras).forEach(key => {
       params = params.set(key, extras[key]);
     });
@@ -325,9 +325,9 @@ export class BieListComponent {
     this.accountService.getAccount(bieList.owner.userId).subscribe(resp => {
       const dialogConfig = new MatDialogConfig();
       dialogConfig.width = window.innerWidth + 'px';
-      dialogConfig.data = {roles: transferDialogRoles('kind-of-owner', {roles: resp.developer ? [ROLE.DEVELOPER] : []})};
+      dialogConfig.data = { roles: transferDialogRoles('kind-of-owner', { roles: resp.developer ? [ROLE.DEVELOPER] : [] }) };
       if (this.userToken.tenant.enabled) {
-        dialogConfig.data = {businessCtxIds: bieList.businessContextList.map(b => b.businessContextId)};
+        dialogConfig.data = { businessCtxIds: bieList.businessContextList.map(b => b.businessContextId) };
       }
       const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
@@ -546,7 +546,7 @@ export class BieListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: transferDialogRoles('roles-of-owner', this.userToken)};
+    dialogConfig.data = { roles: transferDialogRoles('roles-of-owner', this.userToken) };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {
@@ -602,7 +602,7 @@ export class BieListComponent {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
     dialogConfig.height = '80vh';
-    dialogConfig.data = {topLevelAsbiepId: bieListEntry.topLevelAsbiepId};
+    dialogConfig.data = { topLevelAsbiepId: bieListEntry.topLevelAsbiepId };
     const dialogRef = this.dialog.open(BieDiagramDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe(_ => {

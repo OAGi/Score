@@ -1,23 +1,23 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
-import {AgencyIdListValue} from '../domain/agency-id-list';
-import {hashCode} from '../../common/utility';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogClose } from '@angular/material/dialog';
+import { AgencyIdListValue } from '../domain/agency-id-list';
+import { hashCode } from '../../common/utility';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'score-agency-id-list-value-dialog',
-    templateUrl: './agency-id-list-value-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./agency-id-list-value-dialog.component.css'],
-    imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatTooltip, MatButton, MatDialogClose, MatIcon]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatTooltip, MatButton, MatDialogClose, MatIcon],
+  selector: 'score-agency-id-list-value-dialog',
+  styleUrl: './agency-id-list-value-dialog.component.css',
+  templateUrl: './agency-id-list-value-dialog.component.html'
 })
 export class AgencyIdListValueDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<AgencyIdListValueDialogComponent>>(MatDialogRef);

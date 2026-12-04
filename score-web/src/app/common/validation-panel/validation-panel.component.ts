@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, Output} from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatTooltipModule} from '@angular/material/tooltip';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   countOf,
   locationAddress,
@@ -16,15 +16,15 @@ import {
  * is a message with the nodes it is about, and what a click on a node does is up to the page ({@link locationSelect}).
  */
 @Component({
-  selector: 'score-validation-panel',
-  templateUrl: './validation-panel.component.html',
-  styleUrls: ['./validation-panel.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule]
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule],
+  selector: 'score-validation-panel',
+  styleUrl: './validation-panel.component.css',
+  templateUrl: './validation-panel.component.html'
 })
 export class ValidationPanelComponent {
 
-  @Input({required: true}) session: ValidationSession;
+  @Input({ required: true }) session: ValidationSession;
   @Input() title = 'Validation Results';
   /** The height of the panel; the page owns it, so that it can leave the same room free below its content. */
   @Input() height = 240;

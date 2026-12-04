@@ -1,20 +1,20 @@
-import {CcSearchService, ccServerSearchOf} from '../domain/cc-server-search';
+import { CcSearchService, ccServerSearchOf } from '../domain/cc-server-search';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatChipInputEvent} from '@angular/material/chips';
-import {MatSidenav} from '@angular/material/sidenav';
-import {SidenavPageComponent} from '../../common/sidenav-page/sidenav-page.component';
-import {MatTableDataSource} from '@angular/material/table';
-import {catchError, finalize, switchMap, take} from 'rxjs/operators';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {AgencyIdListSummary} from '../../agency-id-list-management/domain/agency-id-list';
-import {AgencyIdListService} from '../../agency-id-list-management/domain/agency-id-list.service';
-import {CodeListSummary} from '../../code-list-management/domain/code-list';
-import {CodeListService} from '../../code-list-management/domain/code-list.service';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {MatDialog} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { MatChipInputEvent } from '@angular/material/chips';
+import { MatSidenav } from '@angular/material/sidenav';
+import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
+import { MatTableDataSource } from '@angular/material/table';
+import { catchError, finalize, switchMap, take } from 'rxjs/operators';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { AgencyIdListSummary } from '../../agency-id-list-management/domain/agency-id-list';
+import { AgencyIdListService } from '../../agency-id-list-management/domain/agency-id-list.service';
+import { CodeListSummary } from '../../code-list-management/domain/code-list';
+import { CodeListService } from '../../code-list-management/domain/code-list.service';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   CcFlatNode,
   CcFlatNodeDatabase,
@@ -23,12 +23,12 @@ import {
   DtFlatNode,
   DtScFlatNode
 } from '../domain/cc-flat-tree';
-import {CcTreeViewportComponent} from '../cc-tree-viewport/cc-tree-viewport.component';
-import {CcTreeValidation, CcTreeValidationHost} from '../domain/cc-tree-validation';
-import {ValidationService} from '../../validation/validation.service';
-import {TreeViewportNodeKey} from '../../common/tree-viewport/tree-viewport.component';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {GithubIntegrationService, GithubStatus} from '../domain/github-integration.service';
+import { CcTreeViewportComponent } from '../cc-tree-viewport/cc-tree-viewport.component';
+import { CcTreeValidation, CcTreeValidationHost } from '../domain/cc-tree-validation';
+import { ValidationService } from '../../validation/validation.service';
+import { TreeViewportNodeKey } from '../../common/tree-viewport/tree-viewport.component';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { GithubIntegrationService, GithubStatus } from '../domain/github-integration.service';
 import {
   StateChangeDialogComponent,
   StateChangeDialogResult,
@@ -56,49 +56,49 @@ import {
   OagisComponentType,
   OagisComponentTypes
 } from '../domain/core-component-node';
-import {AuthService} from '../../authentication/auth.service';
-import {CommentControl} from '../domain/comment-component';
-import {forkJoin, of, ReplaySubject, Subscription} from 'rxjs';
-import {Location} from '@angular/common';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {SearchOptionsService} from '../search-options-dialog/domain/search-options-service';
-import {SearchOptionsDialogComponent} from '../search-options-dialog/search-options-dialog.component';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {initFilter, loadBooleanProperty, saveBooleanProperty, trim} from '../../common/utility';
-import {RxStompService} from '../../common/score-rx-stomp';
-import {Message} from '@stomp/stompjs';
-import {ShortTag, Tag} from '../../tag-management/domain/tag';
-import {TagService} from '../../tag-management/domain/tag.service';
-import {EditTagsDialogComponent} from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
+import { AuthService } from '../../authentication/auth.service';
+import { CommentControl } from '../domain/comment-component';
+import { forkJoin, of, ReplaySubject, Subscription } from 'rxjs';
+import { Location } from '@angular/common';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { SearchOptionsService } from '../search-options-dialog/domain/search-options-service';
+import { SearchOptionsDialogComponent } from '../search-options-dialog/search-options-dialog.component';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { initFilter, loadBooleanProperty, saveBooleanProperty, trim } from '../../common/utility';
+import { RxStompService } from '../../common/score-rx-stomp';
+import { Message } from '@stomp/stompjs';
+import { ShortTag, Tag } from '../../tag-management/domain/tag';
+import { TagService } from '../../tag-management/domain/tag.service';
+import { EditTagsDialogComponent } from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
 import { FormControl, FormsModule } from '@angular/forms';
-import {FindUsagesDialogComponent} from '../find-usages-dialog/find-usages-dialog.component';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
-import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {ccNodeUrl} from '../domain/cc-node-url';
+import { FindUsagesDialogComponent } from '../find-usages-dialog/find-usages-dialog.component';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { CardinalityDecorator } from '../../common/tree-viewport/cardinality-decorator';
+import { TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { ccNodeUrl } from '../domain/cc-node-url';
 import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
 import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
-import {MatButton} from '@angular/material/button';
-import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatDivider} from '@angular/material/list';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatDivider } from '@angular/material/list';
+import { MatIcon } from '@angular/material/icon';
 import { BdtPanelComponent } from '../detail-panels/bdt-panel.component';
 import { ValueDomainComponent } from '../detail-panels/value-domain.component';
 import { BdtScPanelComponent } from '../detail-panels/bdt-sc-panel.component';
 import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
-import {receiveCommentEvent} from '../domain/receive-comment-event';
-import {buildNodeLink} from '../../common/node-link';
+import { receiveCommentEvent } from '../domain/receive-comment-event';
+import { buildNodeLink } from '../../common/node-link';
 
 @Component({
-    selector: 'score-bccp-detail',
-    templateUrl: './bdt-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bdt-detail.component.css'],
-    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatMenuTrigger, MatIcon, BdtPanelComponent, ValueDomainComponent, BdtScPanelComponent, ValidationPanelComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatMenuTrigger, MatIcon, BdtPanelComponent, ValueDomainComponent, BdtScPanelComponent, ValidationPanelComponent],
+  selector: 'score-bccp-detail',
+  styleUrl: './bdt-detail.component.css',
+  templateUrl: './bdt-detail.component.html'
 })
 export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, CcTreeValidationHost {
 
@@ -173,19 +173,19 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     return this.host.nativeElement;
   }
 
-  @ViewChild(SidenavPageComponent, {static: true}) sidenavPage: SidenavPageComponent;
+  @ViewChild(SidenavPageComponent, { static: true }) sidenavPage: SidenavPageComponent;
 
   get sidenav(): MatSidenav {
     return this.sidenavPage.sidenav;
   }
-  @ViewChild(CcTreeViewportComponent, {static: true}) treeViewport: CcTreeViewportComponent;
+  @ViewChild(CcTreeViewportComponent, { static: true }) treeViewport: CcTreeViewportComponent;
 
   preferencesInfo: PreferencesInfo;
   HIDE_PROHIBITED_PROPERTY_KEY = 'CC-Settings-Hide-Prohibited';
 
   /** Shows the cardinality of the nodes, unless the user hides it. */
   readonly cardinality = new CardinalityDecorator<CcFlatNode>(
-    {userToken: () => this.auth.getUserToken(), key: 'CC-Settings-Hide-Cardinality'});
+    { userToken: () => this.auth.getUserToken(), key: 'CC-Settings-Hide-Cardinality' });
 
   /** What the tree shows besides the names of the nodes, in this order. */
   readonly decorators: TreeNodeDecorator<CcFlatNode>[] = [...this.validation.decorators, this.cardinality];
@@ -474,7 +474,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
       this.cardinality.restore();
 
       if (snackMsg) {
-        this.snackBar.open(snackMsg, '', {duration: 3000});
+        this.snackBar.open(snackMsg, '', { duration: 3000 });
       }
       this.isUpdating = false;
     }, err => {
@@ -780,7 +780,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
   /** Whether a value domain row has neither a primitive nor a picked code list or agency ID list. */
   private hasUnselectedValueDomain(awdPriList: (DtAwdPriDetails | DtScAwdPriDetails)[]): boolean {
     return (awdPriList || []).some(e =>
-        !e.xbt && !e.codeList?.codeListManifestId && !e.agencyIdList?.agencyIdListManifestId);
+      !e.xbt && !e.codeList?.codeListManifestId && !e.agencyIdList?.agencyIdListManifestId);
   }
 
   openSearchOptions() {
@@ -838,7 +838,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     // the GitHub status post for the user to edit); otherwise the generic confirm dialog runs unchanged
     // (issue #1533).
     this.githubService.getStatus()
-        .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+        .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
         .subscribe(status => {
           if (status.enabled && usesStateChangeDialog(this.rootNode.state, state)) {
             const target = {
@@ -848,13 +848,13 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
               state: this.rootNode.state
             };
             this.dialog.open(StateChangeDialogComponent, {
-              data: {header, content, actionLabel: action, toState: state, targets: [target]},
+              data: { header, content, actionLabel: action, toState: state, targets: [target] },
               autoFocus: false
             }).afterClosed()
                 .pipe(
-                    finalize(() => {
-                      this.isUpdating = false;
-                    })
+                  finalize(() => {
+                    this.isUpdating = false;
+                  })
                 )
                 .subscribe((result: StateChangeDialogResult | undefined) => {
                   if (!result || !result.confirmed) {
@@ -870,9 +870,9 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
 
             this.confirmDialogService.open(dialogConfig).afterClosed()
                 .pipe(
-                    finalize(() => {
-                      this.isUpdating = false;
-                    })
+                  finalize(() => {
+                    this.isUpdating = false;
+                  })
                 )
                 .subscribe(result => {
                   if (!result) {
@@ -887,7 +887,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
   private _doUpdateState(state: string, comment?: string, projectFieldOptionOverride?: string) {
     this.service.updateState(this.rootNode.type, this.rootNode.manifestId, state, comment, projectFieldOptionOverride).subscribe({
       next: () => {
-        this.snackBar.open('Updated', '', {duration: 3000});
+        this.snackBar.open('Updated', '', { duration: 3000 });
 
         this.service.getDtDetails(this.manifestId).subscribe({
           next: dtDetails => this.afterStateChanged(dtDetails.state, dtDetails.access),
@@ -994,7 +994,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
         this.isUpdating = true;
         this.service.updateState(this.type, this.manifestId, 'Deleted').subscribe({
           next: () => {
-            this.snackBar.open('Deleted', '', {duration: 3000});
+            this.snackBar.open('Deleted', '', { duration: 3000 });
             this.router.navigateByUrl('/data_type');
           },
           error: err => {
@@ -1019,7 +1019,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
         this.isUpdating = true;
         this.service.purge(this.type, this.manifestId).subscribe({
           next: () => {
-            this.snackBar.open('Purged', '', {duration: 3000});
+            this.snackBar.open('Purged', '', { duration: 3000 });
             this.router.navigateByUrl('/data_type');
           },
           error: err => {
@@ -1044,7 +1044,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
         this.isUpdating = true;
         this.service.updateState(this.rootNode.type, this.rootNode.manifestId, 'WIP').subscribe({
           next: () => {
-            this.snackBar.open('Restored', '', {duration: 3000});
+            this.snackBar.open('Restored', '', { duration: 3000 });
 
             this.service.getDtDetails(this.manifestId).subscribe({
               next: dtDetails => this.afterStateChanged(dtDetails.state, dtDetails.access),
@@ -1152,7 +1152,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     }
   }
 
-  onTreeKey({node, event}: TreeViewportNodeKey<CcFlatNode>) {
+  onTreeKey({ node, event }: TreeViewportNodeKey<CcFlatNode>) {
     if (event.key === 'c' || event.key === 'C') {
       this.contextMenuItem = node;
       this.openComments(node.type, node);
@@ -1171,7 +1171,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
     // the generic confirm dialog runs. The data-loss warning travels in `content` on BOTH paths, so it
     // is shown regardless of GitHub status.
     this.githubService.getStatus()
-      .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+      .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
       .subscribe(status => {
         if (status.enabled) {
           const target = {
@@ -1181,7 +1181,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
             state: this.rootNode.state
           };
           this.dialog.open(StateChangeDialogComponent, {
-            data: {header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target]},
+            data: { header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target] },
             autoFocus: false
           }).afterClosed().subscribe((result: StateChangeDialogResult | undefined) => {
             if (!result || !result.confirmed) {
@@ -1254,7 +1254,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
               selectedDtAwdPri.agencyIdList.name);
 
       if (selectedValueDomainName === (detail as CcDtNodeInfo).defaultValueDomain.name) {
-        this.snackBar.open('\'Default Value Domain\' cannot be discarded.', '', {duration: 3000});
+        this.snackBar.open('\'Default Value Domain\' cannot be discarded.', '', { duration: 3000 });
         return;
       }
 
@@ -1294,7 +1294,7 @@ export class BdtDetailComponent implements OnInit, OnDestroy, DtPrimitiveAware, 
               selectedDtScAwdPri.agencyIdList.name);
 
       if (selectedValueDomainName === (detail as CcDtScNodeInfo).defaultValueDomain.name) {
-        this.snackBar.open('\'Default Value Domain\' cannot be discarded.', '', {duration: 3000});
+        this.snackBar.open('\'Default Value Domain\' cannot be discarded.', '', { duration: 3000 });
         return;
       }
 

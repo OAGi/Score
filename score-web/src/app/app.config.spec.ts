@@ -1,16 +1,16 @@
-import {TestBed} from '@angular/core/testing';
-import {Router, RouteReuseStrategy, TitleStrategy} from '@angular/router';
-import {HTTP_INTERCEPTORS} from '@angular/common/http';
-import {TranslateService} from '@ngx-translate/core';
-import {RxStompService} from './common/score-rx-stomp';
-import {AppTitleStrategy} from './common/app-title.strategy';
-import {ErrorAlertInterceptor, XhrInterceptor} from './authentication/auth.service';
-import {SCORE_WEBAPP_ROUTES} from './basis/routes';
-import {appConfig} from './app.config';
+import { TestBed } from '@angular/core/testing';
+import { Router, RouteReuseStrategy, TitleStrategy } from '@angular/router';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { TranslateService } from '@ngx-translate/core';
+import { RxStompService } from './common/score-rx-stomp';
+import { AppTitleStrategy } from './common/app-title.strategy';
+import { ErrorAlertInterceptor, XhrInterceptor } from './authentication/auth.service';
+import { SCORE_WEBAPP_ROUTES } from './basis/routes';
+import { appConfig } from './app.config';
 
 /** What the application gets when it starts: the router and its strategies, the HTTP interceptors, translation, markdown. */
 describe('appConfig', () => {
-  beforeEach(() => TestBed.configureTestingModule({providers: appConfig.providers}));
+  beforeEach(() => TestBed.configureTestingModule({ providers: appConfig.providers }));
 
   it('routes with the routes of the application, and reloads on the same URL', () => {
     const router = TestBed.inject(Router);

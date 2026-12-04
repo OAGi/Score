@@ -1,18 +1,18 @@
-import {CcSearchService, ccServerSearchOf} from '../domain/cc-server-search';
+import { CcSearchService, ccServerSearchOf } from '../domain/cc-server-search';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {catchError, switchMap} from 'rxjs/operators';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {Location} from '@angular/common';
-import {forkJoin, of} from 'rxjs';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatDialog} from '@angular/material/dialog';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {AuthService} from '../../authentication/auth.service';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {RxStompService} from '../../common/score-rx-stomp';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
+import { catchError, switchMap } from 'rxjs/operators';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { Location } from '@angular/common';
+import { forkJoin, of } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { AuthService } from '../../authentication/auth.service';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { RxStompService } from '../../common/score-rx-stomp';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
 import {
   ModelBrowserAccNode,
   ModelBrowserAsccpNode,
@@ -26,49 +26,49 @@ import {
   ModelBrowserNodeDataSource,
   ModelBrowserNodeDataSourceSearcher
 } from './domain/model-browser-node';
-import {CdkDragDrop, CdkDragMove} from '@angular/cdk/drag-drop';
-import {ChangeListener} from '../../bie-management/domain/bie-flat-tree';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {CcFlatNode} from '../domain/cc-flat-tree';
-import {FindUsagesDialogComponent} from '../find-usages-dialog/find-usages-dialog.component';
-import {BieViewOrderService} from './domain/bie-view-order.service';
+import { CdkDragDrop, CdkDragMove } from '@angular/cdk/drag-drop';
+import { ChangeListener } from '../../bie-management/domain/bie-flat-tree';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { CcFlatNode } from '../domain/cc-flat-tree';
+import { FindUsagesDialogComponent } from '../find-usages-dialog/find-usages-dialog.component';
+import { BieViewOrderService } from './domain/bie-view-order.service';
 import {
   BieViewOrderUpdateEntry,
   computeMinimalReweights,
   ReorderSiblingRef,
   reorderRejectReason
 } from './domain/bie-view-order';
-import {SetWeightDialogComponent, SetWeightDialogData} from './set-weight-dialog/set-weight-dialog.component';
+import { SetWeightDialogComponent, SetWeightDialogData } from './set-weight-dialog/set-weight-dialog.component';
 import {
   ModelBrowserTreeRowHost,
   ModelBrowserTreeViewportComponent
 } from './model-browser-tree-viewport/model-browser-tree-viewport.component';
-import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
-import {OrderWeightDecorator} from './domain/order-weight-decorator';
-import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
+import { CardinalityDecorator } from '../../common/tree-viewport/cardinality-decorator';
+import { OrderWeightDecorator } from './domain/order-weight-decorator';
+import { TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
 import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
 import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
 import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
-import {MatMenu, MatMenuItem} from '@angular/material/menu';
-import {MatCheckbox} from '@angular/material/checkbox';
+import { MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
-import {MatDivider} from '@angular/material/list';
-import {MatTabGroup, MatTab} from '@angular/material/tabs';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
+import { MatDivider } from '@angular/material/list';
+import { MatTabGroup, MatTab } from '@angular/material/tabs';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
 import { UnboundedPipe } from '../../common/utility';
-import {buildNodeLink} from '../../common/node-link';
+import { buildNodeLink } from '../../common/node-link';
 
 @Component({
-    selector: 'score-model-browser',
-    templateUrl: './model-browser.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./model-browser.component.css'],
-    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatMenu, MatMenuItem, MatCheckbox, FormsModule, ModelBrowserTreeViewportComponent, MatDivider, MatTabGroup, MatTab, MatFormField, MatLabel, MatInput, MatTooltip, MatCard, MatCardContent, MatSelect, MatOption, UnboundedPipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatMenu, MatMenuItem, MatCheckbox, FormsModule, ModelBrowserTreeViewportComponent, MatDivider, MatTabGroup, MatTab, MatFormField, MatLabel, MatInput, MatTooltip, MatCard, MatCardContent, MatSelect, MatOption, UnboundedPipe],
+  selector: 'score-model-browser',
+  styleUrl: './model-browser.component.css',
+  templateUrl: './model-browser.component.html'
 })
 export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<ModelBrowserNode>, ModelBrowserTreeRowHost {
 
@@ -99,7 +99,7 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
   cursorNode: ModelBrowserNode;
   selectedNode: ModelBrowserNode;
 
-  @ViewChild(ModelBrowserTreeViewportComponent, {static: true}) treeViewport: ModelBrowserTreeViewportComponent;
+  @ViewChild(ModelBrowserTreeViewportComponent, { static: true }) treeViewport: ModelBrowserTreeViewportComponent;
 
   contextMenuItem: ModelBrowserNode;
 
@@ -116,7 +116,7 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
 
   /** Shows the cardinality of the nodes, unless the user hides it. */
   readonly cardinality = new CardinalityDecorator<ModelBrowserNode>(
-    {userToken: () => this.auth.getUserToken(), key: 'ModelBrowser-Settings-Hide-Cardinality'});
+    { userToken: () => this.auth.getUserToken(), key: 'ModelBrowser-Settings-Hide-Cardinality' });
 
   /**
    * Shows the custom order weight of the nodes. Order weights are developer-managed (Issue #1638), so it is hidden for
@@ -154,7 +154,7 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
       // The browser roots at an ASCCP or a BCCP; any other type or id leaves no root node in the graph.
       const rootKey = ((this.type || '').toUpperCase() === 'BCCP' ? 'BCCP-' : 'ASCCP-') + this.manifestId;
       if (!ccGraph.graph.nodes[rootKey]) {
-        this.snackBar.open('The component to browse was not found.', '', {duration: 3000});
+        this.snackBar.open('The component to browse was not found.', '', { duration: 3000 });
         this.router.navigateByUrl('/core_component');
         return;
       }
@@ -272,8 +272,8 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
     return Math.max(0, node.level - branchRoot.level) * this.paddingPixel;
   }
 
-  choiceGuides(node: ModelBrowserNode): {offset: number, continuation: boolean, first: boolean, last: boolean, only: boolean, tooltip: string | null}[] {
-    const guides: {offset: number, continuation: boolean, first: boolean, last: boolean, only: boolean, tooltip: string | null}[] = [];
+  choiceGuides(node: ModelBrowserNode): { offset: number, continuation: boolean, first: boolean, last: boolean, only: boolean, tooltip: string | null }[] {
+    const guides: { offset: number, continuation: boolean, first: boolean, last: boolean, only: boolean, tooltip: string | null }[] = [];
     let current: ModelBrowserNode = node;
 
     while (!!current?.parent) {
@@ -524,7 +524,7 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
     const viewParentAccManifestId = (parent.self as ModelBrowserAccNode).accNode.manifestId;
 
     const dialogRef = this.dialog.open(SetWeightDialogComponent, {
-      data: {name: node.name, currentWeight: this.currentWeightOf(node)} as SetWeightDialogData,
+      data: { name: node.name, currentWeight: this.currentWeightOf(node) } as SetWeightDialogData,
       width: '460px',
       autoFocus: 'first-tabbable'
     });
@@ -540,9 +540,9 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
       };
       this.bieViewOrderService.updateViewOrder(viewParentAccManifestId, [entry]).subscribe(() => {
         this.reloadViewOrderAndResort(viewParentAccManifestId);
-        this.snackBar.open((result === null) ? 'Order weight reset' : 'Order weight updated', '', {duration: 3000});
+        this.snackBar.open((result === null) ? 'Order weight reset' : 'Order weight updated', '', { duration: 3000 });
       }, () => {
-        this.snackBar.open('Failed to update order weight', '', {duration: 3000});
+        this.snackBar.open('Failed to update order weight', '', { duration: 3000 });
       });
     });
   }
@@ -600,9 +600,9 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
         // result). This keeps the tree consistent with the success toast even if a re-sync failed.
         this.dataSource.database.setViewOrderForParent(viewParentAccId, []);
         this.resortAllExpandedFor(viewParentAccId);
-        this.snackBar.open('Order weights reset', '', {duration: 3000});
+        this.snackBar.open('Order weights reset', '', { duration: 3000 });
       }, () => {
-        this.snackBar.open('Failed to reset order weights', '', {duration: 3000});
+        this.snackBar.open('Failed to reset order weights', '', { duration: 3000 });
       });
     });
   }
@@ -741,7 +741,7 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
     }
     const reason = this.dropRejectReason(dragged, target);
     if (reason) {
-      this.snackBar.open(reason, '', {duration: 4000});
+      this.snackBar.open(reason, '', { duration: 4000 });
       return;
     }
     const parent = this.displayParentNode(dragged);
@@ -792,9 +792,9 @@ export class ModelBrowserComponent implements OnInit, OnDestroy, ChangeListener<
 
     this.bieViewOrderService.updateViewOrder(viewParentAccManifestId, entries).subscribe(() => {
       this.reloadViewOrderAndResort(viewParentAccManifestId);
-      this.snackBar.open('Order updated', '', {duration: 2000});
+      this.snackBar.open('Order updated', '', { duration: 2000 });
     }, () => {
-      this.snackBar.open('Failed to update order', '', {duration: 3000});
+      this.snackBar.open('Failed to update order', '', { duration: 3000 });
     });
   }
 

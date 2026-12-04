@@ -1,19 +1,18 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faChartColumn, faTable} from '@fortawesome/free-solid-svg-icons';
-import {MatTooltipModule} from '@angular/material/tooltip';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faChartColumn, faTable } from '@fortawesome/free-solid-svg-icons';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 export type UsersView = 'chart' | 'table';
 
 /** Switches a panel between its chart and its table. */
 @Component({
-  selector: 'score-view-toggle',
-  standalone: true,
-  imports: [MatButtonToggleModule, FaIconComponent, MatTooltipModule],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './view-toggle.component.html',
-  styleUrl: './view-toggle.component.css'
+  imports: [MatButtonToggleModule, FaIconComponent, MatTooltipModule],
+  selector: 'score-view-toggle',
+  styleUrl: './view-toggle.component.css',
+  templateUrl: './view-toggle.component.html'
 })
 export class ViewToggleComponent {
   readonly chartIcon = faChartColumn;

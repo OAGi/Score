@@ -1,10 +1,10 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-    selector: 'score-join',
-    templateUrl: './join.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./join.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'score-join',
+  styleUrl: './join.component.css',
+  templateUrl: './join.component.html'
 })
 export class JoinComponent implements OnInit {
 

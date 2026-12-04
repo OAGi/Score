@@ -1,7 +1,7 @@
-import {MessageListComponent} from './message-list/message-list.component';
-import {MessageViewComponent} from './message-view/message-view.component';
-import {Routes} from '@angular/router';
-import {AuthService} from '../authentication/auth.service';
+import { MessageListComponent } from './message-list/message-list.component';
+import { MessageViewComponent } from './message-view/message-view.component';
+import { Routes } from '@angular/router';
+import { AuthService } from '../authentication/auth.service';
 
 export const MESSAGE_MANAGEMENT_ROUTES: Routes = [
   {

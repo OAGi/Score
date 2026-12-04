@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import {
   ContextSchemeCreateRequest,
   ContextSchemeDetails,
@@ -10,10 +10,10 @@ import {
   ContextSchemeValue,
   ContextSchemeValueSummary
 } from './context-scheme';
-import {PageResponse} from '../../../basis/basis';
-import {map} from 'rxjs/operators';
+import { PageResponse } from '../../../basis/basis';
+import { map } from 'rxjs/operators';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ContextSchemeService {
   private http = inject(HttpClient);
 
@@ -27,21 +27,21 @@ export class ContextSchemeService {
   }
 
   getContextSchemeList(params: HttpParams): Observable<PageResponse<ContextSchemeListEntry>> {
-    return this.http.get<PageResponse<ContextSchemeListEntry>>('/api/context-schemes', {params}).pipe(
-        map((res: PageResponse<ContextSchemeListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<ContextSchemeListEntry>>('/api/context-schemes', { params }).pipe(
+      map((res: PageResponse<ContextSchemeListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -103,7 +103,7 @@ export class ContextSchemeService {
         ? '/api/context-schemes/' + contextSchemeId + '/check-uniqueness'
         : '/api/context-schemes/check-uniqueness';
 
-    return this.http.get<boolean>(url, {params});
+    return this.http.get<boolean>(url, { params });
   }
 
   checkNameUniqueness(schemeName: string, schemeId: string, schemeAgencyId: string, schemeVersionId: string,
@@ -118,7 +118,7 @@ export class ContextSchemeService {
         ? '/api/context-schemes/' + contextSchemeId + '/check-name-uniqueness'
         : '/api/context-schemes/check-name-uniqueness';
 
-    return this.http.get<boolean>(url, {params});
+    return this.http.get<boolean>(url, { params });
   }
 
 }

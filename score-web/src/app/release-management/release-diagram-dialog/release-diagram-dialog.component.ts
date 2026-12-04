@@ -1,17 +1,17 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {PlantUmlService} from '../../common/plantuml-diagram/plantuml.service';
-import {ReleaseService} from '../domain/release.service';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { PlantUmlService } from '../../common/plantuml-diagram/plantuml.service';
+import { ReleaseService } from '../domain/release.service';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
-    selector: 'score-release-diagram-dialog',
-    templateUrl: './release-diagram-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./release-diagram-dialog.component.css'],
-    imports: [MatProgressSpinner]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [MatProgressSpinner],
+  selector: 'score-release-diagram-dialog',
+  styleUrl: './release-diagram-dialog.component.css',
+  templateUrl: './release-diagram-dialog.component.html'
 })
 export class ReleaseDiagramDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ReleaseDiagramDialogComponent>>(MatDialogRef);

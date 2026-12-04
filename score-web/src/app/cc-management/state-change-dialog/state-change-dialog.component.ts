@@ -1,19 +1,19 @@
-import {Component, ElementRef, OnInit, QueryList, ViewChildren, inject, ChangeDetectionStrategy} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
-import {MatButtonModule} from '@angular/material/button';
-import {MatChipsModule} from '@angular/material/chips';
-import {MatIconModule} from '@angular/material/icon';
-import {MatSelectModule} from '@angular/material/select';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {MarkdownComponent} from 'ngx-markdown';
-import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
-import {GithubIntegrationService, GithubStatus, LinkedIssue, ProjectField, ProjectFieldOption, IssueRepoAccess} from '../domain/github-integration.service';
-import {LogService} from '../../log-management/domain/log.service';
-import {candidatePost, cancelPost, revertPost} from './github-status-post-renderer';
-import {CANCEL_REVISION_TO_STATE} from './cancel-revision-dialog';
-import {MarkdownAction, applyMarkdownAction} from './markdown-toolbar';
+import { Component, ElementRef, OnInit, QueryList, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MarkdownComponent } from 'ngx-markdown';
+import { MARKDOWN_PROVIDERS } from '../../common/markdown-providers';
+import { GithubIntegrationService, GithubStatus, LinkedIssue, ProjectField, ProjectFieldOption, IssueRepoAccess } from '../domain/github-integration.service';
+import { LogService } from '../../log-management/domain/log.service';
+import { candidatePost, cancelPost, revertPost } from './github-status-post-renderer';
+import { CANCEL_REVISION_TO_STATE } from './cancel-revision-dialog';
+import { MarkdownAction, applyMarkdownAction } from './markdown-toolbar';
 
 /**
  * Whether a state change routes through {@link StateChangeDialogComponent} rather than the generic
@@ -85,15 +85,14 @@ const OCTICON_PATHS: { [name: string]: string } = {
  * the box means nothing is posted for that component.
  */
 @Component({
-  standalone: true,
-  selector: 'score-state-change-dialog',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  host: { '[class.has-issues]': '!issuesLoading && anyTargetHasIssues()' },
   imports: [CommonModule, FormsModule, MatDialogModule,
     MatButtonModule, MatChipsModule, MatIconModule, MatSelectModule, MatTooltipModule, MarkdownComponent],
   providers: [LogService, MARKDOWN_PROVIDERS],
-  host: {'[class.has-issues]': '!issuesLoading && anyTargetHasIssues()'},
+  selector: 'score-state-change-dialog',
+  styleUrl: './state-change-dialog.component.css',
   templateUrl: './state-change-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./state-change-dialog.component.css'],
 })
 export class StateChangeDialogComponent implements OnInit {
   /** The box holds the whole rendered post; GitHub's hard limit on a comment is 65,536. */
@@ -109,17 +108,17 @@ export class StateChangeDialogComponent implements OnInit {
    */
   readonly toolbarGroups: ReadonlyArray<ReadonlyArray<{ action: MarkdownAction; path: string; tooltip: string }>> = [
     [
-      {action: 'heading', path: OCTICON_PATHS.heading, tooltip: 'Add heading text'},
-      {action: 'bold', path: OCTICON_PATHS.bold, tooltip: 'Add bold text (Ctrl/Cmd + B)'},
-      {action: 'italic', path: OCTICON_PATHS.italic, tooltip: 'Add italic text (Ctrl/Cmd + I)'},
-      {action: 'quote', path: OCTICON_PATHS.quote, tooltip: 'Add a quote (Ctrl/Cmd + Shift + .)'},
-      {action: 'code', path: OCTICON_PATHS.code, tooltip: 'Add code (Ctrl/Cmd + E)'},
-      {action: 'link', path: OCTICON_PATHS.link, tooltip: 'Add a link (Ctrl/Cmd + K)'},
+      { action: 'heading', path: OCTICON_PATHS.heading, tooltip: 'Add heading text' },
+      { action: 'bold', path: OCTICON_PATHS.bold, tooltip: 'Add bold text (Ctrl/Cmd + B)' },
+      { action: 'italic', path: OCTICON_PATHS.italic, tooltip: 'Add italic text (Ctrl/Cmd + I)' },
+      { action: 'quote', path: OCTICON_PATHS.quote, tooltip: 'Add a quote (Ctrl/Cmd + Shift + .)' },
+      { action: 'code', path: OCTICON_PATHS.code, tooltip: 'Add code (Ctrl/Cmd + E)' },
+      { action: 'link', path: OCTICON_PATHS.link, tooltip: 'Add a link (Ctrl/Cmd + K)' },
     ],
     [
-      {action: 'unordered-list', path: OCTICON_PATHS.listUnordered, tooltip: 'Add an unordered list (Ctrl/Cmd + Shift + 8)'},
-      {action: 'ordered-list', path: OCTICON_PATHS.listOrdered, tooltip: 'Add an ordered list (Ctrl/Cmd + Shift + 7)'},
-      {action: 'task-list', path: OCTICON_PATHS.tasklist, tooltip: 'Add a task list'},
+      { action: 'unordered-list', path: OCTICON_PATHS.listUnordered, tooltip: 'Add an unordered list (Ctrl/Cmd + Shift + 8)' },
+      { action: 'ordered-list', path: OCTICON_PATHS.listOrdered, tooltip: 'Add an ordered list (Ctrl/Cmd + Shift + 7)' },
+      { action: 'task-list', path: OCTICON_PATHS.tasklist, tooltip: 'Add a task list' },
     ],
   ];
 
@@ -207,7 +206,7 @@ export class StateChangeDialogComponent implements OnInit {
       error: (err) => {
         // Graceful degradation: still allow confirm, just without issues/comments.
         console.error('Failed to load the GitHub integration status', err);
-        this.status = {enabled: false, connected: false};
+        this.status = { enabled: false, connected: false };
         this.issuesLoading = false;
       },
     });
@@ -215,7 +214,7 @@ export class StateChangeDialogComponent implements OnInit {
 
   private lookupIssues(): void {
     this.githubService.lookupIssues(
-      this.data.targets.map(t => ({ccType: t.ccType, manifestId: t.manifestId}))
+      this.data.targets.map(t => ({ ccType: t.ccType, manifestId: t.manifestId }))
     ).subscribe({
       next: (results) => {
         for (const result of (results || [])) {
@@ -250,7 +249,7 @@ export class StateChangeDialogComponent implements OnInit {
         const k = this.issueRefKey(issue);
         if (!seen.has(k)) {
           seen.add(k);
-          issues.push({owner: issue.repoOwner, repo: issue.repoName, number: issue.issueNumber});
+          issues.push({ owner: issue.repoOwner, repo: issue.repoName, number: issue.issueNumber });
         }
       }
     }
@@ -459,14 +458,14 @@ export class StateChangeDialogComponent implements OnInit {
    * the board. {@code GRAY} is the fallback for an unknown/absent color.
    */
   private static readonly OPTION_COLORS: { [k: string]: { fg: string; bg: string; dot: string } } = {
-    GRAY: {fg: '#59636e', bg: '#eaeef2', dot: '#818b98'},
-    BLUE: {fg: '#0969da', bg: '#ddf4ff', dot: '#218bff'},
-    GREEN: {fg: '#1a7f37', bg: '#dafbe1', dot: '#2da44e'},
-    YELLOW: {fg: '#9a6700', bg: '#fff8c5', dot: '#d4a72c'},
-    ORANGE: {fg: '#bc4c00', bg: '#fff1e5', dot: '#e16f24'},
-    RED: {fg: '#cf222e', bg: '#ffebe9', dot: '#fa4549'},
-    PINK: {fg: '#bf3989', bg: '#ffeff7', dot: '#d549a8'},
-    PURPLE: {fg: '#8250df', bg: '#fbefff', dot: '#a475f9'},
+    GRAY: { fg: '#59636e', bg: '#eaeef2', dot: '#818b98' },
+    BLUE: { fg: '#0969da', bg: '#ddf4ff', dot: '#218bff' },
+    GREEN: { fg: '#1a7f37', bg: '#dafbe1', dot: '#2da44e' },
+    YELLOW: { fg: '#9a6700', bg: '#fff8c5', dot: '#d4a72c' },
+    ORANGE: { fg: '#bc4c00', bg: '#fff1e5', dot: '#e16f24' },
+    RED: { fg: '#cf222e', bg: '#ffebe9', dot: '#fa4549' },
+    PINK: { fg: '#bf3989', bg: '#ffeff7', dot: '#d549a8' },
+    PURPLE: { fg: '#8250df', bg: '#fbefff', dot: '#a475f9' },
   };
 
   private colorOf(optionName?: string): { fg: string; bg: string; dot: string } {
@@ -478,7 +477,7 @@ export class StateChangeDialogComponent implements OnInit {
   /** Inline style for a fieldOption pill (badge) in its GitHub board color (borderless, like GitHub's pill). */
   badgeStyle(optionName?: string): { [k: string]: string } {
     const c = this.colorOf(optionName);
-    return {color: c.fg, background: c.bg};
+    return { color: c.fg, background: c.bg };
   }
 
   /**
@@ -580,7 +579,7 @@ export class StateChangeDialogComponent implements OnInit {
     }
     if (!done || textarea.value !== text) {
       textarea.value = text;
-      textarea.dispatchEvent(new Event('input', {bubbles: true}));
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
 
@@ -699,6 +698,6 @@ export class StateChangeDialogComponent implements OnInit {
         fieldOptionOverrides[key] = selected;
       }
     }
-    this.dialogRef.close({confirmed: true, comments, fieldOptionOverrides});
+    this.dialogRef.close({ confirmed: true, comments, fieldOptionOverrides });
   }
 }

@@ -1,6 +1,6 @@
-import {vi} from 'vitest';
-import {of, throwError} from 'rxjs';
-import {OasDocAssignDialogComponent} from './oas-doc-assign-dialog.component';
+import { vi } from 'vitest';
+import { of, throwError } from 'rxjs';
+import { OasDocAssignDialogComponent } from './oas-doc-assign-dialog.component';
 
 /**
  * The "Add BIE" dialog holds no rule about the operations it adds: the server says, for each selected BIE, what the Resource Name
@@ -16,7 +16,7 @@ describe('OasDocAssignDialogComponent', () => {
 
 describe('OasDocAssignDialogComponent.onChange', () => {
   it('asks the server again when the verb of a row is chosen, and leaves the rows as they are', () => {
-    const ctx: any = {propose: vi.fn(), verbSelection: {1: 'GET'}, messageBodySelection: {1: 'Request'}};
+    const ctx: any = { propose: vi.fn(), verbSelection: { 1: 'GET' }, messageBodySelection: { 1: 'Request' } };
     ctx.onChange = OasDocAssignDialogComponent.prototype.onChange;
 
     ctx.onChange('verbSelection', 1);
@@ -26,7 +26,7 @@ describe('OasDocAssignDialogComponent.onChange', () => {
   });
 
   it('does not ask for another property', () => {
-    const ctx: any = {propose: vi.fn()};
+    const ctx: any = { propose: vi.fn() };
     ctx.onChange = OasDocAssignDialogComponent.prototype.onChange;
 
     ctx.onChange('businessContext', 1);
@@ -41,12 +41,12 @@ describe('OasDocAssignDialogComponent.doAddBieForOasDoc payload mapping (#1610)'
     const ctx: any = {
       key,
       assignBieForOasDoc: {},
-      verbSelection: {[key]: verb},
-      messageBodySelection: {[key]: messageBody},
-      oasDoc: {oasDocId: 77},
-      openAPIService: {assignBieForOasDoc: vi.fn().mockReturnValue({subscribe: vi.fn()})},
-      snackBar: {open: vi.fn()},
-      dialogRef: {close: vi.fn()},
+      verbSelection: { [key]: verb },
+      messageBodySelection: { [key]: messageBody },
+      oasDoc: { oasDocId: 77 },
+      openAPIService: { assignBieForOasDoc: vi.fn().mockReturnValue({ subscribe: vi.fn() }) },
+      snackBar: { open: vi.fn() },
+      dialogRef: { close: vi.fn() },
     };
     // doAddBieForOasDoc now delegates payload construction to buildAssignPayload (#1492 refactor).
     ctx.buildAssignPayload = (OasDocAssignDialogComponent.prototype as any).buildAssignPayload;
@@ -55,7 +55,7 @@ describe('OasDocAssignDialogComponent.doAddBieForOasDoc payload mapping (#1610)'
   }
 
   function bie(key: number) {
-    return {topLevelAsbiepId: key, propertyTerm: 'Purchase Order', arrayIndicator: false, suppressRootIndicator: false};
+    return { topLevelAsbiepId: key, propertyTerm: 'Purchase Order', arrayIndicator: false, suppressRootIndicator: false };
   }
 
   it('maps a DELETE + Request selection to oasRequest=true, and leaves the Operation ID to the server', () => {
@@ -79,19 +79,19 @@ describe('OasDocAssignDialogComponent.doAddBieForOasDoc payload mapping (#1610)'
 });
 
 describe('OasDocAssignDialogComponent shows what the server says of the selection', () => {
-  const bie = (key: number): any => ({topLevelAsbiepId: key});
-  const ok = {resourceName: '/a', operationId: 'queryA', violations: []};
-  const refused = (message: string) => ({resourceName: '/a', operationId: 'queryA', violations: [{scope: 'OPERATION', message}]});
+  const bie = (key: number): any => ({ topLevelAsbiepId: key });
+  const ok = { resourceName: '/a', operationId: 'queryA', violations: [] };
+  const refused = (message: string) => ({ resourceName: '/a', operationId: 'queryA', violations: [{ scope: 'OPERATION', message }] });
 
   function ctxOf(selected: any[], proposals: any): any {
-    const ctx: any = {proposals, selection: {selected}};
+    const ctx: any = { proposals, selection: { selected } };
     ctx.problemsOf = OasDocAssignDialogComponent.prototype.problemsOf;
     ctx.isAddRefused = OasDocAssignDialogComponent.prototype.isAddRefused;
     return ctx;
   }
 
   it('says why a BIE cannot be added', () => {
-    const ctx = ctxOf([bie(1)], {1: refused('This operation already has a Request body.')});
+    const ctx = ctxOf([bie(1)], { 1: refused('This operation already has a Request body.') });
 
     expect(ctx.problemsOf(bie(1))).toEqual(['This operation already has a Request body.']);
   });
@@ -101,19 +101,19 @@ describe('OasDocAssignDialogComponent shows what the server says of the selectio
   });
 
   it('refuses Add while a selected BIE is refused or not answered about yet', () => {
-    expect(ctxOf([bie(1), bie(2)], {1: ok, 2: refused('no')}).isAddRefused()).toBe(true);
-    expect(ctxOf([bie(1), bie(2)], {1: ok}).isAddRefused()).toBe(true);
+    expect(ctxOf([bie(1), bie(2)], { 1: ok, 2: refused('no') }).isAddRefused()).toBe(true);
+    expect(ctxOf([bie(1), bie(2)], { 1: ok }).isAddRefused()).toBe(true);
   });
 
   it('does not refuse Add when the server found nothing wrong with any selected BIE', () => {
-    expect(ctxOf([bie(1), bie(2)], {1: ok, 2: ok}).isAddRefused()).toBe(false);
+    expect(ctxOf([bie(1), bie(2)], { 1: ok, 2: ok }).isAddRefused()).toBe(false);
     expect(ctxOf([], {}).isAddRefused()).toBe(false);
   });
 });
 
 describe('OasDocAssignDialogComponent.addBieForOasDoc hands the selected BIEs back as rows of the document (#1791)', () => {
   function bie(key: number, propertyTerm: string): any {
-    return {topLevelAsbiepId: key, propertyTerm, arrayIndicator: false, suppressRootIndicator: false};
+    return { topLevelAsbiepId: key, propertyTerm, arrayIndicator: false, suppressRootIndicator: false };
   }
 
   // The dialog saves nothing: the page holds the rows until Update.
@@ -122,13 +122,13 @@ describe('OasDocAssignDialogComponent.addBieForOasDoc hands the selected BIEs ba
       verbSelection: verbs,
       messageBodySelection: bodies,
       proposals,
-      selection: {selected},
-      oasDoc: {oasDocId: 7},
-      snackBar: {open: vi.fn()},
-      dialogRef: {close: vi.fn()},
+      selection: { selected },
+      oasDoc: { oasDocId: 7 },
+      snackBar: { open: vi.fn() },
+      dialogRef: { close: vi.fn() },
       loading: false,
       openAPIService: {
-        checkBIEReusedAcrossMultipleOperations: vi.fn().mockReturnValue(of({errorMessages: []})),
+        checkBIEReusedAcrossMultipleOperations: vi.fn().mockReturnValue(of({ errorMessages: [] })),
         assignBieForOasDoc: vi.fn(),
       },
     };
@@ -140,8 +140,8 @@ describe('OasDocAssignDialogComponent.addBieForOasDoc hands the selected BIEs ba
   const closedRows = (ctx: any): any[] => ctx.dialogRef.close.mock.calls[0][0].result.rows;
 
   it('closes once with a row for each selected BIE, and saves nothing', () => {
-    const ctx = batchCtx([bie(1, 'Alpha'), bie(2, 'Beta')], {1: 'POST', 2: 'PUT'}, {1: 'Request', 2: 'Request'},
-      {1: {resourceName: '/a', operationId: 'createAlpha'}, 2: {resourceName: '/b', operationId: 'replaceBeta'}});
+    const ctx = batchCtx([bie(1, 'Alpha'), bie(2, 'Beta')], { 1: 'POST', 2: 'PUT' }, { 1: 'Request', 2: 'Request' },
+      { 1: { resourceName: '/a', operationId: 'createAlpha' }, 2: { resourceName: '/b', operationId: 'replaceBeta' } });
     ctx.addBieForOasDoc();
 
     expect(ctx.openAPIService.assignBieForOasDoc).not.toHaveBeenCalled();
@@ -152,24 +152,24 @@ describe('OasDocAssignDialogComponent.addBieForOasDoc hands the selected BIEs ba
   });
 
   it('hands back both selections that share a property term but are distinct BIEs (different Business Contexts)', () => {
-    const ctx = batchCtx([bie(1, 'Alpha'), bie(2, 'Alpha')], {1: 'POST', 2: 'POST'}, {1: 'Request', 2: 'Request'});
+    const ctx = batchCtx([bie(1, 'Alpha'), bie(2, 'Alpha')], { 1: 'POST', 2: 'POST' }, { 1: 'Request', 2: 'Request' });
     ctx.addBieForOasDoc();
 
     expect(closedRows(ctx).map((r: any) => r.topLevelAsbiepId)).toEqual([1, 2]);
   });
 
   it('skips a BIE flagged by checkBIEReusedAcrossMultipleOperations but still hands back the others', () => {
-    const ctx = batchCtx([bie(1, 'Alpha'), bie(2, 'Beta')], {1: 'POST', 2: 'PUT'}, {1: 'Request', 2: 'Request'});
+    const ctx = batchCtx([bie(1, 'Alpha'), bie(2, 'Beta')], { 1: 'POST', 2: 'PUT' }, { 1: 'Request', 2: 'Request' });
     ctx.openAPIService.checkBIEReusedAcrossMultipleOperations = vi.fn().mockImplementation((bieArg: any) =>
-      bieArg.propertyTerm === 'Alpha' ? of({errorMessages: ['reused!']}) : of({errorMessages: []}));
+      bieArg.propertyTerm === 'Alpha' ? of({ errorMessages: ['reused!'] }) : of({ errorMessages: [] }));
     ctx.addBieForOasDoc();
 
     expect(closedRows(ctx).map((r: any) => r.propertyTerm)).toEqual(['Beta']);
-    expect(ctx.snackBar.open).toHaveBeenCalledWith('reused!', '', {duration: 5000});
+    expect(ctx.snackBar.open).toHaveBeenCalledWith('reused!', '', { duration: 5000 });
   });
 
   it('makes the row a root-suppressed one that is tagged by its property term, as a BIE that is added', () => {
-    const ctx = batchCtx([bie(1, 'Alpha')], {1: 'GET'}, {1: 'Response'});
+    const ctx = batchCtx([bie(1, 'Alpha')], { 1: 'GET' }, { 1: 'Response' });
     ctx.addBieForOasDoc();
 
     expect(closedRows(ctx)[0].suppressRootIndicator).toBe(true);

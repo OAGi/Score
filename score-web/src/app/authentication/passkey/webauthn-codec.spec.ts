@@ -27,7 +27,7 @@ describe('webauthn-codec', () => {
     });
 
     it('round-trips every byte value', () => {
-      const all = Array.from({length: 256}, (_, i) => i);
+      const all = Array.from({ length: 256 }, (_, i) => i);
       expect(toArray(base64urlDecode(base64urlEncode(bytes(...all))))).toEqual(all);
     });
 
@@ -46,7 +46,7 @@ describe('webauthn-codec', () => {
     it('decodes the sign-in challenge and allowed credentials', () => {
       const decoded = decodeRequestOptions({
         challenge: 'AQI', rpId: 'localhost', userVerification: 'required',
-        allowCredentials: [{type: 'public-key', id: 'AwQ'}]
+        allowCredentials: [{ type: 'public-key', id: 'AwQ' }]
       });
       expect(toArray(decoded.challenge as ArrayBuffer)).toEqual([1, 2]);
       expect(decoded.rpId).toBe('localhost');
@@ -56,14 +56,14 @@ describe('webauthn-codec', () => {
     });
 
     it('treats missing allowed credentials as an empty list (discoverable sign-in)', () => {
-      expect(decodeRequestOptions({challenge: 'AQI'}).allowCredentials).toEqual([]);
+      expect(decodeRequestOptions({ challenge: 'AQI' }).allowCredentials).toEqual([]);
     });
 
     it('decodes the registration challenge, user handle and excluded credentials', () => {
       const decoded = decodeCreationOptions({
-        challenge: 'AQI', rp: {id: 'localhost', name: 'connectCenter'},
-        user: {id: 'BQY', name: 'alice', displayName: 'Alice'},
-        excludeCredentials: [{type: 'public-key', id: 'Bw'}]
+        challenge: 'AQI', rp: { id: 'localhost', name: 'connectCenter' },
+        user: { id: 'BQY', name: 'alice', displayName: 'Alice' },
+        excludeCredentials: [{ type: 'public-key', id: 'Bw' }]
       });
       expect(toArray(decoded.challenge as ArrayBuffer)).toEqual([1, 2]);
       expect(toArray(decoded.user.id as ArrayBuffer)).toEqual([5, 6]);
@@ -72,11 +72,11 @@ describe('webauthn-codec', () => {
     });
 
     it('treats missing excluded credentials as an empty list', () => {
-      expect(decodeCreationOptions({challenge: 'AQI', user: {id: 'BQY'}}).excludeCredentials).toEqual([]);
+      expect(decodeCreationOptions({ challenge: 'AQI', user: { id: 'BQY' } }).excludeCredentials).toEqual([]);
     });
 
     it('asks the browser to offer a phone, then a security key, before this device', () => {
-      const decoded: any = decodeCreationOptions({challenge: 'AQI', user: {id: 'BQY'}});
+      const decoded: any = decodeCreationOptions({ challenge: 'AQI', user: { id: 'BQY' } });
       expect(decoded.hints).toEqual(['hybrid', 'security-key', 'client-device']);
     });
   });
@@ -94,7 +94,7 @@ describe('webauthn-codec', () => {
       expect(encodeAssertion(credential)).toEqual({
         id: 'abc',
         rawId: 'AQI',
-        response: {authenticatorData: 'Aw', clientDataJSON: 'BA', signature: 'BQ', userHandle: 'Bg'},
+        response: { authenticatorData: 'Aw', clientDataJSON: 'BA', signature: 'BQ', userHandle: 'Bg' },
         credType: 'public-key',
         clientExtensionResults: {},
         authenticatorAttachment: 'platform'
@@ -104,7 +104,7 @@ describe('webauthn-codec', () => {
     it('omits the user handle when the authenticator returns none', () => {
       const credential = {
         id: 'abc', type: 'public-key', rawId: bytes(1), getClientExtensionResults: () => ({}),
-        response: {authenticatorData: bytes(3), clientDataJSON: bytes(4), signature: bytes(5), userHandle: null}
+        response: { authenticatorData: bytes(3), clientDataJSON: bytes(4), signature: bytes(5), userHandle: null }
       } as unknown as PublicKeyCredential;
       expect(encodeAssertion(credential).response.userHandle).toBeUndefined();
     });
@@ -112,8 +112,8 @@ describe('webauthn-codec', () => {
     it('encodes an attestation under publicKey with the label', () => {
       const credential = {
         id: 'abc', type: 'public-key', rawId: bytes(1, 2), authenticatorAttachment: 'cross-platform',
-        getClientExtensionResults: () => ({credProps: {rk: true}}),
-        response: {attestationObject: bytes(7), clientDataJSON: bytes(8), getTransports: () => ['usb']}
+        getClientExtensionResults: () => ({ credProps: { rk: true } }),
+        response: { attestationObject: bytes(7), clientDataJSON: bytes(8), getTransports: () => ['usb'] }
       } as unknown as PublicKeyCredential;
 
       expect(encodeAttestation(credential, 'YubiKey')).toEqual({
@@ -121,9 +121,9 @@ describe('webauthn-codec', () => {
           credential: {
             id: 'abc',
             rawId: 'AQI',
-            response: {attestationObject: 'Bw', clientDataJSON: 'CA', transports: ['usb']},
+            response: { attestationObject: 'Bw', clientDataJSON: 'CA', transports: ['usb'] },
             type: 'public-key',
-            clientExtensionResults: {credProps: {rk: true}},
+            clientExtensionResults: { credProps: { rk: true } },
             authenticatorAttachment: 'cross-platform'
           },
           label: 'YubiKey'
@@ -134,7 +134,7 @@ describe('webauthn-codec', () => {
     it('tolerates browsers without getTransports', () => {
       const credential = {
         id: 'abc', type: 'public-key', rawId: bytes(1), getClientExtensionResults: () => ({}),
-        response: {attestationObject: bytes(7), clientDataJSON: bytes(8)}
+        response: { attestationObject: bytes(7), clientDataJSON: bytes(8) }
       } as unknown as PublicKeyCredential;
       expect(encodeAttestation(credential, 'x').publicKey.credential.response.transports).toEqual([]);
     });

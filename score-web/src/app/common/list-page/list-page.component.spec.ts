@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ListPageComponent} from './list-page.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ListPageComponent } from './list-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,

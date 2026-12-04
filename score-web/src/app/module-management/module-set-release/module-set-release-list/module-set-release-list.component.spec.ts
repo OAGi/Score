@@ -1,4 +1,4 @@
-import {ModuleSetReleaseListComponent} from './module-set-release-list.component';
+import { ModuleSetReleaseListComponent } from './module-set-release-list.component';
 
 describe('ModuleSetReleaseListComponent', () => {
   it('should be defined', () => {

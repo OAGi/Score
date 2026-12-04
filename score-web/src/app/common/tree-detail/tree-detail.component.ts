@@ -13,12 +13,12 @@ import {
   ViewChild,
   ViewEncapsulation
 } from '@angular/core';
-import {MatCardModule} from '@angular/material/card';
-import {MatIconModule} from '@angular/material/icon';
-import {AngularSplitModule} from 'angular-split';
-import {Subscription} from 'rxjs';
-import {TreeScrollTarget, TreeSearcher, TreeSearchBarComponent} from '../tree-search-bar/tree-search-bar.component';
-import {TreeBreadcrumbNode, TreeBreadcrumbsComponent} from '../tree-breadcrumbs/tree-breadcrumbs.component';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { AngularSplitModule } from 'angular-split';
+import { Subscription } from 'rxjs';
+import { TreeScrollTarget, TreeSearcher, TreeSearchBarComponent } from '../tree-search-bar/tree-search-bar.component';
+import { TreeBreadcrumbNode, TreeBreadcrumbsComponent } from '../tree-breadcrumbs/tree-breadcrumbs.component';
 
 /** Below this width (px) the detail pane becomes a slide-up bottom sheet over the tree. */
 const NARROW_WIDTH = 768;
@@ -52,12 +52,12 @@ export interface TreeDetailNode extends TreeBreadcrumbNode {
  * the tree viewport as `[tree]` and reacts to `(nodeSelect)`.
  */
 @Component({
-  selector: 'score-tree-detail',
-  templateUrl: './tree-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './tree-detail.component.css',
   encapsulation: ViewEncapsulation.None,
-  imports: [MatCardModule, MatIconModule, AngularSplitModule, TreeSearchBarComponent, TreeBreadcrumbsComponent]
+  imports: [MatCardModule, MatIconModule, AngularSplitModule, TreeSearchBarComponent, TreeBreadcrumbsComponent],
+  selector: 'score-tree-detail',
+  styleUrl: './tree-detail.component.css',
+  templateUrl: './tree-detail.component.html'
 })
 export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> implements OnDestroy {
 
@@ -118,11 +118,11 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
   private readonly boundPointerMove = (e: PointerEvent) => this.onSheetPointerMove(e);
   private readonly boundPointerUp = (e: PointerEvent) => this.onSheetPointerUp(e);
 
-  @ViewChild('detailSheet', {read: ElementRef}) private detailSheet?: ElementRef<HTMLElement>;
-  @ViewChild('sheetBody', {read: ElementRef}) private sheetBody?: ElementRef<HTMLElement>;
+  @ViewChild('detailSheet', { read: ElementRef }) private detailSheet?: ElementRef<HTMLElement>;
+  @ViewChild('sheetBody', { read: ElementRef }) private sheetBody?: ElementRef<HTMLElement>;
 
   /** On narrow viewports `[treeDetailActions]` is pinned to the bottom; its height lifts the sheet and snackbar above it. */
-  @ViewChild('actionsBar', {read: ElementRef}) set actionsBar(ref: ElementRef<HTMLElement> | undefined) {
+  @ViewChild('actionsBar', { read: ElementRef }) set actionsBar(ref: ElementRef<HTMLElement> | undefined) {
     this.actionsBarObserver?.disconnect();
     this.actionsBarRef = ref;
     this.syncActionsBarHeight();
@@ -138,7 +138,7 @@ export class TreeDetailComponent<N extends TreeDetailNode = TreeDetailNode> impl
   }
 
   /** The header wraps onto more lines on a small screen; its real height keeps the tree from overflowing the page. */
-  @ViewChild('header', {read: ElementRef}) set header(ref: ElementRef<HTMLElement> | undefined) {
+  @ViewChild('header', { read: ElementRef }) set header(ref: ElementRef<HTMLElement> | undefined) {
     this.headerObserver?.disconnect();
     if (!ref || typeof ResizeObserver === 'undefined') {
       return;

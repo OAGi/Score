@@ -1,6 +1,6 @@
-import {hashCode} from '../../../common/utility';
-import {OasDocHttpHeader} from './openapi-doc';
-import {OasDocHttpHeaderDraft, validateHeaderDraft} from './oas-doc-http-header-form';
+import { hashCode } from '../../../common/utility';
+import { OasDocHttpHeader } from './openapi-doc';
+import { OasDocHttpHeaderDraft, validateHeaderDraft } from './oas-doc-http-header-form';
 import {
   buildOperationId,
   extractBieName,
@@ -54,33 +54,33 @@ describe('OpenAPI Document text with emoji (#1892)', () => {
       name: 'id', schemaText: '{"type":"string"}', exampleText: '', direction: 'REQUEST', ...over
     });
     const existing = (name: string, over: Partial<OasDocHttpHeader> = {}): OasDocHttpHeader => ({
-      name, schema: {type: 'string'}, direction: 'REQUEST', required: false, ...over
+      name, schema: { type: 'string' }, direction: 'REQUEST', required: false, ...over
     });
 
     it('may hold emoji in a query parameter, a cookie and a path parameter', () => {
-      expect(validateHeaderDraft(draft({name: `id${SMILE}`, in: 'query'}), []).name).toBeUndefined();
-      expect(validateHeaderDraft(draft({name: `id${SMILE}`, in: 'cookie'}), []).name).toBeUndefined();
-      expect(validateHeaderDraft(draft({name: `id${SMILE}`, in: 'path'}), [], 1, {resourcePath: `/pets/{id${SMILE}}`}).name)
+      expect(validateHeaderDraft(draft({ name: `id${SMILE}`, in: 'query' }), []).name).toBeUndefined();
+      expect(validateHeaderDraft(draft({ name: `id${SMILE}`, in: 'cookie' }), []).name).toBeUndefined();
+      expect(validateHeaderDraft(draft({ name: `id${SMILE}`, in: 'path' }), [], 1, { resourcePath: `/pets/{id${SMILE}}` }).name)
         .toBeUndefined();
     });
 
     it('may not in an HTTP header name, which is ASCII only', () => {
-      expect(validateHeaderDraft(draft({name: `X-Id${SMILE}`, in: 'header'}), []).name).toBeDefined();
+      expect(validateHeaderDraft(draft({ name: `X-Id${SMILE}`, in: 'header' }), []).name).toBeDefined();
     });
 
     it('is a duplicate of the same emoji only, not of another one', () => {
-      const others = [existing(`id${SMILE}`, {in: 'query'})];
-      expect(validateHeaderDraft(draft({name: `id${GRIN}`, in: 'query'}), others).duplicate).toBeUndefined();
-      expect(validateHeaderDraft(draft({name: `id${SMILE}`, in: 'query'}), others).duplicate).toBeDefined();
+      const others = [existing(`id${SMILE}`, { in: 'query' })];
+      expect(validateHeaderDraft(draft({ name: `id${GRIN}`, in: 'query' }), others).duplicate).toBeUndefined();
+      expect(validateHeaderDraft(draft({ name: `id${SMILE}`, in: 'query' }), others).duplicate).toBeDefined();
     });
   });
 
   describe('change detection', () => {
     it('tells two documents that differ only in an emoji apart', () => {
-      const first = hashCode({title: `Title ${SMILE}`});
-      expect(hashCode({title: `Title ${SMILE}`})).toBe(first);
-      expect(hashCode({title: `Title ${GRIN}`})).not.toBe(first);
-      expect(hashCode({title: 'Title'})).not.toBe(first);
+      const first = hashCode({ title: `Title ${SMILE}` });
+      expect(hashCode({ title: `Title ${SMILE}` })).toBe(first);
+      expect(hashCode({ title: `Title ${GRIN}` })).not.toBe(first);
+      expect(hashCode({ title: 'Title' })).not.toBe(first);
     });
   });
 });

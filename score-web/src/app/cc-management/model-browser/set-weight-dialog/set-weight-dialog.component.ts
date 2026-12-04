@@ -1,10 +1,10 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {A11yModule} from '@angular/cdk/a11y';
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { A11yModule } from '@angular/cdk/a11y';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface SetWeightDialogData {
   /** Display name (property term) of the sibling being reordered. */
@@ -24,12 +24,11 @@ export interface SetWeightDialogData {
  * </ul>
  */
 @Component({
-  standalone: true,
-  selector: 'score-set-weight-dialog',
-  imports: [CommonModule, FormsModule, A11yModule, MatDialogModule, MatButtonModule, MatIconModule],
-  templateUrl: './set-weight-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CommonModule, FormsModule, A11yModule, MatDialogModule, MatButtonModule, MatIconModule],
+  selector: 'score-set-weight-dialog',
   styleUrl: './set-weight-dialog.component.css',
+  templateUrl: './set-weight-dialog.component.html',
 })
 export class SetWeightDialogComponent {
   dialogRef = inject<MatDialogRef<SetWeightDialogComponent>>(MatDialogRef);

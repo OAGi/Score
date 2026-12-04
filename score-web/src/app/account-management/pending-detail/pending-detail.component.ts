@@ -1,28 +1,28 @@
-import {HttpParams} from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {ConfirmDialogComponent} from '../../common/confirm-dialog/confirm-dialog.component';
-import {ConfirmDialogConfig} from '../../common/confirm-dialog/confirm-dialog.domain';
-import {base64Encode} from '../../common/utility';
-import {AccountListDialogComponent} from '../account-list-dialog/account-list-dialog.component';
-import {PendingAccount} from '../domain/pending-list';
-import {switchMap} from 'rxjs/operators';
-import {PendingListService} from '../domain/pending-list.service';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { ConfirmDialogComponent } from '../../common/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogConfig } from '../../common/confirm-dialog/confirm-dialog.domain';
+import { base64Encode } from '../../common/utility';
+import { AccountListDialogComponent } from '../account-list-dialog/account-list-dialog.component';
+import { PendingAccount } from '../domain/pending-list';
+import { switchMap } from 'rxjs/operators';
+import { PendingListService } from '../domain/pending-list.service';
 import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatButton} from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-    selector: 'score-account-detail',
-    templateUrl: './pending-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./pending-detail.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton],
+  selector: 'score-account-detail',
+  styleUrl: './pending-detail.component.css',
+  templateUrl: './pending-detail.component.html'
 })
 export class PendingDetailComponent implements OnInit {
   private service = inject(PendingListService);

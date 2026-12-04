@@ -1,21 +1,21 @@
-import {Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {EMPTY, ReplaySubject, Subject} from 'rxjs';
-import {switchMap, tap} from 'rxjs/operators';
-import {OpenAPIService} from '../../openapi-doc/domain/openapi.service';
-import {BieForOasDoc, OasDoc, OasDocListRequest} from '../../openapi-doc/domain/openapi-doc';
-import {OasOperationCandidate, OasOperationProposal} from '../../openapi-doc/domain/oas-doc-change';
-import {initFilter} from '../../../common/utility';
+import { EMPTY, ReplaySubject, Subject } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
+import { OpenAPIService } from '../../openapi-doc/domain/openapi.service';
+import { BieForOasDoc, OasDoc, OasDocListRequest } from '../../openapi-doc/domain/openapi-doc';
+import { OasOperationCandidate, OasOperationProposal } from '../../openapi-doc/domain/oas-doc-change';
+import { initFilter } from '../../../common/utility';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {MatInput} from '@angular/material/input';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { AsyncPipe } from '@angular/common';
 
 export interface BieOasDocAddDialogData {
@@ -31,11 +31,11 @@ export interface BieOasDocAddDialogData {
  * caller performs the request so it can refresh the panel and surface backend validation (e.g. #1492 400).
  */
 @Component({
-    selector: 'score-bie-oas-doc-add-dialog',
-    templateUrl: './bie-oas-doc-add-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bie-oas-doc-add-dialog.component.css'],
-    imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatCheckbox, MatButton, MatIcon, AsyncPipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatCheckbox, MatButton, MatIcon, AsyncPipe],
+  selector: 'score-bie-oas-doc-add-dialog',
+  styleUrl: './bie-oas-doc-add-dialog.component.css',
+  templateUrl: './bie-oas-doc-add-dialog.component.html'
 })
 export class BieOasDocAddDialogComponent implements OnInit, OnDestroy {
   private openAPIService = inject(OpenAPIService);

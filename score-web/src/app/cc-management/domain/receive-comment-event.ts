@@ -1,5 +1,5 @@
-import {ScoreUser} from '../../authentication/domain/auth';
-import {Comment} from './core-component-node';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { Comment } from './core-component-node';
 
 /** What a comment panel shows: the comments of one reference. */
 export interface CommentThread {
@@ -9,7 +9,7 @@ export interface CommentThread {
 
 /** Shows a comment that another user has posted, if the panel is showing the thread that it was posted to. */
 export function receiveCommentEvent(thread: CommentThread | undefined, evt: any): void {
-  const {reference, commentId, prevCommentId, text, actor, timestamp} = evt.properties;
+  const { reference, commentId, prevCommentId, text, actor, timestamp } = evt.properties;
   if (!thread?.commentReference || reference?.toUpperCase() !== thread.commentReference.toUpperCase()) {
     return;
   }
@@ -22,7 +22,7 @@ export function receiveCommentEvent(thread: CommentThread | undefined, evt: any)
   comment.commentId = commentId;
   comment.prevCommentId = prevCommentId;
   comment.text = text;
-  comment.created = {who: {loginId: actor} as ScoreUser, when: timestamp};
+  comment.created = { who: { loginId: actor } as ScoreUser, when: timestamp };
   comment.timestamp = timestamp;
   comment.isNew = true;
 

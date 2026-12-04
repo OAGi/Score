@@ -1,16 +1,16 @@
 import { Component, OnInit, Input, inject, ChangeDetectionStrategy } from '@angular/core';
-import {AuthService} from '../../authentication/auth.service';
-import {MatList, MatListItem} from '@angular/material/list';
+import { AuthService } from '../../authentication/auth.service';
+import { MatList, MatListItem } from '@angular/material/list';
 import { RouterLink } from '@angular/router';
-import {MatIcon} from '@angular/material/icon';
-import {MatLine} from '@angular/material/grid-list';
+import { MatIcon } from '@angular/material/icon';
+import { MatLine } from '@angular/material/grid-list';
 
 @Component({
-    selector: 'score-settings-menu',
-    templateUrl: './settings-menu.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./settings-menu.component.css'],
-    imports: [MatList, MatListItem, RouterLink, MatIcon, MatLine]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [MatList, MatListItem, RouterLink, MatIcon, MatLine],
+  selector: 'score-settings-menu',
+  styleUrl: './settings-menu.component.css',
+  templateUrl: './settings-menu.component.html'
 })
 export class SettingsMenuComponent implements OnInit {
   /** The highlighted entry: Account's pages (PersonalInfo, Password, Passkeys), Preferences or an ApplicationSettings:<section> page. */
@@ -26,11 +26,11 @@ export class SettingsMenuComponent implements OnInit {
   }
 
   readonly applicationSettingsItems: { key: string, label: string, indent?: boolean }[] = [
-    {key: 'features', label: 'Application Features'},
-    {key: 'smtp', label: 'SMTP Settings'},
-    {key: 'mail-templates', label: 'Mail Templates', indent: true},
-    {key: 'filename-expressions', label: 'Filename Expressions'},
-    {key: 'web-page', label: 'Web Page Settings'}
+    { key: 'features', label: 'Application Features' },
+    { key: 'smtp', label: 'SMTP Settings' },
+    { key: 'mail-templates', label: 'Mail Templates', indent: true },
+    { key: 'filename-expressions', label: 'Filename Expressions' },
+    { key: 'web-page', label: 'Web Page Settings' }
   ];
 
   /** Application settings is highlighted on all of its pages. */

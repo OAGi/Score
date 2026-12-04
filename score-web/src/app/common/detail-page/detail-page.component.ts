@@ -1,6 +1,6 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, signal, ViewChild} from '@angular/core';
-import {NgTemplateOutlet} from '@angular/common';
-import {BasePageComponent} from '../base-page/base-page.component';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, signal, ViewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { BasePageComponent } from '../base-page/base-page.component';
 
 /**
  * Common shell of a detail (or create) screen, derived from `BasePageComponent` (title, toolbar) with content sections and the bottom action buttons.
@@ -18,9 +18,6 @@ import {BasePageComponent} from '../base-page/base-page.component';
  * (default) for the plain bar.
  */
 @Component({
-  selector: 'score-detail-page',
-  templateUrl: './detail-page.component.html',
-  styleUrl: './detail-page.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '[class.actions-conditional]': 'actionsShown !== null',
@@ -28,7 +25,10 @@ import {BasePageComponent} from '../base-page/base-page.component';
     '[class.actions-floating]': 'floating()',
     '[class.actions-entering]': 'actionsEntering'
   },
-  imports: [NgTemplateOutlet, BasePageComponent]
+  imports: [NgTemplateOutlet, BasePageComponent],
+  selector: 'score-detail-page',
+  styleUrl: './detail-page.component.css',
+  templateUrl: './detail-page.component.html'
 })
 export class DetailPageComponent implements AfterViewInit, OnDestroy {
   /** Plain title; leave it `null` when the title is given through `[detailTitle]`. */
@@ -64,7 +64,7 @@ export class DetailPageComponent implements AfterViewInit, OnDestroy {
   /** The bar floats over the content (its own place is below the visible area), so it casts a shadow; once the end of the content is reached, where the sentinel after the bar is, it does not. */
   readonly floating = signal(false);
 
-  @ViewChild('sentinel', {static: true}) private sentinel!: ElementRef<HTMLElement>;
+  @ViewChild('sentinel', { static: true }) private sentinel!: ElementRef<HTMLElement>;
   private observer?: IntersectionObserver;
 
   ngAfterViewInit(): void {

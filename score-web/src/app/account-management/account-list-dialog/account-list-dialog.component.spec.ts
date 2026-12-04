@@ -1,4 +1,4 @@
-import {AccountListDialogComponent} from './account-list-dialog.component';
+import { AccountListDialogComponent } from './account-list-dialog.component';
 
 describe('AccountListDialogComponent', () => {
   it('should be defined', () => {

@@ -1,4 +1,4 @@
-import {ScoreUser} from '../authentication/domain/auth';
+import { ScoreUser } from '../authentication/domain/auth';
 
 export class PageRequest {
   sortActives: string[];

@@ -3,11 +3,11 @@ import Base64 from 'crypto-js/enc-base64';
 import Utf8 from 'crypto-js/enc-utf8';
 import MD5 from 'crypto-js/md5';
 import SHA256 from 'crypto-js/sha256';
-import {FormControl} from '@angular/forms';
-import {Observable, ReplaySubject} from 'rxjs';
-import {UserToken} from '../authentication/domain/auth';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {saveAs} from 'file-saver';
+import { FormControl } from '@angular/forms';
+import { Observable, ReplaySubject } from 'rxjs';
+import { UserToken } from '../authentication/domain/auth';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { saveAs } from 'file-saver';
 
 export function base64Encode(str): string {
   return Base64.stringify(Utf8.parse(str));
@@ -142,7 +142,7 @@ export function saveBooleanProperty(userToken: UserToken, key: string, value: bo
     return;
   }
   const itemKey = 'X-Score-' + key + '[' + userToken.username + ']';
-  localStorage.setItem(itemKey, btoa(JSON.stringify({value})));
+  localStorage.setItem(itemKey, btoa(JSON.stringify({ value })));
 }
 
 export function loadProperty(userToken: UserToken, key: string, defaultValue: string): string {
@@ -163,7 +163,7 @@ export function saveProperty(userToken: UserToken, key: string, value: string) {
     return;
   }
   const itemKey = 'X-Score-' + key + '[' + userToken.username + ']';
-  localStorage.setItem(itemKey, encodeUnicodeBase64(JSON.stringify({value})));
+  localStorage.setItem(itemKey, encodeUnicodeBase64(JSON.stringify({ value })));
 }
 
 /**
@@ -184,7 +184,7 @@ export function decodeUnicodeBase64(encoded: string): string {
   const binary = atob(encoded);
   const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
   try {
-    return new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch (ignore) {
     return binary;
   }
@@ -217,7 +217,7 @@ export function saveBranch(userToken: UserToken, type: string, releaseId: number
     return;
   }
   const key = 'X-Score-Branch-Selection[' + userToken.username + ', ' + type + ']';
-  localStorage.setItem(key, btoa(JSON.stringify({releaseId: releaseId})));
+  localStorage.setItem(key, btoa(JSON.stringify({ releaseId: releaseId })));
 }
 
 export function truncate(str: string, len: number): string {
@@ -283,7 +283,7 @@ export function getFilenameFromContentDisposition(resp): string | undefined {
 }
 
 export function saveAsBlobResponse(resp): void {
-  const blob = new Blob([resp.body], {type: resp.headers.get('Content-Type')});
+  const blob = new Blob([resp.body], { type: resp.headers.get('Content-Type') });
   const filename = getFilenameFromContentDisposition(resp);
   if (filename) {
     saveAs(blob, filename);
@@ -353,7 +353,7 @@ export class HighlightSearch implements PipeTransform {
 }
 
 @Pipe({
-    name: 'dateAgo', pure: true
+  name: 'dateAgo', pure: true
 })
 export class DateAgoPipe implements PipeTransform {
 
@@ -396,7 +396,7 @@ export class DateAgoPipe implements PipeTransform {
 }
 
 @Pipe({
-    name: 'undefined', pure: true
+  name: 'undefined', pure: true
 })
 export class UndefinedPipe implements PipeTransform {
 
@@ -409,7 +409,7 @@ export class UndefinedPipe implements PipeTransform {
 }
 
 @Pipe({
-    name: 'separate', pure: true
+  name: 'separate', pure: true
 })
 export class SeparatePipe implements PipeTransform {
 
@@ -423,7 +423,7 @@ export class SeparatePipe implements PipeTransform {
 }
 
 @Pipe({
-    name: 'join', pure: true
+  name: 'join', pure: true
 })
 export class JoinPipe implements PipeTransform {
 

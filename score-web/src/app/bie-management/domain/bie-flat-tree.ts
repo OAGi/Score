@@ -1,9 +1,9 @@
-import {associationIdKey, cardinalityKey, componentSearchAttributes, NodeCardinality} from '../../common/tree-search/component-search-attributes';
-import {AttrValue} from '../../common/tree-search/search-expression';
-import {BIE_SEARCH_ATTRIBUTES, SearchAttribute} from '../../common/tree-search/search-suggest';
-import {satisfiesServerPredicate, ServerPredicate} from '../../common/tree-search/server-predicate';
-import {attributesOfRow, BIE_CC_FALLBACK_ATTRIBUTES, BIE_COMPONENT_TEXT_ATTRIBUTES, BIE_SUGGESTED_ATTRIBUTES, BIE_TEXT_ATTRIBUTES, BIE_VALUE_CONSTRAINT_ATTRIBUTES, BIE_VALUE_CONSTRAINT_ROW_PREDICATES, BIE_VALUE_DOMAIN_ATTRIBUTES, BIE_VALUE_DOMAIN_ROW_PREDICATE, BieServerMarks, BieServerSearch, BieServerValues} from './bie-server-search';
-import {CcKey, CcPlace, CcServerMarks, CcServerSearch} from '../../cc-management/domain/cc-server-search';
+import { associationIdKey, cardinalityKey, componentSearchAttributes, NodeCardinality } from '../../common/tree-search/component-search-attributes';
+import { AttrValue } from '../../common/tree-search/search-expression';
+import { BIE_SEARCH_ATTRIBUTES, SearchAttribute } from '../../common/tree-search/search-suggest';
+import { satisfiesServerPredicate, ServerPredicate } from '../../common/tree-search/server-predicate';
+import { attributesOfRow, BIE_CC_FALLBACK_ATTRIBUTES, BIE_COMPONENT_TEXT_ATTRIBUTES, BIE_SUGGESTED_ATTRIBUTES, BIE_TEXT_ATTRIBUTES, BIE_VALUE_CONSTRAINT_ATTRIBUTES, BIE_VALUE_CONSTRAINT_ROW_PREDICATES, BIE_VALUE_DOMAIN_ATTRIBUTES, BIE_VALUE_DOMAIN_ROW_PREDICATE, BieServerMarks, BieServerSearch, BieServerValues } from './bie-server-search';
+import { CcKey, CcPlace, CcServerMarks, CcServerSearch } from '../../cc-management/domain/cc-server-search';
 import {
   AccSummary,
   AsccpSummary,
@@ -15,24 +15,24 @@ import {
   DtDetails,
   DtScSummary
 } from '../../cc-management/domain/core-component-node';
-import {hashCode4Array, hashCode4String, sha256} from '../../common/utility';
-import {describeTree, TreeGraphAdapter} from '../../common/tree-search/graph-tree-search';
-import {findRowIndex} from '../../common/tree-search/tree-node-identity';
-import {SearchDag, SearchDagBuilder} from '../../common/tree-search/search-dag';
-import {TreeNodeSearcher} from '../../common/tree-search/tree-node-searcher';
-import {TreeFilterChange, TreeFilterSet} from '../../common/tree-viewport/tree-filter';
-import {BieHideUnusedFilter, HIDE_UNUSED_FILTER} from './bie-tree-filters';
-import {FlatNode, getKey} from '../../common/flat-tree';
-import {BieDetailUpdateResponse, BieEditAbieNode, RefBie, UsedBie} from '../bie-edit/domain/bie-edit-node';
-import {CollectionViewer, DataSource, SelectionChange} from '@angular/cdk/collections';
-import {BehaviorSubject, forkJoin, Observable, Subject} from 'rxjs';
-import {BieEditService} from '../bie-edit/domain/bie-edit.service';
-import {ScoreUser} from '../../authentication/domain/auth';
-import {Cardinality, Facet, PrimitiveRestriction, ValueConstraint, WhoAndWhen} from '../../basis/basis';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {CcNodeService} from '../../cc-management/domain/core-component-node.service';
-import {applyViewOrder, asccViewOrderKey, bccViewOrderKey, BieViewOrderEntry} from '../../cc-management/model-browser/domain/bie-view-order';
+import { hashCode4Array, hashCode4String, sha256 } from '../../common/utility';
+import { describeTree, TreeGraphAdapter } from '../../common/tree-search/graph-tree-search';
+import { findRowIndex } from '../../common/tree-search/tree-node-identity';
+import { SearchDag, SearchDagBuilder } from '../../common/tree-search/search-dag';
+import { TreeNodeSearcher } from '../../common/tree-search/tree-node-searcher';
+import { TreeFilterChange, TreeFilterSet } from '../../common/tree-viewport/tree-filter';
+import { BieHideUnusedFilter, HIDE_UNUSED_FILTER } from './bie-tree-filters';
+import { FlatNode, getKey } from '../../common/flat-tree';
+import { BieDetailUpdateResponse, BieEditAbieNode, RefBie, UsedBie } from '../bie-edit/domain/bie-edit-node';
+import { CollectionViewer, DataSource, SelectionChange } from '@angular/cdk/collections';
+import { BehaviorSubject, forkJoin, Observable, Subject } from 'rxjs';
+import { BieEditService } from '../bie-edit/domain/bie-edit.service';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { Cardinality, Facet, PrimitiveRestriction, ValueConstraint, WhoAndWhen } from '../../basis/basis';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { CcNodeService } from '../../cc-management/domain/core-component-node.service';
+import { applyViewOrder, asccViewOrderKey, bccViewOrderKey, BieViewOrderEntry } from '../../cc-management/model-browser/domain/bie-view-order';
 
 export function isValidBasedTopLevelAsbiepId(id: number | undefined | null): id is number {
   return Number.isInteger(id) && id > 0;
@@ -373,13 +373,13 @@ export abstract class BieFlatNodeImpl implements BieFlatNode {
     });
   }
 
-  getChildren(options?: {filtered?: boolean}): BieFlatNode[] {
+  getChildren(options?: { filtered?: boolean }): BieFlatNode[] {
     const filters = options?.filtered ? this.dataSource?.filters : undefined;
     return filters ? filters.visibleChildren(this._children) : this._children;
   }
 
   get children(): BieFlatNode[] {
-    return this.getChildren({filtered: true});
+    return this.getChildren({ filtered: true });
   }
 
   set children(children: BieFlatNode[]) {
@@ -962,7 +962,7 @@ export class WrappedBieFlatNode implements BieFlatNode {
     return this._node.isChoice;
   }
 
-  getChildren(options?: {filtered?: boolean}): FlatNode[] {
+  getChildren(options?: { filtered?: boolean }): FlatNode[] {
     const children = this._hasChildrenOverride ? this._childrenOverride :
       (this._node.getChildren ? this._node.getChildren() : this._node.children || []);
     const filters = options?.filtered ? (this._node as BieFlatNodeImpl).dataSource?.filters : undefined;
@@ -970,7 +970,7 @@ export class WrappedBieFlatNode implements BieFlatNode {
   }
 
   get children(): FlatNode[] {
-    return this.getChildren({filtered: true});
+    return this.getChildren({ filtered: true });
   }
 
   set children(children: FlatNode[]) {
@@ -1633,9 +1633,9 @@ export class AsbiepDetail {
 
   get hashCode(): number {
     return hashCode4Array(
-        this.asbiepId, this.guid, this.roleOfAbieId,
-        this.remark, this.bizTerm, this.definition, this.supportDocList,
-        ((!!this.displayName && this.displayName !== this._node.name) ? this.displayName : undefined)
+      this.asbiepId, this.guid, this.roleOfAbieId,
+      this.remark, this.bizTerm, this.definition, this.supportDocList,
+      ((!!this.displayName && this.displayName !== this._node.name) ? this.displayName : undefined)
     );
   }
 
@@ -2622,7 +2622,7 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
     // Flatten groups first (no sorting), then apply the view order ONCE at this expanded node using
     // ITS acc as the view parent — so the order matches the model browser and the weights stored
     // under the displayed parent, regardless of intervening group nesting (#1638).
-    const {attributes, nodes} = this.flatten(node);
+    const { attributes, nodes } = this.flatten(node);
     const viewParentAccManifestId = this.viewParentAccManifestId(node);
     return this.sortByViewOrder(viewParentAccManifestId, attributes)
       .concat(this.sortByViewOrder(viewParentAccManifestId, nodes));
@@ -2677,8 +2677,8 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
     const plain = (node: T): number => {
       const key = keyOf(node);
       const raw = this.unwrapNode(node);
-      const {index} = builder.record(key, [raw.name], this.identityKey(node),
-        {...bieSearchAttributes(raw, raw.name), used: false, inherited: false, reused: false, ...ccFlags(raw)});
+      const { index } = builder.record(key, [raw.name], this.identityKey(node),
+        { ...bieSearchAttributes(raw, raw.name), used: false, inherited: false, reused: false, ...ccFlags(raw) });
       // A node that shows only some of its children says nothing about what its component's children are. A cycle has
       // none loaded, but its component's children can be read from it all the same (see `childrenOfPlace`).
       if (!represented.has(key) && !this.hasFilteredChildren(node)) {
@@ -2709,17 +2709,17 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
     // What is below an unused node is unused, whatever its own row says: a node is used when it is and everything above it
     // is. What the BIE stores decides when it stores something (loading a used node below an unused one makes the tree
     // check the unused one, which must not change what a search finds); a node it stores nothing about says what it is now.
-    const place = (node: T, parentUsed = true): {record: number, clone: boolean} => {
+    const place = (node: T, parentUsed = true): { record: number, clone: boolean } => {
       const raw0 = this.unwrapNode(node);
       const usedHere = parentUsed && (this.storedUsed(raw0) ?? !!raw0.used);
       const placed = shownChildren(node)
-        .map(child => carriesBieData(child) ? place(child, usedHere) : {record: plain(child), clone: false});
+        .map(child => carriesBieData(child) ? place(child, usedHere) : { record: plain(child), clone: false });
       if (!isSpecial(node) && !placed.some(child => child.clone)) {
-        return {record: plain(node), clone: false};
+        return { record: plain(node), clone: false };
       }
       const raw = this.unwrapNode(node);
       const names = [raw.name, raw.displayName].filter((name, i, all) => !!name && all.indexOf(name) === i);
-      const {index} = builder.record('@' + (cloneCount++), names, this.identityKey(node), {
+      const { index } = builder.record('@' + (cloneCount++), names, this.identityKey(node), {
         ...bieSearchAttributes(raw, raw.displayName || raw.name),
         used: usedHere, inherited: !!raw.inherited, reused: !!raw.reused,
         ...ccFlags(raw),
@@ -2727,7 +2727,7 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
       });
       builder.setChildren(index, placed.map(child => child.record));
       clones.set(raw, index);
-      return {record: index, clone: true};
+      return { record: index, clone: true };
     };
 
     try {
@@ -2742,7 +2742,7 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
 
     return {
       dag: builder.build(),
-      flagsOf: node => ({...ccFlags(this.unwrapNode(node)), ...marked.flags.get(this.unwrapNode(node))}),
+      flagsOf: node => ({ ...ccFlags(this.unwrapNode(node)), ...marked.flags.get(this.unwrapNode(node)) }),
       recordOf: node => {
         const clone = clones.get(this.unwrapNode(node));
         if (clone !== undefined) {
@@ -2791,11 +2791,11 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
    * here with the text being edited instead of what the backend has saved.
    */
   private markedPlaces(root: T, marks: BieServerMarks | undefined, shownChildren: (node: T) => T[]):
-    {places: Set<unknown>, flags: Map<unknown, Record<string, AttrValue>>} {
+    { places: Set<unknown>, flags: Map<unknown, Record<string, AttrValue>> } {
     const places = new Set<unknown>();
     const flags = new Map<unknown, Record<string, AttrValue>>();
     if (!marks) {
-      return {places, flags};
+      return { places, flags };
     }
 
     const rootOwnerId = this.unwrapNode(root).topLevelAsbiepId;
@@ -2843,7 +2843,7 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
       }
       const unsaved = unsavedFlags(raw, marks);
       if (unsaved) {
-        flags.set(raw, {...flags.get(raw), ...unsaved});
+        flags.set(raw, { ...flags.get(raw), ...unsaved });
         found = true;
       }
       if (found) {
@@ -2852,7 +2852,7 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
       return places.has(raw);
     };
     overlay(root);
-    return {places, flags};
+    return { places, flags };
   }
 
   /** Whether the node is used or inherited, or has such a node below it, whether "Hide unused" is on or not. */
@@ -2928,12 +2928,12 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
    * Recursively flatten a node's children into the attributes-first partition WITHOUT sorting.
    * Preserves the exact pre-#1638 partitioning (attribute groups + attribute BBIEs => attributes).
    */
-  private flatten(node: T, active: Set<BieFlatNode> = new Set()): {attributes: T[], nodes: T[]} {
+  private flatten(node: T, active: Set<BieFlatNode> = new Set()): { attributes: T[], nodes: T[] } {
     const nodes: T[] = [];
     const attributes: T[] = [];
     const identity = node?.self || node;
     if (!identity || active.has(identity)) {
-      return {attributes, nodes};
+      return { attributes, nodes };
     }
     active.add(identity);
     const children = node.getChildren ? node.getChildren() : node.children;
@@ -2956,7 +2956,7 @@ export class BieFlatNodeDatabase<T extends BieFlatNode> {
       }
     });
     active.delete(identity);
-    return {attributes, nodes};
+    return { attributes, nodes };
   }
 
   /** The weight-map key for a flattened sibling under the given view parent, or undefined if not keyable. */
@@ -3597,7 +3597,7 @@ export class BieFlatNodeDataSource<T extends BieFlatNode> implements DataSource<
   }
 
   /** Rebuilds the rows after a filter was switched on or off. */
-  private onFilterChange({filter, active}: TreeFilterChange<BieFlatNode>) {
+  private onFilterChange({ filter, active }: TreeFilterChange<BieFlatNode>) {
     this.data.forEach(e => {
       e.expandable = undefined;
     });
@@ -3866,8 +3866,8 @@ export class BieFlatNodeDataSource<T extends BieFlatNode> implements DataSource<
         const asbiepNode = (node as unknown as AsbiepFlatNode);
 
         const doAfterAsbiep = (
-            asbieDetails: AsbieDetails, asbiepDetails: AsbiepDetails, abieDetails: AbieDetails,
-            basedAsbieDetails?: AsbieDetails, basedAsbiepDetails?: AsbiepDetails, basedAbieDetails?: AbieDetails) => {
+          asbieDetails: AsbieDetails, asbiepDetails: AsbiepDetails, abieDetails: AbieDetails,
+          basedAsbieDetails?: AsbieDetails, basedAsbiepDetails?: AsbiepDetails, basedAbieDetails?: AbieDetails) => {
           const storedCardinalityMax = (node.detail as BieEditAsbiepNodeDetail).asbie.cardinalityMax;
           const storedDeprecated = (node.detail as BieEditAsbiepNodeDetail).asbie.deprecated;
           (node.detail as BieEditAsbiepNodeDetail).ascc = asbieDetails.basedAscc;
@@ -3941,12 +3941,12 @@ export class BieFlatNodeDataSource<T extends BieFlatNode> implements DataSource<
               });
             } else {
               this.service.getAsbiepDetails(basedAsbieDetails.toAsbiepId).subscribe(
-                  basedAsbiepDetail => this.service.getAbieDetails(basedAsbiepDetail.roleOfAbieId).subscribe(
-                      basedAbieDetails => {
-                        return doAfterAsbiep(asbieDetails, asbiepDetails, abieDetails,
-                            basedAsbieDetails, basedAsbiepDetail, basedAbieDetails);
-                      }
-                  )
+                basedAsbiepDetail => this.service.getAbieDetails(basedAsbiepDetail.roleOfAbieId).subscribe(
+                  basedAbieDetails => {
+                    return doAfterAsbiep(asbieDetails, asbiepDetails, abieDetails,
+                        basedAsbieDetails, basedAsbiepDetail, basedAbieDetails);
+                  }
+                )
               );
             }
           });
@@ -3957,8 +3957,8 @@ export class BieFlatNodeDataSource<T extends BieFlatNode> implements DataSource<
         const bbiepNode = (node as unknown as BbiepFlatNode);
 
         const doAfterBbiep = (
-            bbieDetails: BbieDetails, bbiepDetails: BbiepDetails, bdtDetail: DtDetails,
-            basedBbieDetails?: BbieDetails, basedBbiepDetails?: BbiepDetails, basedBdtDetail?: DtDetails) => {
+          bbieDetails: BbieDetails, bbiepDetails: BbiepDetails, bdtDetail: DtDetails,
+          basedBbieDetails?: BbieDetails, basedBbiepDetails?: BbiepDetails, basedBdtDetail?: DtDetails) => {
           const storedCardinalityMax = (node.detail as BieEditBbiepNodeDetail).bbie.cardinalityMax;
           const storedDeprecated = (node.detail as BieEditBbiepNodeDetail).bbie.deprecated;
 
@@ -4111,9 +4111,9 @@ export class BieFlatNodeDataSourceSearcher<T extends BieFlatNode>
       BIE_COMPONENT_TEXT_ATTRIBUTES.forEach(name => names.add(name));
     }
     this.serverNames = names;
-    (this as {searchAttributes: SearchAttribute[]}).searchAttributes =
+    (this as { searchAttributes: SearchAttribute[] }).searchAttributes =
       BIE_SEARCH_ATTRIBUTES.filter(a => a.source !== 'server' || names.has(a.name.toLowerCase()))
-        .map(a => serverValues && BIE_SUGGESTED_ATTRIBUTES.has(a.name) ? {...a, valueSource: (text: string) => serverValues(a.name, text)} : a);
+        .map(a => serverValues && BIE_SUGGESTED_ATTRIBUTES.has(a.name) ? { ...a, valueSource: (text: string) => serverValues(a.name, text) } : a);
     dataSource.addListener(this);
     dataSource.searcher = this;
   }
@@ -4135,7 +4135,7 @@ export class BieFlatNodeDataSourceSearcher<T extends BieFlatNode>
     const root = this.dataSource.data[0]?.self as unknown as AbieFlatNode;
     const [bie, cc] = await Promise.all([
       own.length > 0 ? this.serverSearch(own, caseSensitive) : undefined,
-      components.length > 0 ? this.componentServerSearch({type: 'ASCCP', manifestId: root.asccpNode.manifestId}, components, caseSensitive) : undefined
+      components.length > 0 ? this.componentServerSearch({ type: 'ASCCP', manifestId: root.asccpNode.manifestId }, components, caseSensitive) : undefined
     ]);
     this.serverMarks = bie ? new BieServerMarks(own, bie, caseSensitive) : undefined;
     this.componentMarks = cc ? new CcServerMarks(components, cc, caseSensitive) : undefined;
@@ -4228,45 +4228,45 @@ function bieAssociation(node: BieFlatNode): CcGraphNode | undefined {
 function biePlace(node: BieFlatNode): CcPlace {
   const association = bieAssociation(node);
   const associationKey: CcKey | undefined = association ?
-    {type: node instanceof BbiepFlatNode ? 'bcc' : 'ascc', manifestId: association.manifestId} : undefined;
-  const component: CcKey | undefined = node instanceof BbiepFlatNode ? {type: 'bccp', manifestId: node.bccpNode.manifestId}
-    : node instanceof BbieScFlatNode ? {type: 'dtSc', manifestId: node.bdtScNode.manifestId}
-      : node instanceof AbieFlatNode ? {type: 'asccp', manifestId: node.asccpNode.manifestId} : undefined;
+    { type: node instanceof BbiepFlatNode ? 'bcc' : 'ascc', manifestId: association.manifestId } : undefined;
+  const component: CcKey | undefined = node instanceof BbiepFlatNode ? { type: 'bccp', manifestId: node.bccpNode.manifestId }
+    : node instanceof BbieScFlatNode ? { type: 'dtSc', manifestId: node.bdtScNode.manifestId }
+      : node instanceof AbieFlatNode ? { type: 'asccp', manifestId: node.asccpNode.manifestId } : undefined;
   return {
     own: associationKey ?? component,
     association: associationKey,
     component,
-    type: node instanceof AbieFlatNode ? {type: 'acc', manifestId: node.accNode.manifestId} : undefined,
+    type: node instanceof AbieFlatNode ? { type: 'acc', manifestId: node.accNode.manifestId } : undefined,
     // what the edit screen shows for a BBIEP the BIE stores no value constraint for is that of its BCCP, for a BBIE_SC that of its DT_SC
     valueConstraint: node instanceof BbiepFlatNode || node instanceof BbieScFlatNode ? component : undefined
   };
 }
 
 /** The rows of the BIE that a node's text is kept in, as the backend names them (`BieSearchNodeKey`). */
-function bieRows(node: BieFlatNode): {table: string, hashPath: string, ownerTopLevelAsbiepId?: number}[] {
+function bieRows(node: BieFlatNode): { table: string, hashPath: string, ownerTopLevelAsbiepId?: number }[] {
   const owner = node.topLevelAsbiepId;
   switch (node.bieType) {
     case 'ABIE':
       return [
-        {table: 'asbiep', hashPath: (node as AbieFlatNode).asbiepHashPath, ownerTopLevelAsbiepId: owner},
-        {table: 'abie', hashPath: node.hashPath, ownerTopLevelAsbiepId: owner}
+        { table: 'asbiep', hashPath: (node as AbieFlatNode).asbiepHashPath, ownerTopLevelAsbiepId: owner },
+        { table: 'abie', hashPath: node.hashPath, ownerTopLevelAsbiepId: owner }
       ];
     case 'ASBIEP': {
       // On a reused ASBIEP, the ASBIE row belongs to the outer BIE while the ASBIEP and ABIE rows belong to the reused BIE.
       const asbieOwner = node.reused ? ((node.parent as BieFlatNode)?.topLevelAsbiepId ?? owner) : owner;
       return [
-        {table: 'asbie', hashPath: (node as AsbiepFlatNode).asbieHashPath, ownerTopLevelAsbiepId: asbieOwner},
-        {table: 'asbiep', hashPath: (node as AsbiepFlatNode).asbiepHashPath, ownerTopLevelAsbiepId: owner},
-        {table: 'abie', hashPath: node.hashPath, ownerTopLevelAsbiepId: owner}
+        { table: 'asbie', hashPath: (node as AsbiepFlatNode).asbieHashPath, ownerTopLevelAsbiepId: asbieOwner },
+        { table: 'asbiep', hashPath: (node as AsbiepFlatNode).asbiepHashPath, ownerTopLevelAsbiepId: owner },
+        { table: 'abie', hashPath: node.hashPath, ownerTopLevelAsbiepId: owner }
       ];
     }
     case 'BBIEP':
       return [
-        {table: 'bbie', hashPath: (node as BbiepFlatNode).bbieHashPath, ownerTopLevelAsbiepId: owner},
-        {table: 'bbiep', hashPath: (node as BbiepFlatNode).bbiepHashPath, ownerTopLevelAsbiepId: owner}
+        { table: 'bbie', hashPath: (node as BbiepFlatNode).bbieHashPath, ownerTopLevelAsbiepId: owner },
+        { table: 'bbiep', hashPath: (node as BbiepFlatNode).bbiepHashPath, ownerTopLevelAsbiepId: owner }
       ];
     case 'BBIE_SC':
-      return [{table: 'bbie_sc', hashPath: (node as BbieScFlatNode).bbieScHashPath, ownerTopLevelAsbiepId: owner}];
+      return [{ table: 'bbie_sc', hashPath: (node as BbieScFlatNode).bbieScHashPath, ownerTopLevelAsbiepId: owner }];
     default:
       return [];
   }
@@ -4322,12 +4322,12 @@ function unsavedText(node: BieFlatNode, detail: BieEditNodeDetail, attribute: st
   switch (node.bieType) {
     case 'ABIE': {
       const d = detail as BieEditAbieNodeDetail;
-      values = {definition: d.asbiep.definition, remark: d.asbiep.remark};
+      values = { definition: d.asbiep.definition, remark: d.asbiep.remark };
       break;
     }
     case 'ASBIEP': {
       const d = detail as BieEditAsbiepNodeDetail;
-      values = {definition: d.asbie.definition, remark: d.asbiep.remark};
+      values = { definition: d.asbie.definition, remark: d.asbiep.remark };
       break;
     }
     case 'BBIEP': {
@@ -4338,7 +4338,7 @@ function unsavedText(node: BieFlatNode, detail: BieEditNodeDetail, attribute: st
     }
     case 'BBIE_SC': {
       const d = (detail as BieEditBbieScNodeDetail).bbieSc;
-      values = {definition: d.definition, remark: d.remark, example: d.example, fixed_value: d.fixedValue, default_value: d.defaultValue};
+      values = { definition: d.definition, remark: d.remark, example: d.example, fixed_value: d.fixedValue, default_value: d.defaultValue };
       break;
     }
     default:
@@ -4349,5 +4349,5 @@ function unsavedText(node: BieFlatNode, detail: BieEditNodeDetail, attribute: st
 
 /** The cardinality of the ASBIE, BBIE or BBIE_SC that ties a node to its parent (an ABIE has none). */
 function bieCardinality(node: BieFlatNode): NodeCardinality | undefined {
-  return node.bieType === 'ABIE' || node.bieType === undefined ? undefined : {min: node.cardinalityMin, max: node.cardinalityMax};
+  return node.bieType === 'ABIE' || node.bieType === undefined ? undefined : { min: node.cardinalityMin, max: node.cardinalityMax };
 }

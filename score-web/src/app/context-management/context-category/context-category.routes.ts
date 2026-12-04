@@ -1,9 +1,9 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {ContextCategoryListComponent} from './context-category-list/context-category-list.component';
-import {ContextCategoryCreateComponent} from './context-category-create/context-category-create.component';
-import {ContextCategoryDetailComponent} from './context-category-detail/context-category-detail.component';
-import {AuthService} from '../../authentication/auth.service';
+import { ContextCategoryListComponent } from './context-category-list/context-category-list.component';
+import { ContextCategoryCreateComponent } from './context-category-create/context-category-create.component';
+import { ContextCategoryDetailComponent } from './context-category-detail/context-category-detail.component';
+import { AuthService } from '../../authentication/auth.service';
 
 export const CONTEXT_CATEGORY_ROUTES: Routes = [
   {

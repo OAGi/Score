@@ -1,19 +1,19 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
-import {SearchOptions} from './domain/search-options';
-import {SearchOptionsService} from './domain/search-options-service';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogClose } from '@angular/material/dialog';
+import { SearchOptions } from './domain/search-options';
+import { SearchOptionsService } from './domain/search-options-service';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
-import {MatCheckbox} from '@angular/material/checkbox';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'score-search-options-dialog',
-    templateUrl: './search-options-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./search-options-dialog.component.css'],
-    imports: [DialogPageComponent, MatCheckbox, FormsModule, MatButton, MatIcon, MatDialogClose]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatCheckbox, FormsModule, MatButton, MatIcon, MatDialogClose],
+  selector: 'score-search-options-dialog',
+  styleUrl: './search-options-dialog.component.css',
+  templateUrl: './search-options-dialog.component.html'
 })
 export class SearchOptionsDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<SearchOptionsDialogComponent>>(MatDialogRef);

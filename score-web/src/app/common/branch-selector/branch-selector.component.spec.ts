@@ -1,7 +1,7 @@
-import {TestBed} from '@angular/core/testing';
-import {BranchSelectorComponent} from './branch-selector.component';
+import { TestBed } from '@angular/core/testing';
+import { BranchSelectorComponent } from './branch-selector.component';
 
-const release = (id: number, num: string) => ({releaseId: id, releaseNum: num, state: 'Published', workingRelease: false});
+const release = (id: number, num: string) => ({ releaseId: id, releaseNum: num, state: 'Published', workingRelease: false });
 
 describe('BranchSelectorComponent', () => {
   function create(all: ReturnType<typeof release>[], selected: ReturnType<typeof release>[]) {

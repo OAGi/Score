@@ -1,6 +1,6 @@
 import { Injectable, OnInit, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import {
   BusinessContext,
   BusinessContextDetails,
@@ -9,10 +9,10 @@ import {
   BusinessContextSummary,
   BusinessContextValue
 } from './business-context';
-import {PageResponse} from '../../../basis/basis';
-import {map} from 'rxjs/operators';
+import { PageResponse } from '../../../basis/basis';
+import { map } from 'rxjs/operators';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BusinessContextService implements OnInit {
   private http = inject(HttpClient);
 
@@ -57,21 +57,21 @@ export class BusinessContextService implements OnInit {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getBusinessContextListPage(params: HttpParams): Observable<PageResponse<BusinessContextListEntry>> {
-    return this.http.get<PageResponse<BusinessContextListEntry>>('/api/business-contexts', {params}).pipe(
-        map((res: PageResponse<BusinessContextListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<BusinessContextListEntry>>('/api/business-contexts', { params }).pipe(
+      map((res: PageResponse<BusinessContextListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -121,13 +121,13 @@ export class BusinessContextService implements OnInit {
     const params = new HttpParams()
         .set('businessContextIdList', businessContextIdList.join(','));
 
-    return this.http.get<BusinessContextSummary[]>('/api/business-contexts/summaries', {params});
+    return this.http.get<BusinessContextSummary[]>('/api/business-contexts/summaries', { params });
   }
 
   getBusinessContextsByTopLevelAsbiepId(topLevelAsbiepId: number): Observable<BusinessContextSummary[]> {
     const params = new HttpParams()
         .set('topLevelAsbiepId', '' + topLevelAsbiepId);
 
-    return this.http.get<BusinessContextSummary[]>('/api/business-contexts/summaries', {params});
+    return this.http.get<BusinessContextSummary[]>('/api/business-contexts/summaries', { params });
   }
 }

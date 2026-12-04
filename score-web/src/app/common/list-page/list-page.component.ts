@@ -1,6 +1,6 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, signal, ViewChild} from '@angular/core';
-import {MatCardModule} from '@angular/material/card';
-import {BasePageComponent} from '../base-page/base-page.component';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, signal, ViewChild } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { BasePageComponent } from '../base-page/base-page.component';
 
 /**
  * Common shell of a list screen, derived from `BasePageComponent` (title + action buttons) around a `score-table-view`, which brings
@@ -20,9 +20,6 @@ import {BasePageComponent} from '../base-page/base-page.component';
  * viewport with a shadow, and lands back in place once scrolled to the end. Leave it `null` (default) for the plain bar.
  */
 @Component({
-  selector: 'score-list-page',
-  templateUrl: './list-page.component.html',
-  styleUrl: './list-page.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '[class.actions-conditional]': 'actionsShown !== null',
@@ -30,7 +27,10 @@ import {BasePageComponent} from '../base-page/base-page.component';
     '[class.actions-floating]': 'floating()',
     '[class.actions-entering]': 'actionsEntering'
   },
-  imports: [BasePageComponent, MatCardModule]
+  imports: [BasePageComponent, MatCardModule],
+  selector: 'score-list-page',
+  styleUrl: './list-page.component.css',
+  templateUrl: './list-page.component.html'
 })
 export class ListPageComponent implements AfterViewInit, OnDestroy {
   /** Plain title; leave it `null` when the title is given through `[listTitle]`. */
@@ -61,7 +61,7 @@ export class ListPageComponent implements AfterViewInit, OnDestroy {
   /** The bar floats over the content (its own place is below the visible area), so it casts a shadow; once the end of the content is reached, where the sentinel after the bar is, it does not. */
   readonly floating = signal(false);
 
-  @ViewChild('sentinel', {static: true}) private sentinel!: ElementRef<HTMLElement>;
+  @ViewChild('sentinel', { static: true }) private sentinel!: ElementRef<HTMLElement>;
   private observer?: IntersectionObserver;
 
   ngAfterViewInit(): void {

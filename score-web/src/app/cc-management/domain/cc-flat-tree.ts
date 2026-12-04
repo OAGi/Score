@@ -1,15 +1,15 @@
-import {associationIdKey, cardinalityKey, componentSearchAttributes, NodeCardinality} from '../../common/tree-search/component-search-attributes';
-import {AttrValue} from '../../common/tree-search/search-expression';
-import {COMPONENT_SEARCH_ATTRIBUTES, SearchAttribute} from '../../common/tree-search/search-suggest';
-import {satisfiesServerPredicate, ServerPredicate} from '../../common/tree-search/server-predicate';
-import {CcKey, CcPlace, CcSearchRoot, CcServerMarks, CcServerSearch} from './cc-server-search';
-import {ChangeListener} from '../../bie-management/domain/bie-flat-tree';
-import {TreeFilterChange, TreeFilterSet} from '../../common/tree-viewport/tree-filter';
-import {CcHideProhibitedFilter, HIDE_PROHIBITED_FILTER} from './cc-tree-filters';
-import {describeTree, TreeGraphAdapter} from '../../common/tree-search/graph-tree-search';
-import {SearchDag, SearchDagBuilder} from '../../common/tree-search/search-dag';
-import {TreeNodeSearcher} from '../../common/tree-search/tree-node-searcher';
-import {FlatNode, getKey, next} from '../../common/flat-tree';
+import { associationIdKey, cardinalityKey, componentSearchAttributes, NodeCardinality } from '../../common/tree-search/component-search-attributes';
+import { AttrValue } from '../../common/tree-search/search-expression';
+import { COMPONENT_SEARCH_ATTRIBUTES, SearchAttribute } from '../../common/tree-search/search-suggest';
+import { satisfiesServerPredicate, ServerPredicate } from '../../common/tree-search/server-predicate';
+import { CcKey, CcPlace, CcSearchRoot, CcServerMarks, CcServerSearch } from './cc-server-search';
+import { ChangeListener } from '../../bie-management/domain/bie-flat-tree';
+import { TreeFilterChange, TreeFilterSet } from '../../common/tree-viewport/tree-filter';
+import { CcHideProhibitedFilter, HIDE_PROHIBITED_FILTER } from './cc-tree-filters';
+import { describeTree, TreeGraphAdapter } from '../../common/tree-search/graph-tree-search';
+import { SearchDag, SearchDagBuilder } from '../../common/tree-search/search-dag';
+import { TreeNodeSearcher } from '../../common/tree-search/tree-node-searcher';
+import { FlatNode, getKey, next } from '../../common/flat-tree';
 import {
   BccpDetails,
   CcAccNodeInfo,
@@ -21,11 +21,11 @@ import {
   CcGraphNode,
   CcNodeInfo
 } from './core-component-node';
-import {CcNodeService} from './core-component-node.service';
-import {CollectionViewer, DataSource} from '@angular/cdk/collections';
-import {BehaviorSubject, Observable} from 'rxjs';
-import {sha256} from '../../common/utility';
-import {ShortTag, Tag} from '../../tag-management/domain/tag';
+import { CcNodeService } from './core-component-node.service';
+import { CollectionViewer, DataSource } from '@angular/cdk/collections';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { sha256 } from '../../common/utility';
+import { ShortTag, Tag } from '../../tag-management/domain/tag';
 
 export interface CcFlatNode extends FlatNode {
   type: string;
@@ -194,7 +194,7 @@ export abstract class CcFlatNodeImpl implements CcFlatNode {
   }
 
   get children(): CcFlatNode[] {
-    return this.getChildren({filtered: true});
+    return this.getChildren({ filtered: true });
   }
 
   set children(children: CcFlatNode[]) {
@@ -804,7 +804,7 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
 
   dataSource: CcFlatNodeDataSource<T>;
   readonly hideProhibitedFilter = new CcHideProhibitedFilter();
-  readonly filters = new TreeFilterSet<CcFlatNode>({childrenOf: node => node.getChildren() as CcFlatNode[]});
+  readonly filters = new TreeFilterSet<CcFlatNode>({ childrenOf: node => node.getChildren() as CcFlatNode[] });
   _ccGraph: CcGraph;
   private _type: string;
   private _manifestId: number;
@@ -832,8 +832,8 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
       .forEach(node => {
         node.tagList = node.tagList.filter(shortTag => tagsById.has(shortTag.tagId));
         node.tagList.forEach(shortTag => {
-          const {name, textColor, backgroundColor} = tagsById.get(shortTag.tagId);
-          Object.assign(shortTag, {name, textColor, backgroundColor});
+          const { name, textColor, backgroundColor } = tagsById.get(shortTag.tagId);
+          Object.assign(shortTag, { name, textColor, backgroundColor });
         });
       });
   }
@@ -1012,7 +1012,7 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
    *
    * Undefined when the tree cannot be described this way, in which case it has to be searched by walking it.
    */
-  searchGraph(root: T, marks?: CcServerMarks): {dag: SearchDag, recordOf: (node: T) => number} | undefined {
+  searchGraph(root: T, marks?: CcServerMarks): { dag: SearchDag, recordOf: (node: T) => number } | undefined {
     const builder = new SearchDagBuilder();
     const clones = new WeakMap<object, number>();
     const shown = (nodes: T[]): T[] => this.filters.visibleChildren(nodes);
@@ -1028,7 +1028,7 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
     };
 
     const plain = (node: T): number => {
-      const {index, created} = builder.record(keyOf(node), [this.plainName(node)], this.identityKey(node),
+      const { index, created } = builder.record(keyOf(node), [this.plainName(node)], this.identityKey(node),
         ccSearchAttributes(node, this.plainName(node), marks));
       if (created) {
         representatives.push(node);
@@ -1036,7 +1036,7 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
       return index;
     };
 
-    const place = (node: T): {record: number, clone: boolean} => {
+    const place = (node: T): { record: number, clone: boolean } => {
       const key = keyOf(node);
       const plainIndex = builder.indexOf(key);
       if (plainIndex === undefined) {
@@ -1051,13 +1051,13 @@ export class CcFlatNodeDatabase<T extends CcFlatNode> {
       // text that is edited and not saved yet is only known to the node, so the place gets a record of its own for it
       const unsaved = marks && ccUnsavedFlags(node, marks);
       if (node.name === this.plainName(node) && sameChildren && !unsaved) {
-        return {record: plainIndex, clone: false};
+        return { record: plainIndex, clone: false };
       }
-      const {index} = builder.record('@' + (cloneCount++), [node.name], this.identityKey(node),
-        {...ccSearchAttributes(node, node.name, marks), ...unsaved});
+      const { index } = builder.record('@' + (cloneCount++), [node.name], this.identityKey(node),
+        { ...ccSearchAttributes(node, node.name, marks), ...unsaved });
       builder.setChildren(index, children ? children.map(child => child.record) : plainChildren);
       clones.set(node, index);
-      return {record: index, clone: true};
+      return { record: index, clone: true };
     };
 
     try {
@@ -1212,7 +1212,7 @@ export class CcFlatNodeDataSource<T extends CcFlatNode> implements DataSource<T>
   }
 
   /** Rebuilds the rows after a filter was switched on or off. */
-  private onFilterChange({filter, active}: TreeFilterChange<CcFlatNode>) {
+  private onFilterChange({ filter, active }: TreeFilterChange<CcFlatNode>) {
     this.data.forEach(e => {
       (e as CcFlatNode).expandable = undefined;
     });
@@ -1470,7 +1470,7 @@ export class CcFlatNodeDataSourceSearcher<T extends CcFlatNode>
               private database: CcFlatNodeDatabase<T>,
               private serverSearch?: CcServerSearch) {
     super(dataSource);
-    (this as {searchAttributes: SearchAttribute[]}).searchAttributes = serverSearch ?
+    (this as { searchAttributes: SearchAttribute[] }).searchAttributes = serverSearch ?
       COMPONENT_SEARCH_ATTRIBUTES : COMPONENT_SEARCH_ATTRIBUTES.filter(a => a.source !== 'server');
     this.serverNames = serverSearch ?
       new Set(COMPONENT_SEARCH_ATTRIBUTES.filter(a => a.source === 'server').map(a => a.name.toLowerCase())) : new Set();
@@ -1532,32 +1532,32 @@ function ccSearchAttributes(node: CcFlatNode, text: string, marks?: CcServerMark
 
 /** The component a node shows, as the backend names it. */
 function ccComponentKey(node: CcFlatNode): CcKey | undefined {
-  return node instanceof AccFlatNode ? {type: 'acc', manifestId: node.accNode.manifestId}
-    : node instanceof AsccpFlatNode ? {type: 'asccp', manifestId: node.asccpNode.manifestId}
-      : node instanceof BccpFlatNode ? {type: 'bccp', manifestId: node.bccpNode.manifestId}
-        : node instanceof DtFlatNode ? {type: 'dt', manifestId: node.dtNode.manifestId}
-          : node instanceof DtScFlatNode ? {type: 'dtSc', manifestId: node.dtScNode.manifestId} : undefined;
+  return node instanceof AccFlatNode ? { type: 'acc', manifestId: node.accNode.manifestId }
+    : node instanceof AsccpFlatNode ? { type: 'asccp', manifestId: node.asccpNode.manifestId }
+      : node instanceof BccpFlatNode ? { type: 'bccp', manifestId: node.bccpNode.manifestId }
+        : node instanceof DtFlatNode ? { type: 'dt', manifestId: node.dtNode.manifestId }
+          : node instanceof DtScFlatNode ? { type: 'dtSc', manifestId: node.dtScNode.manifestId } : undefined;
 }
 
 /** What the backend is asked about for a node: the components its definitions are those of. */
 function ccPlace(node: CcFlatNode): CcPlace {
   const association = ccAssociation(node);
   const associationKey: CcKey | undefined = association ?
-    {type: node instanceof AsccpFlatNode ? 'ascc' : 'bcc', manifestId: association.manifestId} : undefined;
+    { type: node instanceof AsccpFlatNode ? 'ascc' : 'bcc', manifestId: association.manifestId } : undefined;
   const component = ccComponentKey(node);
   return {
     own: associationKey ?? component,
     association: associationKey,
     component: node instanceof AsccpFlatNode || node instanceof BccpFlatNode ? component : undefined,
-    type: node instanceof BccpFlatNode ? {type: 'dt', manifestId: node.bdtNode.manifestId} : undefined
+    type: node instanceof BccpFlatNode ? { type: 'dt', manifestId: node.bdtNode.manifestId } : undefined
   };
 }
 
 /** The tree's root as the backend is told about it. */
 function ccSearchRoot(node: CcFlatNode | undefined): CcSearchRoot | undefined {
   const key = node && ccComponentKey(node);
-  const types: Partial<Record<CcKey['type'], CcSearchRoot['type']>> = {acc: 'ACC', asccp: 'ASCCP', bccp: 'BCCP', dt: 'DT'};
-  return key && types[key.type] ? {type: types[key.type], manifestId: key.manifestId} : undefined;
+  const types: Partial<Record<CcKey['type'], CcSearchRoot['type']>> = { acc: 'ACC', asccp: 'ASCCP', bccp: 'BCCP', dt: 'DT' };
+  return key && types[key.type] ? { type: types[key.type], manifestId: key.manifestId } : undefined;
 }
 
 /**
@@ -1569,7 +1569,7 @@ function ccUnsavedFlags(node: CcFlatNode, marks: CcServerMarks): Record<string, 
   if (!detail || !detail.isChanged) {
     return undefined;
   }
-  type Part = {definition?: string, definitionSource?: string} | undefined;
+  type Part = { definition?: string, definitionSource?: string } | undefined;
   let association: Part;
   let component: Part;
   if (node instanceof AsccpFlatNode) {
@@ -1616,5 +1616,5 @@ function ccAssociation(node: CcFlatNode): CcGraphNode | undefined {
 function ccCardinality(node: CcFlatNode): NodeCardinality | undefined {
   const edge = node instanceof AsccpFlatNode ? node.asccNode : node instanceof BccpFlatNode ? node.bccNode
     : node instanceof DtScFlatNode ? node.dtScNode : undefined;
-  return edge ? {min: edge.cardinalityMin, max: edge.cardinalityMax} : undefined;
+  return edge ? { min: edge.cardinalityMin, max: edge.cardinalityMax } : undefined;
 }

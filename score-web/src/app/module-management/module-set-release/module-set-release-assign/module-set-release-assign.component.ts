@@ -1,52 +1,52 @@
-import {SelectionModel} from '@angular/cdk/collections';
+import { SelectionModel } from '@angular/cdk/collections';
 import { Location, NgStyle } from '@angular/common';
-import {Component, OnInit, ViewChild, inject, ChangeDetectionStrategy, DestroyRef} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSort, MatSortHeader} from '@angular/material/sort';
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
-import {forkJoin} from 'rxjs';
-import {finalize, switchMap} from 'rxjs/operators';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {AssignableMap, AssignableNode} from '../../../release-management/domain/release';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {ModuleElement, ModuleSetReleaseDetails, Tile} from '../../domain/module';
-import {ModuleService} from '../../domain/module.service';
-import {ModuleFinderComponent} from '../../module-finder/module-finder.component';
-import {MatPaginator} from '@angular/material/paginator';
-import {UserToken} from '../../../authentication/domain/auth';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatToolbar} from '@angular/material/toolbar';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatIcon} from '@angular/material/icon';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
+import { forkJoin } from 'rxjs';
+import { finalize, switchMap } from 'rxjs/operators';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { AssignableMap, AssignableNode } from '../../../release-management/domain/release';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { ModuleElement, ModuleSetReleaseDetails, Tile } from '../../domain/module';
+import { ModuleService } from '../../domain/module.service';
+import { ModuleFinderComponent } from '../../module-finder/module-finder.component';
+import { MatPaginator } from '@angular/material/paginator';
+import { UserToken } from '../../../authentication/domain/auth';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatInput} from '@angular/material/input';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { DateAgoPipe, SeparatePipe } from '../../../common/utility';
-import {matchesName, rankByName, searchedDen} from '../../../common/list-search/name-search';
-import {SpellingCorrectionService} from '../../../common/list-search/spelling-correction';
-import {CorrectedQueryComponent, QueryCorrection} from '../../../common/list-search/corrected-query.component';
-import {Subject, timer} from 'rxjs';
-import {map as toResult, switchMap as switchTo} from 'rxjs/operators';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import { matchesName, rankByName, searchedDen } from '../../../common/list-search/name-search';
+import { SpellingCorrectionService } from '../../../common/list-search/spelling-correction';
+import { CorrectedQueryComponent, QueryCorrection } from '../../../common/list-search/corrected-query.component';
+import { Subject, timer } from 'rxjs';
+import { map as toResult, switchMap as switchTo } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /** How long the typing has to pause before the spelling of a DEN that finds nothing is corrected. */
 const SPELLING_CORRECTION_DELAY = 500;
 
 @Component({
-    selector: 'score-module-set-assign',
-    templateUrl: './module-set-release-assign.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./module-set-release-assign.component.css'],
-    imports: [CorrectedQueryComponent, ModuleFinderComponent, MatProgressSpinner, MatToolbar, MatCard, MatCardContent, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CorrectedQueryComponent, ModuleFinderComponent, MatProgressSpinner, MatToolbar, MatCard, MatCardContent, MatIcon, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatSortHeader, NgStyle, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatButton, MatTooltip, DateAgoPipe, SeparatePipe],
+  selector: 'score-module-set-assign',
+  styleUrl: './module-set-release-assign.component.css',
+  templateUrl: './module-set-release-assign.component.html'
 })
 export class ModuleSetReleaseAssignComponent implements OnInit {
   private moduleService = inject(ModuleService);
@@ -73,11 +73,11 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
 
   leftDataSource = new MatTableDataSource<AssignableNode>();
   leftSelection = new SelectionModel<AssignableNode>(true, []);
-  leftFilteredValues = {types: [], states: [], den: ''};
+  leftFilteredValues = { types: [], states: [], den: '' };
 
   rightDataSource = new MatTableDataSource<AssignableNode>();
   rightSelection = new SelectionModel<AssignableNode>(true, []);
-  rightFilteredValues = {types: [], states: [], den: ''};
+  rightFilteredValues = { types: [], states: [], den: '' };
 
   private readonly spellingCorrection = inject(SpellingCorrectionService);
   private readonly destroyRef = inject(DestroyRef);
@@ -88,10 +88,10 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
   private readonly leftFiltered = new Subject<void>();
   private readonly rightFiltered = new Subject<void>();
 
-  @ViewChild('leftSort', {static: true}) leftSort: MatSort;
-  @ViewChild('leftPaginator', {static: true}) leftPaginator: MatPaginator;
-  @ViewChild('rightSort', {static: true}) rightSort: MatSort;
-  @ViewChild('rightPaginator', {static: true}) rightPaginator: MatPaginator;
+  @ViewChild('leftSort', { static: true }) leftSort: MatSort;
+  @ViewChild('leftPaginator', { static: true }) leftPaginator: MatPaginator;
+  @ViewChild('rightSort', { static: true }) rightSort: MatSort;
+  @ViewChild('rightPaginator', { static: true }) rightPaginator: MatPaginator;
 
   ngOnInit(): void {
     this.leftDataSource = new MatTableDataSource<AssignableNode>();
@@ -126,7 +126,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
           this.moduleService.getAssignable(this.moduleSetRelease.moduleSetReleaseId)
         ]).subscribe(([modules, assignable]) => {
           this.rootElement = modules as ModuleElement;
-          this.tiles.push({elements: this.rootElement.children, current: undefined});
+          this.tiles.push({ elements: this.rootElement.children, current: undefined });
           if (this.rootElement.children && this.rootElement.children.length > 0) {
             this.onClickElement(this.tiles[0], this.tiles[0].elements[0]);
           }
@@ -141,7 +141,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
   private onLoadError(err: any): void {
     this.isUpdating = false;
     this.snackBar.open(err?.status === 403 ? 'You do not have access permission.'
-      : (err?.status === 404 ? 'The requested module set release is unavailable.' : 'Something\'s wrong.'), '', {duration: 3000});
+      : (err?.status === 404 ? 'The requested module set release is unavailable.' : 'Something\'s wrong.'), '', { duration: 3000 });
     this.router.navigateByUrl('/module_management/module_set_release');
   }
 
@@ -207,7 +207,7 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
       this.tiles.splice(tileIndex, this.tiles.length - tileIndex);
     }
     if (element.directory) {
-      this.tiles.push({elements: element.children.sort(this._moduleSort), current: undefined});
+      this.tiles.push({ elements: element.children.sort(this._moduleSort), current: undefined });
     } else {
       // The rows of the other module are not shown any more, so their selection must not be unassigned.
       this.rightSelection.clear();
@@ -354,18 +354,18 @@ export class ModuleSetReleaseAssignComponent implements OnInit {
       // A newer search also drops the correction of an older one that is on its way.
       switchTo(() => timer(SPELLING_CORRECTION_DELAY).pipe(switchTo(() => {
         const requested = values().den.trim();
-        const withDen = (den: string) => JSON.stringify({...values(), den});
+        const withDen = (den: string) => JSON.stringify({ ...values(), den });
         return this.spellingCorrection.search(requested,
           den => dataSource().data.filter(row => this.customFilterPredicate(row, withDen(den))),
           found => found.length === 0,
           () => dataSource().data.map(row => row.den)
-        ).pipe(toResult(search => ({requested, withDen, correctedQuery: search.correctedQuery})));
+        ).pipe(toResult(search => ({ requested, withDen, correctedQuery: search.correctedQuery })));
       }))),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(({requested, withDen, correctedQuery}) => {
+    ).subscribe(({ requested, withDen, correctedQuery }) => {
       if (correctedQuery) {
         dataSource().filter = withDen(correctedQuery);
-        show({requested, shown: correctedQuery});
+        show({ requested, shown: correctedQuery });
       }
     });
   }

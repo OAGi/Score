@@ -1,8 +1,8 @@
-import {ChangeDetectionStrategy, Component, Input, inject} from '@angular/core';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {map, Observable} from 'rxjs';
-import {projectVersion} from '../../../environments/version';
-import {WebPageInfoService} from '../basis.service';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { map, Observable } from 'rxjs';
+import { projectVersion } from '../../../environments/version';
+import { WebPageInfoService } from '../basis.service';
 import { AsyncPipe } from '@angular/common';
 
 /**
@@ -10,11 +10,11 @@ import { AsyncPipe } from '@angular/common';
  * (administrator's brand logo, then the projected content) on the right.
  */
 @Component({
-    selector: 'score-auth-shell',
-    templateUrl: './auth-shell.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./auth-shell.component.css'],
-    imports: [AsyncPipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [AsyncPipe],
+  selector: 'score-auth-shell',
+  styleUrl: './auth-shell.component.css',
+  templateUrl: './auth-shell.component.html'
 })
 export class AuthShellComponent {
   private webPageInfoService = inject(WebPageInfoService);

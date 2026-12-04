@@ -1,4 +1,4 @@
-import {BdtPanelComponent} from './bdt-panel.component';
+import { BdtPanelComponent } from './bdt-panel.component';
 
 /** The Six Hexadecimal Identifier is exactly six hexadecimal characters. */
 describe('BdtPanelComponent.randSixDigitId', () => {

@@ -1,11 +1,11 @@
-import {HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {map, switchMap} from 'rxjs/operators';
-import {CorrectedPageResponse, PageResponse} from '../../basis/basis';
-import {InMemorySortKeys, inMemoryLoad} from '../score-table/in-memory-load';
-import {TableDef} from '../score-table/table-def';
-import {matchesName, rankByName} from './name-search';
-import {SpellingCorrectionService} from './spelling-correction';
+import { HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { CorrectedPageResponse, PageResponse } from '../../basis/basis';
+import { InMemorySortKeys, inMemoryLoad } from '../score-table/in-memory-load';
+import { TableDef } from '../score-table/table-def';
+import { matchesName, rankByName } from './name-search';
+import { SpellingCorrectionService } from './spelling-correction';
 
 /** What the search box of a table of rows that the screen has looks in. */
 export interface RowSearch<T> {
@@ -24,7 +24,7 @@ export function searchRows<T>(term: string, rows: readonly T[], search: RowSearc
   const found = rows.filter(row => matchesName(text, ...search.names(row)) ||
     (search.others?.(row) ?? []).some(other => !!other && other.toLowerCase().includes(text)));
   // Found by the term as it is typed: its capitals tell the words of a joined term apart.
-  return rankByName(term, found, row => search.names(row).filter(name => !!name).map(name => ({text: name!, name: name!})));
+  return rankByName(term, found, row => search.names(row).filter(name => !!name).map(name => ({ text: name!, name: name! })));
 }
 
 /**
@@ -41,10 +41,10 @@ export function searchedInMemoryLoad<T, const D extends TableDef>(
     term => searchRows(term, rows(), search),
     found => found.length === 0,
     () => rows().flatMap(search.names)
-  ).pipe(switchMap(({result, correctedQuery}) => {
+  ).pipe(switchMap(({ result, correctedQuery }) => {
     const load = inMemoryLoad as unknown as (def: D, given: () => readonly T[], keys?: InMemorySortKeys<T, D>) =>
       (p: HttpParams) => Observable<PageResponse<T>>;
     return load(table, () => result, sortKeys)(params).pipe(
-      map(page => correctedQuery ? {...page, correctedQuery} : page));
+      map(page => correctedQuery ? { ...page, correctedQuery } : page));
   }));
 }

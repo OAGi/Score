@@ -1,5 +1,5 @@
-import {vi} from 'vitest';
-import {SettingsApplicationSettingsComponent} from './settings-application-settings.component';
+import { vi } from 'vitest';
+import { SettingsApplicationSettingsComponent } from './settings-application-settings.component';
 
 describe('SettingsApplicationSettingsComponent Ctrl+S', () => {
   const proto = SettingsApplicationSettingsComponent.prototype as any;
@@ -7,7 +7,7 @@ describe('SettingsApplicationSettingsComponent Ctrl+S', () => {
   function ctx(section: string, overrides: any = {}): any {
     return {
       section,
-      applicationSettingsInfo: {smtpSettingsInfo: {}},
+      applicationSettingsInfo: { smtpSettingsInfo: {} },
       webPageInfo: {},
       updateWebPageInfo: vi.fn(),
       updateApplicationSettingsInfo: vi.fn(),
@@ -17,7 +17,7 @@ describe('SettingsApplicationSettingsComponent Ctrl+S', () => {
   }
 
   function press(c: any) {
-    const event: any = {key: 's', ctrlKey: true, metaKey: false, preventDefault: vi.fn(), stopPropagation: vi.fn()};
+    const event: any = { key: 's', ctrlKey: true, metaKey: false, preventDefault: vi.fn(), stopPropagation: vi.fn() };
     proto.handleKeyboardEvent.call(c, event);
     return event;
   }
@@ -60,7 +60,7 @@ describe('SettingsApplicationSettingsComponent Ctrl+S', () => {
   });
 
   it('does nothing while the model of the section is not loaded', () => {
-    const c = ctx('web-page', {webPageInfo: undefined});
+    const c = ctx('web-page', { webPageInfo: undefined });
     const event = press(c);
 
     expect(c.updateWebPageInfo).not.toHaveBeenCalled();

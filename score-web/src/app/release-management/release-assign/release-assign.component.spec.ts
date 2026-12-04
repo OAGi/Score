@@ -12,7 +12,7 @@ describe('ReleaseAssignComponent', () => {
 
   describe('hrefLink', () => {
     const hrefLink = (type: string, manifestId: string): string[] =>
-      ReleaseAssignComponent.prototype.hrefLink.call({}, {type, manifestId} as any);
+      ReleaseAssignComponent.prototype.hrefLink.call({}, { type, manifestId } as any);
 
     it('links a Data Type to the Data Type page', () => {
       expect(hrefLink('DT', '7')).toEqual(['/data_type', '7']);
@@ -35,7 +35,7 @@ describe('ReleaseAssignComponent', () => {
     it('shows only nodes of the selected Code List type', () => {
       const isVisible = (type: string, selected: string[]) =>
         ReleaseAssignComponent.prototype.isVisible.call(
-          {filter: {den: '', type: selected, state: [], owner: []}}, {type, den: 'x', ownerUsername: 'u'} as any);
+          { filter: { den: '', type: selected, state: [], owner: [] } }, { type, den: 'x', ownerUsername: 'u' } as any);
       expect(isVisible('CODE_LIST', ['CODE_LIST'])).toBe(true);
       expect(isVisible('AGENCY_ID_LIST', ['CODE_LIST'])).toBe(false);
       expect(isVisible('AGENCY_ID_LIST', ['AGENCY_ID_LIST'])).toBe(true);
@@ -45,7 +45,7 @@ describe('ReleaseAssignComponent', () => {
   describe('state filter', () => {
     const isVisible = (state: string, selected: string[]) =>
       ReleaseAssignComponent.prototype.isVisible.call(
-        {filter: {den: '', type: [], state: selected, owner: []}}, {type: 'ACC', state, den: 'x', ownerUsername: 'u'} as any);
+        { filter: { den: '', type: [], state: selected, owner: [] } }, { type: 'ACC', state, den: 'x', ownerUsername: 'u' } as any);
 
     it('offers the states of a developer component, and starts without Deleted', () => {
       expect(RELEASE_ASSIGN_STATE_OPTIONS).toEqual(['WIP', 'Draft', 'Candidate', 'Deleted']);

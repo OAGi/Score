@@ -1,7 +1,7 @@
-import {Injectable, inject} from '@angular/core';
-import {HttpClient, HttpContext} from '@angular/common/http';
-import {SUPPRESS_ERROR_ALERT} from '../authentication/auth.service';
-import {Observable} from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SUPPRESS_ERROR_ALERT } from '../authentication/auth.service';
+import { Observable } from 'rxjs';
 
 /**
  * An ownership transfer request, as the server stored it when it sent the mail. The link of the mail carries only the token.
@@ -29,24 +29,24 @@ export class MailService {
 
   /** Asks the owner of the BIE to transfer it to the signed-in user. */
   requestBieOwnershipTransfer(topLevelAsbiepId: number): Observable<any> {
-    return this.http.post<any>('/api/mail/bie-ownership-transfer-request', {topLevelAsbiepId});
+    return this.http.post<any>('/api/mail/bie-ownership-transfer-request', { topLevelAsbiepId });
   }
 
   /** Asks the owner of the BIE Package to transfer it to the signed-in user. */
   requestBiePackageOwnershipTransfer(biePackageId: number): Observable<any> {
-    return this.http.post<any>('/api/mail/bie-package-ownership-transfer-request', {biePackageId});
+    return this.http.post<any>('/api/mail/bie-package-ownership-transfer-request', { biePackageId });
   }
 
   /** Asks the owner of the core component (an ACC, an ASCCP, a BCCP or a DT) to transfer it to the signed-in user. */
   requestCcOwnershipTransfer(ccType: string, manifestId: number): Observable<any> {
-    return this.http.post<any>('/api/mail/cc-ownership-transfer-request', {ccType: ccType.toUpperCase(), manifestId});
+    return this.http.post<any>('/api/mail/cc-ownership-transfer-request', { ccType: ccType.toUpperCase(), manifestId });
   }
 
   /** The request that the link of a mail stands for. The server answers only the owner it was sent to, or an administrator. */
   getOwnershipTransferRequest(token: string): Observable<OwnershipTransferRequest> {
     // The page of the link shows the refusal itself, as a screen of its own: no alert besides it.
     return this.http.get<OwnershipTransferRequest>('/api/mail/ownership-transfer-requests/' + encodeURIComponent(token),
-      {context: new HttpContext().set(SUPPRESS_ERROR_ALERT, true)});
+      { context: new HttpContext().set(SUPPRESS_ERROR_ALERT, true) });
   }
 
   /** Ends the request once it is done, so its link cannot be used again. */

@@ -1,28 +1,28 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
-import {MessageService} from '../domain/message.service';
-import {MessageDetails} from '../domain/messageDetails';
-import {finalize} from 'rxjs/operators';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {DatePipe} from '@angular/common';
-import {DetailPageComponent} from '../../common/detail-page/detail-page.component';
-import {DetailCardComponent} from '../../common/detail-card/detail-card.component';
-import {MatButton} from '@angular/material/button';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
+import { MessageService } from '../domain/message.service';
+import { MessageDetails } from '../domain/messageDetails';
+import { finalize } from 'rxjs/operators';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { DatePipe } from '@angular/common';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import { MatButton } from '@angular/material/button';
 import { MarkdownComponent } from 'ngx-markdown';
-import {messageTime} from './message-time';
-import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
+import { messageTime } from './message-time';
+import { MARKDOWN_PROVIDERS } from '../../common/markdown-providers';
 
 @Component({
-    selector: 'score-message-view',
-    templateUrl: './message-view.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./message-view.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatButton, MarkdownComponent, DatePipe],
-    providers: [MARKDOWN_PROVIDERS]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatButton, MarkdownComponent, DatePipe],
+  providers: [MARKDOWN_PROVIDERS],
+  selector: 'score-message-view',
+  styleUrl: './message-view.component.css',
+  templateUrl: './message-view.component.html'
 })
 export class MessageViewComponent implements OnInit {
   private location = inject(Location);
@@ -50,7 +50,7 @@ export class MessageViewComponent implements OnInit {
         setAppTitleIfPresent(this.titleService, this.message.subject, 'Message');
       }, err => {
         this.snackBar.open(err?.status === 403 ? 'You do not have access permission.'
-          : 'The requested message is unavailable.', '', {duration: 3000});
+          : 'The requested message is unavailable.', '', { duration: 3000 });
         this.router.navigateByUrl('/message');
       });
     });

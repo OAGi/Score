@@ -1,13 +1,13 @@
-import {TestBed} from '@angular/core/testing';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {provideNoopAnimations} from '@angular/platform-browser/animations';
-import {of} from 'rxjs';
-import {vi} from 'vitest';
-import {BieDiagramDialogComponent} from './bie-diagram-dialog.component';
-import {BieListService} from '../bie-list/domain/bie-list.service';
-import {PlantUmlService} from '../../common/plantuml-diagram/plantuml.service';
+import { TestBed } from '@angular/core/testing';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import { BieDiagramDialogComponent } from './bie-diagram-dialog.component';
+import { BieListService } from '../bie-list/domain/bie-list.service';
+import { PlantUmlService } from '../../common/plantuml-diagram/plantuml.service';
 
 describe('BieDiagramDialogComponent', () => {
   const samplePlantUml = '@startuml\nclass Foo {\n\t+bar: string\n}\n@enduml';
@@ -17,18 +17,18 @@ describe('BieDiagramDialogComponent', () => {
       imports: [BieDiagramDialogComponent],
       providers: [
         provideNoopAnimations(),
-        {provide: MAT_DIALOG_DATA, useValue: {topLevelAsbiepId: 42}},
-        {provide: MatDialogRef, useValue: {close: vi.fn()}},
+        { provide: MAT_DIALOG_DATA, useValue: { topLevelAsbiepId: 42 } },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
         {
           provide: BieListService,
           useValue: {
-            getPlantUml: () => of({text: samplePlantUml, encodedText: 'encoded'}),
+            getPlantUml: () => of({ text: samplePlantUml, encodedText: 'encoded' }),
           },
         },
         {
           provide: PlantUmlService,
           useValue: {
-            getDiagram: () => of({body: new Blob(['<svg></svg>'], {type: 'image/svg+xml'})}),
+            getDiagram: () => of({ body: new Blob(['<svg></svg>'], { type: 'image/svg+xml' }) }),
           },
         },
       ],
@@ -89,6 +89,6 @@ describe('BieDiagramDialogComponent', () => {
     copyBtn!.click();
 
     expect(copySpy).toHaveBeenCalledWith(samplePlantUml);
-    expect(snackSpy).toHaveBeenCalledWith('Copied to clipboard', '', {duration: 3000});
+    expect(snackSpy).toHaveBeenCalledWith('Copied to clipboard', '', { duration: 3000 });
   });
 });

@@ -1,6 +1,6 @@
-import {CcFlatNode} from '../domain/cc-flat-tree';
-import {CcGraph} from '../domain/core-component-node';
-import {FindUsagesCcFlatNodeDatabase, FindUsagesDialogComponent} from './find-usages-dialog.component';
+import { CcFlatNode } from '../domain/cc-flat-tree';
+import { CcGraph } from '../domain/core-component-node';
+import { FindUsagesCcFlatNodeDatabase, FindUsagesDialogComponent } from './find-usages-dialog.component';
 
 function graphWithUserExtensionAssociationWithoutTargetAcc(): CcGraph {
   return {
@@ -14,7 +14,7 @@ function graphWithUserExtensionAssociationWithoutTargetAcc(): CcGraph {
         }
       },
       edges: {
-        'ACC-1': {targets: ['ASCCP-3']}
+        'ACC-1': { targets: ['ASCCP-3'] }
       }
     }
   };
@@ -28,8 +28,8 @@ function graphWithUserExtensionAssociationWithTargetAcc(): CcGraph {
   graph.graph.nodes['ASCCP-5'] = {
     type: 'ASCCP', manifestId: 5, propertyTerm: 'Product Classification', deprecated: false, state: 'Published'
   };
-  graph.graph.edges['ASCCP-3'] = {targets: ['ACC-4']};
-  graph.graph.edges['ACC-4'] = {targets: ['ASCCP-5']};
+  graph.graph.edges['ASCCP-3'] = { targets: ['ACC-4'] };
+  graph.graph.edges['ACC-4'] = { targets: ['ASCCP-5'] };
   return graph;
 }
 
@@ -72,10 +72,10 @@ describe('FindUsagesDialogComponent', () => {
         isExpanded: () => expanded,
         toggle: vi.fn(),
       };
-      const dialog = {dataSource, cursorNode: undefined as CcFlatNode, onClick: vi.fn()};
-      const event = {key, target, currentTarget: row, preventDefault: vi.fn(), stopPropagation: vi.fn()};
+      const dialog = { dataSource, cursorNode: undefined as CcFlatNode, onClick: vi.fn() };
+      const event = { key, target, currentTarget: row, preventDefault: vi.fn(), stopPropagation: vi.fn() };
       FindUsagesDialogComponent.prototype.keyNavigation.call(dialog, event as unknown as KeyboardEvent, node);
-      return {dataSource, dialog, event};
+      return { dataSource, dialog, event };
     };
 
     it('expands a collapsed row with the Right arrow and collapses an expanded one with the Left arrow', () => {
@@ -95,7 +95,7 @@ describe('FindUsagesDialogComponent', () => {
 
     it('leaves Tab, Shift+Tab and Escape to the browser and the dialog', () => {
       for (const key of ['Tab', 'Escape', ' ']) {
-        const {event, dataSource} = press(key, row, false);
+        const { event, dataSource } = press(key, row, false);
         expect(event.preventDefault).not.toHaveBeenCalled();
         expect(event.stopPropagation).not.toHaveBeenCalled();
         expect(dataSource.toggle).not.toHaveBeenCalled();
@@ -104,7 +104,7 @@ describe('FindUsagesDialogComponent', () => {
 
     it('leaves the keys of the expand button to the button', () => {
       for (const key of ['Enter', ' ', 'ArrowRight', 'Tab']) {
-        const {event, dataSource, dialog} = press(key, button, false);
+        const { event, dataSource, dialog } = press(key, button, false);
         expect(event.preventDefault).not.toHaveBeenCalled();
         expect(dataSource.toggle).not.toHaveBeenCalled();
         expect(dialog.onClick).not.toHaveBeenCalled();

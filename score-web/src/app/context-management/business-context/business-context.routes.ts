@@ -1,9 +1,9 @@
-import {Routes} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
+import { Routes } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
 
-import {BusinessContextListComponent} from './business-context-list/business-context-list.component';
-import {BusinessContextCreateComponent} from './business-context-create/business-context-create.component';
-import {BusinessContextDetailComponent} from './business-context-detail/business-context-detail.component';
+import { BusinessContextListComponent } from './business-context-list/business-context-list.component';
+import { BusinessContextCreateComponent } from './business-context-create/business-context-create.component';
+import { BusinessContextDetailComponent } from './business-context-detail/business-context-detail.component';
 
 export const BUSINESS_CONTEXT_ROUTES: Routes = [
   {

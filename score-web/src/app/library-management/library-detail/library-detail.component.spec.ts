@@ -1,12 +1,12 @@
-import {TestBed} from '@angular/core/testing';
-import {ActivatedRoute, Router} from '@angular/router';
-import {Location} from '@angular/common';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {LibraryDetailComponent} from './library-detail.component';
-import {LibraryService} from '../domain/library.service';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {AuthService} from '../../authentication/auth.service';
-import {Title} from '@angular/platform-browser';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Location } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { LibraryDetailComponent } from './library-detail.component';
+import { LibraryService } from '../domain/library.service';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { AuthService } from '../../authentication/auth.service';
+import { Title } from '@angular/platform-browser';
 
 describe('LibraryDetailComponent', () => {
   it('should be defined', () => {
@@ -16,14 +16,14 @@ describe('LibraryDetailComponent', () => {
   it('should match release dependencies when separators differ', () => {
     TestBed.configureTestingModule({
       providers: [
-        {provide: LibraryService, useValue: {}},
-        {provide: MatSnackBar, useValue: {}},
-        {provide: ConfirmDialogService, useValue: {}},
-        {provide: Location, useValue: {}},
-        {provide: ActivatedRoute, useValue: {}},
-        {provide: Router, useValue: {}},
-        {provide: AuthService, useValue: {isAdmin: () => true}},
-        {provide: Title, useValue: {}}
+        { provide: LibraryService, useValue: {} },
+        { provide: MatSnackBar, useValue: {} },
+        { provide: ConfirmDialogService, useValue: {} },
+        { provide: Location, useValue: {} },
+        { provide: ActivatedRoute, useValue: {} },
+        { provide: Router, useValue: {} },
+        { provide: AuthService, useValue: { isAdmin: () => true } },
+        { provide: Title, useValue: {} }
       ]
     });
 
@@ -46,14 +46,14 @@ describe('LibraryDetailComponent', () => {
   it('should match release dependencies by partial library name and version tokens', () => {
     TestBed.configureTestingModule({
       providers: [
-        {provide: LibraryService, useValue: {}},
-        {provide: MatSnackBar, useValue: {}},
-        {provide: ConfirmDialogService, useValue: {}},
-        {provide: Location, useValue: {}},
-        {provide: ActivatedRoute, useValue: {}},
-        {provide: Router, useValue: {}},
-        {provide: AuthService, useValue: {isAdmin: () => true}},
-        {provide: Title, useValue: {}}
+        { provide: LibraryService, useValue: {} },
+        { provide: MatSnackBar, useValue: {} },
+        { provide: ConfirmDialogService, useValue: {} },
+        { provide: Location, useValue: {} },
+        { provide: ActivatedRoute, useValue: {} },
+        { provide: Router, useValue: {} },
+        { provide: AuthService, useValue: { isAdmin: () => true } },
+        { provide: Title, useValue: {} }
       ]
     });
 

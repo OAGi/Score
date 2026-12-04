@@ -1,4 +1,4 @@
-import {AgencyIdListValueDialogComponent} from './agency-id-list-value-dialog.component';
+import { AgencyIdListValueDialogComponent } from './agency-id-list-value-dialog.component';
 
 describe('AgencyIdListValueDialogComponent', () => {
   it('should be defined', () => {

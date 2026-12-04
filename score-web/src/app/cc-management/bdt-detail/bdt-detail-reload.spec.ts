@@ -1,5 +1,5 @@
-import {of} from 'rxjs';
-import {BdtDetailComponent} from './bdt-detail.component';
+import { of } from 'rxjs';
+import { BdtDetailComponent } from './bdt-detail.component';
 
 /** Reloading the Data Type page keeps the user's current "Hide Prohibited SCs" choice. */
 describe('BdtDetailComponent.reload', () => {
@@ -8,20 +8,20 @@ describe('BdtDetailComponent.reload', () => {
       manifestId: 1,
       selectedNode: undefined,
       isUpdating: false,
-      dataSource: {data: [], hideProhibited},
-      rootNode: {type: 'DT'},
+      dataSource: { data: [], hideProhibited },
+      rootNode: { type: 'DT' },
       service: {
-        getDtDetails: () => of({release: {workingRelease: true}, access: 'CanEdit', state: 'WIP'}),
+        getDtDetails: () => of({ release: { workingRelease: true }, access: 'CanEdit', state: 'WIP' }),
         getGraphNode: () => of({
           graph: {
-            nodes: {'DT-1': {type: 'DT', manifestId: 1, den: 'Test. Type'}},
+            nodes: { 'DT-1': { type: 'DT', manifestId: 1, den: 'Test. Type' } },
             edges: {},
           },
         }),
       },
-      validation: {markStale: () => {}},
-      cardinality: {restore: () => {}},
-      auth: {getUserToken: () => ({})},
+      validation: { markStale: () => {} },
+      cardinality: { restore: () => {} },
+      auth: { getUserToken: () => ({}) },
       seedRootDetail: () => {},
       onClick: () => {},
     };

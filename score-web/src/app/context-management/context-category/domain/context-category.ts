@@ -1,4 +1,4 @@
-import {WhoAndWhen} from '../../../basis/basis';
+import { WhoAndWhen } from '../../../basis/basis';
 
 export class ContextCategorySummary {
   contextCategoryId: number;

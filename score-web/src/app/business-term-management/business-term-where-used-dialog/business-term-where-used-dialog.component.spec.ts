@@ -1,19 +1,19 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {TestBed} from '@angular/core/testing';
-import {MAT_DIALOG_DATA} from '@angular/material/dialog';
-import {of, Subject} from 'rxjs';
-import {BusinessTermUsage} from '../domain/business-term';
-import {BusinessTermService} from '../domain/business-term.service';
-import {BusinessTermWhereUsedDialogComponent} from './business-term-where-used-dialog.component';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { of, Subject } from 'rxjs';
+import { BusinessTermUsage } from '../domain/business-term';
+import { BusinessTermService } from '../domain/business-term.service';
+import { BusinessTermWhereUsedDialogComponent } from './business-term-where-used-dialog.component';
 
 const DIR = 'src/app/business-term-management/business-term-where-used-dialog/business-term-where-used-dialog.component';
 
 function usage(id: number, when: string, state = 'WIP'): BusinessTermUsage {
   return {
     topLevelAsbiepId: id, propertyTerm: 'Purchase Order', version: '1.0', state, releaseId: 12, releaseNum: '10.12',
-    owner: {userId: 1, loginId: 'owner', username: 'Owner'} as any,
-    lastUpdated: {who: {userId: 2, loginId: 'updater', username: 'Updater'} as any, when: new Date(when)},
+    owner: { userId: 1, loginId: 'owner', username: 'Owner' } as any,
+    lastUpdated: { who: { userId: 2, loginId: 'updater', username: 'Updater' } as any, when: new Date(when) },
     nodes: []
   };
 }
@@ -25,8 +25,8 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
     getUsages = vi.fn(() => Array.isArray(usages) ? of(usages) : usages);
     TestBed.configureTestingModule({
       providers: [
-        {provide: BusinessTermService, useValue: {getBusinessTermUsages: getUsages}},
-        {provide: MAT_DIALOG_DATA, useValue: {businessTermId: 5, businessTerm: 'Order Number', ...chosen}},
+        { provide: BusinessTermService, useValue: { getBusinessTermUsages: getUsages } },
+        { provide: MAT_DIALOG_DATA, useValue: { businessTermId: 5, businessTerm: 'Order Number', ...chosen } },
       ]
     });
     return TestBed.runInInjectionContext(() => new BusinessTermWhereUsedDialogComponent());
@@ -36,8 +36,8 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
 
   // ----- the business context selector -----
 
-  const ctx = (id: number, name: string) => ({businessContextId: id, guid: 'g' + id, name});
-  const withContexts = (id: number, ...contexts: ReturnType<typeof ctx>[]) => ({...usage(id, '2026-01-0' + id + 'T00:00:00'), businessContexts: contexts});
+  const ctx = (id: number, name: string) => ({ businessContextId: id, guid: 'g' + id, name });
+  const withContexts = (id: number, ...contexts: ReturnType<typeof ctx>[]) => ({ ...usage(id, '2026-01-0' + id + 'T00:00:00'), businessContexts: contexts });
 
   it('offers the business contexts of all the BIEs once each, by name, and keeps every BIE until one is chosen', () => {
     const retail = ctx(1, 'Retail');
@@ -105,9 +105,9 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
     const retail = ctx(1, 'Retail');
     const eu = ctx(2, 'EU');
     const dialog = create([
-      withNodes(1, 'Party', [{name: 'Government Issued Party Identifier', displayName: 'National ID'}], 1, '10.12', 'My Party', retail),
-      withNodes(2, 'Party', [{name: 'Tax Identifier'}], 1, '10.12', undefined, eu),
-      withNodes(3, 'Invoice', [{name: 'Government Agency Code'}], 2, '10.13.3', undefined, retail),
+      withNodes(1, 'Party', [{ name: 'Government Issued Party Identifier', displayName: 'National ID' }], 1, '10.12', 'My Party', retail),
+      withNodes(2, 'Party', [{ name: 'Tax Identifier' }], 1, '10.12', undefined, eu),
+      withNodes(3, 'Invoice', [{ name: 'Government Agency Code' }], 2, '10.13.3', undefined, retail),
     ]);
     dialog.ngOnInit();
 
@@ -162,7 +162,7 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
     expect(withoutPreselected.initialAdvancedSearch()).toBe(false);
     TestBed.resetTestingModule();
 
-    const withPreselected = create([withContexts(1, retail)], {businessContextIds: [1]});
+    const withPreselected = create([withContexts(1, retail)], { businessContextIds: [1] });
     withPreselected.ngOnInit();
     expect(withPreselected.initialAdvancedSearch()).toBe(true);
   });
@@ -170,7 +170,7 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
   // ----- the branch selector -----
 
   const inRelease = (id: number, releaseId: number, releaseNum: string, ...contexts: ReturnType<typeof ctx>[]) =>
-    ({...withContexts(id, ...contexts), releaseId, releaseNum});
+    ({ ...withContexts(id, ...contexts), releaseId, releaseNum });
 
   it('offers the branches of the BIEs once each, the newest first, and keeps every BIE until one is chosen', () => {
     const dialog = create([inRelease(1, 1, '10.9'), inRelease(2, 2, '10.13.3'), inRelease(3, 2, '10.13.3'), inRelease(4, 3, '10.12')]);
@@ -199,7 +199,7 @@ describe('BusinessTermWhereUsedDialogComponent', () => {
   it('starts with the branches and business contexts chosen in the search it was opened from, leaving out those no BIE has', () => {
     const retail = ctx(1, 'Retail');
     const dialog = create([
-      inRelease(1, 1, '10.12', retail), inRelease(2, 2, '10.13.3', ctx(2, 'EU'))], {releaseIds: [2, 99], businessContextIds: [2, 77]});
+      inRelease(1, 1, '10.12', retail), inRelease(2, 2, '10.13.3', ctx(2, 'EU'))], { releaseIds: [2, 99], businessContextIds: [2, 77] });
     dialog.ngOnInit();
 
     expect(dialog.selectedReleases().map(r => r.releaseId)).toEqual([2]);

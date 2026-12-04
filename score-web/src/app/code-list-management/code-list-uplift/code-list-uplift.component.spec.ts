@@ -1,4 +1,4 @@
-import {CodeListUpliftComponent} from './code-list-uplift.component';
+import { CodeListUpliftComponent } from './code-list-uplift.component';
 
 describe('CodeListUpliftComponent', () => {
   it('should be defined', () => {
@@ -9,19 +9,19 @@ describe('CodeListUpliftComponent', () => {
 /** #752: the Target Branch of the previous library must not stay when the new library has no newer release. */
 describe('CodeListUpliftComponent.initReleases', () => {
   function release(releaseId: number, count = 0): any {
-    return {releaseId, releaseNum: '' + releaseId, workingRelease: false, count};
+    return { releaseId, releaseNum: '' + releaseId, workingRelease: false, count };
   }
 
   /** The component without its constructor: only what initReleases reads. */
   function component(previousTarget: any): any {
     const self: any = Object.create(CodeListUpliftComponent.prototype);
-    self.auth = {getUserToken: () => ({userId: 'u', roles: []})};
-    self.selection = {clear: () => {}};
-    self.view = () => ({setFilter: () => {}});
-    self.sourceReleaseListFilterCtrl = {valueChanges: {subscribe: () => {}}, setValue: () => {}};
-    self.targetReleaseListFilterCtrl = {valueChanges: {subscribe: () => {}}, setValue: () => {}};
-    self.sourceReleaseFilteredList = {next: () => {}};
-    self.targetReleaseFilteredList = {next: () => {}};
+    self.auth = { getUserToken: () => ({ userId: 'u', roles: [] }) };
+    self.selection = { clear: () => {} };
+    self.view = () => ({ setFilter: () => {} });
+    self.sourceReleaseListFilterCtrl = { valueChanges: { subscribe: () => {} }, setValue: () => {} };
+    self.targetReleaseListFilterCtrl = { valueChanges: { subscribe: () => {} }, setValue: () => {} };
+    self.sourceReleaseFilteredList = { next: () => {} };
+    self.targetReleaseFilteredList = { next: () => {} };
     self.targetRelease = previousTarget;
     return self;
   }

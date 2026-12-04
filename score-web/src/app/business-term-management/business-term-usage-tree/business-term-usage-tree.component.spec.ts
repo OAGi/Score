@@ -1,27 +1,27 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {ElementRef} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {of, Subject} from 'rxjs';
-import {AuthService} from '../../authentication/auth.service';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {BieEditService} from '../../bie-management/bie-edit/domain/bie-edit.service';
-import {CcNodeService} from '../../cc-management/domain/core-component-node.service';
-import {BusinessTermUsage} from '../domain/business-term';
-import {BusinessTermUsageTreeComponent, fitContexts, UsageTree, UsageTreeDataSource} from './business-term-usage-tree.component';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ElementRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { of, Subject } from 'rxjs';
+import { AuthService } from '../../authentication/auth.service';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { BieEditService } from '../../bie-management/bie-edit/domain/bie-edit.service';
+import { CcNodeService } from '../../cc-management/domain/core-component-node.service';
+import { BusinessTermUsage } from '../domain/business-term';
+import { BusinessTermUsageTreeComponent, fitContexts, UsageTree, UsageTreeDataSource } from './business-term-usage-tree.component';
 
 const DIR = 'src/app/business-term-management/business-term-usage-tree/business-term-usage-tree.component';
 
 function usage(id: number): BusinessTermUsage {
   return {
     topLevelAsbiepId: id, propertyTerm: 'Purchase Order', version: '1.0', state: 'WIP', releaseNum: '10.12',
-    owner: {userId: 1, loginId: 'owner', username: 'Owner'} as any,
-    lastUpdated: {who: {userId: 2, loginId: 'updater', username: 'Updater'} as any, when: new Date('2026-01-01T00:00:00')},
+    owner: { userId: 1, loginId: 'owner', username: 'Owner' } as any,
+    lastUpdated: { who: { userId: 2, loginId: 'updater', username: 'Updater' } as any, when: new Date('2026-01-01T00:00:00') },
     nodes: [
       {bieType: 'BBIE', bieId: 11, path: 'ASBIEP-1>ABIE-1>BBIE-11', hashPath: 'bbie-hash', name: 'Tax Identifier',
-        assignments: [{assignedBizTermId: 101, typeCode: 'Synonym', primaryIndicator: true}]},
+        assignments: [{ assignedBizTermId: 101, typeCode: 'Synonym', primaryIndicator: true }]},
       {bieType: 'ASBIE', bieId: 12, path: 'ASBIEP-1>ABIE-1>ASBIE-12', hashPath: 'asbie-hash', name: 'Party Header',
-        assignments: [{assignedBizTermId: 102, typeCode: null, primaryIndicator: false}]}
+        assignments: [{ assignedBizTermId: 102, typeCode: null, primaryIndicator: false }]}
     ]
   };
 }
@@ -29,7 +29,7 @@ function usage(id: number): BusinessTermUsage {
 /** The assigned nodes as the tree makes them: the ASBIEP and BBIEP of a node carry the hash path of the ASBIE and BBIE. */
 function tree(u: BusinessTermUsage, rows = 3): UsageTree {
   return {
-    dataSource: {data: new Array(rows)} as any,
+    dataSource: { data: new Array(rows) } as any,
     assigned: new Map(u.nodes.map(n => [n.bieType + '|' + n.hashPath, n.assignments]))
   };
 }
@@ -38,11 +38,11 @@ describe('BusinessTermUsageTreeComponent', () => {
   function create(u: BusinessTermUsage = usage(77)): BusinessTermUsageTreeComponent {
     TestBed.configureTestingModule({
       providers: [
-        {provide: ElementRef, useValue: new ElementRef(document.createElement('div'))},
-        {provide: BieEditService, useValue: {}},
-        {provide: CcNodeService, useValue: {}},
-        {provide: AuthService, useValue: {getUserToken: () => ({})}},
-        {provide: WebPageInfoService, useValue: {getComponentStateColorSet: () => ({background: '#000', font: '#fff'})}},
+        { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
+        { provide: BieEditService, useValue: {} },
+        { provide: CcNodeService, useValue: {} },
+        { provide: AuthService, useValue: { getUserToken: () => ({}) } },
+        { provide: WebPageInfoService, useValue: { getComponentStateColorSet: () => ({ background: '#000', font: '#fff' }) } },
       ]
     });
     const component = TestBed.runInInjectionContext(() => new BusinessTermUsageTreeComponent());
@@ -96,34 +96,34 @@ describe('BusinessTermUsageTreeComponent', () => {
     const component = create();
     component.tree = tree(component.usage);
 
-    const bbie = component.assignmentsOf({bieType: 'BBIEP', bbieHashPath: 'bbie-hash'} as any);
-    const asbie = component.assignmentsOf({bieType: 'ASBIEP', asbieHashPath: 'asbie-hash'} as any);
+    const bbie = component.assignmentsOf({ bieType: 'BBIEP', bbieHashPath: 'bbie-hash' } as any);
+    const asbie = component.assignmentsOf({ bieType: 'ASBIEP', asbieHashPath: 'asbie-hash' } as any);
 
-    expect(bbie).toEqual([{assignedBizTermId: 101, typeCode: 'Synonym', primaryIndicator: true}]);
-    expect(asbie).toEqual([{assignedBizTermId: 102, typeCode: null, primaryIndicator: false}]);
+    expect(bbie).toEqual([{ assignedBizTermId: 101, typeCode: 'Synonym', primaryIndicator: true }]);
+    expect(asbie).toEqual([{ assignedBizTermId: 102, typeCode: null, primaryIndicator: false }]);
   });
 
   it('has no badge before the BIE is loaded, on the way to an assigned node, nor on a node of another kind', () => {
     const component = create();
-    expect(component.assignmentsOf({bieType: 'BBIEP', bbieHashPath: 'bbie-hash'} as any)).toEqual([]);
+    expect(component.assignmentsOf({ bieType: 'BBIEP', bbieHashPath: 'bbie-hash' } as any)).toEqual([]);
 
     component.tree = tree(component.usage);
-    expect(component.assignmentsOf({bieType: 'ABIE'} as any)).toEqual([]);
-    expect(component.assignmentsOf({bieType: 'ASBIEP', asbieHashPath: 'not-assigned'} as any)).toEqual([]);
-    expect(component.assignmentsOf({bieType: 'BBIEP', bbieHashPath: 'asbie-hash'} as any)).toEqual([]);
+    expect(component.assignmentsOf({ bieType: 'ABIE' } as any)).toEqual([]);
+    expect(component.assignmentsOf({ bieType: 'ASBIEP', asbieHashPath: 'not-assigned' } as any)).toEqual([]);
+    expect(component.assignmentsOf({ bieType: 'BBIEP', bbieHashPath: 'asbie-hash' } as any)).toEqual([]);
   });
 
   it('keeps every assignment of a node, each with its own Preferred flag and Type Code', () => {
     const u = usage(1);
     u.nodes = [{
       bieType: 'BBIE', bieId: 11, path: 'p', hashPath: 'h', assignments: [
-        {assignedBizTermId: 1, typeCode: 'Synonym', primaryIndicator: true},
-        {assignedBizTermId: 2, typeCode: 'Legal', primaryIndicator: false}]
+        { assignedBizTermId: 1, typeCode: 'Synonym', primaryIndicator: true },
+        { assignedBizTermId: 2, typeCode: 'Legal', primaryIndicator: false }]
     }];
     const component = create(u);
     component.tree = tree(u);
 
-    const badges = component.assignmentsOf({bieType: 'BBIEP', bbieHashPath: 'h'} as any);
+    const badges = component.assignmentsOf({ bieType: 'BBIEP', bbieHashPath: 'h' } as any);
 
     expect(badges.map(b => [b.typeCode, b.primaryIndicator])).toEqual([['Synonym', true], ['Legal', false]]);
   });
@@ -143,25 +143,25 @@ describe('BusinessTermUsageTreeComponent', () => {
     afterEach(() => open.mockRestore());
 
     it('opens the BIE at the node that has the term, in a new tab', () => {
-      component.open({level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', queryPath: 'ABIE-1>BBIE-11'} as any);
+      component.open({ level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', queryPath: 'ABIE-1>BBIE-11' } as any);
 
       expect(open).toHaveBeenCalledWith('/profile_bie/77/ABIE-1>BBIE-11', '_blank', 'noopener');
     });
 
     it('does not let the click go on to the row of the tree', () => {
       const stop = vi.fn();
-      component.open({level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', queryPath: 'ABIE-1>BBIE-11'} as any, {stopPropagation: stop} as any);
+      component.open({ level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', queryPath: 'ABIE-1>BBIE-11' } as any, { stopPropagation: stop } as any);
       expect(stop).toHaveBeenCalled();
     });
 
     it('opens the BIE at an ASBIE that has the term', () => {
-      component.open({level: 2, bieType: 'ASBIEP', asbieHashPath: 'asbie-hash', queryPath: 'ABIE-1>ASBIE-12'} as any);
+      component.open({ level: 2, bieType: 'ASBIEP', asbieHashPath: 'asbie-hash', queryPath: 'ABIE-1>ASBIE-12' } as any);
 
       expect(open).toHaveBeenCalledWith('/profile_bie/77/ABIE-1>ASBIE-12', '_blank', 'noopener');
     });
 
     it('opens the BIE itself from the top-level node', () => {
-      component.open({level: 0, bieType: 'ASBIEP', queryPath: 'ASBIEP-1'} as any);
+      component.open({ level: 0, bieType: 'ASBIEP', queryPath: 'ASBIEP-1' } as any);
 
       expect(open).toHaveBeenCalledWith('/profile_bie/77', '_blank', 'noopener');
     });
@@ -169,7 +169,7 @@ describe('BusinessTermUsageTreeComponent', () => {
     it('opens the BIE from the icon of the row before the BIE is loaded, and does not expand the row', () => {
       const stop = vi.fn();
       const expand = vi.spyOn(component, 'expand');
-      component.openBie({stopPropagation: stop} as any);
+      component.openBie({ stopPropagation: stop } as any);
 
       expect(open).toHaveBeenCalledWith('/profile_bie/77', '_blank', 'noopener');
       expect(stop).toHaveBeenCalled();
@@ -177,15 +177,15 @@ describe('BusinessTermUsageTreeComponent', () => {
     });
 
     it('says which nodes have the icon that opens the BIE: the top-level one and those that have the term, not those on the way', () => {
-      expect(component.isLinkable({level: 0, bieType: 'ASBIEP'} as any)).toBe(true);
-      expect(component.isLinkable({level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash'} as any)).toBe(true);
-      expect(component.isLinkable({level: 1, bieType: 'ABIE'} as any)).toBe(false);
-      expect(component.isLinkable({level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way'} as any)).toBe(false);
+      expect(component.isLinkable({ level: 0, bieType: 'ASBIEP' } as any)).toBe(true);
+      expect(component.isLinkable({ level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash' } as any)).toBe(true);
+      expect(component.isLinkable({ level: 1, bieType: 'ABIE' } as any)).toBe(false);
+      expect(component.isLinkable({ level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way' } as any)).toBe(false);
     });
 
     it('goes nowhere from a node that only leads to one that has the term', () => {
-      component.open({level: 1, bieType: 'ABIE', queryPath: 'ABIE-1'} as any);
-      component.open({level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way', queryPath: 'ABIE-1>ASBIE-2'} as any);
+      component.open({ level: 1, bieType: 'ABIE', queryPath: 'ABIE-1' } as any);
+      component.open({ level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way', queryPath: 'ABIE-1>ASBIE-2' } as any);
 
       expect(open).not.toHaveBeenCalled();
     });
@@ -196,13 +196,13 @@ describe('BusinessTermUsageTreeComponent', () => {
   /** A data source of rows: a, a1, a1x, a2, b; the rows under a collapsed row are not in the data, as in the tree. */
   function dataSourceOf(): any {
     const all = [
-      {name: 'a', level: 0, expandable: true, children: ['a1', 'a2']},
-      {name: 'a1', level: 1, expandable: true, children: ['a1x']},
-      {name: 'a1x', level: 2, expandable: true, children: ['a1xx']},
-      {name: 'a1xx', level: 3, expandable: false, children: []},
-      {name: 'a2', level: 1, expandable: false, children: []},
-      {name: 'b', level: 0, expandable: true, children: ['b1']},
-      {name: 'b1', level: 1, expandable: false, children: []}
+      { name: 'a', level: 0, expandable: true, children: ['a1', 'a2'] },
+      { name: 'a1', level: 1, expandable: true, children: ['a1x'] },
+      { name: 'a1x', level: 2, expandable: true, children: ['a1xx'] },
+      { name: 'a1xx', level: 3, expandable: false, children: [] },
+      { name: 'a2', level: 1, expandable: false, children: [] },
+      { name: 'b', level: 0, expandable: true, children: ['b1'] },
+      { name: 'b1', level: 1, expandable: false, children: [] }
     ];
     const byName = new Map(all.map(n => [n.name, n]));
     const expanded = new Set<string>();
@@ -303,27 +303,27 @@ describe('BusinessTermUsageTreeComponent', () => {
     const unloaded = create();
     const expandUnloaded = vi.spyOn(unloaded, 'expand').mockImplementation(() => {});
     unloaded.searchText = 'Identifier';
-    unloaded.ngOnChanges({searchText: {currentValue: 'Identifier', previousValue: undefined, firstChange: true, isFirstChange: () => true}});
+    unloaded.ngOnChanges({ searchText: { currentValue: 'Identifier', previousValue: undefined, firstChange: true, isFirstChange: () => true } });
     expect(expandUnloaded).not.toHaveBeenCalled();
     unloaded.searchText = 'Order';
-    unloaded.ngOnChanges({searchText: {currentValue: 'Order', previousValue: '', firstChange: false, isFirstChange: () => false}});
+    unloaded.ngOnChanges({ searchText: { currentValue: 'Order', previousValue: '', firstChange: false, isFirstChange: () => false } });
     expect(expandUnloaded).not.toHaveBeenCalled();
     unloaded.searchText = 'Identifier';
-    unloaded.ngOnChanges({searchText: {currentValue: 'Identifier', previousValue: 'Order', firstChange: false, isFirstChange: () => false}});
+    unloaded.ngOnChanges({ searchText: { currentValue: 'Identifier', previousValue: 'Order', firstChange: false, isFirstChange: () => false } });
     expect(expandUnloaded).toHaveBeenCalledTimes(1);
     TestBed.resetTestingModule();
 
     const loaded = create();
     const refilter = vi.fn();
-    loaded.tree = {dataSource: {refilter} as any, assigned: new Map()};
+    loaded.tree = { dataSource: { refilter } as any, assigned: new Map() };
     loaded.searchText = 'tax';
-    loaded.ngOnChanges({searchText: {currentValue: 'tax', previousValue: '', firstChange: false, isFirstChange: () => false}});
+    loaded.ngOnChanges({ searchText: { currentValue: 'tax', previousValue: '', firstChange: false, isFirstChange: () => false } });
     expect(refilter).toHaveBeenCalledWith(true);
     loaded.searchText = 'Order';
-    loaded.ngOnChanges({searchText: {currentValue: 'Order', previousValue: 'tax', firstChange: false, isFirstChange: () => false}});
+    loaded.ngOnChanges({ searchText: { currentValue: 'Order', previousValue: 'tax', firstChange: false, isFirstChange: () => false } });
     expect(refilter).toHaveBeenCalledWith(false);
     loaded.searchText = '';
-    loaded.ngOnChanges({searchText: {currentValue: '', previousValue: 'Order', firstChange: false, isFirstChange: () => false}});
+    loaded.ngOnChanges({ searchText: { currentValue: '', previousValue: 'Order', firstChange: false, isFirstChange: () => false } });
     expect(refilter).toHaveBeenCalledWith(false);
   });
 
@@ -336,10 +336,10 @@ describe('BusinessTermUsageTreeComponent', () => {
     component.tree = tree(component.usage);
     component.searchText = '  Purchase  ';
 
-    const rootNode = {level: 0, bieType: 'ASBIEP', name: 'Purchase Order', displayName: 'My Purchase Order'} as any;
-    const ancestorNode = {level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way', name: 'Purchase Header'} as any;
-    const assignedMatch = {level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', name: 'Purchase Identifier'} as any;
-    const assignedNonMatch = {level: 2, bieType: 'ASBIEP', asbieHashPath: 'asbie-hash', name: 'Tax Code'} as any;
+    const rootNode = { level: 0, bieType: 'ASBIEP', name: 'Purchase Order', displayName: 'My Purchase Order' } as any;
+    const ancestorNode = { level: 2, bieType: 'ASBIEP', asbieHashPath: 'on-the-way', name: 'Purchase Header' } as any;
+    const assignedMatch = { level: 3, bieType: 'BBIEP', bbieHashPath: 'bbie-hash', name: 'Purchase Identifier' } as any;
+    const assignedNonMatch = { level: 2, bieType: 'ASBIEP', asbieHashPath: 'asbie-hash', name: 'Tax Code' } as any;
 
     expect(component.isRootHighlighted).toBe(true);
     expect(component.rootHighlightKeyword).toBe('Purchase');
@@ -370,7 +370,7 @@ describe('BusinessTermUsageTreeComponent', () => {
 
   // ----- the business contexts in the border -----
 
-  const contexts = (...names: string[]) => names.map((name, i) => ({businessContextId: i + 1, guid: 'g' + i, name}));
+  const contexts = (...names: string[]) => names.map((name, i) => ({ businessContextId: i + 1, guid: 'g' + i, name }));
   /** Each badge is 100px wide with its gap, and the `+N` is 40. */
   const widthsOf = (all: ReturnType<typeof contexts>) => new Map(all.map(c => [c.businessContextId, 100] as [number, number]));
   const nobody = () => false;

@@ -1,30 +1,30 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import {finalize} from 'rxjs/operators';
-import {AccountList} from '../../account-management/domain/accounts';
-import {AuthService} from '../../authentication/auth.service';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
-import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LibraryChoice} from '../../library-management/domain/library-choice';
-import {LibraryService} from '../../library-management/domain/library.service';
-import {NamespaceListEntry} from '../domain/namespace';
-import {NamespaceService} from '../domain/namespace.service';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { finalize } from 'rxjs/operators';
+import { AccountList } from '../../account-management/domain/accounts';
+import { AuthService } from '../../authentication/auth.service';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../common/score-table';
+import { TransferOwnershipDialogComponent } from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LibraryChoice } from '../../library-management/domain/library-choice';
+import { LibraryService } from '../../library-management/domain/library.service';
+import { NamespaceListEntry } from '../domain/namespace';
+import { NamespaceService } from '../domain/namespace.service';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
 import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
 import { ResponsiveButtonComponent } from '../../common/responsive-button/responsive-button.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
-import {MatIconButton} from '@angular/material/button';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 import { DatePipe } from '@angular/common';
@@ -33,35 +33,35 @@ import { HighlightSearch } from '../../common/utility';
 const NAMESPACE_TABLE = defineTable({
   storageKey: 'TableColumns-NamespacePage',
   columns: [
-    {id: 'uri', label: 'URI', width: 0, sortable: true},
-    {id: 'prefix', label: 'Prefix', width: 100, sortable: true},
-    {id: 'owner', label: 'Owner', width: 140, sortable: true},
-    {id: 'std', label: 'Standard', width: 100, sortable: true},
-    {id: 'description', label: 'Description', width: 400, sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true},
+    { id: 'uri', label: 'URI', width: 0, sortable: true },
+    { id: 'prefix', label: 'Prefix', width: 100, sortable: true },
+    { id: 'owner', label: 'Owner', width: 140, sortable: true },
+    { id: 'std', label: 'Standard', width: 100, sortable: true },
+    { id: 'description', label: 'Description', width: 400, sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true },
   ],
-  fixed: [{id: 'more', position: 'end', width: 40}],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'uri', placeholder: 'Search by URI'},
+  fixed: [{ id: 'more', position: 'end', width: 40 }],
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'uri', placeholder: 'Search by URI' },
   filters: [
-    {type: 'updater', key: 'ownerLoginIdList', label: 'Owner'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
-    {type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn'},
-    {type: 'text', key: 'description', label: 'Description'},
-    {type: 'text', key: 'prefix', label: 'Prefix'},
+    { type: 'updater', key: 'ownerLoginIdList', label: 'Owner' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
+    { type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn' },
+    { type: 'text', key: 'description', label: 'Description' },
+    { type: 'text', key: 'prefix', label: 'Prefix' },
     {
       type: 'select', key: 'standard', label: 'Standard',
-      options: [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}]
+      options: [{ value: 'true', label: 'True' }, { value: 'false', label: 'False' }]
     },
   ],
 });
 
 @Component({
-    selector: 'score-namespace-list',
-    templateUrl: './namespace-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./namespace-list.component.css'],
-    imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatTooltip, MatIcon, MatIconButton, MatMenuTrigger, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe, HighlightSearch]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, TitleWithLibrarySelector, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, MatTooltip, MatIcon, MatIconButton, MatMenuTrigger, ScoreCompactDefDirective, RecordCompactRowComponent, MatMenu, MatMenuItem, DatePipe, HighlightSearch],
+  selector: 'score-namespace-list',
+  styleUrl: './namespace-list.component.css',
+  templateUrl: './namespace-list.component.html'
 })
 export class NamespaceListComponent implements OnInit {
   private service = inject(NamespaceService);
@@ -77,15 +77,15 @@ export class NamespaceListComponent implements OnInit {
 
   /** What the compact row shows of a namespace: made once for a row. */
   readonly compactRecord = memoizeRow((namespace: NamespaceListEntry): CompactRecord => ({
-    badges: namespace.standard ? [{text: 'Standard'}] : [],
+    badges: namespace.standard ? [{ text: 'Standard' }] : [],
     title: namespace.uri,
     link: '/namespace/' + namespace.namespaceId,
     subtitle: namespace.prefix,
     meta: [
-      {label: 'Owner', value: namespace.owner?.loginId, strong: true},
-      ...(namespace.description ? [{label: 'Description', value: namespace.description, priority: 2 as const}] : [])
+      { label: 'Owner', value: namespace.owner?.loginId, strong: true },
+      ...(namespace.description ? [{ label: 'Description', value: namespace.description, priority: 2 as const }] : [])
     ],
-    updated: namespace.lastUpdated ? {when: namespace.lastUpdated.when, by: namespace.lastUpdated.who?.loginId} : undefined
+    updated: namespace.lastUpdated ? { when: namespace.lastUpdated.when, by: namespace.lastUpdated.who?.loginId } : undefined
   }));
 
   readonly columns = createTableColumns(NAMESPACE_TABLE);
@@ -109,7 +109,7 @@ export class NamespaceListComponent implements OnInit {
   }
 
   private updateExtraParams() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId});
+    this.extraParams.set({ libraryId: '' + this.libraryChoice.library?.libraryId });
   }
 
   onLibraryChange(library?: LibrarySummary) {
@@ -166,7 +166,7 @@ export class NamespaceListComponent implements OnInit {
     }
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.auth.getUserToken().roles};
+    dialogConfig.data = { roles: this.auth.getUserToken().roles };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {

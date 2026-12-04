@@ -1,8 +1,8 @@
-import {Component, signal} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {provideRouter, Router} from '@angular/router';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {ResponsiveButtonComponent} from './responsive-button.component';
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { ResponsiveButtonComponent } from './responsive-button.component';
 
 @Component({
   imports: [ResponsiveButtonComponent],
@@ -16,13 +16,13 @@ class HostComponent {
   enabled = signal(false);
 }
 
-@Component({template: ''})
+@Component({ template: '' })
 class CreateComponent {
 }
 
 describe('ResponsiveButtonComponent', () => {
   const render = () => {
-    TestBed.configureTestingModule({imports: [NoopAnimationsModule], providers: [provideRouter([{path: 'create', component: CreateComponent}])]});
+    TestBed.configureTestingModule({ imports: [NoopAnimationsModule], providers: [provideRouter([{ path: 'create', component: CreateComponent }])] });
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     return fixture;

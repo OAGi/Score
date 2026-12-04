@@ -1,8 +1,8 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {BiePackageService} from './bie-package.service';
-import {BieListInBiePackageRequest} from './bie-package';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { BiePackageService } from './bie-package.service';
+import { BieListInBiePackageRequest } from './bie-package';
 
 describe('BiePackageService getBieListInBiePackage', () => {
   let service: BiePackageService;
@@ -11,14 +11,14 @@ describe('BiePackageService getBieListInBiePackage', () => {
   const request = (start?: Date, end?: Date): BieListInBiePackageRequest => {
     const r = new BieListInBiePackageRequest();
     r.biePackageId = 7;
-    r.updatedDate = {start, end};
+    r.updatedDate = { start, end };
     return r;
   };
 
   const sentParams = (r: BieListInBiePackageRequest) => {
     service.getBieListInBiePackage(r).subscribe();
     const req = httpTesting.expectOne(x => x.url === '/api/bie-packages/7/bies');
-    req.flush({list: [], page: 0, size: 0, length: 0});
+    req.flush({ list: [], page: 0, size: 0, length: 0 });
     return req.request.params;
   };
 

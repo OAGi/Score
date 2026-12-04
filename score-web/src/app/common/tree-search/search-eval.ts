@@ -33,7 +33,7 @@ export interface NodeContext {
   parent(): NodeContext | undefined;
 
   /** The nodes that share the parent, this one included, and this one's place among them. */
-  siblings(): {list: NodeContext[], index: number};
+  siblings(): { list: NodeContext[], index: number };
 
   /** Whether a strict ancestor satisfies the expression's ancestor test `k`. */
   ancestorFlag(k: number): boolean;
@@ -146,12 +146,12 @@ function* axisNodes(axis: Axis, from: NodeContext): Generator<NodeContext> {
       return;
     }
     case 'following-sibling': {
-      const {list, index} = from.siblings();
+      const { list, index } = from.siblings();
       yield* list.slice(index + 1);
       return;
     }
     case 'preceding-sibling': {
-      const {list, index} = from.siblings();
+      const { list, index } = from.siblings();
       yield* list.slice(0, index).reverse();
       return;
     }
@@ -162,7 +162,7 @@ function* axisNodes(axis: Axis, from: NodeContext): Generator<NodeContext> {
 
 /** Judges one node of a selection with the step's predicates, as the node `position` of `size`. */
 function passes(step: CompiledStep, ctx: NodeContext, position: number, size: number, env: Env): boolean {
-  return step.predicates.every(predicate => predicate({ctx, position, size}, env));
+  return step.predicates.every(predicate => predicate({ ctx, position, size }, env));
 }
 
 /** The nodes of the selection that survive the step's predicates one after the other (each counts the survivors so far). */
@@ -170,7 +170,7 @@ function filterPositional(step: CompiledStep, nodes: NodeContext[], env: Env): N
   let selection = nodes.filter(node => passesTests(node.names, step.tests, env));
   for (const predicate of step.predicates) {
     const size = selection.length;
-    selection = selection.filter((node, i) => predicate({ctx: node, position: i + 1, size}, env));
+    selection = selection.filter((node, i) => predicate({ ctx: node, position: i + 1, size }, env));
   }
   return selection;
 }
@@ -285,7 +285,7 @@ export function stepAccepts(step: CompiledStep, ctx: NodeContext, env: Env): boo
   if (!step.positional) {
     return passes(step, ctx, 1, 1, env);
   }
-  const {list, index} = ctx.siblings();
+  const { list, index } = ctx.siblings();
   return filterPositional(step, list, env).includes(list[index]);
 }
 
@@ -307,8 +307,8 @@ export class SimpleNodeContext implements NodeContext {
     return this.children()[0];
   }
 
-  siblings(): {list: NodeContext[], index: number} {
-    return {list: this.children(), index: 0};
+  siblings(): { list: NodeContext[], index: number } {
+    return { list: this.children(), index: 0 };
   }
 
   ancestorFlag(): boolean {

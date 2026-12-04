@@ -1,12 +1,12 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {HttpErrorResponse, HttpEventType} from '@angular/common/http';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {EMPTY, Observable, Subject, interval, of, timer} from 'rxjs';
-import {catchError, expand, filter, map, switchMap} from 'rxjs/operators';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { EMPTY, Observable, Subject, interval, of, timer } from 'rxjs';
+import { catchError, expand, filter, map, switchMap } from 'rxjs/operators';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
 import {
   PackageLoadJob,
   PackageLoadLogLine,
@@ -18,14 +18,14 @@ import {
   formatBytes,
   loadProgress
 } from '../domain/release-package-load';
-import {ReleasePackageLoadService} from '../domain/release-package-load.service';
+import { ReleasePackageLoadService } from '../domain/release-package-load.service';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
-import {MatIconButton, MatButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
-import {MatProgressBar} from '@angular/material/progress-bar';
-import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription} from '@angular/material/expansion';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 
 /** Where the dialog is: the package comes, it is looked at, it is loaded. */
@@ -57,25 +57,25 @@ export function errorMessage(err: unknown): string {
  * again shows where the load is.
  */
 @Component({
-    selector: 'score-release-package-load-dialog',
-    templateUrl: './release-package-load-dialog.component.html',
-    styleUrls: ['./release-package-load-dialog.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        DialogPageComponent,
-        MatIconButton,
-        MatTooltip,
-        MatIcon,
-        MatProgressBar,
-        MatButton,
-        MatExpansionPanel,
-        MatExpansionPanelHeader,
-        MatExpansionPanelTitle,
-        MatExpansionPanelDescription,
-        MatProgressSpinner,
-        DatePipe,
-        NgTemplateOutlet,
-    ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    DialogPageComponent,
+    MatIconButton,
+    MatTooltip,
+    MatIcon,
+    MatProgressBar,
+    MatButton,
+    MatExpansionPanel,
+    MatExpansionPanelHeader,
+    MatExpansionPanelTitle,
+    MatExpansionPanelDescription,
+    MatProgressSpinner,
+    DatePipe,
+    NgTemplateOutlet,
+  ],
+  selector: 'score-release-package-load-dialog',
+  styleUrl: './release-package-load-dialog.component.css',
+  templateUrl: './release-package-load-dialog.component.html',
 })
 export class ReleasePackageLoadDialogComponent implements OnInit {
   private service = inject(ReleasePackageLoadService);
@@ -124,9 +124,9 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
     const text = (this.settings()?.grantStatements ?? []).join('\n\n');
     // The CDK clipboard also works over plain HTTP, where the browser has no `navigator.clipboard`.
     if (this.clipboard.copy(text)) {
-      this.snackBar.open('Copied.', '', {duration: 2000});
+      this.snackBar.open('Copied.', '', { duration: 2000 });
     } else {
-      this.snackBar.open('Could not copy. Please select the text and copy it.', '', {duration: 3000});
+      this.snackBar.open('Could not copy. Please select the text and copy it.', '', { duration: 3000 });
     }
   }
 
@@ -207,7 +207,7 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
     this.service.upload(file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: event => {
         if (event.type === HttpEventType.UploadProgress) {
-          this.upload.update(upload => upload && {...upload, bytes: event.loaded, totalBytes: event.total ?? file.size});
+          this.upload.update(upload => upload && { ...upload, bytes: event.loaded, totalBytes: event.total ?? file.size });
         } else if (event.type === HttpEventType.Response && event.body) {
           this.received(event.body);
         }
@@ -257,7 +257,7 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
   chooseAnother() {
     const upload = this.upload();
     if (upload?.uploadId) {
-      this.service.discardUpload(upload.uploadId).subscribe({error: () => undefined});
+      this.service.discardUpload(upload.uploadId).subscribe({ error: () => undefined });
     }
     this.upload.set(undefined);
     this.preflight.set(undefined);
@@ -297,10 +297,10 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
     this.logLines.set([]);
     this.logNext = 0;
     let wasActive = job.active;
-    const poll = (): Observable<{job: PackageLoadJob; page: PackageLoadLogPage | null}> => this.service.get(job.id).pipe(
+    const poll = (): Observable<{ job: PackageLoadJob; page: PackageLoadLogPage | null }> => this.service.get(job.id).pipe(
       switchMap(current => this.service.log(job.id, this.logNext).pipe(
-        map(page => ({job: current, page})),
-        catchError(() => of({job: current, page: null}))
+        map(page => ({ job: current, page })),
+        catchError(() => of({ job: current, page: null }))
       ))
     );
     poll().pipe(
@@ -308,7 +308,7 @@ export class ReleasePackageLoadDialogComponent implements OnInit {
       filter(current => !!current),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: ({job: current, page}) => {
+      next: ({ job: current, page }) => {
         this.job.set(current);
         if (page) {
           this.appendLog(page);

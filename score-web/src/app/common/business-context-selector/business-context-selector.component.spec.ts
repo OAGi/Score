@@ -1,7 +1,7 @@
-import {TestBed} from '@angular/core/testing';
-import {BusinessContextSelectorComponent} from './business-context-selector.component';
+import { TestBed } from '@angular/core/testing';
+import { BusinessContextSelectorComponent } from './business-context-selector.component';
 
-const ctx = (id: number, name: string) => ({businessContextId: id, guid: 'g' + id, name});
+const ctx = (id: number, name: string) => ({ businessContextId: id, guid: 'g' + id, name });
 
 describe('BusinessContextSelectorComponent', () => {
   function create(all: ReturnType<typeof ctx>[], selected: ReturnType<typeof ctx>[]) {

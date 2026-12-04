@@ -10,13 +10,13 @@ import {
   HttpParams,
   HttpRequest
 } from '@angular/common/http';
-import {environment} from '../../environments/environment';
-import {decodeUnicodeBase64, encodeUnicodeBase64} from '../common/utility';
-import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
-import {catchError, map} from 'rxjs/operators';
-import {Observable, of, throwError} from 'rxjs';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatDialog} from '@angular/material/dialog';
+import { environment } from '../../environments/environment';
+import { decodeUnicodeBase64, encodeUnicodeBase64 } from '../common/utility';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { catchError, map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import {
   BIEProperties,
   BrowseStandardModeProperties,
@@ -27,11 +27,11 @@ import {
   TenantProperties,
   UserToken
 } from './domain/auth';
-import {ROLE} from './domain/role';
-import {MultiActionsSnackBarComponent} from '../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {RxStompService} from '../common/score-rx-stomp';
-import {GithubIntegrationService} from '../cc-management/domain/github-integration.service';
+import { ROLE } from './domain/role';
+import { MultiActionsSnackBarComponent } from '../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { RxStompService } from '../common/score-rx-stomp';
+import { GithubIntegrationService } from '../cc-management/domain/github-integration.service';
 
 @Injectable()
 export class AuthService implements OnInit, CanActivate {
@@ -121,7 +121,7 @@ export class AuthService implements OnInit, CanActivate {
     const params = new HttpParams()
       .set('username', credentials.username)
       .set('password', credentials.password);
-    const headers = new HttpHeaders({'Content-Type': 'application/x-www-form-urlencoded'});
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     this.http.post<UserToken>('/api/' + environment.loginPath, params, {
       headers
     }).subscribe(res => {

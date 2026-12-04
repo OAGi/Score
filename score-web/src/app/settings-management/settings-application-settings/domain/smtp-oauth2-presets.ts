@@ -86,7 +86,7 @@ export function presetValues(id: SmtpOAuth2PresetId, tenant: string):
     return {};
   }
   return id === 'google'
-    ? {authorizationUrl: GOOGLE_AUTHORIZATION_URL, tokenUrl: GOOGLE_TOKEN_URL, scope: oauth2Preset(id).scope}
+    ? { authorizationUrl: GOOGLE_AUTHORIZATION_URL, tokenUrl: GOOGLE_TOKEN_URL, scope: oauth2Preset(id).scope }
     : {
       authorizationUrl: microsoftAuthorizationUrl(tenant),
       tokenUrl: microsoftTokenUrl(tenant),

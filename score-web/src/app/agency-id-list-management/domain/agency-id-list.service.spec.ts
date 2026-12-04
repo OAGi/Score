@@ -1,8 +1,8 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {MatDialog} from '@angular/material/dialog';
-import {AgencyIdListService} from './agency-id-list.service';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { AgencyIdListService } from './agency-id-list.service';
 
 describe('AgencyIdListService comments', () => {
   let service: AgencyIdListService;
@@ -11,7 +11,7 @@ describe('AgencyIdListService comments', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [AgencyIdListService, provideHttpClient(), provideHttpClientTesting(),
-        {provide: MatDialog, useValue: {}}]
+        { provide: MatDialog, useValue: {} }]
     });
     service = TestBed.inject(AgencyIdListService);
     http = TestBed.inject(HttpTestingController);
@@ -28,7 +28,7 @@ describe('AgencyIdListService comments', () => {
   });
 
   it('deletes a comment with DELETE /api/comments/{commentId} without a body', () => {
-    service.deleteComment({commentId: 7} as any).subscribe();
+    service.deleteComment({ commentId: 7 } as any).subscribe();
     const req = http.expectOne('/api/comments/7');
     expect(req.request.method).toBe('DELETE');
     req.flush(null);

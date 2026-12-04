@@ -1,7 +1,7 @@
-import {DagContextHost, DagNodeContext} from './dag-node-context';
-import {DagPathSearch} from './dag-path-search';
-import {PathPattern} from './path-pattern';
-import {SearchDag, SearchDagBuilder} from './search-dag';
+import { DagContextHost, DagNodeContext } from './dag-node-context';
+import { DagPathSearch } from './dag-path-search';
+import { PathPattern } from './path-pattern';
+import { SearchDag, SearchDagBuilder } from './search-dag';
 
 /**
  * The tree, with Party shown under both Sender and Receiver (one record, two places):
@@ -48,7 +48,7 @@ function count(expr: string, caseSensitive = false): number {
   const search = new DagPathSearch(dag, pattern);
   const root = new DagNodeContext(search as DagContextHost, 0, undefined, 0, false, pattern.initialMask);
   const mask = pattern.stepContext(pattern.initialMask, root);
-  const result = search.search({ancestors: [], record: 0, mask});
+  const result = search.search({ ancestors: [], record: 0, mask });
   expect(result.exact).toBe(true);
   return result.total;
 }

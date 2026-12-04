@@ -1,4 +1,4 @@
-import {AssignedBusinessTermListComponent} from './assigned-business-term-list.component';
+import { AssignedBusinessTermListComponent } from './assigned-business-term-list.component';
 
 describe('AssignedBusinessTermListComponent', () => {
   it('should be defined', () => {

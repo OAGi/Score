@@ -1,85 +1,85 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
-import {forkJoin} from 'rxjs';
-import {finalize} from 'rxjs/operators';
-import {AccountList} from '../../account-management/domain/accounts';
-import {AuthService} from '../../authentication/auth.service';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
-import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LibraryChoice} from '../../library-management/domain/library-choice';
-import {LibraryService} from '../../library-management/domain/library.service';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {ReleaseChoice} from '../../release-management/domain/release-choice';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {AgencyIdListListEntry} from '../domain/agency-id-list';
-import {AgencyIdListService} from '../domain/agency-id-list.service';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+import { AccountList } from '../../account-management/domain/accounts';
+import { AuthService } from '../../authentication/auth.service';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../common/score-table';
+import { TransferOwnershipDialogComponent } from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LibraryChoice } from '../../library-management/domain/library-choice';
+import { LibraryService } from '../../library-management/domain/library.service';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { ReleaseChoice } from '../../release-management/domain/release-choice';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { AgencyIdListListEntry } from '../domain/agency-id-list';
+import { AgencyIdListService } from '../domain/agency-id-list.service';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
 import { SeparatePipe, HighlightSearch } from '../../common/utility';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
 import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
-import {MatIconButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
 import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
-import {MatDivider} from '@angular/material/list';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatDivider } from '@angular/material/list';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
 import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
-import {MatCard, MatCardContent} from '@angular/material/card';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
-import {selectionClearedOnNewSearch} from '../../common/score-table/selection-on-new-search';
+import { selectionClearedOnNewSearch } from '../../common/score-table/selection-on-new-search';
 
 const WORKING_STATE_LIST = ['WIP', 'Draft', 'Candidate', 'ReleaseDraft', 'Published', 'Deleted'];
 const RELEASE_STATE_LIST = ['WIP', 'QA', 'Production', 'Published', 'Deleted'];
-const TRUE_FALSE = [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}];
+const TRUE_FALSE = [{ value: 'true', label: 'True' }, { value: 'false', label: 'False' }];
 
 const AGENCY_ID_LIST_TABLE = defineTable({
   storageKey: 'TableColumns-AgencyIdListPage',
   columns: [
-    {id: 'state', label: 'State', width: 104, sortable: true},
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'versionId', label: 'Version', width: 100, sortable: true},
-    {id: 'revision', label: 'Revision', width: 100, sortable: true},
-    {id: 'owner', label: 'Owner', width: 140, sortable: true},
-    {id: 'module', label: 'Module', width: 400, sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true},
+    { id: 'state', label: 'State', width: 104, sortable: true },
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'versionId', label: 'Version', width: 100, sortable: true },
+    { id: 'revision', label: 'Revision', width: 100, sortable: true },
+    { id: 'owner', label: 'Owner', width: 140, sortable: true },
+    { id: 'module', label: 'Module', width: 400, sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true },
   ],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
   filters: [
-    {type: 'select', key: 'states', label: 'State'},
-    {type: 'text', key: 'definition', label: 'Definition'},
-    {type: 'text', key: 'module', label: 'Module'},
-    {type: 'select', key: 'deprecated', label: 'Deprecated', options: TRUE_FALSE, onlyWhenOne: true},
-    {type: 'select', key: 'newComponent', label: 'New', options: TRUE_FALSE, onlyWhenOne: true},
-    {type: 'updater', key: 'ownerLoginIdList', label: 'Owner'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
-    {type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn'},
+    { type: 'select', key: 'states', label: 'State' },
+    { type: 'text', key: 'definition', label: 'Definition' },
+    { type: 'text', key: 'module', label: 'Module' },
+    { type: 'select', key: 'deprecated', label: 'Deprecated', options: TRUE_FALSE, onlyWhenOne: true },
+    { type: 'select', key: 'newComponent', label: 'New', options: TRUE_FALSE, onlyWhenOne: true },
+    { type: 'updater', key: 'ownerLoginIdList', label: 'Owner' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
+    { type: 'dateRange', key: 'updatedDate', label: 'Updated', httpParam: 'lastUpdatedOn' },
     // The namespaces of the library: fetched, and many.
-    {type: 'select', key: 'namespaces', label: 'Namespace', searchable: true},
+    { type: 'select', key: 'namespaces', label: 'Namespace', searchable: true },
     // The branch is chosen beside the search box; it is part of the query.
-    {type: 'text', key: 'releaseId', label: 'Branch', hidden: true},
+    { type: 'text', key: 'releaseId', label: 'Branch', hidden: true },
   ],
 });
 
 @Component({
-    selector: 'score-agency-id-list-list',
-    templateUrl: './agency-id-list-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./agency-id-list-list.component.css'],
-    imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, ScoreDetailDefDirective, MatCard, MatCardContent, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, TitleWithLibrarySelector, MatIconButton, MatTooltip, MatIcon, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, ScoreDetailDefDirective, MatCard, MatCardContent, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe, HighlightSearch, SeparatePipe],
+  selector: 'score-agency-id-list-list',
+  styleUrl: './agency-id-list-list.component.css',
+  templateUrl: './agency-id-list-list.component.html'
 })
 export class AgencyIdListListComponent {
   private service = inject(AgencyIdListService);
@@ -102,20 +102,20 @@ export class AgencyIdListListComponent {
   /** What the compact row shows of an agency ID list: made once for a row. */
   readonly compactRecord = memoizeRow((entry: AgencyIdListListEntry): CompactRecord => ({
     badges: [
-      {text: new SeparatePipe().transform(entry.state), kind: 'state', cssClass: 'cl-state', state: entry.state},
-      ...(entry.deprecated ? [{text: 'Deprecated', kind: 'state' as const, cssClass: 'cl-state', state: 'Deprecated'}] : [])
+      { text: new SeparatePipe().transform(entry.state), kind: 'state', cssClass: 'cl-state', state: entry.state },
+      ...(entry.deprecated ? [{ text: 'Deprecated', kind: 'state' as const, cssClass: 'cl-state', state: 'Deprecated' }] : [])
     ],
     isNew: entry.newComponent,
     title: entry.name,
     link: '/agency_id_list/' + entry.agencyIdListManifestId,
     subtitle: entry.guid,
     meta: [
-      {label: 'Rev.', value: '' + entry.log?.revisionNum},
-      {label: 'Owner', value: entry.owner?.loginId, strong: true},
-      ...(entry.versionId ? [{label: 'Version', value: entry.versionId, priority: 1 as const}] : []),
-      ...(entry.module ? [{label: 'Module', value: entry.module, priority: 4 as const}] : [])
+      { label: 'Rev.', value: '' + entry.log?.revisionNum },
+      { label: 'Owner', value: entry.owner?.loginId, strong: true },
+      ...(entry.versionId ? [{ label: 'Version', value: entry.versionId, priority: 1 as const }] : []),
+      ...(entry.module ? [{ label: 'Module', value: entry.module, priority: 4 as const }] : [])
     ],
-    updated: entry.lastUpdated ? {when: entry.lastUpdated.when, by: entry.lastUpdated.who?.loginId} : undefined
+    updated: entry.lastUpdated ? { when: entry.lastUpdated.when, by: entry.lastUpdated.who?.loginId } : undefined
   }));
 
   readonly columns = createTableColumns(AGENCY_ID_LIST_TABLE);
@@ -126,7 +126,7 @@ export class AgencyIdListListComponent {
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
   readonly ready = signal(false);
   readonly extraParams = signal<Record<string, string>>({});
-  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({states: [], namespaces: []});
+  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({ states: [], namespaces: [] });
   /** While an item is being deleted. */
   readonly busy = signal(false);
 
@@ -161,7 +161,7 @@ export class AgencyIdListListComponent {
         this.namespaceService.getNamespaceSummaries(libraryId)
       ]).subscribe(([releases, namespaces]) => {
         this.releaseChoice.init(releases, requestedReleaseId);
-        this.filterOptions.update(options => ({...options, namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri}))}));
+        this.filterOptions.update(options => ({ ...options, namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })) }));
         this.applyChoices();
         this.ready.set(true);
       });
@@ -180,12 +180,12 @@ export class AgencyIdListListComponent {
   /** The library and the branch go to the query. */
   private applyChoices() {
     this.view().setFilter('releaseId', '' + (this.releaseChoice.release?.releaseId || 0));
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId});
+    this.extraParams.set({ libraryId: '' + this.libraryChoice.library?.libraryId });
     const states = this.releaseChoice.release?.workingRelease ? WORKING_STATE_LIST : RELEASE_STATE_LIST;
     // A state that the branch does not offer does not stay in the query, where no field would show it.
     const selected = (this.view().filterValue('states') || []) as string[];
     this.view().setFilter('states', selected.filter(e => states.includes(e)));
-    this.filterOptions.update(options => ({...options, states: states.map(e => ({value: e, label: e}))}));
+    this.filterOptions.update(options => ({ ...options, states: states.map(e => ({ value: e, label: e })) }));
   }
 
   onBranchChange(release: ReleaseSummary) {
@@ -197,7 +197,7 @@ export class AgencyIdListListComponent {
   /** The namespaces of the library go to the filter; a namespace chosen for another library does not stay in the query. */
   private applyNamespaces(namespaces: NamespaceSummary[]) {
     this.view().setFilter('namespaces', []);
-    this.filterOptions.update(options => ({...options, namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri}))}));
+    this.filterOptions.update(options => ({ ...options, namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })) }));
   }
 
   onLibraryChange(library: LibrarySummary) {
@@ -350,7 +350,7 @@ export class AgencyIdListListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.auth.getUserToken().roles};
+    dialogConfig.data = { roles: this.auth.getUserToken().roles };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {

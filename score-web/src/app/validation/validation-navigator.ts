@@ -1,4 +1,4 @@
-import {ValidationLocation} from './validation';
+import { ValidationLocation } from './validation';
 
 /** What the panel needs from a screen to take the user to a node; a screen of any kind of object can implement it. */
 export interface NodeNavigator {

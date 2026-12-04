@@ -1,11 +1,10 @@
-import {Component, signal} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {CarouselComponent} from './carousel.component';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CarouselComponent } from './carousel.component';
 
 @Component({
-  standalone: true,
   imports: [CarouselComponent],
   template: `<score-carousel [perView]="perView" (indexChange)="changed.push($event)">
     @for (slide of slides(); track slide) {<div>{{ slide }}</div>}
@@ -29,17 +28,17 @@ describe('CarouselComponent', () => {
   function layOut() {
     scrollLeft = 0;
     scrollTo = vi.fn();
-    Object.defineProperty(track, 'scrollLeft', {configurable: true, get: () => scrollLeft, set: (v: number) => scrollLeft = v});
-    Object.defineProperty(track, 'scrollWidth', {configurable: true, value: WIDTH * track.children.length});
-    Object.defineProperty(track, 'clientWidth', {configurable: true, value: WIDTH});
+    Object.defineProperty(track, 'scrollLeft', { configurable: true, get: () => scrollLeft, set: (v: number) => scrollLeft = v });
+    Object.defineProperty(track, 'scrollWidth', { configurable: true, value: WIDTH * track.children.length });
+    Object.defineProperty(track, 'clientWidth', { configurable: true, value: WIDTH });
     track.scrollTo = scrollTo as any;
-    track.getBoundingClientRect = () => ({left: 0, width: WIDTH, right: WIDTH} as DOMRect);
+    track.getBoundingClientRect = () => ({ left: 0, width: WIDTH, right: WIDTH } as DOMRect);
     Array.from(track.children).forEach((slide, i) => {
-      (slide as HTMLElement).getBoundingClientRect = () => ({left: i * WIDTH - scrollLeft, width: WIDTH, right: (i + 1) * WIDTH - scrollLeft} as DOMRect);
+      (slide as HTMLElement).getBoundingClientRect = () => ({ left: i * WIDTH - scrollLeft, width: WIDTH, right: (i + 1) * WIDTH - scrollLeft } as DOMRect);
     });
   }
 
-  const mouse = (clientX: number, extra: object = {}) => ({pointerType: 'mouse', button: 0, pointerId: 1, clientX, ...extra}) as any;
+  const mouse = (clientX: number, extra: object = {}) => ({ pointerType: 'mouse', button: 0, pointerId: 1, clientX, ...extra }) as any;
 
   function render(configure: (host: HostComponent) => void = () => {}) {
     fixture = TestBed.createComponent(HostComponent);
@@ -52,7 +51,7 @@ describe('CarouselComponent', () => {
 
   beforeEach(async () => {
     vi.useFakeTimers();
-    TestBed.configureTestingModule({imports: [HostComponent]});
+    TestBed.configureTestingModule({ imports: [HostComponent] });
     render();
     await Promise.resolve();      // the slides that were there from the start were seen coming
     scrollTo.mockClear();
@@ -78,7 +77,7 @@ describe('CarouselComponent', () => {
     });
     expect(component.pages).toBe(2);
     component.select(1);
-    expect(scrollTo).toHaveBeenCalledWith({left: WIDTH, behavior: 'smooth'});     // the second slide, not the fourth
+    expect(scrollTo).toHaveBeenCalledWith({ left: WIDTH, behavior: 'smooth' });     // the second slide, not the fourth
     expect(component.index).toBe(1);
   });
 
@@ -89,7 +88,7 @@ describe('CarouselComponent', () => {
     layOut();
     await Promise.resolve();
     await Promise.resolve();
-    expect(scrollTo).toHaveBeenCalledWith({left: 0, behavior: 'instant'});
+    expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'instant' });
   });
 
   it('tells the page that it shows', () => {
@@ -100,10 +99,10 @@ describe('CarouselComponent', () => {
   it('slides to a page that is further away than the next one, as it does to the next one', () => {
     component.select(2);
     expect(component.index).toBe(2);
-    expect(scrollTo).toHaveBeenCalledWith({left: 2 * WIDTH, behavior: 'smooth'});
+    expect(scrollTo).toHaveBeenCalledWith({ left: 2 * WIDTH, behavior: 'smooth' });
 
     component.select(1);
-    expect(scrollTo).toHaveBeenLastCalledWith({left: WIDTH, behavior: 'smooth'});
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: WIDTH, behavior: 'smooth' });
   });
 
   it('does not snap the track on the way to a page, and snaps it again once it is there', () => {
@@ -123,7 +122,7 @@ describe('CarouselComponent', () => {
     scrollTo.mockClear();
     scrollLeft = 1.7 * WIDTH;           // the scroll ended on the way
     component.onScrollEnd();
-    expect(scrollTo).toHaveBeenCalledWith({left: 2 * WIDTH, behavior: 'instant'});
+    expect(scrollTo).toHaveBeenCalledWith({ left: 2 * WIDTH, behavior: 'instant' });
     expect(component.sliding).toBe(false);
   });
 
@@ -185,7 +184,7 @@ describe('CarouselComponent', () => {
 
   it('lets a finger take the track over from a dot that is on its way', () => {
     component.select(2);
-    component.onPointerDown(mouse(500, {pointerType: 'touch'}));
+    component.onPointerDown(mouse(500, { pointerType: 'touch' }));
     scrollLeft = WIDTH;
     component.onScroll();
     vi.advanceTimersByTime(200);
@@ -217,7 +216,7 @@ describe('CarouselComponent', () => {
     component.onPointerUp(mouse(400));
     expect(component.dragging).toBe(false);
     expect(component.index).toBe(1);
-    expect(scrollTo).toHaveBeenLastCalledWith({left: WIDTH - scrollLeft + scrollLeft, behavior: 'smooth'});
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: WIDTH - scrollLeft + scrollLeft, behavior: 'smooth' });
   });
 
   it('is dragged with the mouse: a short drag comes back, and a drag the other way goes to the one before', () => {
@@ -236,10 +235,10 @@ describe('CarouselComponent', () => {
   });
 
   it('is not dragged by a touch or by a button other than the main one (a touch screen scrolls by itself)', () => {
-    component.onPointerDown(mouse(600, {pointerType: 'touch'}));
+    component.onPointerDown(mouse(600, { pointerType: 'touch' }));
     component.onPointerMove(mouse(300));
     expect(component.dragging).toBe(false);
-    component.onPointerDown(mouse(600, {button: 2}));
+    component.onPointerDown(mouse(600, { button: 2 }));
     component.onPointerMove(mouse(300));
     expect(component.dragging).toBe(false);
     expect(scrollLeft).toBe(0);
@@ -254,11 +253,11 @@ describe('CarouselComponent', () => {
     component.onPointerDown(mouse(600));
     component.onPointerMove(mouse(300));
     component.onPointerUp(mouse(300));
-    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(opened).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(500);
-    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(opened).toHaveBeenCalledTimes(1);
   });
 
@@ -270,7 +269,7 @@ describe('CarouselComponent', () => {
     component.onPointerDown(mouse(600));
     component.onPointerMove(mouse(598));
     component.onPointerUp(mouse(598));
-    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(opened).toHaveBeenCalledTimes(1);
   });
 
@@ -284,11 +283,11 @@ describe('CarouselComponent', () => {
     component.onPointerMove(mouse(300));
     vi.advanceTimersByTime(600);
     component.onPointerUp(mouse(300));
-    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(opened).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(500);
-    chip.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(opened).toHaveBeenCalledTimes(1);
   });
 

@@ -1,5 +1,5 @@
-import {CstElement, CstNode, IToken} from 'chevrotain';
-import {Ident, NumberLit, ParseError, StringLit, parsePredicate, scanBrackets} from './search-grammar';
+import { CstElement, CstNode, IToken } from 'chevrotain';
+import { Ident, NumberLit, ParseError, StringLit, parsePredicate, scanBrackets } from './search-grammar';
 
 /** How a server predicate compares the stored text with its value. */
 export type ServerOperator = 'EQUALS' | 'NOT_EQUALS' | 'CONTAINS' | 'STARTS_WITH' | 'ENDS_WITH';
@@ -44,7 +44,7 @@ export function serverFlagName(id: string): string {
  * that is used in a way the backend cannot answer (ordered with `<`, or not compared with anything) is a `ParseError`.
  */
 export function splitServerPredicates(expression: string, serverAttributes: ReadonlySet<string>): ServerSplit {
-  const unchanged: ServerSplit = {expression, predicates: []};
+  const unchanged: ServerSplit = { expression, predicates: [] };
   if (serverAttributes.size === 0) {
     return unchanged;
   }
@@ -55,12 +55,12 @@ export function splitServerPredicates(expression: string, serverAttributes: Read
       return known;
     }
     const id = String(predicates.length);
-    const added = {id, flag: serverFlagName(id), attribute, operator, value};
+    const added = { id, flag: serverFlagName(id), attribute, operator, value };
     predicates.push(added);
     return added;
   };
 
-  let brackets: {open: number, close: number}[];
+  let brackets: { open: number, close: number }[];
   try {
     brackets = scanBrackets(expression).brackets;
   } catch (e) {
@@ -97,7 +97,7 @@ export function splitServerPredicates(expression: string, serverAttributes: Read
   if (predicates.length === 0) {
     return unchanged;
   }
-  return {expression: result + expression.substring(copied), predicates};
+  return { expression: result + expression.substring(copied), predicates };
 }
 
 /**
@@ -194,7 +194,7 @@ function comparisonEdit(cst: CstNode, attribute: IToken, base: number,
   }
   const predicate = idOf(name, op.image === '=' ? 'EQUALS' : 'NOT_EQUALS', value);
   const [start, end] = spanOf(cst);
-  return {start, end, text: predicate.flag};
+  return { start, end, text: predicate.flag };
 }
 
 function functionEdit(cst: CstNode, isServer: (token: IToken | undefined) => token is IToken,
@@ -215,7 +215,7 @@ function functionEdit(cst: CstNode, isServer: (token: IToken | undefined) => tok
   }
   const predicate = idOf(attribute.image.toLowerCase(), operator, value);
   const [start, end] = spanOf(cst);
-  return {start, end, text: predicate.flag};
+  return { start, end, text: predicate.flag };
 }
 
 /** The text a string, a number or a word spells; undefined for anything else (a path, a function). */

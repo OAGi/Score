@@ -1,5 +1,5 @@
-import {HttpClient} from '@angular/common/http';
-import {MARKED_OPTIONS, provideMarkdown} from 'ngx-markdown';
+import { HttpClient } from '@angular/common/http';
+import { MARKED_OPTIONS, provideMarkdown } from 'ngx-markdown';
 
 /**
  * What a component needs to show Markdown with the {@code <markdown>} element. The few screens that show it list this in

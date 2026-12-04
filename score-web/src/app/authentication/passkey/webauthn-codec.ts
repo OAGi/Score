@@ -49,7 +49,7 @@ export function decodeCreationOptions(options: any): PublicKeyCredentialCreation
   return {
     ...options,
     hints: options.hints ?? CREATION_HINTS,
-    user: {...options.user, id: base64urlDecode(options.user.id)},
+    user: { ...options.user, id: base64urlDecode(options.user.id) },
     challenge: base64urlDecode(options.challenge),
     excludeCredentials: (options.excludeCredentials || []).map((credential: any) => ({
       ...credential,

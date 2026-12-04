@@ -1,9 +1,9 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {OpenAPIService} from './openapi.service';
-import {AssignBieForOasDoc, OasDoc} from './openapi-doc';
-import {offerPreset, TRACEPARENT_PRESET} from './oas-doc-http-header-preset';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { OpenAPIService } from './openapi.service';
+import { AssignBieForOasDoc, OasDoc } from './openapi-doc';
+import { offerPreset, TRACEPARENT_PRESET } from './oas-doc-http-header-preset';
 
 describe('OpenAPIService.assignBieForOasDoc', () => {
   let service: OpenAPIService;

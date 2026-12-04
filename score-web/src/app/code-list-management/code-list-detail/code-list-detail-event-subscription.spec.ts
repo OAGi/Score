@@ -1,5 +1,5 @@
-import {Subject} from 'rxjs';
-import {CodeListDetailComponent} from './code-list-detail.component';
+import { Subject } from 'rxjs';
+import { CodeListDetailComponent } from './code-list-detail.component';
 
 /** The WebSocket topic of a detail page is dropped when the page is left, and not stacked when it is loaded again. */
 describe('CodeListDetailComponent WebSocket topic', () => {
@@ -16,11 +16,11 @@ describe('CodeListDetailComponent WebSocket topic', () => {
       },
       eventSubscription: undefined as { closed: boolean } | undefined,
     };
-    return {self, topics};
+    return { self, topics };
   };
 
   it('replaces the previous subscription when it subscribes again', () => {
-    const {self, topics} = create();
+    const { self, topics } = create();
     CodeListDetailComponent.prototype.subscribeEvent.call(self);
     CodeListDetailComponent.prototype.subscribeEvent.call(self);
 
@@ -29,7 +29,7 @@ describe('CodeListDetailComponent WebSocket topic', () => {
   });
 
   it('unsubscribes when the component is destroyed', () => {
-    const {self, topics} = create();
+    const { self, topics } = create();
     CodeListDetailComponent.prototype.subscribeEvent.call(self);
     CodeListDetailComponent.prototype.ngOnDestroy.call(self);
 

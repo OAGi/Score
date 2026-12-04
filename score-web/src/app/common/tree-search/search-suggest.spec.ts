@@ -1,11 +1,11 @@
-import {of} from 'rxjs';
-import {predicateTail} from './search-grammar';
-import {BIE_SEARCH_ATTRIBUTES, COMPONENT_SEARCH_ATTRIBUTES, MODEL_BROWSER_SEARCH_ATTRIBUTES, SearchAttribute, suggestSearch, valueLookup, withValues} from './search-suggest';
+import { of } from 'rxjs';
+import { predicateTail } from './search-grammar';
+import { BIE_SEARCH_ATTRIBUTES, COMPONENT_SEARCH_ATTRIBUTES, MODEL_BROWSER_SEARCH_ATTRIBUTES, SearchAttribute, suggestSearch, valueLookup, withValues } from './search-suggest';
 
 const ATTRIBUTES: SearchAttribute[] = [
-  {name: 'displayName', type: 'text', description: 'name'},
-  {name: 'type', type: 'text', description: 'type', values: ['ABIE', 'BBIEP']},
-  {name: 'used', type: 'flag', description: 'used'}
+  { name: 'displayName', type: 'text', description: 'name' },
+  { name: 'type', type: 'text', description: 'type', values: ['ABIE', 'BBIEP'] },
+  { name: 'used', type: 'flag', description: 'used' }
 ];
 
 function labels(expression: string, caret = expression.length) {
@@ -177,9 +177,9 @@ describe('suggestSearch', () => {
       const named = (expression: string, label: string) => at(expression).items.find(i => i.label === label);
 
       it('are completed with their parentheses, the caret between them when they take arguments', () => {
-        expect(named('*[', 'count()')).toMatchObject({insert: 'count()', caretBack: 1});
-        expect(named('*[', 'contains()')).toMatchObject({insert: 'contains()', caretBack: 1});
-        expect(named('*[', 'text()')).toMatchObject({insert: 'text()'});
+        expect(named('*[', 'count()')).toMatchObject({ insert: 'count()', caretBack: 1 });
+        expect(named('*[', 'contains()')).toMatchObject({ insert: 'contains()', caretBack: 1 });
+        expect(named('*[', 'text()')).toMatchObject({ insert: 'text()' });
         expect(named('*[', 'text()').caretBack).toBeUndefined();
         expect(named('*[', 'last()').caretBack).toBeUndefined();
       });
@@ -197,7 +197,7 @@ describe('suggestSearch', () => {
         expect(first).toEqual(expect.arrayContaining(['den', 'text()']));
         expect(first).not.toContain('count()');
         const second = at('*[contains(den, ').items;
-        expect(second).toEqual([expect.objectContaining({label: '"text"', insert: '""', caretBack: 1})]);
+        expect(second).toEqual([expect.objectContaining({ label: '"text"', insert: '""', caretBack: 1 })]);
         expect(at('*[contains(type, ').items.map(i => i.insert)).toEqual(expect.arrayContaining(['""', '"ACC"']));
       });
 
@@ -214,15 +214,15 @@ describe('suggestSearch', () => {
   });
 
   describe('values looked up on the server', () => {
-    const term: SearchAttribute = {name: 'business_term', type: 'text', description: 'term', valueSource: () => of([])};
+    const term: SearchAttribute = { name: 'business_term', type: 'text', description: 'term', valueSource: () => of([]) };
     const attributes = [...ATTRIBUTES, term];
     const found = ['Product Disclaimer', 'Price "Net"', 'Both \' and "'];
 
     it('asks for the values after the operator, with the text typed so far', () => {
-      expect(valueLookup('*[business_term = \'', 19, attributes)).toEqual({attribute: term, text: ''});
+      expect(valueLookup('*[business_term = \'', 19, attributes)).toEqual({ attribute: term, text: '' });
       // before the quote the grammar goes on: it is not known yet whether a text or something else follows
       expect(valueLookup('*[business_term = ', 18, attributes)).toBeUndefined();
-      expect(valueLookup('*[business_term = \'Pro', 22, attributes)).toEqual({attribute: term, text: 'Pro'});
+      expect(valueLookup('*[business_term = \'Pro', 22, attributes)).toEqual({ attribute: term, text: 'Pro' });
       expect(valueLookup('*[business_term = "P', 20, attributes)?.text).toBe('P');
       expect(valueLookup('*[type = ', 9, attributes)).toBeUndefined();
       expect(valueLookup('*[business_term ', 16, attributes)).toBeUndefined();
@@ -247,7 +247,7 @@ describe('suggestSearch', () => {
     });
 
     it('looks up and offers the values in the text of a function, as that function would find them', () => {
-      expect(valueLookup('*[contains(business_term, "Dis', 34, attributes)).toEqual({attribute: term, text: 'Dis'});
+      expect(valueLookup('*[contains(business_term, "Dis', 34, attributes)).toEqual({ attribute: term, text: 'Dis' });
       expect(valueLookup('*[starts-with(business_term, "', 30, attributes)?.attribute).toBe(term);
       // only a text can follow there, so the values are offered before the quote too
       expect(valueLookup('*[starts-with(business_term, ', 29, attributes)?.attribute).toBe(term);

@@ -1,43 +1,43 @@
 import { Location, AsyncPipe } from '@angular/common';
 import { Component, HostListener, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {ReplaySubject} from 'rxjs';
-import {finalize, switchMap} from 'rxjs/operators';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { ReplaySubject } from 'rxjs';
+import { finalize, switchMap } from 'rxjs/operators';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
 import { hashCode, saveAsBlobResponse, SeparatePipe } from '../../../common/utility';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {ModuleSetReleaseDetails, ModuleSetReleaseListRequest, ModuleSetSummary} from '../../domain/module';
-import {ModuleService} from '../../domain/module.service';
-import {UserToken} from '../../../authentication/domain/auth';
-import {PageRequest} from '../../../basis/basis';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { ModuleSetReleaseDetails, ModuleSetReleaseListRequest, ModuleSetSummary } from '../../domain/module';
+import { ModuleService } from '../../domain/module.service';
+import { UserToken } from '../../../authentication/domain/auth';
+import { PageRequest } from '../../../basis/basis';
 import {
   ModuleSetReleaseValidationDialogComponent
 } from './module-set-release-validation-dialog/module-set-release-validation-dialog.component';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../../common/app-title.strategy';
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatButton} from '@angular/material/button';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatButton } from '@angular/material/button';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { ModuleSetReleaseListComponent } from '../module-set-release-list/module-set-release-list.component';
 
 @Component({
-    selector: 'score-module-set-detail',
-    templateUrl: './module-set-release-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./module-set-release-detail.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatCheckbox, MatButton, MatMenuTrigger, MatMenu, MatMenuItem, AsyncPipe, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatCheckbox, MatButton, MatMenuTrigger, MatMenu, MatMenuItem, AsyncPipe, SeparatePipe],
+  selector: 'score-module-set-detail',
+  styleUrl: './module-set-release-detail.component.css',
+  templateUrl: './module-set-release-detail.component.html'
 })
 export class ModuleSetReleaseDetailComponent implements OnInit {
   private moduleService = inject(ModuleService);

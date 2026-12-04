@@ -1,4 +1,4 @@
-import {CstNode, CstParser, createToken, EOF, IRecognitionException, IToken, Lexer, ParserMethod, TokenType} from 'chevrotain';
+import { CstNode, CstParser, createToken, EOF, IRecognitionException, IToken, Lexer, ParserMethod, TokenType } from 'chevrotain';
 
 /** A malformed search expression: what is wrong and where (an offset into the expression). */
 export class ParseError extends Error {
@@ -12,7 +12,7 @@ export interface BracketScan {
   /** The `/` outside every bracket and quote. */
   slashes: number[];
   /** The outermost `[` ... `]` pairs, in order (`close` is the offset of the `]`). */
-  brackets: {open: number, close: number}[];
+  brackets: { open: number, close: number }[];
 }
 
 /**
@@ -23,7 +23,7 @@ export interface BracketScan {
  */
 export function scanBrackets(text: string, offset = 0): BracketScan {
   const slashes: number[] = [];
-  const brackets: {open: number, close: number}[] = [];
+  const brackets: { open: number, close: number }[] = [];
   let depth = 0;
   let quote = '';
   let open = 0;
@@ -44,7 +44,7 @@ export function scanBrackets(text: string, offset = 0): BracketScan {
         throw new ParseError('Unexpected ]', offset + i);
       }
       if (depth === 0) {
-        brackets.push({open, close: i});
+        brackets.push({ open, close: i });
       }
     } else if (c === '/' && depth === 0) {
       slashes.push(i);
@@ -56,28 +56,28 @@ export function scanBrackets(text: string, offset = 0): BracketScan {
   if (depth > 0) {
     throw new ParseError('Missing ]', offset + text.length);
   }
-  return {slashes, brackets};
+  return { slashes, brackets };
 }
 
 // ---- tokens ----------------------------------------------------------------------------------------------------------
 
-const WhiteSpace = createToken({name: 'WhiteSpace', pattern: /\s+/, group: Lexer.SKIPPED});
-export const StringLit = createToken({name: 'StringLit', pattern: /"[^"]*"|'[^']*'/});
+const WhiteSpace = createToken({ name: 'WhiteSpace', pattern: /\s+/, group: Lexer.SKIPPED });
+export const StringLit = createToken({ name: 'StringLit', pattern: /"[^"]*"|'[^']*'/ });
 /** A word; one that starts with a digit (a GUID such as `6f3ab1...`) is a word too when it has a letter in it. `∞` is a word. */
-export const Ident = createToken({name: 'Ident', pattern: /[A-Za-z_][A-Za-z0-9_-]*|[0-9][A-Za-z0-9_-]*[A-Za-z_][A-Za-z0-9_-]*|∞/});
-export const NumberLit = createToken({name: 'NumberLit', pattern: /-?[0-9]+(\.[0-9]+)?/});
-export const Op = createToken({name: 'Op', pattern: /!=|<=|>=|=|<|>/});
-export const DoubleColon = createToken({name: 'DoubleColon', pattern: /::/});
-export const SlashSlash = createToken({name: 'SlashSlash', pattern: /\/\//});
-export const DotDot = createToken({name: 'DotDot', pattern: /\.\./});
-export const Slash = createToken({name: 'Slash', pattern: /\//});
-export const Dot = createToken({name: 'Dot', pattern: /\./});
-export const Star = createToken({name: 'Star', pattern: /\*/});
-export const LParen = createToken({name: 'LParen', pattern: /\(/});
-export const RParen = createToken({name: 'RParen', pattern: /\)/});
-export const LBracket = createToken({name: 'LBracket', pattern: /\[/});
-export const RBracket = createToken({name: 'RBracket', pattern: /]/});
-export const Comma = createToken({name: 'Comma', pattern: /,/});
+export const Ident = createToken({ name: 'Ident', pattern: /[A-Za-z_][A-Za-z0-9_-]*|[0-9][A-Za-z0-9_-]*[A-Za-z_][A-Za-z0-9_-]*|∞/ });
+export const NumberLit = createToken({ name: 'NumberLit', pattern: /-?[0-9]+(\.[0-9]+)?/ });
+export const Op = createToken({ name: 'Op', pattern: /!=|<=|>=|=|<|>/ });
+export const DoubleColon = createToken({ name: 'DoubleColon', pattern: /::/ });
+export const SlashSlash = createToken({ name: 'SlashSlash', pattern: /\/\// });
+export const DotDot = createToken({ name: 'DotDot', pattern: /\.\./ });
+export const Slash = createToken({ name: 'Slash', pattern: /\// });
+export const Dot = createToken({ name: 'Dot', pattern: /\./ });
+export const Star = createToken({ name: 'Star', pattern: /\*/ });
+export const LParen = createToken({ name: 'LParen', pattern: /\(/ });
+export const RParen = createToken({ name: 'RParen', pattern: /\)/ });
+export const LBracket = createToken({ name: 'LBracket', pattern: /\[/ });
+export const RBracket = createToken({ name: 'RBracket', pattern: /]/ });
+export const Comma = createToken({ name: 'Comma', pattern: /,/ });
 
 /** In the order they are tried: the first that matches wins. */
 const ALL_TOKENS: TokenType[] = [WhiteSpace, StringLit, Ident, NumberLit, Op, DoubleColon, SlashSlash, DotDot, Slash, Dot, Star, LParen,
@@ -151,7 +151,7 @@ class SearchParser extends CstParser {
       $.MANY({
         GATE: () => isWord($.LA(1), 'or'),
         DEF: () => {
-          $.CONSUME(Ident, {LABEL: 'op'});
+          $.CONSUME(Ident, { LABEL: 'op' });
           $.SUBRULE2($.andExpr);
         }
       });
@@ -162,7 +162,7 @@ class SearchParser extends CstParser {
       $.MANY({
         GATE: () => isWord($.LA(1), 'and'),
         DEF: () => {
-          $.CONSUME(Ident, {LABEL: 'op'});
+          $.CONSUME(Ident, { LABEL: 'op' });
           $.SUBRULE2($.notExpr);
         }
       });
@@ -173,11 +173,11 @@ class SearchParser extends CstParser {
         {
           GATE: () => isWord($.LA(1), 'not') && $.LA(2).tokenType !== LParen,
           ALT: () => {
-            $.CONSUME(Ident, {LABEL: 'not'});
+            $.CONSUME(Ident, { LABEL: 'not' });
             $.SUBRULE($.notExpr);
           }
         },
-        {ALT: () => $.SUBRULE($.comparison)}
+        { ALT: () => $.SUBRULE($.comparison) }
       ]);
     });
 
@@ -186,17 +186,17 @@ class SearchParser extends CstParser {
         {
           GATE: () => $.LA(1).tokenType === Ident && RANGE_ATTRIBUTES.includes($.LA(1).image.toLowerCase()) && $.LA(2).tokenType === Op,
           ALT: () => {
-            $.CONSUME(Ident, {LABEL: 'cardinality'});
-            $.CONSUME(Op, {LABEL: 'cardinalityOp'});
+            $.CONSUME(Ident, { LABEL: 'cardinality' });
+            $.CONSUME(Op, { LABEL: 'cardinalityOp' });
             $.SUBRULE($.cardinalityValue);
           }
         },
         {
           ALT: () => {
-            $.SUBRULE($.operand, {LABEL: 'left'});
+            $.SUBRULE($.operand, { LABEL: 'left' });
             $.OPTION(() => {
-              $.CONSUME2(Op, {LABEL: 'op'});
-              $.SUBRULE($.comparisonValue, {LABEL: 'right'});
+              $.CONSUME2(Op, { LABEL: 'op' });
+              $.SUBRULE($.comparisonValue, { LABEL: 'right' });
             });
           }
         }
@@ -205,17 +205,17 @@ class SearchParser extends CstParser {
 
     this.cardinalityValue = $.RULE('cardinalityValue', () => {
       $.OR([
-        {ALT: () => $.CONSUME(Ident, {LABEL: 'value'})},
-        {ALT: () => $.CONSUME(StringLit, {LABEL: 'value'})},
-        {ALT: () => $.CONSUME(NumberLit, {LABEL: 'value'})}
+        { ALT: () => $.CONSUME(Ident, { LABEL: 'value' }) },
+        { ALT: () => $.CONSUME(StringLit, { LABEL: 'value' }) },
+        { ALT: () => $.CONSUME(NumberLit, { LABEL: 'value' }) }
       ]);
       $.OPTION(() => {
         $.CONSUME(DotDot);
         $.OPTION2(() => {
           $.OR2([
-            {ALT: () => $.CONSUME2(NumberLit, {LABEL: 'upper'})},
-            {ALT: () => $.CONSUME(Star, {LABEL: 'upper'})},
-            {ALT: () => $.CONSUME2(Ident, {LABEL: 'upper'})}
+            { ALT: () => $.CONSUME2(NumberLit, { LABEL: 'upper' }) },
+            { ALT: () => $.CONSUME(Star, { LABEL: 'upper' }) },
+            { ALT: () => $.CONSUME2(Ident, { LABEL: 'upper' }) }
           ]);
         });
       });
@@ -225,9 +225,9 @@ class SearchParser extends CstParser {
       $.OR([
         {
           GATE: () => isBareWord($.LA(1), $.LA(2)),
-          ALT: () => $.CONSUME(Ident, {LABEL: 'bare'})
+          ALT: () => $.CONSUME(Ident, { LABEL: 'bare' })
         },
-        {ALT: () => $.SUBRULE($.operand)}
+        { ALT: () => $.SUBRULE($.operand) }
       ]);
     });
 
@@ -241,8 +241,8 @@ class SearchParser extends CstParser {
           GATE: () => $.LA(1).tokenType === Ident && $.LA(2).tokenType === LParen,
           ALT: () => $.SUBRULE($.functionCall)
         },
-        {ALT: () => $.CONSUME(StringLit)},
-        {ALT: () => $.CONSUME(NumberLit)},
+        { ALT: () => $.CONSUME(StringLit) },
+        { ALT: () => $.CONSUME(NumberLit) },
         {
           ALT: () => {
             $.CONSUME(LParen);
@@ -250,18 +250,18 @@ class SearchParser extends CstParser {
             $.CONSUME(RParen);
           }
         },
-        {ALT: () => $.CONSUME(Ident)}
+        { ALT: () => $.CONSUME(Ident) }
       ]);
     });
 
     this.functionCall = $.RULE('functionCall', () => {
-      $.CONSUME(Ident, {LABEL: 'name'});
+      $.CONSUME(Ident, { LABEL: 'name' });
       $.CONSUME(LParen);
       $.OPTION(() => {
-        $.SUBRULE($.orExpr, {LABEL: 'arg'});
+        $.SUBRULE($.orExpr, { LABEL: 'arg' });
         $.MANY(() => {
           $.CONSUME(Comma);
-          $.SUBRULE2($.orExpr, {LABEL: 'arg'});
+          $.SUBRULE2($.orExpr, { LABEL: 'arg' });
         });
       });
       $.CONSUME(RParen);
@@ -270,15 +270,15 @@ class SearchParser extends CstParser {
     this.pathOperand = $.RULE('pathOperand', () => {
       $.OPTION(() => {
         $.OR([
-          {ALT: () => $.CONSUME(Slash, {LABEL: 'lead'})},
-          {ALT: () => $.CONSUME(SlashSlash, {LABEL: 'lead'})}
+          { ALT: () => $.CONSUME(Slash, { LABEL: 'lead' }) },
+          { ALT: () => $.CONSUME(SlashSlash, { LABEL: 'lead' }) }
         ]);
       });
       $.SUBRULE($.pathStep);
       $.MANY(() => {
         $.OR2([
-          {ALT: () => $.CONSUME2(Slash, {LABEL: 'sep'})},
-          {ALT: () => $.CONSUME2(SlashSlash, {LABEL: 'sep'})}
+          { ALT: () => $.CONSUME2(Slash, { LABEL: 'sep' }) },
+          { ALT: () => $.CONSUME2(SlashSlash, { LABEL: 'sep' }) }
         ]);
         $.SUBRULE2($.pathStep);
       });
@@ -289,23 +289,23 @@ class SearchParser extends CstParser {
         {
           GATE: () => $.LA(1).tokenType === Ident && $.LA(2).tokenType === DoubleColon,
           ALT: () => {
-            $.CONSUME(Ident, {LABEL: 'axis'});
+            $.CONSUME(Ident, { LABEL: 'axis' });
             $.CONSUME(DoubleColon);
             $.OR2([
-              {ALT: () => $.CONSUME2(Ident, {LABEL: 'name'})},
-              {ALT: () => $.CONSUME(StringLit, {LABEL: 'name'})},
-              {ALT: () => $.CONSUME(Star, {LABEL: 'name'})}
+              { ALT: () => $.CONSUME2(Ident, { LABEL: 'name' }) },
+              { ALT: () => $.CONSUME(StringLit, { LABEL: 'name' }) },
+              { ALT: () => $.CONSUME(Star, { LABEL: 'name' }) }
             ]);
           }
         },
         {
           ALT: () => {
             $.OR3([
-              {ALT: () => $.CONSUME3(Ident, {LABEL: 'name'})},
-              {ALT: () => $.CONSUME2(StringLit, {LABEL: 'name'})},
-              {ALT: () => $.CONSUME2(Star, {LABEL: 'name'})},
-              {ALT: () => $.CONSUME(Dot, {LABEL: 'name'})},
-              {ALT: () => $.CONSUME(DotDot, {LABEL: 'name'})}
+              { ALT: () => $.CONSUME3(Ident, { LABEL: 'name' }) },
+              { ALT: () => $.CONSUME2(StringLit, { LABEL: 'name' }) },
+              { ALT: () => $.CONSUME2(Star, { LABEL: 'name' }) },
+              { ALT: () => $.CONSUME(Dot, { LABEL: 'name' }) },
+              { ALT: () => $.CONSUME(DotDot, { LABEL: 'name' }) }
             ]);
           }
         }
@@ -323,7 +323,7 @@ class SearchParser extends CstParser {
   }
 }
 
-const lexer = new Lexer(ALL_TOKENS, {positionTracking: 'onlyOffset'});
+const lexer = new Lexer(ALL_TOKENS, { positionTracking: 'onlyOffset' });
 const parser = new SearchParser();
 
 /**
@@ -380,7 +380,7 @@ function canContinue(tokens: IToken[]): boolean {
 
 export interface PredicateTail {
   /** The last tokens of the text (the type of each and what it spells). */
-  tokens: {type: string, text: string}[];
+  tokens: { type: string, text: string }[];
   /** The types of token the parser would accept after the text. */
   next: Set<Continuation>;
   /** Whether the text is a whole condition already. */
@@ -405,5 +405,5 @@ export function predicateTail(text: string): PredicateTail | undefined {
       next.add(type as Continuation);
     }
   }
-  return {tokens: lexed.tokens.map(t => ({type: t.tokenType.name, text: t.image})), next, complete};
+  return { tokens: lexed.tokens.map(t => ({ type: t.tokenType.name, text: t.image })), next, complete };
 }

@@ -1,5 +1,5 @@
-import {BieListRequest} from './bie-list';
-import {base64Decode} from '../../../common/utility';
+import { BieListRequest } from './bie-list';
+import { base64Decode } from '../../../common/utility';
 
 describe('BieListRequest', () => {
   it('does not serialize missing inherited-base ids', () => {

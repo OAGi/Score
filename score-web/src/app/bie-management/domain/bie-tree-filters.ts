@@ -1,5 +1,5 @@
-import type {BieFlatNode} from './bie-flat-tree';
-import {TreeNodeFilter} from '../../common/tree-viewport/tree-filter';
+import type { BieFlatNode } from './bie-flat-tree';
+import { TreeNodeFilter } from '../../common/tree-viewport/tree-filter';
 
 export const HIDE_UNUSED_FILTER = 'hideUnused';
 

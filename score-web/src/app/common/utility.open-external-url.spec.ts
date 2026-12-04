@@ -1,5 +1,5 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {openExternalUrl} from './utility';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openExternalUrl } from './utility';
 
 describe('openExternalUrl', () => {
   let openSpy: ReturnType<typeof vi.fn>;

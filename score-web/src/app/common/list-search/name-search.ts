@@ -1,4 +1,4 @@
-import {exceptionForms, regularSingulars, wordForms} from './word-numbers';
+import { exceptionForms, regularSingulars, wordForms } from './word-numbers';
 
 /**
  * The name search of the lists whose rows the browser has. A name matches, and the matches are ordered, as in the lists
@@ -146,10 +146,10 @@ export function rankByName<T>(query: string, rows: readonly T[], namesOf: (row: 
     const score = names.filter(n => !!n.text && matchesName(q, n.text))
       .map(n => scoreOf(q, n))
       .sort(compareScores)[0] ?? noMatch;
-    return {row, score, name: names[0]?.text ?? ''};
+    return { row, score, name: names[0]?.text ?? '' };
   }).sort((a, b) => compareScores(a.score, b.score) || a.name.localeCompare(b.name))
     .map(ranked => ranked.row);
 }
 
 /** A DEN as it is searched: the first of its parts is the name of the component. */
-export const searchedDen = (den: string): SearchedName[] => [{text: den, name: den.split('. ')[0]}];
+export const searchedDen = (den: string): SearchedName[] => [{ text: den, name: den.split('. ')[0] }];

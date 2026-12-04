@@ -1,10 +1,10 @@
-import {Compartment, EditorState, Extension} from '@codemirror/state';
-import {EditorView, keymap, lineNumbers, placeholder} from '@codemirror/view';
-import {defaultKeymap, history, historyKeymap, indentLess, insertTab} from '@codemirror/commands';
-import {bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighting} from '@codemirror/language';
-import {closeBrackets, closeBracketsKeymap} from '@codemirror/autocomplete';
-import {json, jsonParseLinter} from '@codemirror/lang-json';
-import {linter, lintGutter} from '@codemirror/lint';
+import { Compartment, EditorState, Extension } from '@codemirror/state';
+import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap, indentLess, insertTab } from '@codemirror/commands';
+import { bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+import { json, jsonParseLinter } from '@codemirror/lang-json';
+import { linter, lintGutter } from '@codemirror/lint';
 
 /**
  * The part of the JSON editor that is made of CodeMirror. Nothing else imports this file but through `import()`, so that
@@ -51,14 +51,14 @@ export function createJsonEditorView(options: JsonEditorOptions): EditorView {
     EditorView.lineWrapping,
     EditorState.tabSize.of(2),
     EditorView.theme({
-      '.cm-content': {minHeight: options.minLines * lineHeight + 'px'},
-      '.cm-scroller': {maxHeight: options.maxLines * lineHeight + 'px', overflow: 'auto', lineHeight: lineHeight + 'px'}
+      '.cm-content': { minHeight: options.minLines * lineHeight + 'px' },
+      '.cm-scroller': { maxHeight: options.maxLines * lineHeight + 'px', overflow: 'auto', lineHeight: lineHeight + 'px' }
     }),
     keymap.of([
-      {key: 'Shift-Alt-f', run: () => (options.format(), true)},
+      { key: 'Shift-Alt-f', run: () => (options.format(), true) },
       // Tab is a tab character of the text, as in an editor of code; Ctrl-m (Alt-Shift-m on macOS), or Esc and then Tab,
       // leaves the editor for the next control
-      {key: 'Tab', run: insertTab, shift: indentLess},
+      { key: 'Tab', run: insertTab, shift: indentLess },
       ...closeBracketsKeymap,
       ...defaultKeymap,
       ...historyKeymap
@@ -78,9 +78,9 @@ export function createJsonEditorView(options: JsonEditorOptions): EditorView {
   if (options.placeholder) {
     extensions.push(placeholder(options.placeholder));
   }
-  return new EditorView({parent: options.parent, state: EditorState.create({doc: options.doc, extensions})});
+  return new EditorView({ parent: options.parent, state: EditorState.create({ doc: options.doc, extensions }) });
 }
 
 export function setJsonEditorDisabled(view: EditorView, disabled: boolean): void {
-  view.dispatch({effects: editable.reconfigure(editableExtensions(disabled))});
+  view.dispatch({ effects: editable.reconfigure(editableExtensions(disabled)) });
 }

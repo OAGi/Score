@@ -1,9 +1,9 @@
-import {AbieFlatNode, AsbiepFlatNode, BbiepFlatNode, BbieScFlatNode, BieFlatNode} from '../../domain/bie-flat-tree';
-import {CcGraphNode} from '../../../cc-management/domain/core-component-node';
-import {BieUpliftSourceFlatNode} from './bie-uplift';
+import { AbieFlatNode, AsbiepFlatNode, BbiepFlatNode, BbieScFlatNode, BieFlatNode } from '../../domain/bie-flat-tree';
+import { CcGraphNode } from '../../../cc-management/domain/core-component-node';
+import { BieUpliftSourceFlatNode } from './bie-uplift';
 
 function cc(type: string, manifestId: number, componentType = 'Concrete'): CcGraphNode {
-  return {type, manifestId, componentType} as CcGraphNode;
+  return { type, manifestId, componentType } as CcGraphNode;
 }
 
 function association(parent: BieFlatNode, id: number, group = false): AsbiepFlatNode {

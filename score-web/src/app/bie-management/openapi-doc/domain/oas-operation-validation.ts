@@ -1,4 +1,4 @@
-import {ErrorStateMatcher} from '@angular/material/core';
+import { ErrorStateMatcher } from '@angular/material/core';
 
 /**
  * Shared OpenAPI operation-uniqueness validation.

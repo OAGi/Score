@@ -1,6 +1,6 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
 
 export const MODEL_BROWSER_ROUTES: Routes = [
   {

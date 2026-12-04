@@ -1,24 +1,24 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {TagService} from '../domain/tag.service';
-import {Tag} from '../domain/tag';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { TagService } from '../domain/tag.service';
+import { Tag } from '../domain/tag';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatLabel, MatFormField} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatLabel, MatFormField } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'score-edit-tags-dialog',
-    templateUrl: './edit-tags-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./edit-tags-dialog.component.css'],
-    imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, MatLabel, MatFormField, MatInput, FormsModule, MatButton, MatIcon]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, MatLabel, MatFormField, MatInput, FormsModule, MatButton, MatIcon],
+  selector: 'score-edit-tags-dialog',
+  styleUrl: './edit-tags-dialog.component.css',
+  templateUrl: './edit-tags-dialog.component.html'
 })
 export class EditTagsDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<EditTagsDialogComponent>>(MatDialogRef);

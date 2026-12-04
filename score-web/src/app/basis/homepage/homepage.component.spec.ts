@@ -1,8 +1,8 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {EMPTY} from 'rxjs';
-import {MatTableDataSource} from '@angular/material/table';
-import {HomepageComponent} from './homepage.component';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { EMPTY } from 'rxjs';
+import { MatTableDataSource } from '@angular/material/table';
+import { HomepageComponent } from './homepage.component';
 
 describe('HomepageComponent', () => {
   it('should be defined', () => {
@@ -10,7 +10,7 @@ describe('HomepageComponent', () => {
   });
 
   it('links a Data Type to the routed Data Type page, not to core_component/dt', () => {
-    const link = (type: string) => HomepageComponent.prototype.ccLink.call({}, {type, manifestId: 5} as any);
+    const link = (type: string) => HomepageComponent.prototype.ccLink.call({}, { type, manifestId: 5 } as any);
     expect(link('DT')).toBe('/data_type/5');
     expect(link('BDT')).toBe('/data_type/5');
     expect(link('ACC')).toBe('/core_component/acc/5');
@@ -33,19 +33,19 @@ describe('HomepageComponent', () => {
     expect(columns.match(/ccDestinationsOf\(/g)?.length).toBe(5);
     expect(columns).not.toMatch(/q: q\(/);
 
-    const self = {workingRelease: {releaseId: 7}, q: HomepageComponent.prototype.q};
-    const withRelease = HomepageComponent.prototype.ccQ.call(self, [{key: 'states', value: 'WIP'}]);
+    const self = { workingRelease: { releaseId: 7 }, q: HomepageComponent.prototype.q };
+    const withRelease = HomepageComponent.prototype.ccQ.call(self, [{ key: 'states', value: 'WIP' }]);
     expect(atob(withRelease)).toBe('states=WIP&releaseId=7');
     self.workingRelease = undefined;
-    expect(atob(HomepageComponent.prototype.ccQ.call(self, [{key: 'states', value: 'WIP'}]))).toBe('states=WIP');
+    expect(atob(HomepageComponent.prototype.ccQ.call(self, [{ key: 'states', value: 'WIP' }]))).toBe('states=WIP');
   });
 
   it.each(['numberOfCCsByUsersAndStates', 'numberOfBiesByUsersAndStates', 'numberOfCcExtsByUsersAndStates'])(
     'connects every new paginator and sort of %s, also after its section was away', name => {
       const component = Object.create(HomepageComponent.prototype) as any;
       component[name] = new MatTableDataSource<any>();
-      const paginator = () => ({page: EMPTY, initialized: EMPTY});
-      const sort = () => ({sortChange: EMPTY, initialized: EMPTY});
+      const paginator = () => ({ page: EMPTY, initialized: EMPTY });
+      const sort = () => ({ sortChange: EMPTY, initialized: EMPTY });
       component[name + 'Paginator'] = paginator();
       component[name + 'Sort'] = sort();
 
@@ -69,9 +69,9 @@ describe('HomepageComponent', () => {
     };
     HomepageComponent.prototype.ngAfterViewInit.call(self);
     const predicate = self.numberOfCCsByUsersAndStates.filterPredicate;
-    expect(predicate({username: 'a'}, 'a,b')).toBe(true);
-    expect(predicate({username: 'b'}, 'a,b')).toBe(true);
-    expect(predicate({username: 'c'}, 'a,b')).toBe(false);
+    expect(predicate({ username: 'a' }, 'a,b')).toBe(true);
+    expect(predicate({ username: 'b' }, 'a,b')).toBe(true);
+    expect(predicate({ username: 'c' }, 'a,b')).toBe(false);
   });
 
   it('takes the users that the new rows do not have out of the user filter', () => {
@@ -87,11 +87,11 @@ describe('HomepageComponent', () => {
   });
 
   it('lists the Core Components, Code Lists and Agency ID Lists the user worked on together, the latest first', () => {
-    const cc = (n: number) => ({type: 'ACC', den: 'cc' + n, manifestId: n, state: 'WIP', namespaceId: 1, lastUpdated: {when: new Date(2026, 0, n)}});
+    const cc = (n: number) => ({ type: 'ACC', den: 'cc' + n, manifestId: n, state: 'WIP', namespaceId: 1, lastUpdated: { when: new Date(2026, 0, n) } });
     const listEntry = (name: string, day: number, namespaceId = 1) => ({
       type: 'Code List',
       link: '/x/' + name,
-      element: {name, state: 'WIP', namespaceId, lastUpdated: {when: new Date(2026, 0, day)}}
+      element: { name, state: 'WIP', namespaceId, lastUpdated: { when: new Date(2026, 0, day) } }
     });
     const self: any = {
       myRecentCCEntries: [cc(1), cc(3), cc(5)],
@@ -100,19 +100,19 @@ describe('HomepageComponent', () => {
       ccLink: HomepageComponent.prototype.ccLink,
       listCard: HomepageComponent.prototype['listCard'],
       capWork: HomepageComponent.prototype['capWork'],
-      myWorkHasMore: {cc: false, bie: false, ext: false},
+      myWorkHasMore: { cc: false, bie: false, ext: false },
     };
     HomepageComponent.prototype['rebuildCcCards'].call(self);
     expect(self.myCcCards.map((c: any) => c.title)).toEqual(['cc5', 'codeList', 'cc3', 'agencyIdList', 'cc1', 'old']);
-    self.myRecentCCEntries = [{...cc(1), type: 'DT', dtType: 'BDT'}];
+    self.myRecentCCEntries = [{ ...cc(1), type: 'DT', dtType: 'BDT' }];
     self.myRecentListEntries = [];
     HomepageComponent.prototype['rebuildCcCards'].call(self);
     expect(self.myCcCards[0].type).toBe('Data Type');
     self.myRecentCCEntries = [cc(5)];
     HomepageComponent.prototype['rebuildCcCards'].call(self);
     expect(self.myCcCards[0].details).toEqual([
-      {label: 'Namespace', value: 'http://ns', placeholder: 'No namespace'},
-      {label: 'Definition', value: undefined, placeholder: 'No definition'}]);
+      { label: 'Namespace', value: 'http://ns', placeholder: 'No namespace' },
+      { label: 'Definition', value: undefined, placeholder: 'No definition' }]);
   });
 
   it('resolves Code List and Agency ID List namespaces when namespace summaries arrive after the lists', () => {
@@ -122,14 +122,14 @@ describe('HomepageComponent', () => {
         {
           type: 'Code List',
           link: '/code_list/10',
-          element: {name: 'Currency', state: 'WIP', namespaceId: 42, lastUpdated: {when: new Date(2026, 0, 5)}}
+          element: { name: 'Currency', state: 'WIP', namespaceId: 42, lastUpdated: { when: new Date(2026, 0, 5) } }
         }
       ],
       namespaceUris: new Map(),
       ccLink: HomepageComponent.prototype.ccLink,
       listCard: HomepageComponent.prototype['listCard'],
       capWork: HomepageComponent.prototype['capWork'],
-      myWorkHasMore: {cc: false, bie: false, ext: false},
+      myWorkHasMore: { cc: false, bie: false, ext: false },
     };
     HomepageComponent.prototype['rebuildCcCards'].call(self);
     expect(self.myCcCards[0].details[0].value).toBeUndefined();
@@ -140,8 +140,8 @@ describe('HomepageComponent', () => {
   });
 
   it('shows 100 of the work at most, and tells with a plus that there is more only when there is', () => {
-    const cards = (n: number) => Array.from({length: n}, (_, i) => ({title: 'c' + i}) as any);
-    const self: any = {myWorkHasMore: {cc: false, bie: false, ext: false}};
+    const cards = (n: number) => Array.from({ length: n }, (_, i) => ({ title: 'c' + i }) as any);
+    const self: any = { myWorkHasMore: { cc: false, bie: false, ext: false } };
     const capWork = HomepageComponent.prototype['capWork'];
     const workCount = HomepageComponent.prototype.workCount;
 
@@ -155,6 +155,6 @@ describe('HomepageComponent', () => {
 
     shown = capWork.call(self, cards(3), 'bie');
     expect(workCount.call(self, shown, 'bie')).toBe('3');
-    expect(self.myWorkHasMore).toEqual({cc: true, bie: false, ext: false});
+    expect(self.myWorkHasMore).toEqual({ cc: true, bie: false, ext: false });
   });
 });

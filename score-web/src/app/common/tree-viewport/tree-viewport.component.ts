@@ -1,7 +1,7 @@
-import {CdkDragDrop, CdkDragMove, DragDropModule} from '@angular/cdk/drag-drop';
-import {CdkVirtualScrollViewport, ScrollingModule} from '@angular/cdk/scrolling';
-import {DataSource} from '@angular/cdk/collections';
-import {NgTemplateOutlet} from '@angular/common';
+import { CdkDragDrop, CdkDragMove, DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
+import { DataSource } from '@angular/cdk/collections';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -18,12 +18,12 @@ import {
   ViewChildren,
   ViewEncapsulation
 } from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {Observable, Subscription} from 'rxjs';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatMenuModule, MatMenuPanel, MatMenuTrigger} from '@angular/material/menu';
-import {MatTooltipModule} from '@angular/material/tooltip';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, Subscription } from 'rxjs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule, MatMenuPanel, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 /** What a tree row needs from a node. */
 export interface TreeViewportNode {
@@ -73,17 +73,17 @@ export interface TreeViewportNodeKey<N> {
  * any other key is emitted as `nodeKey` for the host to handle.
  */
 @Component({
-  selector: 'score-tree-viewport',
-  templateUrl: './tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './tree-viewport.component.css',
   encapsulation: ViewEncapsulation.None,
   imports: [ScrollingModule, DragDropModule, NgTemplateOutlet, MatButtonModule, MatIconModule, MatMenuModule,
-    MatTooltipModule]
+    MatTooltipModule],
+  selector: 'score-tree-viewport',
+  styleUrl: './tree-viewport.component.css',
+  templateUrl: './tree-viewport.component.html'
 })
 export class TreeViewportComponent<N extends TreeViewportNode = TreeViewportNode> {
 
-  @Input({required: true}) dataSource: TreeViewportDataSource<N>;
+  @Input({ required: true }) dataSource: TreeViewportDataSource<N>;
   @Input() set searcher(searcher: TreeViewportSearcher<N>) {
     this._searcher = searcher;
     this.searchSubscription?.unsubscribe();
@@ -130,16 +130,16 @@ export class TreeViewportComponent<N extends TreeViewportNode = TreeViewportNode
   @Output() dragMoved = new EventEmitter<CdkDragMove>();
   @Output() dragEnded = new EventEmitter<void>();
 
-  @ContentChild('lead', {read: TemplateRef}) lead: TemplateRef<{ $implicit: N }>;
-  @ContentChild('content', {read: TemplateRef}) content: TemplateRef<{ $implicit: N }>;
-  @ContentChild('prefix', {read: TemplateRef}) prefix: TemplateRef<{ $implicit: N }>;
+  @ContentChild('lead', { read: TemplateRef }) lead: TemplateRef<{ $implicit: N }>;
+  @ContentChild('content', { read: TemplateRef }) content: TemplateRef<{ $implicit: N }>;
+  @ContentChild('prefix', { read: TemplateRef }) prefix: TemplateRef<{ $implicit: N }>;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private _searcher: TreeViewportSearcher<N>;
   private searchSubscription: Subscription | undefined;
 
-  @ViewChild(CdkVirtualScrollViewport, {static: true}) viewport: CdkVirtualScrollViewport;
+  @ViewChild(CdkVirtualScrollViewport, { static: true }) viewport: CdkVirtualScrollViewport;
   @ViewChildren(MatMenuTrigger) private menuTriggers: QueryList<MatMenuTrigger>;
 
   get minBufferPx(): number {
@@ -208,7 +208,7 @@ export class TreeViewportComponent<N extends TreeViewportNode = TreeViewportNode
           }
         });
     } else {
-      this.nodeKey.emit({node, event});
+      this.nodeKey.emit({ node, event });
       return;
     }
     event.preventDefault();
@@ -228,7 +228,7 @@ export class TreeViewportComponent<N extends TreeViewportNode = TreeViewportNode
       setTimeout(() => this.searcher && this.scrollToNode(node, delay));
       return;
     }
-    this.scrollToIndex(this.searcher.getNodeIndex(node), {delay, smooth: true});
+    this.scrollToIndex(this.searcher.getNodeIndex(node), { delay, smooth: true });
     this.cursorNode = node;
     this.cursorNodeChange.emit(node);
   }

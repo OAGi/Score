@@ -1,14 +1,14 @@
-import {TestBed} from '@angular/core/testing';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {of} from 'rxjs';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {Tag} from '../domain/tag';
-import {TagService} from '../domain/tag.service';
-import {EditTagsDialogComponent} from './edit-tags-dialog.component';
+import { TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { of } from 'rxjs';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { Tag } from '../domain/tag';
+import { TagService } from '../domain/tag.service';
+import { EditTagsDialogComponent } from './edit-tags-dialog.component';
 
 function tag(tagId: number, name: string, description?: string): Tag {
-  return Object.assign(new Tag(), {tagId, name, description, textColor: '#000000', backgroundColor: '#ffffff'});
+  return Object.assign(new Tag(), { tagId, name, description, textColor: '#000000', backgroundColor: '#ffffff' });
 }
 
 describe('EditTagsDialogComponent', () => {
@@ -24,7 +24,7 @@ describe('EditTagsDialogComponent', () => {
         return of({});
       },
       update: (e: Tag) => {
-        Object.assign(serverTags.find(t => t.tagId === e.tagId), {name: e.name.trim(), description: e.description});
+        Object.assign(serverTags.find(t => t.tagId === e.tagId), { name: e.name.trim(), description: e.description });
         return of({});
       },
       discard: (e: Tag) => {
@@ -33,17 +33,17 @@ describe('EditTagsDialogComponent', () => {
       }
     };
     const confirmDialogService = {
-      newConfig: () => ({data: {}}),
-      open: () => ({beforeClosed: () => of(true)})
+      newConfig: () => ({ data: {} }),
+      open: () => ({ beforeClosed: () => of(true) })
     };
 
     TestBed.configureTestingModule({
       providers: [
-        {provide: TagService, useValue: tagService},
-        {provide: ConfirmDialogService, useValue: confirmDialogService},
-        {provide: MatSnackBar, useValue: {open: () => undefined}},
-        {provide: MatDialogRef, useValue: {}},
-        {provide: MAT_DIALOG_DATA, useValue: {}}
+        { provide: TagService, useValue: tagService },
+        { provide: ConfirmDialogService, useValue: confirmDialogService },
+        { provide: MatSnackBar, useValue: { open: () => undefined } },
+        { provide: MatDialogRef, useValue: {} },
+        { provide: MAT_DIALOG_DATA, useValue: {} }
       ]
     });
     component = TestBed.runInInjectionContext(() => new EditTagsDialogComponent());

@@ -1,24 +1,24 @@
-import {ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, inject} from '@angular/core';
-import {FormsModule} from '@angular/forms';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {MatButton} from '@angular/material/button';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatTabLink, MatTabNav, MatTabNavPanel} from '@angular/material/tabs';
-import {MatToolbar} from '@angular/material/toolbar';
-import {EMPTY, Subject} from 'rxjs';
-import {catchError, debounceTime, map, switchMap, takeUntil} from 'rxjs/operators';
-import {BasePageComponent} from '../../common/base-page/base-page.component';
-import {ColumnSelectorComponent} from '../../common/column-selector/column-selector.component';
-import {SettingsMenuComponent} from '../settings-menu/settings-menu.component';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
+import { MatToolbar } from '@angular/material/toolbar';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, debounceTime, map, switchMap, takeUntil } from 'rxjs/operators';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import { ColumnSelectorComponent } from '../../common/column-selector/column-selector.component';
+import { SettingsMenuComponent } from '../settings-menu/settings-menu.component';
 import {
   EditableMailTemplate,
   isMailTemplateChanged,
   MailTemplateInfo,
   mailTemplateErrors
 } from './domain/mail-template';
-import {SettingsMailTemplatesService} from './domain/settings-mail-templates.service';
-import {MailTemplateEditorComponent} from './mail-template-editor/mail-template-editor.component';
+import { SettingsMailTemplatesService } from './domain/settings-mail-templates.service';
+import { MailTemplateEditorComponent } from './mail-template-editor/mail-template-editor.component';
 
 /**
  * The mails that the application sends: an administrator edits the subject and the content of each, and sees the content
@@ -26,12 +26,12 @@ import {MailTemplateEditorComponent} from './mail-template-editor/mail-template-
  * ones it fills can be used.
  */
 @Component({
-  selector: 'score-settings-mail-templates',
-  templateUrl: './settings-mail-templates.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-mail-templates.component.css'],
   imports: [BasePageComponent, SettingsMenuComponent, MatCard, MatCardContent, MatToolbar, ColumnSelectorComponent,
-    MatButton, FormsModule, MailTemplateEditorComponent, MatTabNav, MatTabLink, MatTabNavPanel]
+    MatButton, FormsModule, MailTemplateEditorComponent, MatTabNav, MatTabLink, MatTabNavPanel],
+  selector: 'score-settings-mail-templates',
+  styleUrl: './settings-mail-templates.component.css',
+  templateUrl: './settings-mail-templates.component.html'
 })
 export class SettingsMailTemplatesComponent implements OnInit, OnDestroy {
   private service = inject(SettingsMailTemplatesService);
@@ -64,10 +64,10 @@ export class SettingsMailTemplatesComponent implements OnInit, OnDestroy {
     this.previewRequests$.pipe(
       debounceTime(300),
       switchMap(t => this.service.preview(t.saved.name, t.contentType, t.template).pipe(
-        map(content => ({t, content})),
+        map(content => ({ t, content })),
         catchError(() => EMPTY))),
       takeUntil(this.destroy$)
-    ).subscribe(({t, content}) => this.showPreview(t, content));
+    ).subscribe(({ t, content }) => this.showPreview(t, content));
 
     this.loading = true;
     this.service.load().subscribe({
@@ -90,7 +90,7 @@ export class SettingsMailTemplatesComponent implements OnInit, OnDestroy {
   }
 
   private toEditable(info: MailTemplateInfo): EditableMailTemplate {
-    return {saved: info, subject: info.subject, contentType: info.contentType, template: info.template, preview: ''};
+    return { saved: info, subject: info.subject, contentType: info.contentType, template: info.template, preview: '' };
   }
 
   private loadPreview(t: EditableMailTemplate) {
@@ -130,7 +130,7 @@ export class SettingsMailTemplatesComponent implements OnInit, OnDestroy {
   }
 
   private refreshChoices() {
-    this.choices = this.templates.map(t => ({name: this.label(t), selected: t === this.selected}));
+    this.choices = this.templates.map(t => ({ name: this.label(t), selected: t === this.selected }));
   }
 
   onTemplateChange(columns: { name: string; selected: boolean }[]) {
@@ -176,9 +176,9 @@ export class SettingsMailTemplatesComponent implements OnInit, OnDestroy {
     }
     t.subject = t.subject.trim();
     this.service.update(t.saved.name, t.subject, t.contentType, t.template).subscribe(() => {
-      t.saved = {...t.saved, subject: t.subject, contentType: t.contentType, template: t.template};
+      t.saved = { ...t.saved, subject: t.subject, contentType: t.contentType, template: t.template };
       this.refreshChoices();
-      this.snackBar.open('Updated', '', {duration: 3000});
+      this.snackBar.open('Updated', '', { duration: 3000 });
     });
   }
 

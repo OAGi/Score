@@ -1,36 +1,36 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, viewChild} from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {BusinessContextService} from '../domain/business-context.service';
-import {BusinessContext, BusinessContextValue} from '../domain/business-context';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {BusinessContextValueDialogComponent} from '../business-context-value-dialog/business-context-value-dialog.component';
-import {SelectionModel} from '@angular/cdk/collections';
-import {BUSINESS_CONTEXT_VALUE_TABLE} from '../domain/business-context-value.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
-import {v4 as uuid} from 'uuid';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ChangeDetectionStrategy, Component, inject, OnInit, viewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BusinessContextService } from '../domain/business-context.service';
+import { BusinessContext, BusinessContextValue } from '../domain/business-context';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { BusinessContextValueDialogComponent } from '../business-context-value-dialog/business-context-value-dialog.component';
+import { SelectionModel } from '@angular/cdk/collections';
+import { BUSINESS_CONTEXT_VALUE_TABLE } from '../domain/business-context-value.table';
+import { createTableColumns, inMemoryLoad, ScoreTableViewComponent } from '../../../common/score-table';
+import { v4 as uuid } from 'uuid';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
-import {MatCardActions} from '@angular/material/card';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatCardActions } from '@angular/material/card';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'score-business-context-create',
-    templateUrl: './business-context-create.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatButton, MatIcon]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatButton, MatIcon],
+  selector: 'score-business-context-create',
+  templateUrl: './business-context-create.component.html'
 })
 export class BusinessContextCreateComponent implements OnInit {
   private service = inject(BusinessContextService);
@@ -53,8 +53,8 @@ export class BusinessContextCreateComponent implements OnInit {
     subtitle: value.contextSchemeValueMeaning,
     subtitleLabel: value.contextSchemeValueMeaning ? 'Meaning' : undefined,
     meta: [
-      ...(value.contextCategoryName ? [{label: 'Context Category', value: value.contextCategoryName}] : []),
-      ...(value.contextSchemeName ? [{label: 'Context Scheme', value: value.contextSchemeName}] : [])
+      ...(value.contextCategoryName ? [{ label: 'Context Category', value: value.contextCategoryName }] : []),
+      ...(value.contextSchemeName ? [{ label: 'Context Scheme', value: value.contextSchemeName }] : [])
     ]
   }));
 

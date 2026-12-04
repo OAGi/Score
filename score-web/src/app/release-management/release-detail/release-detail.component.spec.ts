@@ -1,6 +1,6 @@
-import {of, Subject} from 'rxjs';
-import {ReleaseDetailComponent} from './release-detail.component';
-import {hashCode} from '../../common/utility';
+import { of, Subject } from 'rxjs';
+import { ReleaseDetailComponent } from './release-detail.component';
+import { hashCode } from '../../common/utility';
 
 describe('ReleaseDetailComponent', () => {
   it('should be defined', () => {
@@ -9,9 +9,9 @@ describe('ReleaseDetailComponent', () => {
 
   function component(state: string, roles = ['developer']) {
     const c = Object.create(ReleaseDetailComponent.prototype) as any;
-    c.releaseDetail = {releaseId: 7, state};
-    c.auth = {getUserToken: () => ({roles})};
-    c.snackBar = {open: vi.fn()};
+    c.releaseDetail = { releaseId: 7, state };
+    c.auth = { getUserToken: () => ({ roles }) };
+    c.snackBar = { open: vi.fn() };
     c.isLoading = false;
     c.load = vi.fn();
     return c;
@@ -74,24 +74,24 @@ describe('ReleaseDetailComponent', () => {
   describe('recover', () => {
     function recovering(confirmed: boolean) {
       const c = component('Drafting');
-      const config = {data: {} as any};
-      c.confirmDialogService = {newConfig: () => config, open: () => ({afterClosed: () => of(confirmed)})};
-      c.service = {recover: vi.fn(() => of(undefined))};
-      return {c, config};
+      const config = { data: {} as any };
+      c.confirmDialogService = { newConfig: () => config, open: () => ({ afterClosed: () => of(confirmed) }) };
+      c.service = { recover: vi.fn(() => of(undefined)) };
+      return { c, config };
     }
 
     it('gives the release back once the user has confirmed, and loads it again', () => {
-      const {c, config} = recovering(true);
+      const { c, config } = recovering(true);
       c.recover();
 
       expect(config.data.action).toBe('Recover');
       expect(c.service.recover).toHaveBeenCalledWith(7);
-      expect(c.snackBar.open).toHaveBeenCalledWith('Recovered', '', {duration: 3000});
+      expect(c.snackBar.open).toHaveBeenCalledWith('Recovered', '', { duration: 3000 });
       expect(c.load).toHaveBeenCalled();
     });
 
     it('does nothing when the user does not confirm', () => {
-      const {c} = recovering(false);
+      const { c } = recovering(false);
       c.recover();
 
       expect(c.service.recover).not.toHaveBeenCalled();
@@ -102,21 +102,21 @@ describe('ReleaseDetailComponent', () => {
     function watching(state: string) {
       const messages = new Subject<{ body: string }>();
       const c = component(state);
-      c.stompService = {watch: vi.fn(() => messages)};
-      c.destroyRef = {onDestroy: vi.fn(() => () => {})};
-      Object.defineProperty(c, 'isChanged', {value: false, writable: true});
+      c.stompService = { watch: vi.fn(() => messages) };
+      c.destroyRef = { onDestroy: vi.fn(() => () => {}) };
+      Object.defineProperty(c, 'isChanged', { value: false, writable: true });
       c.watchChangesOfThisRelease();
-      return {c, announce: (releaseId: number) => messages.next({body: JSON.stringify({libraryId: 1, releaseId})})};
+      return { c, announce: (releaseId: number) => messages.next({ body: JSON.stringify({ libraryId: 1, releaseId }) }) };
     }
 
     it('loads the release again when it is the one shown', () => {
-      const {c, announce} = watching('Drafting');
+      const { c, announce } = watching('Drafting');
       announce(7);
       expect(c.load).toHaveBeenCalledTimes(1);
     });
 
     it('ignores the change of another release', () => {
-      const {c, announce} = watching('Drafting');
+      const { c, announce } = watching('Drafting');
       announce(8);
       expect(c.load).not.toHaveBeenCalled();
     });

@@ -1,7 +1,7 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {Observable, of, Subject, throwError} from 'rxjs';
-import {GithubIssuesComponent} from './github-issues.component';
-import {GithubIntegrationService, LibraryMilestone} from '../../../cc-management/domain/github-integration.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Observable, of, Subject, throwError } from 'rxjs';
+import { GithubIssuesComponent } from './github-issues.component';
+import { GithubIntegrationService, LibraryMilestone } from '../../../cc-management/domain/github-integration.service';
 
 describe('GitHub Issues on the Home page', () => {
   let fixture: ComponentFixture<GithubIssuesComponent>;
@@ -11,7 +11,7 @@ describe('GitHub Issues on the Home page', () => {
       imports: [GithubIssuesComponent],
       providers: [{
         provide: GithubIntegrationService,
-        useValue: {getStatus: () => of({enabled, connected: false}), getLibraryMilestones: () => entries}
+        useValue: { getStatus: () => of({ enabled, connected: false }), getLibraryMilestones: () => entries }
       }]
     });
     fixture = TestBed.createComponent(GithubIssuesComponent);

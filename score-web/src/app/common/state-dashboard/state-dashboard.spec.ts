@@ -1,22 +1,22 @@
-import {TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
-import {base64Decode} from '../utility';
-import {StateProgressBarItem} from '../state-progress-bar/state-progress-bar';
-import {StateDonutComponent} from './state-donut.component';
-import {StateSummaryComponent} from './state-summary.component';
-import {UserStateRankingComponent} from './user-state-ranking.component';
-import {WorkItemListComponent} from './work-item-list.component';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { base64Decode } from '../utility';
+import { StateProgressBarItem } from '../state-progress-bar/state-progress-bar';
+import { StateDonutComponent } from './state-donut.component';
+import { StateSummaryComponent } from './state-summary.component';
+import { UserStateRankingComponent } from './user-state-ranking.component';
+import { WorkItemListComponent } from './work-item-list.component';
 
 function item(name: string, value: number, extra: any[] = []): StateProgressBarItem {
   return {
     name, value, disabled: false,
-    href: ['/core_component', [{key: 'states', value: name}, ...extra]],
-    style: {bg_color: '#123456', text_color: '#fff'}
+    href: ['/core_component', [{ key: 'states', value: name }, ...extra]],
+    style: { bg_color: '#123456', text_color: '#fff' }
   };
 }
 
 describe('state dashboard components', () => {
-  beforeEach(() => TestBed.configureTestingModule({providers: [provideRouter([])]}));
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
   describe('StateSummaryComponent', () => {
     function render(total: StateProgressBarItem[], mine?: StateProgressBarItem[]) {
@@ -69,16 +69,16 @@ describe('state dashboard components', () => {
 
     it('opens the pages that the item names, as its chip does', () => {
       const destinations = [
-        {label: 'Core Components (2)', route: '/core_component', queryParams: {q: 'a'}},
-        {label: 'Code Lists (1)', route: '/code_list', queryParams: {q: 'b'}}
+        { label: 'Core Components (2)', route: '/core_component', queryParams: { q: 'a' } },
+        { label: 'Code Lists (1)', route: '/code_list', queryParams: { q: 'b' } }
       ];
-      const fixture = render([{...item('WIP', 3), destinations}]);
+      const fixture = render([{ ...item('WIP', 3), destinations }]);
       const segment = fixture.componentInstance.segments[0];
       expect(fixture.componentInstance.destinationsOf(segment.item)).toEqual(destinations);
     });
 
     it('opens the list of its href when the item names no page, and nothing when disabled', () => {
-      const fixture = render([item('WIP', 3), {...item('QA', 1), disabled: true}]);
+      const fixture = render([item('WIP', 3), { ...item('QA', 1), disabled: true }]);
       const [wip, qa] = fixture.componentInstance.segments;
       expect(fixture.componentInstance.destinationsOf(wip.item).map(d => d.route)).toEqual(['/core_component']);
       expect(fixture.componentInstance.destinationsOf(qa.item)).toEqual([]);
@@ -86,18 +86,18 @@ describe('state dashboard components', () => {
   });
 
   describe('UserStateRankingComponent', () => {
-    const states = [{state: 'WIP', background: '#f00', font: '#fff'}, {state: 'Draft', background: '#00f', font: '#fff'}];
+    const states = [{ state: 'WIP', background: '#f00', font: '#fff' }, { state: 'Draft', background: '#00f', font: '#fff' }];
     const rows = [
-      {username: 'a', WIP: 1, Draft: 0, total: 1},
-      {username: 'b', WIP: 4, Draft: 2, total: 6},
-      {username: 'c', WIP: 0, Draft: 3, total: 3},
-      {username: 'zero', WIP: 0, Draft: 0, total: 0},
+      { username: 'a', WIP: 1, Draft: 0, total: 1 },
+      { username: 'b', WIP: 4, Draft: 2, total: 6 },
+      { username: 'c', WIP: 0, Draft: 3, total: 3 },
+      { username: 'zero', WIP: 0, Draft: 0, total: 0 },
     ];
 
     function render(limit = 5) {
       const fixture = TestBed.createComponent(UserStateRankingComponent);
       fixture.componentInstance.states = states;
-      fixture.componentInstance.baseParams = [{key: 'releaseId', value: 7}];
+      fixture.componentInstance.baseParams = [{ key: 'releaseId', value: 7 }];
       fixture.componentInstance.limit = limit;
       fixture.componentInstance.rows = rows;
       fixture.detectChanges();
@@ -137,12 +137,12 @@ describe('state dashboard components', () => {
 
     it('does not insert the destination menu host into the row grid when clicking a user name', () => {
       const destinations = [
-        {label: 'Core Components (4)', route: '/core_component', queryParams: {q: 'cc'}},
-        {label: 'Data Types (2)', route: '/data_type', queryParams: {q: 'dt'}},
+        { label: 'Core Components (4)', route: '/core_component', queryParams: { q: 'cc' } },
+        { label: 'Data Types (2)', route: '/data_type', queryParams: { q: 'dt' } },
       ];
       const fixture = TestBed.createComponent(UserStateRankingComponent);
       fixture.componentInstance.states = states;
-      fixture.componentInstance.baseParams = [{key: 'releaseId', value: 7}];
+      fixture.componentInstance.baseParams = [{ key: 'releaseId', value: 7 }];
       fixture.componentInstance.destinationsOf = () => destinations;
       fixture.componentInstance.rows = rows;
       fixture.detectChanges();

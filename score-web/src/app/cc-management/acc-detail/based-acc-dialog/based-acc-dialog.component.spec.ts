@@ -1,4 +1,4 @@
-import {BasedAccDialogComponent} from './based-acc-dialog.component';
+import { BasedAccDialogComponent } from './based-acc-dialog.component';
 
 describe('BasedAccDialogComponent', () => {
   it('should be defined', () => {

@@ -1,10 +1,10 @@
-import {Routes} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
+import { Routes } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
 
-import {ModuleSetCreateComponent} from './module-set-create/module-set-create.component';
+import { ModuleSetCreateComponent } from './module-set-create/module-set-create.component';
 
-import {ModuleSetEditComponent} from './module-set-edit/module-set-edit.component';
-import {ModuleSetListComponent} from './module-set-list/module-set-list.component';
+import { ModuleSetEditComponent } from './module-set-edit/module-set-edit.component';
+import { ModuleSetListComponent } from './module-set-list/module-set-list.component';
 
 export const MODULE_SET_LIST_ROUTES: Routes = [
   {

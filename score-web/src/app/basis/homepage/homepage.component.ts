@@ -1,48 +1,48 @@
-import {CountsByUsersAndStates, ccCountOfState, ccCountsByKinds, ccCountsByUsersAndStates, ccDestinations} from './cc-summary-counts';
-import {ExtReleaseCount, extDestinations} from './ext-destinations';
+import { CountsByUsersAndStates, ccCountOfState, ccCountsByKinds, ccCountsByUsersAndStates, ccDestinations } from './cc-summary-counts';
+import { ExtReleaseCount, extDestinations } from './ext-destinations';
 import { Destination, DestinationsDirective } from '../../common/destinations/destinations';
-import {HttpParams} from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSort, MatSortHeader} from '@angular/material/sort';
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
-import {BieListService} from '../../bie-management/bie-list/domain/bie-list.service';
-import {BieListEntry} from '../../bie-management/bie-list/domain/bie-list';
-import {CcListService} from '../../cc-management/cc-list/domain/cc-list.service';
-import {UserExtensionGroup} from '../../cc-management/domain/core-component-node';
-import {StateProgressBarItem} from '../../common/state-progress-bar/state-progress-bar';
+import { BieListService } from '../../bie-management/bie-list/domain/bie-list.service';
+import { BieListEntry } from '../../bie-management/bie-list/domain/bie-list';
+import { CcListService } from '../../cc-management/cc-list/domain/cc-list.service';
+import { UserExtensionGroup } from '../../cc-management/domain/core-component-node';
+import { StateProgressBarItem } from '../../common/state-progress-bar/state-progress-bar';
 import { UsersView, ViewToggleComponent } from '../../common/state-dashboard/view-toggle.component';
 import { RankingState, UserStateRankingComponent } from '../../common/state-dashboard/user-state-ranking.component';
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {forkJoin, Observable, of, ReplaySubject, Subject} from 'rxjs';
-import {catchError, finalize, shareReplay, takeUntil} from 'rxjs/operators';
-import {base64Encode, initFilter, loadLibrary, saveLibrary} from '../../common/utility';
-import {CcListEntry} from '../../cc-management/cc-list/domain/cc-list';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {WebPageInfoService} from '../basis.service';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {CodeListService} from '../../code-list-management/domain/code-list.service';
-import {AgencyIdListService} from '../../agency-id-list-management/domain/agency-id-list.service';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {LibraryService} from '../../library-management/domain/library.service';
-import {bieWorkItemCard} from '../../common/state-dashboard/bie-work-item-card';
+import { forkJoin, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { catchError, finalize, shareReplay, takeUntil } from 'rxjs/operators';
+import { base64Encode, initFilter, loadLibrary, saveLibrary } from '../../common/utility';
+import { CcListEntry } from '../../cc-management/cc-list/domain/cc-list';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { WebPageInfoService } from '../basis.service';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { CodeListService } from '../../code-list-management/domain/code-list.service';
+import { AgencyIdListService } from '../../agency-id-list-management/domain/agency-id-list.service';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { LibraryService } from '../../library-management/domain/library.service';
+import { bieWorkItemCard } from '../../common/state-dashboard/bie-work-item-card';
 import { WorkItemCard } from '../../common/state-dashboard/work-item-card.component';
 import { WorkItemListComponent } from '../../common/state-dashboard/work-item-list.component';
 import { TableSkeletonComponent } from '../../common/state-dashboard/table-skeleton.component';
-import {UserToken} from '../../authentication/domain/auth';
+import { UserToken } from '../../authentication/domain/auth';
 import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
-import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs';
+import { MatTabGroup, MatTab, MatTabContent } from '@angular/material/tabs';
 import { CarouselComponent } from '../../common/carousel/carousel.component';
 import { StateSummaryComponent } from '../../common/state-dashboard/state-summary.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
 import { AsyncPipe } from '@angular/common';
-import {GithubIssuesComponent} from './github-issues/github-issues.component';
+import { GithubIssuesComponent } from './github-issues/github-issues.component';
 
 /** How many of the user's recent work each of the lists on top of the Home page shows. */
 const MY_WORK_SIZE = 100;
@@ -62,11 +62,11 @@ export interface UserStatesItem {
 }
 
 @Component({
-    selector: 'score-homepage',
-    templateUrl: './homepage.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./homepage.component.css'],
-    imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemListComponent, TableSkeletonComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe, GithubIssuesComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [TitleWithLibrarySelector, MatTabGroup, MatTab, MatTabContent, CarouselComponent, WorkItemListComponent, TableSkeletonComponent, StateSummaryComponent, ViewToggleComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, UserStateRankingComponent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, DestinationsDirective, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, RouterLink, AsyncPipe, GithubIssuesComponent],
+  selector: 'score-homepage',
+  styleUrl: './homepage.component.css',
+  templateUrl: './homepage.component.html'
 })
 export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
@@ -89,14 +89,14 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   webPageInfo = inject(WebPageInfoService);
 
-  stateColorList = [{state: 'WIP', color: '#D32F2F'},
-    {state: 'Draft', color: '#7B1FA2'},
-    {state: 'QA', color: '#7B1FA2'},
-    {state: 'Candidate', color: '#303F9F'},
-    {state: 'Production', color: '#303F9F'},
-    {state: 'ReleaseDraft', color: '#689F38'},
-    {state: 'Published', color: '#388E3C'},
-    {state: 'Deleted', color: '#616161'}];
+  stateColorList = [{ state: 'WIP', color: '#D32F2F' },
+    { state: 'Draft', color: '#7B1FA2' },
+    { state: 'QA', color: '#7B1FA2' },
+    { state: 'Candidate', color: '#303F9F' },
+    { state: 'Production', color: '#303F9F' },
+    { state: 'ReleaseDraft', color: '#689F38' },
+    { state: 'Published', color: '#388E3C' },
+    { state: 'Deleted', color: '#616161' }];
 
   library: LibrarySummary = new LibrarySummary();
   libraries: LibrarySummary[] = [];
@@ -106,7 +106,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
   numberOfTotalCCByStates: StateProgressBarItem[];
   /** What the Core Components summary counts, by kind: a number opens the list of each kind that it is of. */
   private ccExtReleaseCounts: ExtReleaseCount[] = [];
-  private ccKindCounts: {[kind: string]: CountsByUsersAndStates} = {};
+  private ccKindCounts: { [kind: string]: CountsByUsersAndStates } = {};
   numberOfMyCCByStates: StateProgressBarItem[];
 
   numberOfCCsByUsersAndStates = new MatTableDataSource<UserStatesItem>();
@@ -132,7 +132,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   myCcCards: WorkItemCard[] | undefined;
   /** Whether a list of My work has more than the MY_WORK_SIZE that it shows (by its key). */
-  private myWorkHasMore = {cc: false, bie: false, ext: false};
+  private myWorkHasMore = { cc: false, bie: false, ext: false };
   private myRecentCCEntries: CcListEntry[] = [];
   /** The Code Lists and Agency ID Lists that the user worked on lately: built into cards together with the Core Components. */
   private myRecentListEntries: { type: string; link: string; element: any }[] = [];
@@ -234,10 +234,10 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedSection: 'cc' | 'bie' | 'ext' = this.userToken.roles.includes('developer') ? 'cc' : 'bie';
 
   /** The colours of a state, as the configuration has them now (a state that it does not name has the default of the home page). */
-  stateStyle(state: string): {bg_color: string, text_color: string} {
+  stateStyle(state: string): { bg_color: string, text_color: string } {
     const colors = this.webPageInfo.getComponentStateColorSet(state);
     const fallback = this.stateColorList.find(e => e.state === state)?.color;
-    return {bg_color: colors?.background || fallback, text_color: colors?.font || '#ffffff'};
+    return { bg_color: colors?.background || fallback, text_color: colors?.font || '#ffffff' };
   }
 
   /** {@link stateStyle}, to hand to a child component. */
@@ -247,18 +247,18 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
   get rankingStates(): RankingState[] {
     return this.stateColorList.map(item => {
       const style = this.stateStyle(item.state);
-      return {state: item.state, background: style.bg_color, font: style.text_color};
+      return { state: item.state, background: style.bg_color, font: style.text_color };
     });
   }
 
   /** What every link of the Core Components ranking carries: the Working release the Home page counts on. */
-  get ccBaseParams(): {key: string, value: any}[] {
-    return this.workingRelease ? [{key: 'releaseId', value: this.workingRelease.releaseId}] : [];
+  get ccBaseParams(): { key: string, value: any }[] {
+    return this.workingRelease ? [{ key: 'releaseId', value: this.workingRelease.releaseId }] : [];
   }
 
   /** What every link of the BIEs carries: the release, unless it is all of them. */
-  get bieBaseParams(): {key: string, value: any}[] {
-    return this.selectedRelease?.releaseId > 0 ? [{key: 'releaseIds', value: this.selectedRelease.releaseId}] : [];
+  get bieBaseParams(): { key: string, value: any }[] {
+    return this.selectedRelease?.releaseId > 0 ? [{ key: 'releaseIds', value: this.selectedRelease.releaseId }] : [];
   }
 
   /** `q` for the BIE list. */
@@ -339,7 +339,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
         saveLibrary(this.auth.getUserToken(), this.library.libraryId);
       }
       this.mappedLibraries = this.libraries.map(e => {
-        return {library: e, selected: (this.library.libraryId === e.libraryId)};
+        return { library: e, selected: (this.library.libraryId === e.libraryId) };
       });
     }
   }
@@ -357,7 +357,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
     const libraryId = this.library.libraryId;
     this.workingRelease = undefined;
     // The BIEs are those of every release.
-    this.selectedRelease = {state: '', releaseId: -1, releaseNum: 'All', workingRelease: false};
+    this.selectedRelease = { state: '', releaseId: -1, releaseNum: 'All', workingRelease: false };
     this.namespaceUris = new Map();
     this.myRecentCCEntries = [];
     this.myRecentListEntries = [];
@@ -422,10 +422,10 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.cdr.markForCheck();
       })
     ).subscribe({
-      next: ({workingRelease, summaryCcInfo}) => {
+      next: ({ workingRelease, summaryCcInfo }) => {
         this.workingRelease = workingRelease;
         const releaseParams = workingRelease ?
-          [{key: 'releaseId', value: workingRelease.releaseId}] :
+          [{ key: 'releaseId', value: workingRelease.releaseId }] :
           [];
         const ccByUsersAndStates = ccCountsByUsersAndStates(summaryCcInfo.ccByTypesUsersAndStates);
         this.ccKindCounts = ccCountsByKinds(summaryCcInfo.ccByTypesUsersAndStates);
@@ -436,7 +436,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.numberOfTotalCCByStates.push({
             name: item.state,
             value: ccCountOfState(ccByUsersAndStates, item.state),
-            href: ['/core_component', [{key: 'states', value: item.state}, ...releaseParams]],
+            href: ['/core_component', [{ key: 'states', value: item.state }, ...releaseParams]],
             destinations: ccDestinations(this.ccKindCounts, releaseParams, item.state),
             disabled: false,
             // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
@@ -447,7 +447,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.numberOfMyCCByStates.push({
             name: item.state,
             value: ccCountOfState(ccByUsersAndStates, item.state, userToken.username),
-            href: ['/core_component', [{key: 'states', value: item.state}, ...releaseParams, {key: 'ownerLoginIdList', value: userToken.username}]],
+            href: ['/core_component', [{ key: 'states', value: item.state }, ...releaseParams, { key: 'ownerLoginIdList', value: userToken.username }]],
             disabled: false,
             // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
             get style() {
@@ -462,7 +462,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
         let total = 0;
         for (const username of this.keys(ccByUsersAndStates)) {
           total = 0;
-          data = {username};
+          data = { username };
           for (const item of this.stateColorList) {
             data[item.state] = ccByUsersAndStates[username][item.state] || 0;
             total += data[item.state];
@@ -504,14 +504,14 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
       link: this.ccLink(element),
       state: element.state,
       stateClass: 'cc-state' as const,
-      meta: [{label: 'Rev.', value: element.log?.revisionNum}],
+      meta: [{ label: 'Rev.', value: element.log?.revisionNum }],
       details: [
-        {label: 'Namespace', value: uri(element.namespaceId), placeholder: 'No namespace'},
-        {label: 'Definition', value: element.definition?.content, placeholder: 'No definition'}
+        { label: 'Namespace', value: uri(element.namespaceId), placeholder: 'No namespace' },
+        { label: 'Definition', value: element.definition?.content, placeholder: 'No definition' }
       ],
       updatedWhen: element.lastUpdated?.when
     }));
-    const listCards: WorkItemCard[] = (this.myRecentListEntries || []).map(({type, link, element}) =>
+    const listCards: WorkItemCard[] = (this.myRecentListEntries || []).map(({ type, link, element }) =>
       this.listCard(type, link, element)
     );
     const updated = (card: WorkItemCard) => card.updatedWhen ? new Date(card.updatedWhen).getTime() : 0;
@@ -539,8 +539,8 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
       .set('pageIndex', 0)
       .set('pageSize', MY_WORK_FETCH_SIZE);
     forkJoin([
-      this.codeListService.getCodeListListPage(params).pipe(catchError(() => of({list: []}))),
-      this.agencyIdListService.getAgencyIdListListPage(params).pipe(catchError(() => of({list: []})))
+      this.codeListService.getCodeListListPage(params).pipe(catchError(() => of({ list: [] }))),
+      this.agencyIdListService.getAgencyIdListListPage(params).pipe(catchError(() => of({ list: [] })))
     ]).pipe(
       takeUntil(this.loadCancel$),
       finalize(() => {
@@ -550,8 +550,8 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
       })
     ).subscribe(([codeLists, agencyIdLists]) => {
       this.myRecentListEntries = [
-        ...(codeLists.list as any[]).map(element => ({type: 'Code List', link: '/code_list/' + element.codeListManifestId, element})),
-        ...(agencyIdLists.list as any[]).map(element => ({type: 'Agency ID List', link: '/agency_id_list/' + element.agencyIdListManifestId, element}))
+        ...(codeLists.list as any[]).map(element => ({ type: 'Code List', link: '/code_list/' + element.codeListManifestId, element })),
+        ...(agencyIdLists.list as any[]).map(element => ({ type: 'Agency ID List', link: '/agency_id_list/' + element.agencyIdListManifestId, element }))
       ];
       this.rebuildCcCards();
     });
@@ -563,10 +563,10 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
       title: element.name,
       state: element.state,
       stateClass: 'cc-state',
-      meta: [{label: 'Rev.', value: element.log?.revisionNum}],
+      meta: [{ label: 'Rev.', value: element.log?.revisionNum }],
       details: [
-        {label: 'Namespace', value: this.namespaceUris.get(element.namespaceId), placeholder: 'No namespace'},
-        {label: 'Definition', value: element.definition, placeholder: 'No definition'}
+        { label: 'Namespace', value: this.namespaceUris.get(element.namespaceId), placeholder: 'No namespace' },
+        { label: 'Definition', value: element.definition, placeholder: 'No definition' }
       ],
       updatedWhen: element.lastUpdated?.when
     };
@@ -589,7 +589,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.numberOfTotalBieByStates.push({
             name: item.state,
             value: summaryBieInfo.numberOfTotalBieByStates[item.state] || 0,
-            href: ['/profile_bie', [{key: 'states', value: item.state}, ...releaseParams]],
+            href: ['/profile_bie', [{ key: 'states', value: item.state }, ...releaseParams]],
             disabled: false,
             // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
             get style() {
@@ -599,7 +599,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.numberOfMyBieByStates.push({
             name: item.state,
             value: summaryBieInfo.numberOfMyBieByStates[item.state] || 0,
-            href: ['/profile_bie', [{key: 'states', value: item.state}, {key: 'ownerLoginIdList', value: userToken.username}, ...releaseParams]],
+            href: ['/profile_bie', [{ key: 'states', value: item.state }, { key: 'ownerLoginIdList', value: userToken.username }, ...releaseParams]],
             disabled: false,
             // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
             get style() {
@@ -614,7 +614,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
         let total = 0;
         for (const username of this.keys(summaryBieInfo.bieByUsersAndStates)) {
           total = 0;
-          data = {username};
+          data = { username };
           for (const item of this.stateColorList) {
             data[item.state] = summaryBieInfo.bieByUsersAndStates[username][item.state] || 0;
             total += data[item.state];
@@ -653,15 +653,15 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
     ).subscribe({
       next: summaryCcExtInfo => {
         this.ccExtReleaseCounts = summaryCcExtInfo.ccExtCountsByReleases ?? [];
-        const releaseParam = {key: 'releaseId', value: this.selectedRelease.releaseId};
-        const typeParam = {key: 'types', value: 'ACC'};
-        const componentTypeParam = {key: 'componentTypes', value: UserExtensionGroup.value};
+        const releaseParam = { key: 'releaseId', value: this.selectedRelease.releaseId };
+        const typeParam = { key: 'types', value: 'ACC' };
+        const componentTypeParam = { key: 'componentTypes', value: UserExtensionGroup.value };
         this.numberOfTotalCcExtByStates = [];
         for (const item of this.stateColorList) {
           this.numberOfTotalCcExtByStates.push({
             name: item.state,
             value: summaryCcExtInfo.numberOfTotalCcExtByStates[item.state] || 0,
-            href: ['/core_component', [{key: 'states', value: item.state} , releaseParam, typeParam, componentTypeParam]],
+            href: ['/core_component', [{ key: 'states', value: item.state } , releaseParam, typeParam, componentTypeParam]],
             destinations: extDestinations(this.ccExtReleaseCounts, UserExtensionGroup.value, item.state),
             disabled: false,
             // Read when it is drawn, not when the item is made: the colours are the configuration's, which may arrive or change later.
@@ -679,7 +679,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
         let total = 0;
         for (const username of this.keys(summaryCcExtInfo.ccExtByUsersAndStates)) {
           total = 0;
-          data = {username};
+          data = { username };
           for (const item of this.stateColorList) {
             data[item.state] = summaryCcExtInfo.ccExtByUsersAndStates[username][item.state] || 0;
             total += data[item.state];
@@ -729,7 +729,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
       .set('ownerLoginIdList', userToken.username)
       .set('orderBy', '-lastUpdateTimestamp')
       .set('pageIndex', 0)
-      .set('pageSize', MY_WORK_FETCH_SIZE)).pipe(catchError(() => of({list: [] as CcListEntry[]}))))
+      .set('pageSize', MY_WORK_FETCH_SIZE)).pipe(catchError(() => of({ list: [] as CcListEntry[] }))))
     ).pipe(
       takeUntil(this.loadCancel$),
       finalize(() => {
@@ -744,9 +744,9 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
         link: '/core_component/extension/' + element.manifestId,
         state: element.state,
         stateClass: 'cc-state' as const,
-        meta: [{label: 'Release', value: element.release?.releaseNum ?? element.releaseNum}],
+        meta: [{ label: 'Release', value: element.release?.releaseNum ?? element.releaseNum }],
         details: [
-          {label: 'Definition', value: element.definition?.content, placeholder: 'No definition'}
+          { label: 'Definition', value: element.definition?.content, placeholder: 'No definition' }
         ],
         updatedWhen: element.lastUpdated?.when
       })).sort((a, b) => updated(b) - updated(a)), 'ext');
@@ -790,7 +790,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
   /** `q` for the Core Component list on the Working release, the release the Home page counts the CCs on. */
   ccQ(set: any): string {
     const releaseParams = this.workingRelease ?
-      [{key: 'releaseId', value: this.workingRelease.releaseId}] :
+      [{ key: 'releaseId', value: this.workingRelease.releaseId }] :
       [];
     return this.q([...set, ...releaseParams]);
   }

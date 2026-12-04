@@ -1,7 +1,7 @@
-import {Injectable} from '@angular/core';
-import {SearchOptions} from './search-options';
+import { Injectable } from '@angular/core';
+import { SearchOptions } from './search-options';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class SearchOptionsService {
 
   SEARCH_OPTIONS_KEY = 'X-Score-SearchOptions';

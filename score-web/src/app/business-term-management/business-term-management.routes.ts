@@ -1,15 +1,15 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {AuthService} from '../authentication/auth.service';
-import {BUSINESS_TERM_USERS, canActivateUser} from '../authentication/can-activate-user';
-import {BusinessTermListComponent} from './business-term-list/business-term-list.component';
-import {BusinessTermCreateComponent} from './business-term-create/business-term-create.component';
+import { AuthService } from '../authentication/auth.service';
+import { BUSINESS_TERM_USERS, canActivateUser } from '../authentication/can-activate-user';
+import { BusinessTermListComponent } from './business-term-list/business-term-list.component';
+import { BusinessTermCreateComponent } from './business-term-create/business-term-create.component';
 
-import {BusinessTermDetailComponent} from './business-term-detail/business-term-detail.component';
-import {AssignedBusinessTermListComponent} from './assigned-business-term-list/assigned-business-term-list.component';
-import {AssignBusinessTermBtComponent} from './assign-business-term/assign-business-term-bt.component';
-import {AssignBusinessTermBieComponent} from './assign-business-term/assign-business-term-bie.component';
-import {AssignedBusinessTermDetailComponent} from './assigned-business-term-detail/assigned-business-term-detail.component';
+import { BusinessTermDetailComponent } from './business-term-detail/business-term-detail.component';
+import { AssignedBusinessTermListComponent } from './assigned-business-term-list/assigned-business-term-list.component';
+import { AssignBusinessTermBtComponent } from './assign-business-term/assign-business-term-bt.component';
+import { AssignBusinessTermBieComponent } from './assign-business-term/assign-business-term-bie.component';
+import { AssignedBusinessTermDetailComponent } from './assigned-business-term-detail/assigned-business-term-detail.component';
 
 const businessTermUser = canActivateUser(BUSINESS_TERM_USERS);
 

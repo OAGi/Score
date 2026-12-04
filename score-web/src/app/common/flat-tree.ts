@@ -1,4 +1,4 @@
-import {CcGraph, CcGraphNode} from '../cc-management/domain/core-component-node';
+import { CcGraph, CcGraphNode } from '../cc-management/domain/core-component-node';
 
 export interface FlatNode {
   type: string;

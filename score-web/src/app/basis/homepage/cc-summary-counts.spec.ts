@@ -1,26 +1,26 @@
-import {CC_KINDS, ccCountOfState, ccCountsByKinds, ccCountsByUsersAndStates, ccDestinations} from './cc-summary-counts';
+import { CC_KINDS, ccCountOfState, ccCountsByKinds, ccCountsByUsersAndStates, ccDestinations } from './cc-summary-counts';
 
 describe('ccCountsByUsersAndStates', () => {
   const summary = {
-    ACC: {oagis: {WIP: 15}, other: {WIP: 1, Draft: 2}},
-    ASCCP: {oagis: {WIP: 2}},
-    BCCP: {oagis: {WIP: 4, Candidate: 1}},
-    BDT: {oagis: {WIP: 4, Draft: 1}},
-    CODE_LIST: {oagis: {WIP: 3}, dtonly: {Draft: 1}},
-    AGENCY_ID_LIST: {other: {Candidate: 2}},
+    ACC: { oagis: { WIP: 15 }, other: { WIP: 1, Draft: 2 } },
+    ASCCP: { oagis: { WIP: 2 } },
+    BCCP: { oagis: { WIP: 4, Candidate: 1 } },
+    BDT: { oagis: { WIP: 4, Draft: 1 } },
+    CODE_LIST: { oagis: { WIP: 3 }, dtonly: { Draft: 1 } },
+    AGENCY_ID_LIST: { other: { Candidate: 2 } },
   };
 
   it('sums the Core Components, the Data Types, the Code Lists and the Agency ID Lists', () => {
     expect(ccCountsByUsersAndStates(summary)).toEqual({
-      oagis: {WIP: 28, Candidate: 1, Draft: 1},
-      other: {WIP: 1, Draft: 2, Candidate: 2},
-      dtonly: {Draft: 1},
+      oagis: { WIP: 28, Candidate: 1, Draft: 1 },
+      other: { WIP: 1, Draft: 2, Candidate: 2 },
+      dtonly: { Draft: 1 },
     });
   });
 
   it('counts every Data Type label as a Data Type', () => {
     for (const type of ['DT', 'CDT', 'BDT']) {
-      expect(ccCountsByKinds({[type]: {oagis: {WIP: 4}}}).dt).toEqual({oagis: {WIP: 4}});
+      expect(ccCountsByKinds({ [type]: { oagis: { WIP: 4 } } }).dt).toEqual({ oagis: { WIP: 4 } });
     }
   });
 
@@ -31,14 +31,14 @@ describe('ccCountsByUsersAndStates', () => {
 
   it('keeps the kinds apart', () => {
     const byKinds = ccCountsByKinds(summary);
-    expect(byKinds.cc).toEqual({oagis: {WIP: 21, Candidate: 1}, other: {WIP: 1, Draft: 2}});
-    expect(byKinds.codeList).toEqual({oagis: {WIP: 3}, dtonly: {Draft: 1}});
-    expect(byKinds.agencyIdList).toEqual({other: {Candidate: 2}});
+    expect(byKinds.cc).toEqual({ oagis: { WIP: 21, Candidate: 1 }, other: { WIP: 1, Draft: 2 } });
+    expect(byKinds.codeList).toEqual({ oagis: { WIP: 3 }, dtonly: { Draft: 1 } });
+    expect(byKinds.agencyIdList).toEqual({ other: { Candidate: 2 } });
   });
 });
 
 describe('ccCountOfState', () => {
-  const byUsers = {oagis: {WIP: 21, Candidate: 1}, other: {WIP: 1}};
+  const byUsers = { oagis: { WIP: 21, Candidate: 1 }, other: { WIP: 1 } };
 
   it('totals a state over all users', () => {
     expect(ccCountOfState(byUsers, 'WIP')).toBe(22);
@@ -57,14 +57,14 @@ describe('ccCountOfState', () => {
 
 describe('ccDestinations', () => {
   const byKinds = ccCountsByKinds({
-    ACC: {oagis: {WIP: 2, Draft: 1}},
-    BDT: {oagis: {WIP: 1}},
-    CODE_LIST: {oagis: {WIP: 3}, other: {WIP: 1}},
+    ACC: { oagis: { WIP: 2, Draft: 1 } },
+    BDT: { oagis: { WIP: 1 } },
+    CODE_LIST: { oagis: { WIP: 3 }, other: { WIP: 1 } },
   });
-  const q = (d: {queryParams: {q: string}}) => atob(d.queryParams.q);
+  const q = (d: { queryParams: { q: string } }) => atob(d.queryParams.q);
 
   it('names each kind that has some, with how many, and opens its list with the filter of the number', () => {
-    const destinations = ccDestinations(byKinds, [{key: 'releaseId', value: 7}], 'WIP', 'oagis');
+    const destinations = ccDestinations(byKinds, [{ key: 'releaseId', value: 7 }], 'WIP', 'oagis');
     expect(destinations.map(d => d.label)).toEqual(['Core Components (2)', 'Data Types (1)', 'Code Lists (3)']);
     expect(destinations.map(d => d.route)).toEqual(['/core_component', '/data_type', '/code_list']);
     expect(q(destinations[0])).toBe('states=WIP&ownerLoginIdList=oagis&releaseId=7&types=ACC,ASCCP,BCCP');

@@ -1,4 +1,4 @@
-import {applyViewOrder, asccViewOrderKey, bccViewOrderKey, buildViewOrderMap, computeMinimalReweights, BieViewOrderEntry} from './bie-view-order';
+import { applyViewOrder, asccViewOrderKey, bccViewOrderKey, buildViewOrderMap, computeMinimalReweights, BieViewOrderEntry } from './bie-view-order';
 
 interface Item {
   id: number;
@@ -12,54 +12,54 @@ function order(items: Item[]): number[] {
 
 describe('applyViewOrder (#1638 sibling sort)', () => {
   it('is a stable no-op when nothing is weighted (keeps seq_key order)', () => {
-    expect(order([{id: 1, name: 'C'}, {id: 2, name: 'A'}, {id: 3, name: 'B'}])).toEqual([1, 2, 3]);
+    expect(order([{ id: 1, name: 'C' }, { id: 2, name: 'A' }, { id: 3, name: 'B' }])).toEqual([1, 2, 3]);
   });
 
   it('orders weighted siblings by weight descending', () => {
-    expect(order([{id: 1, name: 'A', weight: 10}, {id: 2, name: 'B', weight: 30}, {id: 3, name: 'C', weight: 20}]))
+    expect(order([{ id: 1, name: 'A', weight: 10 }, { id: 2, name: 'B', weight: 30 }, { id: 3, name: 'C', weight: 20 }]))
       .toEqual([2, 3, 1]);
   });
 
   it('treats unset siblings as the default weight 0: a positive weight sorts above them', () => {
     // [A, B, C] all unset; B := 100  ->  [B, A, C]
-    expect(order([{id: 1, name: 'A'}, {id: 2, name: 'B', weight: 100}, {id: 3, name: 'C'}]))
+    expect(order([{ id: 1, name: 'A' }, { id: 2, name: 'B', weight: 100 }, { id: 3, name: 'C' }]))
       .toEqual([2, 1, 3]);
   });
 
   it('treats unset siblings as the default weight 0: a negative weight sorts below them', () => {
     // [A, B, C] all unset; B := -100  ->  [A, C, B]
-    expect(order([{id: 1, name: 'A'}, {id: 2, name: 'B', weight: -100}, {id: 3, name: 'C'}]))
+    expect(order([{ id: 1, name: 'A' }, { id: 2, name: 'B', weight: -100 }, { id: 3, name: 'C' }]))
       .toEqual([1, 3, 2]);
   });
 
   it('orders positive > unset(0) > negative', () => {
     // A := -5, B unset (0), C := 5  ->  [C, B, A]
-    expect(order([{id: 1, name: 'A', weight: -5}, {id: 2, name: 'B'}, {id: 3, name: 'C', weight: 5}]))
+    expect(order([{ id: 1, name: 'A', weight: -5 }, { id: 2, name: 'B' }, { id: 3, name: 'C', weight: 5 }]))
       .toEqual([3, 2, 1]);
   });
 
   it('keeps unset siblings in their incoming (seq_key) order, after any positively-weighted one', () => {
-    expect(order([{id: 1, name: 'Z'}, {id: 2, name: 'Y', weight: 1}, {id: 3, name: 'X'}]))
+    expect(order([{ id: 1, name: 'Z' }, { id: 2, name: 'Y', weight: 1 }, { id: 3, name: 'X' }]))
       .toEqual([2, 1, 3]);
   });
 
   it('breaks equal weights by property term ascending', () => {
-    expect(order([{id: 1, name: 'Banana', weight: 100}, {id: 2, name: 'Apple', weight: 100}]))
+    expect(order([{ id: 1, name: 'Banana', weight: 100 }, { id: 2, name: 'Apple', weight: 100 }]))
       .toEqual([2, 1]);
   });
 
   it('falls back to stable order when both weight and name tie', () => {
-    expect(order([{id: 1, name: 'Same', weight: 7}, {id: 2, name: 'Same', weight: 7}]))
+    expect(order([{ id: 1, name: 'Same', weight: 7 }, { id: 2, name: 'Same', weight: 7 }]))
       .toEqual([1, 2]);
   });
 
   it('supports duplicate, non-sequential weights', () => {
-    expect(order([{id: 1, name: 'A', weight: 5}, {id: 2, name: 'B', weight: 5}, {id: 3, name: 'C', weight: 9}]))
+    expect(order([{ id: 1, name: 'A', weight: 5 }, { id: 2, name: 'B', weight: 5 }, { id: 3, name: 'C', weight: 9 }]))
       .toEqual([3, 1, 2]);
   });
 
   it('does not mutate the input array', () => {
-    const input: Item[] = [{id: 1, name: 'A', weight: 1}, {id: 2, name: 'B', weight: 2}];
+    const input: Item[] = [{ id: 1, name: 'A', weight: 1 }, { id: 2, name: 'B', weight: 2 }];
     applyViewOrder(input, (i: Item) => i.weight, (i: Item) => i.name);
     expect(input.map(i => i.id)).toEqual([1, 2]);
   });
@@ -119,8 +119,8 @@ describe('computeMinimalReweights (#1638 drag — minimal touches)', () => {
 describe('buildViewOrderMap + key helpers', () => {
   it('keys ASCC and BCC entries distinctly and ignores absent children', () => {
     const entries: BieViewOrderEntry[] = [
-      {fromAccManifestId: 1, asccManifestId: 2, weight: 100},
-      {fromAccManifestId: 1, bccManifestId: 3, weight: 200},
+      { fromAccManifestId: 1, asccManifestId: 2, weight: 100 },
+      { fromAccManifestId: 1, bccManifestId: 3, weight: 200 },
     ];
     const map = buildViewOrderMap(entries);
     expect(map.get(asccViewOrderKey(1, 2))).toBe(100);

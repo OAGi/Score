@@ -1,5 +1,5 @@
-import {OasDocListComponent} from './oas-doc-list.component';
-import {readFileSync} from 'node:fs';
+import { OasDocListComponent } from './oas-doc-list.component';
+import { readFileSync } from 'node:fs';
 
 const template = readFileSync('src/app/bie-management/openapi-doc/oas-doc-list/oas-doc-list.component.html', 'utf8');
 

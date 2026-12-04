@@ -1,11 +1,11 @@
-import {SearchAttribute} from './search-suggest';
-import {AsyncSubject, EMPTY, Observable, of, Subject} from 'rxjs';
-import {FlatNode} from '../flat-tree';
-import {GraphRefusal, GraphTreeSearch, TreeGraphAdapter} from './graph-tree-search';
-import {parseSearchExpression} from './search-expression';
-import {ParseError} from './search-grammar';
-import {ServerPredicate, splitServerPredicates} from './server-predicate';
-import {findRowIndex, isSameNode} from './tree-node-identity';
+import { SearchAttribute } from './search-suggest';
+import { AsyncSubject, EMPTY, Observable, of, Subject } from 'rxjs';
+import { FlatNode } from '../flat-tree';
+import { GraphRefusal, GraphTreeSearch, TreeGraphAdapter } from './graph-tree-search';
+import { parseSearchExpression } from './search-expression';
+import { ParseError } from './search-grammar';
+import { ServerPredicate, splitServerPredicates } from './server-predicate';
+import { findRowIndex, isSameNode } from './tree-node-identity';
 
 /** What the searcher needs from the tree data source: the visible (expanded) node list and its expansion state. */
 export interface TreeSearchDataSource<N> {
@@ -21,7 +21,7 @@ export interface TreeSearchDataSource<N> {
 
 const NO_ATTRIBUTES: ReadonlySet<string> = new Set();
 
-declare const Zone: {current: ZoneLike; root: ZoneLike} | undefined;
+declare const Zone: { current: ZoneLike; root: ZoneLike } | undefined;
 
 interface ZoneLike {
   run<T>(callback: () => T): T;

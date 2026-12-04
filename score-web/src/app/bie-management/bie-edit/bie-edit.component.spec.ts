@@ -1,9 +1,9 @@
-import {vi} from 'vitest';
-import {FormControl} from '@angular/forms';
-import {of, Subject} from 'rxjs';
-import {BieEditComponent} from './bie-edit.component';
-import {BusinessContext} from '../../context-management/business-context/domain/business-context';
-import {BieReportComponent} from '../bie-report/bie-report.component';
+import { vi } from 'vitest';
+import { FormControl } from '@angular/forms';
+import { of, Subject } from 'rxjs';
+import { BieEditComponent } from './bie-edit.component';
+import { BusinessContext } from '../../context-management/business-context/domain/business-context';
+import { BieReportComponent } from '../bie-report/bie-report.component';
 
 describe('BieEditComponent', () => {
   it('should be defined', () => {
@@ -12,8 +12,8 @@ describe('BieEditComponent', () => {
 
   describe('Set Children Max Cardinality to 1', () => {
     function child(name: string, cardinalityMin: number, children: any[] = []): any {
-      const bbie: any = {cardinalityMax: -1};
-      return {name, cardinalityMin, used: true, bieType: 'BBIEP', children, detail: {bbie},
+      const bbie: any = { cardinalityMax: -1 };
+      return {name, cardinalityMin, used: true, bieType: 'BBIEP', children, detail: { bbie },
         get cardinalityMax() {
           return bbie.cardinalityMax;
         }};
@@ -21,16 +21,16 @@ describe('BieEditComponent', () => {
 
     function apply(node: any) {
       const component = Object.create(BieEditComponent.prototype);
-      const snackBar = {open: vi.fn()};
+      const snackBar = { open: vi.fn() };
       const resetCardinalities = vi.fn();
       const loaded: string[] = [];
       const dataSource = {loadDetails: (loadedNode: any, callback: (n: any) => void) => {
         loaded.push(loadedNode.name);
         callback(loadedNode);
       }};
-      Object.assign(component, {snackBar, resetCardinalities, dataSource, selectedNode: node});
+      Object.assign(component, { snackBar, resetCardinalities, dataSource, selectedNode: node });
       component.setMaxCardinality(node);
-      return {snackBar, resetCardinalities, loaded};
+      return { snackBar, resetCardinalities, loaded };
     }
 
     it('loads the details of a child before it changes it, and leaves a child whose maximum is already 1', () => {
@@ -38,7 +38,7 @@ describe('BieEditComponent', () => {
       const already = child('Code', 0);
       already.detail.bbie.cardinalityMax = 1;
 
-      const {loaded} = apply({children: [unopened, already]});
+      const { loaded } = apply({ children: [unopened, already] });
 
       expect(loaded).toEqual(['Note']);
       expect(unopened.detail.bbie.cardinalityMax).toBe(1);
@@ -47,9 +47,9 @@ describe('BieEditComponent', () => {
     it('changes nothing before the details have arrived', () => {
       const unopened = child('Note', 0);
       const component = Object.create(BieEditComponent.prototype);
-      Object.assign(component, {snackBar: {open: vi.fn()}, resetCardinalities: vi.fn(), dataSource: {loadDetails: vi.fn()}});
+      Object.assign(component, { snackBar: { open: vi.fn() }, resetCardinalities: vi.fn(), dataSource: { loadDetails: vi.fn() } });
 
-      component.setMaxCardinality({children: [unopened]});
+      component.setMaxCardinality({ children: [unopened] });
 
       expect(unopened.detail.bbie.cardinalityMax).toBe(-1);
     });
@@ -59,7 +59,7 @@ describe('BieEditComponent', () => {
       const required = child('Expense Report', 2, [nested]);
       const optional = child('Note', 0);
 
-      const {snackBar} = apply({children: [required, optional]});
+      const { snackBar } = apply({ children: [required, optional] });
 
       expect(required.detail.bbie.cardinalityMax).toBe(-1);
       expect(optional.detail.bbie.cardinalityMax).toBe(1);
@@ -70,7 +70,7 @@ describe('BieEditComponent', () => {
     it('refreshes the cardinality fields after the changes and reports nothing when no child is skipped', () => {
       const only = child('Note', 1);
 
-      const {snackBar, resetCardinalities} = apply({children: [only]});
+      const { snackBar, resetCardinalities } = apply({ children: [only] });
 
       expect(only.detail.bbie.cardinalityMax).toBe(1);
       expect(resetCardinalities).toHaveBeenCalledTimes(1);
@@ -81,10 +81,10 @@ describe('BieEditComponent', () => {
   it.each(['reuseBIE', 'removeOverrideReusedBIE', 'overrideBaseReusedBIE', 'useBaseBIE', 'removeBaseBIE', 'createBIEfromThis'] as const)(
     '%s does nothing but say why while there are changes that cannot be saved', action => {
       const component = Object.create(BieEditComponent.prototype) as any;
-      Object.defineProperty(component, 'isChanged', {value: true});
-      Object.defineProperty(component, 'isValid', {value: false});
-      Object.defineProperty(component, 'canEdit', {value: true});
-      const snackBar = {open: vi.fn()};
+      Object.defineProperty(component, 'isChanged', { value: true });
+      Object.defineProperty(component, 'isValid', { value: false });
+      Object.defineProperty(component, 'canEdit', { value: true });
+      const snackBar = { open: vi.fn() };
       const updateDetails = vi.fn();
       Object.assign(component, {
         snackBar, updateDetails,
@@ -93,7 +93,7 @@ describe('BieEditComponent', () => {
       });
 
       // With neither a dialog nor a service, going on would fail.
-      component[action]({used: true});
+      component[action]({ used: true });
 
       expect(snackBar.open).toHaveBeenCalled();
       expect(updateDetails).not.toHaveBeenCalled();
@@ -103,13 +103,13 @@ describe('BieEditComponent', () => {
     function setUp(isChanged: boolean, isValid: boolean) {
       const calls: string[] = [];
       const component = Object.create(BieEditComponent.prototype);
-      Object.defineProperty(component, 'isChanged', {value: isChanged});
-      Object.defineProperty(component, 'isValid', {value: isValid});
+      Object.defineProperty(component, 'isChanged', { value: isChanged });
+      Object.defineProperty(component, 'isValid', { value: isValid });
       const confirm = {
-        newConfig: () => ({data: {}}),
-        open: vi.fn(() => ({afterClosed: () => of(true)}))
+        newConfig: () => ({ data: {} }),
+        open: vi.fn(() => ({ afterClosed: () => of(true) }))
       };
-      const snackBar = {open: vi.fn()};
+      const snackBar = { open: vi.fn() };
       Object.assign(component, {
         canRemoveReusedBIE: () => true,
         confirmDialogService: confirm,
@@ -127,8 +127,8 @@ describe('BieEditComponent', () => {
         },
         reloadTree: () => calls.push('reload')
       });
-      component[action]({parents: [], asbieHashPath: 'hash'});
-      return {calls, confirm, snackBar};
+      component[action]({ parents: [], asbieHashPath: 'hash' });
+      return { calls, confirm, snackBar };
     }
 
     it('saves them before the tree is reloaded', () => {
@@ -136,7 +136,7 @@ describe('BieEditComponent', () => {
     });
 
     it('does not go on when they are invalid', () => {
-      const {calls, confirm, snackBar} = setUp(true, false);
+      const { calls, confirm, snackBar } = setUp(true, false);
 
       expect(calls).toEqual([]);
       expect(confirm.open).not.toHaveBeenCalled();
@@ -148,18 +148,18 @@ describe('BieEditComponent', () => {
     function child(bccpNillable: boolean, baseNillable?: boolean): any {
       return {
         bieType: 'BBIEP', used: true, inherited: baseNillable !== undefined,
-        detail: {bccp: {nillable: bccpNillable}, bbie: {nillable: false}, base: {bbie: {nillable: baseNillable}}}
+        detail: { bccp: { nillable: bccpNillable }, bbie: { nillable: false }, base: { bbie: { nillable: baseNillable } } }
       };
     }
 
     const children = [child(true), child(false), child(true, true), child(true, false)];
     const component = Object.create(BieEditComponent.prototype);
     Object.assign(component, {
-      dataSource: {loadDetails: (node: any, callback: (n: any) => void) => callback(node)},
+      dataSource: { loadDetails: (node: any, callback: (n: any) => void) => callback(node) },
       asBbiepDetail: (node: any) => node.detail
     });
 
-    component.checkNillableOnChildBCCs({children});
+    component.checkNillableOnChildBCCs({ children });
 
     expect(children.map(e => e.detail.bbie.nillable)).toEqual([true, false, false, true]);
   });
@@ -176,9 +176,9 @@ describe('BieEditComponent', () => {
       isCycle: false
     };
 
-    expect(isUsable.call({canEdit: true, used: () => true}, node)).toBe(false);
+    expect(isUsable.call({ canEdit: true, used: () => true }, node)).toBe(false);
     node.cardinalityMax = -1;
-    expect(isUsable.call({canEdit: true, used: () => true}, node)).toBe(true);
+    expect(isUsable.call({ canEdit: true, used: () => true }, node)).toBe(true);
   });
 });
 
@@ -190,8 +190,8 @@ describe('BieEditComponent', () => {
  * BIE screen — the OpenAPI Version itself is changed on the OpenAPI Document screen.
  */
 function deleteBodyIgnored(verb: string, messageBody: string, openAPIVersion: any): boolean {
-  const ctx: any = {isOasBindingDeleteBodyIgnored: BieEditComponent.prototype.isOasBindingDeleteBodyIgnored};
-  return ctx.isOasBindingDeleteBodyIgnored({verb, messageBody, openAPIVersion});
+  const ctx: any = { isOasBindingDeleteBodyIgnored: BieEditComponent.prototype.isOasBindingDeleteBodyIgnored };
+  return ctx.isOasBindingDeleteBodyIgnored({ verb, messageBody, openAPIVersion });
 }
 
 describe('BieEditComponent.isOasBindingDeleteBodyIgnored (#1610 per-card warning)', () => {
@@ -223,7 +223,7 @@ describe('BieEditComponent.isOasBindingDeleteBodyIgnored (#1610 per-card warning
 });
 
 function businessContext(businessContextId: number, name: string): BusinessContext {
-  return {businessContextId, name, guid: 'bc-' + businessContextId} as BusinessContext;
+  return { businessContextId, name, guid: 'bc-' + businessContextId } as BusinessContext;
 }
 
 describe('BieEditComponent business context assignment', () => {
@@ -237,13 +237,13 @@ describe('BieEditComponent business context assignment', () => {
         businessContext(3, 'Trading Partner')
       ],
       businessContextUpdating: false,
-      businessContextCtrl: {setValue: vi.fn()},
-      businessContextInput: {nativeElement: {value: 'Shared Context'}},
+      businessContextCtrl: { setValue: vi.fn() },
+      businessContextInput: { nativeElement: { value: 'Shared Context' } },
       bizCtxService: {
         assign: vi.fn(),
         unassign: vi.fn()
       },
-      snackBar: {open: vi.fn()},
+      snackBar: { open: vi.fn() },
       ...overrides
     };
     ctx._filter = BieEditComponent.prototype._filter;
@@ -265,7 +265,7 @@ describe('BieEditComponent business context assignment', () => {
     const ctx = businessContextCtx();
     ctx.bizCtxService.assign.mockReturnValue(assignment$);
 
-    ctx.addBusinessContext({option: {value: selected}});
+    ctx.addBusinessContext({ option: { value: selected } });
 
     expect(ctx.bizCtxService.assign).toHaveBeenCalledWith(1001, selected);
     expect(ctx.businessContextUpdating).toBe(true);
@@ -277,13 +277,13 @@ describe('BieEditComponent business context assignment', () => {
     expect(ctx.businessContextUpdating).toBe(false);
     expect(ctx.businessContextInput.nativeElement.value).toBe('');
     expect(ctx.businessContextCtrl.setValue).toHaveBeenCalledWith(null);
-    expect(ctx.snackBar.open).toHaveBeenCalledWith('Updated', '', {duration: 3000});
+    expect(ctx.snackBar.open).toHaveBeenCalledWith('Updated', '', { duration: 3000 });
   });
 
   it('ignores duplicate assignment requests for the same business context id', () => {
     const ctx = businessContextCtx();
 
-    ctx.addBusinessContext({option: {value: businessContext(1, 'Shared Context')}});
+    ctx.addBusinessContext({ option: { value: businessContext(1, 'Shared Context') } });
 
     expect(ctx.bizCtxService.assign).not.toHaveBeenCalled();
     expect(ctx.businessContexts.map((e: BusinessContext) => e.businessContextId)).toEqual([1]);
@@ -309,14 +309,14 @@ describe('BieEditComponent business context assignment', () => {
     ctx.removeBusinessContext(businessContext(1, 'Shared Context'));
 
     expect(ctx.bizCtxService.unassign).toHaveBeenCalledWith(1001,
-      expect.objectContaining({businessContextId: 1}));
+      expect.objectContaining({ businessContextId: 1 }));
     expect(ctx.businessContextUpdating).toBe(true);
 
     unassign$.next();
 
     expect(ctx.businessContexts.map((e: BusinessContext) => e.businessContextId)).toEqual([2]);
     expect(ctx.businessContextUpdating).toBe(false);
-    expect(ctx.snackBar.open).toHaveBeenCalledWith('Updated', '', {duration: 3000});
+    expect(ctx.snackBar.open).toHaveBeenCalledWith('Updated', '', { duration: 3000 });
   });
 
   it('resets the updating flag and does not append the context when the assign request errors', () => {
@@ -324,7 +324,7 @@ describe('BieEditComponent business context assignment', () => {
     const ctx = businessContextCtx();
     ctx.bizCtxService.assign.mockReturnValue(assignment$);
 
-    ctx.addBusinessContext({option: {value: businessContext(2, 'Shared Context')}});
+    ctx.addBusinessContext({ option: { value: businessContext(2, 'Shared Context') } });
     expect(ctx.businessContextUpdating).toBe(true);
 
     assignment$.error(new Error('assign failed'));
@@ -342,7 +342,7 @@ describe('BieEditComponent business context assignment', () => {
 describe('BieEditComponent #1312 read-only WIP view', () => {
   const isReadOnlyWipViewer = (state: string, access: string, isAdmin = false): boolean =>
     Object.getOwnPropertyDescriptor(BieEditComponent.prototype, 'isReadOnlyWipViewer')!.get!
-      .call({state, access, auth: {isAdmin: () => isAdmin}});
+      .call({ state, access, auth: { isAdmin: () => isAdmin } });
 
   describe('shouldRedirectFromWipEditor (editor-init guard)', () => {
     it('does NOT redirect a non-owner viewing a WIP BIE read-only (CanView)', () => {
@@ -379,14 +379,14 @@ describe('BieEditComponent #1312 read-only WIP view', () => {
 
   it('copyToDefinition is a no-op for a read-only WIP viewer (isEditable === false)', () => {
     const copyToDefinition = BieEditComponent.prototype.copyToDefinition;
-    const target: any = {definition: 'original'};
+    const target: any = { definition: 'original' };
     // Read-only viewer: isEditable(selectedNode) is false, so nothing is copied.
-    copyToDefinition.call({selectedNode: {}, isEditable: () => false, snackBar: {open: vi.fn()}},
+    copyToDefinition.call({ selectedNode: {}, isEditable: () => false, snackBar: { open: vi.fn() } },
       'copied', target);
     expect(target.definition).toBe('original');
     // Owner/editor: isEditable true, so the copy proceeds.
-    const snackBar = {open: vi.fn()};
-    copyToDefinition.call({selectedNode: {}, isEditable: () => true, snackBar}, 'copied', target);
+    const snackBar = { open: vi.fn() };
+    copyToDefinition.call({ selectedNode: {}, isEditable: () => true, snackBar }, 'copied', target);
     expect(target.definition).toBe('copied');
     expect(snackBar.open).toHaveBeenCalled();
   });
@@ -401,13 +401,13 @@ describe('BieEditComponent #1312 read-only WIP view', () => {
 
   it('isBusinessTermEditable is false for a read-only WIP viewer', () => {
     const editable = BieEditComponent.prototype.isBusinessTermEditable;
-    const node: any = {used: true, locked: false, isCycle: false};
-    expect(editable.call({isReadOnlyWipViewer: false}, node)).toBe(true);
-    expect(editable.call({isReadOnlyWipViewer: true}, node)).toBe(false);
+    const node: any = { used: true, locked: false, isCycle: false };
+    expect(editable.call({ isReadOnlyWipViewer: false }, node)).toBe(true);
+    expect(editable.call({ isReadOnlyWipViewer: true }, node)).toBe(false);
   });
 
   it('addBusinessContext / removeBusinessContext are no-ops for a read-only WIP viewer', () => {
-    const bizCtxService = {assign: vi.fn(), unassign: vi.fn()};
+    const bizCtxService = { assign: vi.fn(), unassign: vi.fn() };
     const ctx: any = {
       isReadOnlyWipViewer: true,
       businessContextUpdating: false,
@@ -418,7 +418,7 @@ describe('BieEditComponent #1312 read-only WIP view', () => {
       removeBusinessContext: BieEditComponent.prototype.removeBusinessContext
     };
 
-    ctx.addBusinessContext({option: {value: businessContext(3, 'C')}});
+    ctx.addBusinessContext({ option: { value: businessContext(3, 'C') } });
     ctx.removeBusinessContext(businessContext(1, 'A'));
 
     expect(bizCtxService.assign).not.toHaveBeenCalled();
@@ -435,22 +435,22 @@ describe('BieEditComponent #1312 read-only WIP view', () => {
  */
 describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
   function leaf(name: string, used: boolean): any {
-    return {name, used, inverseMode: false, expandable: false, isGroup: false, children: []};
+    return { name, used, inverseMode: false, expandable: false, isGroup: false, children: [] };
   }
 
   function toggleCtx(overrides: any = {}): any {
     const afterClosed$ = overrides.afterClosed$ ?? of(true);
-    const dialogConfig = {data: {}};
+    const dialogConfig = { data: {} };
     const ctx: any = {
       isUsable: () => true,
       used: BieEditComponent.prototype.used,
       hasUsedDescendant: (BieEditComponent.prototype as any).hasUsedDescendant,
-      dataSource: {database: {loadChildren: vi.fn()}},
+      dataSource: { database: { loadChildren: vi.fn() } },
       assignVersionToVersionIdIfPossible: vi.fn(),
       isVersionIdNode: BieEditComponent.prototype.isVersionIdNode,
       confirmDialogService: {
         newConfig: vi.fn().mockReturnValue(dialogConfig),
-        open: vi.fn().mockReturnValue({afterClosed: () => afterClosed$})
+        open: vi.fn().mockReturnValue({ afterClosed: () => afterClosed$ })
       },
       _dialogConfig: dialogConfig,
       ...overrides
@@ -460,8 +460,8 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
   }
 
   it('does nothing when the node is not usable', () => {
-    const ctx = toggleCtx({isUsable: () => false});
-    const node: any = {name: 'Messages', used: true, inverseMode: false, expandable: true};
+    const ctx = toggleCtx({ isUsable: () => false });
+    const node: any = { name: 'Messages', used: true, inverseMode: false, expandable: true };
 
     ctx.toggleTreeUsed(node);
 
@@ -472,7 +472,7 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
 
   it('checks (used=true) without a dialog and re-assigns the version', () => {
     const ctx = toggleCtx();
-    const node: any = {name: 'Messages', used: false, inverseMode: false, expandable: true};
+    const node: any = { name: 'Messages', used: false, inverseMode: false, expandable: true };
 
     ctx.toggleTreeUsed(node);
 
@@ -483,7 +483,7 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
 
   it('un-checks a leaf node (no descendants) silently', () => {
     const ctx = toggleCtx();
-    const node: any = {name: 'Message Identifier', used: true, inverseMode: false, expandable: false};
+    const node: any = { name: 'Message Identifier', used: true, inverseMode: false, expandable: false };
 
     ctx.toggleTreeUsed(node);
 
@@ -492,7 +492,7 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
   });
 
   it('opens a simple confirm dialog (no count/list) before un-checking a node with a used descendant', () => {
-    const ctx = toggleCtx({afterClosed$: of(true)});
+    const ctx = toggleCtx({ afterClosed$: of(true) });
     const node: any = {name: 'Messages', used: true, inverseMode: false, expandable: true,
       isGroup: false, children: [leaf('Message Identifier', true)]};
 
@@ -512,7 +512,7 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
   });
 
   it('leaves the tree untouched when the user cancels the dialog', () => {
-    const ctx = toggleCtx({afterClosed$: of(false)});
+    const ctx = toggleCtx({ afterClosed$: of(false) });
     const node: any = {name: 'Messages', used: true, inverseMode: false, expandable: true,
       isGroup: false, children: [leaf('Message Identifier', true)]};
 
@@ -524,11 +524,11 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
   });
 
   it('restores the clicked checkbox on cancel (mat-checkbox already flipped itself visually)', () => {
-    const ctx = toggleCtx({afterClosed$: of(false)});
+    const ctx = toggleCtx({ afterClosed$: of(false) });
     const node: any = {name: 'Messages', used: true, inverseMode: false, expandable: true,
       isGroup: false, children: [leaf('Message Identifier', true)]};
     // Material toggled the checkbox to unchecked on click; the model stayed true.
-    const checkbox: any = {checked: false};
+    const checkbox: any = { checked: false };
 
     ctx.toggleTreeUsed(node, undefined, checkbox);
 
@@ -551,7 +551,7 @@ describe('BieEditComponent.toggleTreeUsed un-check guard (#1755)', () => {
   it('materializes collapsed children on demand and warns when a used descendant is found (#1755)', () => {
     const usedChild = leaf('Message Identifier', true);
     const loadChildren = vi.fn().mockImplementation((n: any) => { n.children = [usedChild]; });
-    const ctx = toggleCtx({dataSource: {database: {loadChildren}}, afterClosed$: of(true)});
+    const ctx = toggleCtx({ dataSource: { database: { loadChildren } }, afterClosed$: of(true) });
     // Collapsed: children not loaded yet (empty), so the guard must load them to find the used one.
     const node: any = {name: 'Messages', used: true, inverseMode: false, expandable: true,
       isGroup: false, children: []};
@@ -574,12 +574,12 @@ describe('BieEditComponent saves pending edits before a base BIE or reusable BIE
       refuseToDropInvalidChanges: () => false,
       toggleTreeUsed: vi.fn(),
       confirmDialogService: {
-        newConfig: () => ({data: {}}),
-        open: () => ({afterClosed: () => of(true)})
+        newConfig: () => ({ data: {} }),
+        open: () => ({ afterClosed: () => of(true) })
       },
-      service: {removeBaseBIE: vi.fn().mockReturnValue(of(null)), makeReusableBIE: vi.fn().mockReturnValue(of(null))},
+      service: { removeBaseBIE: vi.fn().mockReturnValue(of(null)), makeReusableBIE: vi.fn().mockReturnValue(of(null)) },
       reloadTree: vi.fn(),
-      snackBar: {openFromComponent: vi.fn()},
+      snackBar: { openFromComponent: vi.fn() },
       // updateDetails() returns without saving while isUpdating is set, so record the flag it is called with
       updateDetails: vi.fn((_include: any, callbackFn: () => void) => {
         ctx.isUpdatingOnUpdateDetails = ctx.isUpdating;
@@ -589,7 +589,7 @@ describe('BieEditComponent saves pending edits before a base BIE or reusable BIE
     return ctx;
   }
 
-  const node: any = {used: true, parents: [], asbieHashPath: 'p', topLevelAsbiepId: 1, asccpNode: {manifestId: 2}};
+  const node: any = { used: true, parents: [], asbieHashPath: 'p', topLevelAsbiepId: 1, asccpNode: { manifestId: 2 } };
 
   it('Remove Base BIE calls updateDetails with the updating flag cleared', () => {
     const ctx = ctxFor();
@@ -616,25 +616,25 @@ describe('BieEditComponent saves pending edits before a base BIE or reusable BIE
  */
 describe('BieEditComponent business term editing', () => {
   const editable = (ctx: object, node: any) => BieEditComponent.prototype.isBusinessTermEditable.call(ctx, node);
-  const usedNode: any = {used: true, locked: false, isCycle: false};
+  const usedNode: any = { used: true, locked: false, isCycle: false };
 
   it('lets an end user edit the business terms of a used node', () => {
-    expect(editable({isDeveloper: false, isReadOnlyWipViewer: false}, usedNode)).toBe(true);
+    expect(editable({ isDeveloper: false, isReadOnlyWipViewer: false }, usedNode)).toBe(true);
   });
 
   it('does not let a developer edit them, on a node that an end user may', () => {
-    expect(editable({isDeveloper: true, isReadOnlyWipViewer: false}, usedNode)).toBe(false);
+    expect(editable({ isDeveloper: true, isReadOnlyWipViewer: false }, usedNode)).toBe(false);
   });
 
   it('does not let a viewer of a WIP BIE who is not its owner edit them', () => {
-    expect(editable({isDeveloper: false, isReadOnlyWipViewer: true}, usedNode)).toBe(false);
+    expect(editable({ isDeveloper: false, isReadOnlyWipViewer: true }, usedNode)).toBe(false);
   });
 
   it('does not edit them on a node that is not used, locked or in a cycle', () => {
-    const ctx = {isDeveloper: false, isReadOnlyWipViewer: false};
-    expect(editable(ctx, {...usedNode, used: false})).toBe(false);
-    expect(editable(ctx, {...usedNode, locked: true})).toBe(false);
-    expect(editable(ctx, {...usedNode, isCycle: true})).toBe(false);
+    const ctx = { isDeveloper: false, isReadOnlyWipViewer: false };
+    expect(editable(ctx, { ...usedNode, used: false })).toBe(false);
+    expect(editable(ctx, { ...usedNode, locked: true })).toBe(false);
+    expect(editable(ctx, { ...usedNode, isCycle: true })).toBe(false);
     expect(editable(ctx, undefined)).toBe(false);
   });
 });
@@ -643,17 +643,17 @@ describe('BieEditComponent keeps the state buttons disabled while a state change
   function ctxFor(selection: any, request$: any) {
     const ctx: any = {
       isUpdating: false,
-      rootNode: {topLevelAsbiepId: 1},
+      rootNode: { topLevelAsbiepId: 1 },
       topLevelAsbiepId: 1,
-      stateTransitionFlowService: {requestDependencySelection: vi.fn().mockReturnValue(of(selection))},
-      service: {setState: vi.fn().mockReturnValue(request$), discard: vi.fn().mockReturnValue(request$)},
-      snackBar: {open: vi.fn()},
-      router: {navigateByUrl: vi.fn()},
+      stateTransitionFlowService: { requestDependencySelection: vi.fn().mockReturnValue(of(selection)) },
+      service: { setState: vi.fn().mockReturnValue(request$), discard: vi.fn().mockReturnValue(request$) },
+      snackBar: { open: vi.fn() },
+      router: { navigateByUrl: vi.fn() },
       openStateUpdateErrorDialog: vi.fn()
     };
     return ctx;
   }
-  const selection = {topLevelAsbiepIds: [], codeListManifestIds: []};
+  const selection = { topLevelAsbiepIds: [], codeListManifestIds: [] };
 
   it('Update state is still updating while setState has not answered', () => {
     const ctx = ctxFor(selection, new Subject<any>());
@@ -683,7 +683,7 @@ describe('BieEditComponent reuse location link', () => {
   /** Opens the link of the Reuse Report as the editor does, and returns the node that gets selected. */
   function follow(displayPath: string, escapePlus = true): string {
     const link = BieReportComponent.prototype.getRouteLink.call({},
-      {reusingTopLevelAsbiepId: 12, displayPath} as any);
+      { reusingTopLevelAsbiepId: 12, displayPath } as any);
     const raw = link.substring(link.indexOf('?q=') + 3);
     // The router turns an unescaped '+' of a query string into a space.
     const q = escapePlus ? raw : raw.replace(/\+/g, ' ');
@@ -691,7 +691,7 @@ describe('BieEditComponent reuse location link', () => {
     const ctx: any = {
       dataSource: {
         data: ['Acknowledge Expense Report', 'Application Area', 'Data Area', 'Expense Report']
-          .map(name => ({name})),
+          .map(name => ({ name })),
         expand: () => {
         }
       },
@@ -722,8 +722,8 @@ describe('BieEditComponent reuse location link', () => {
 
 describe('BieEditComponent Cardinality Max validator', () => {
   function maxControl(cardinalityMin: number): any {
-    const bbie = {cardinalityMin, cardinalityMax: 1};
-    const node: any = {used: true, locked: false, inherited: false};
+    const bbie = { cardinalityMin, cardinalityMax: 1 };
+    const node: any = { used: true, locked: false, inherited: false };
     const ctx: any = {
       selectedNode: node,
       isEditable: () => true,
@@ -731,22 +731,22 @@ describe('BieEditComponent Cardinality Max validator', () => {
       isAsbiepDetail: () => false,
       isBbiepDetail: () => true,
       isBbieScDetail: () => false,
-      asBbiepDetail: () => ({bbie, bcc: {cardinality: {max: 1}}}),
+      asBbiepDetail: () => ({ bbie, bcc: { cardinality: { max: 1 } } }),
       _setCardinalityMinFormControl: () => {}
     };
     (BieEditComponent.prototype as any)._setCardinalityMaxFormControl.call(ctx, node);
-    return {control: ctx.bieCardinalityMax, bbie};
+    return { control: ctx.bieCardinalityMax, bbie };
   }
 
   it('rejects 0 while the minimum is 1 and keeps it out of the node', () => {
-    const {control, bbie} = maxControl(1);
+    const { control, bbie } = maxControl(1);
     control.setValue('0');
     expect(control.valid).toBe(false);
     expect(bbie.cardinalityMax).toBe(1);
   });
 
   it('accepts 0 when the minimum is 0', () => {
-    const {control, bbie} = maxControl(0);
+    const { control, bbie } = maxControl(0);
     control.setValue('0');
     expect(control.valid).toBe(true);
     expect(bbie.cardinalityMax).toBe(0);
@@ -790,16 +790,16 @@ describe('BieEditComponent Version Sync (#844)', () => {
       }
     });
     const ctx: any = {
-      rootNode: {version: overrides.version ?? ''},
+      rootNode: { version: overrides.version ?? '' },
       versionSyncHint: '',
       _loadingVersionIdDetail: false,
       _pendingVersionSync: false,
       _pendingVersionSyncNotify: 'hint',
       _onVersionIdLoadedCallbacks: [],
-      snackBar: {open: vi.fn()},
+      snackBar: { open: vi.fn() },
       isEditable: vi.fn(() => overrides.editable ?? true),
       dataSource: {
-        data: [{children}],
+        data: [{ children }],
         loadDetails
       },
       isVersionIdNode: BieEditComponent.prototype.isVersionIdNode,
@@ -816,8 +816,8 @@ describe('BieEditComponent Version Sync (#844)', () => {
   }
 
   it('case 1: does nothing when the BIE has no Version Identifier direct child', () => {
-    const otherChild = versionIdNode({name: 'Release Identifier', used: true});
-    const ctx = syncCtx([otherChild], {version: '1.0'});
+    const otherChild = versionIdNode({ name: 'Release Identifier', used: true });
+    const ctx = syncCtx([otherChild], { version: '1.0' });
 
     ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
 
@@ -828,8 +828,8 @@ describe('BieEditComponent Version Sync (#844)', () => {
   });
 
   it('case 2.1 (loaded): immediately applies Fixed Value and sets mat-hint without snackbar', () => {
-    const node = versionIdNode({used: true, isLoaded: true});
-    const ctx = syncCtx([node], {version: '1.2'});
+    const node = versionIdNode({ used: true, isLoaded: true });
+    const ctx = syncCtx([node], { version: '1.2' });
 
     ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
 
@@ -841,8 +841,8 @@ describe('BieEditComponent Version Sync (#844)', () => {
   });
 
   it('case 2.1 (unloaded): loads details once across rapid edits and applies the latest version', () => {
-    const node = versionIdNode({used: true, isLoaded: false});
-    const ctx = syncCtx([node], {version: '1', deferLoad: true});
+    const node = versionIdNode({ used: true, isLoaded: false });
+    const ctx = syncCtx([node], { version: '1', deferLoad: true });
 
     ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
     ctx.rootNode.version = '1.2';
@@ -863,8 +863,8 @@ describe('BieEditComponent Version Sync (#844)', () => {
   });
 
   it('case 2.1 (cleared): clears Fixed Value and updates mat-hint when Version becomes empty', () => {
-    const node = versionIdNode({used: true, isLoaded: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
-    const ctx = syncCtx([node], {version: ''});
+    const node = versionIdNode({ used: true, isLoaded: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '1.0' } });
+    const ctx = syncCtx([node], { version: '' });
 
     ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
 
@@ -875,8 +875,8 @@ describe('BieEditComponent Version Sync (#844)', () => {
   });
 
   it('case 2.2: does not sync while Version Identifier is unused, then syncs with snackbar once Used is enabled', () => {
-    const node = versionIdNode({used: false, isLoaded: false});
-    const ctx = syncCtx([node], {version: '2.0'});
+    const node = versionIdNode({ used: false, isLoaded: false });
+    const ctx = syncCtx([node], { version: '2.0' });
 
     // Editing Version while Version Identifier is unused does nothing.
     ctx.assignVersionToVersionIdIfPossible(undefined, 'hint');
@@ -892,12 +892,12 @@ describe('BieEditComponent Version Sync (#844)', () => {
     expect(node.detail.bbie.fixedOrDefault).toBe('fixed');
     expect(node.detail.bbie.fixedValue).toBe('2.0');
     expect(ctx.snackBar.open).toHaveBeenCalledWith(
-      'Synchronized \'Version\' value with the fixed value.', '', {duration: 3000});
+      'Synchronized \'Version\' value with the fixed value.', '', { duration: 3000 });
   });
 
   it('case 2.2: does nothing when Version Identifier becomes Used while root Version is empty', () => {
-    const node = versionIdNode({used: true, isLoaded: true, bbie: {fixedOrDefault: 'fixed', fixedValue: 'custom'}});
-    const ctx = syncCtx([node], {version: ''});
+    const node = versionIdNode({ used: true, isLoaded: true, bbie: { fixedOrDefault: 'fixed', fixedValue: 'custom' } });
+    const ctx = syncCtx([node], { version: '' });
 
     ctx.assignVersionToVersionIdIfPossible(node, 'snackbar');
 
@@ -906,8 +906,8 @@ describe('BieEditComponent Version Sync (#844)', () => {
   });
 
   it('does not overwrite when the node is not editable or constrained by a base BIE fixed value', () => {
-    const readOnlyNode = versionIdNode({used: true, isLoaded: true});
-    const readOnlyCtx = syncCtx([readOnlyNode], {version: '3.0', editable: false});
+    const readOnlyNode = versionIdNode({ used: true, isLoaded: true });
+    const readOnlyCtx = syncCtx([readOnlyNode], { version: '3.0', editable: false });
     readOnlyCtx.assignVersionToVersionIdIfPossible(undefined, 'hint');
     expect(readOnlyNode.detail.bbie.fixedValue).toBe('');
     expect(readOnlyCtx.versionSyncHint).toBe('');
@@ -915,9 +915,9 @@ describe('BieEditComponent Version Sync (#844)', () => {
     const inheritedNode = versionIdNode({
       used: true,
       isLoaded: true,
-      base: {bbie: {fixedOrDefault: 'fixed', fixedValue: 'base-1.0'}}
+      base: { bbie: { fixedOrDefault: 'fixed', fixedValue: 'base-1.0' } }
     });
-    const inheritedCtx = syncCtx([inheritedNode], {version: '3.0'});
+    const inheritedCtx = syncCtx([inheritedNode], { version: '3.0' });
     inheritedCtx.assignVersionToVersionIdIfPossible(undefined, 'hint');
     expect(inheritedNode.detail.bbie.fixedValue).toBe('');
     expect(inheritedCtx.versionSyncHint).toBe('');
@@ -925,10 +925,10 @@ describe('BieEditComponent Version Sync (#844)', () => {
 
   describe('onChangeFixedOrDefault warning on Version Identifier', () => {
     function constraintCtx(node: any, version: string, confirmResult: boolean) {
-      const dialogConfig: any = {data: {}};
+      const dialogConfig: any = { data: {} };
       const ctx: any = {
         selectedNode: node,
-        rootNode: {version},
+        rootNode: { version },
         versionSyncHint: 'Synchronized with \'Version Identifier\' fixed value.',
         _versionIdFixedValueConfirmed: false,
         _confirmingVersionIdConstraint: false,
@@ -938,7 +938,7 @@ describe('BieEditComponent Version Sync (#844)', () => {
         isVersionIdNode: BieEditComponent.prototype.isVersionIdNode,
         confirmDialogService: {
           newConfig: vi.fn().mockReturnValue(dialogConfig),
-          open: vi.fn().mockReturnValue({afterClosed: () => of(confirmResult)})
+          open: vi.fn().mockReturnValue({ afterClosed: () => of(confirmResult) })
         },
         _applyBbieFixedOrDefault: (BieEditComponent.prototype as any)._applyBbieFixedOrDefault,
         _confirmVersionIdConstraintChange: (BieEditComponent.prototype as any)._confirmVersionIdConstraintChange,
@@ -950,9 +950,9 @@ describe('BieEditComponent Version Sync (#844)', () => {
     }
 
     it('warns and restores the select when cancelled while top-level Version is set', () => {
-      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+      const node = versionIdNode({ used: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '1.0' } });
       const ctx = constraintCtx(node, '1.0', false);
-      const select = {value: 'default'};
+      const select = { value: 'default' };
 
       ctx.onChangeFixedOrDefault('default', select);
 
@@ -965,9 +965,9 @@ describe('BieEditComponent Version Sync (#844)', () => {
     });
 
     it('applies Default Value and clears fixedValue + hint when confirmed', () => {
-      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+      const node = versionIdNode({ used: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '1.0' } });
       const ctx = constraintCtx(node, '1.0', true);
-      const select = {value: 'default'};
+      const select = { value: 'default' };
 
       ctx.onChangeFixedOrDefault('default', select);
 
@@ -978,7 +978,7 @@ describe('BieEditComponent Version Sync (#844)', () => {
     });
 
     it('does not warn when top-level Version is empty', () => {
-      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '1.0'}});
+      const node = versionIdNode({ used: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '1.0' } });
       const ctx = constraintCtx(node, '', false);
 
       ctx.onChangeFixedOrDefault('default');
@@ -989,9 +989,9 @@ describe('BieEditComponent Version Sync (#844)', () => {
     });
 
     it('immediately warns on first diverging Fixed Value keystroke and reverts on cancel', () => {
-      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '12345'}});
+      const node = versionIdNode({ used: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '12345' } });
       const ctx = constraintCtx(node, '12345', false);
-      const input = {value: '123456'};
+      const input = { value: '123456' };
 
       ctx.onChangeFixedValue('123456', input);
 
@@ -1001,9 +1001,9 @@ describe('BieEditComponent Version Sync (#844)', () => {
     });
 
     it('immediately warns on first diverging Fixed Value keystroke, then allows further edits once confirmed', () => {
-      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '12345'}});
+      const node = versionIdNode({ used: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '12345' } });
       const ctx = constraintCtx(node, '12345', true);
-      const input = {value: '123456'};
+      const input = { value: '123456' };
 
       ctx.onChangeFixedValue('123456', input);
 
@@ -1018,9 +1018,9 @@ describe('BieEditComponent Version Sync (#844)', () => {
     });
 
     it('re-arms the warning after the Fixed Value is edited back to match top-level Version', () => {
-      const node = versionIdNode({used: true, bbie: {fixedOrDefault: 'fixed', fixedValue: '12345'}});
+      const node = versionIdNode({ used: true, bbie: { fixedOrDefault: 'fixed', fixedValue: '12345' } });
       const ctx = constraintCtx(node, '12345', true);
-      const input = {value: '123456'};
+      const input = { value: '123456' };
 
       ctx.onChangeFixedValue('123456', input);
       expect(ctx.confirmDialogService.open).toHaveBeenCalledTimes(1);
@@ -1038,7 +1038,7 @@ describe('BieEditComponent Version Sync (#844)', () => {
 
 describe('BieEditComponent Pattern Test', () => {
   function patternTest(pattern: string | null, value: string) {
-    const component: any = {facetPattern: new FormControl(pattern)};
+    const component: any = { facetPattern: new FormControl(pattern) };
     (BieEditComponent.prototype as any)._setPatternTestFormControl.call(component);
     component.facetPatternTest.setValue(value);
     return component.facetPatternTest;

@@ -1,8 +1,8 @@
-import {computed, inject, Signal, signal, WritableSignal} from '@angular/core';
-import {AuthService} from '../../authentication/auth.service';
-import {UserToken} from '../../authentication/domain/auth';
-import {loadProperty, saveProperty} from '../utility';
-import {TableColumnId, TableDef, TableFixedColumnId} from './table-def';
+import { computed, inject, Signal, signal, WritableSignal } from '@angular/core';
+import { AuthService } from '../../authentication/auth.service';
+import { UserToken } from '../../authentication/domain/auth';
+import { loadProperty, saveProperty } from '../utility';
+import { TableColumnId, TableDef, TableFixedColumnId } from './table-def';
 
 /** The shape that is persisted: the same as `TableColumnsProperty`. */
 interface StoredColumn {
@@ -84,7 +84,7 @@ export class TableColumnsState<D extends TableDef = TableDef> {
     if (!label || !this.stored().some(c => c.name === label)) {
       return;
     }
-    this.persist(this.stored().map(c => c.name === label ? {...c, width} : c));
+    this.persist(this.stored().map(c => c.name === label ? { ...c, width } : c));
   }
 
   private idOfLabel(label: string): string | undefined {
@@ -92,7 +92,7 @@ export class TableColumnsState<D extends TableDef = TableDef> {
   }
 
   private defaultColumns(): StoredColumn[] {
-    return this.def.columns.map(c => ({name: c.label, selected: c.selected ?? true, width: c.width}));
+    return this.def.columns.map(c => ({ name: c.label, selected: c.selected ?? true, width: c.width }));
   }
 
   private load(): StoredColumn[] {

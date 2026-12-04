@@ -1,6 +1,6 @@
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../utility';
-import {TableDef, TableFilterDef} from './table-def';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../utility';
+import { TableDef, TableFilterDef } from './table-def';
 
 export interface DateRange {
   start: Date | null;
@@ -75,7 +75,7 @@ function urlOfRange(f: TableFilterDef): [string, string, (v: string) => Date, (d
 }
 
 const dateRangeCodec: FilterCodec<DateRange> = {
-  empty: () => ({start: null, end: null}),
+  empty: () => ({ start: null, end: null }),
   fromUrl: (f, params) => {
     const [startKey, endKey, parse] = urlOfRange(f);
     return {
@@ -121,7 +121,7 @@ const CODECS: Record<TableFilterDef['type'], FilterCodec<any>> = {
 
 function filterDefs(def: TableDef): TableFilterDef[] {
   return [
-    ...(def.search ? [{type: 'text' as const, key: def.search.key, label: def.search.placeholder}] : []),
+    ...(def.search ? [{ type: 'text' as const, key: def.search.key, label: def.search.placeholder }] : []),
     ...(def.filters ?? [])
   ];
 }
@@ -131,9 +131,9 @@ export function emptyQuery(def: TableDef): TableQuery {
   for (const f of filterDefs(def)) {
     values[f.key] = CODECS[f.type].empty();
   }
-  const defaultSort = def.defaultSort ?? {active: def.columns[0].id, direction: 'asc'};
-  const sorts = (Array.isArray(defaultSort) ? defaultSort : [defaultSort]).map(s => ({active: s.active, direction: s.direction as string}));
-  return {pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE, sorts, values, asWritten: false};
+  const defaultSort = def.defaultSort ?? { active: def.columns[0].id, direction: 'asc' };
+  const sorts = (Array.isArray(defaultSort) ? defaultSort : [defaultSort]).map(s => ({ active: s.active, direction: s.direction as string }));
+  return { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE, sorts, values, asWritten: false };
 }
 
 /**
@@ -142,19 +142,19 @@ export function emptyQuery(def: TableDef): TableQuery {
  */
 export function queryFromUrl(def: TableDef, q: string | null | undefined, multiSort = false): TableQuery {
   const query = emptyQuery(def);
-  const params = q ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+  const params = q ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
   if (multiSort) {
     if (params.has('sortActives')) {
       // An empty one is a table that was left unsorted.
       const actives = params.get('sortActives').split(',').filter(active => !!active);
       const directions = (params.get('sortDirections') ?? '').split(',');
-      query.sorts = actives.map((active, i) => ({active, direction: directions[i] || 'asc'}));
+      query.sorts = actives.map((active, i) => ({ active, direction: directions[i] || 'asc' }));
     }
   } else if (params.has('sortActive')) {
     // An empty one is a table that was left unsorted.
     const active = params.get('sortActive');
-    query.sorts = active ? [{active, direction: params.get('sortDirection') || query.sorts[0]?.direction || ''}] : [];
+    query.sorts = active ? [{ active, direction: params.get('sortDirection') || query.sorts[0]?.direction || '' }] : [];
   }
 
   query.pageIndex = params.get('pageIndex') ? Number(params.get('pageIndex')) : query.pageIndex;

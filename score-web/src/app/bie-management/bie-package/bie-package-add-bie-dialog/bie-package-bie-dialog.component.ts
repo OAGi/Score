@@ -1,30 +1,30 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {BieListEntry} from '../../bie-list/domain/bie-list';
-import {BieListService} from '../../bie-list/domain/bie-list.service';
-import {bieLinkQuery, BIE_FILTERS as F, BIE_TABLE} from '../../bie-list/domain/bie.table';
-import {AuthService} from '../../../authentication/auth.service';
-import {UserToken} from '../../../authentication/domain/auth';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {ReleaseChoice} from '../../../release-management/domain/release-choice';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
+import { BieListService } from '../../bie-list/domain/bie-list.service';
+import { bieLinkQuery, BIE_FILTERS as F, BIE_TABLE } from '../../bie-list/domain/bie.table';
+import { AuthService } from '../../../authentication/auth.service';
+import { UserToken } from '../../../authentication/domain/auth';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { ReleaseChoice } from '../../../release-management/domain/release-choice';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
 import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
-import {selectionClearedOnLoad} from '../../../common/score-table/selection-cleared-on-load';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { selectionClearedOnLoad } from '../../../common/score-table/selection-cleared-on-load';
 
 const BIE_PACKAGE_BIE_TABLE = defineTable({
   ...BIE_TABLE,
@@ -43,7 +43,7 @@ export interface BiePackageBieDialogData {
 }
 
 export function addDialogData(biePackage: any, webPageInfo: any): BiePackageBieDialogData {
-  return {action: 'Add', biePackage, webPageInfo};
+  return { action: 'Add', biePackage, webPageInfo };
 }
 
 export function replaceDialogData(biePackage: any, webPageInfo: any, selected: BieListEntry): BiePackageBieDialogData {
@@ -54,11 +54,11 @@ export function replaceDialogData(biePackage: any, webPageInfo: any, selected: B
 }
 
 @Component({
-    selector: 'score-bie-package-bie-dialog',
-    templateUrl: './bie-package-bie-dialog.component.html',
-    styleUrls: ['./bie-package-bie-dialog.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe],
+  selector: 'score-bie-package-bie-dialog',
+  styleUrl: './bie-package-bie-dialog.component.css',
+  templateUrl: './bie-package-bie-dialog.component.html'
 })
 export class BiePackageBieDialogComponent {
   dialogRef = inject<MatDialogRef<BiePackageBieDialogComponent>>(MatDialogRef);
@@ -94,7 +94,7 @@ export class BiePackageBieDialogComponent {
   }
 
   private extraParamsOf(): Record<string, string> {
-    const params: Record<string, string> = {libraryId: '' + this.data.biePackage.libraryId};
+    const params: Record<string, string> = { libraryId: '' + this.data.biePackage.libraryId };
     if (!!this.data?.den && !!this.data?.excludeTopLevelAsbiepIds) {
       params['excludeTopLevelAsbiepIds'] = Array.isArray(this.data.excludeTopLevelAsbiepIds) ?
         this.data.excludeTopLevelAsbiepIds.join(',') : '' + this.data.excludeTopLevelAsbiepIds;
@@ -108,7 +108,7 @@ export class BiePackageBieDialogComponent {
     if (!!this.data?.den && !!this.data?.excludeTopLevelAsbiepIds) {
       this.view().setFilter('den', this.data.den);
     }
-    this.releaseService.getReleaseSummaryListWithCount('bies', this.data.biePackage.libraryId, undefined, {filter: this.extraParams, dropEmpty: true}).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', this.data.biePackage.libraryId, undefined, { filter: this.extraParams, dropEmpty: true }).subscribe(releases => {
       this.releaseChoice.init(releases.filter(e => !e.workingRelease), 0);
       this.applyRelease();
       this.ready.set(true);

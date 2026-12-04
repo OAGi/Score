@@ -1,4 +1,4 @@
-import {BieReportComponent} from './bie-report.component';
+import { BieReportComponent } from './bie-report.component';
 
 describe('BieReportComponent', () => {
   it('should be defined', () => {

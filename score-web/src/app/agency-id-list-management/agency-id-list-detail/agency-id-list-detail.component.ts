@@ -1,11 +1,11 @@
-import {ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy, OnInit, ViewChild, viewChild} from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy, OnInit, ViewChild, viewChild } from '@angular/core';
 import { Location, AsyncPipe } from '@angular/common';
-import {MatSidenav} from '@angular/material/sidenav';
-import {SidenavPageComponent} from '../../common/sidenav-page/sidenav-page.component';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
-import {AgencyIdListService} from '../domain/agency-id-list.service';
-import {GithubIntegrationService, GithubStatus} from '../../cc-management/domain/github-integration.service';
+import { MatSidenav } from '@angular/material/sidenav';
+import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
+import { AgencyIdListService } from '../domain/agency-id-list.service';
+import { GithubIntegrationService, GithubStatus } from '../../cc-management/domain/github-integration.service';
 import {
   StateChangeDialogComponent,
   StateChangeDialogResult,
@@ -16,57 +16,57 @@ import {
   cancelRevisionContent,
   cancelRevisionHeader
 } from '../../cc-management/state-change-dialog/cancel-revision-dialog';
-import {AgencyIdListDetails, AgencyIdListValue, AgencyIdListValueDetails} from '../domain/agency-id-list';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {AgencyIdListValueDialogComponent} from '../agency-id-list-value-dialog/agency-id-list-value-dialog.component';
-import {SelectionModel} from '@angular/cdk/collections';
-import {AGENCY_ID_LIST_VALUE_SEARCH, AGENCY_ID_LIST_VALUE_TABLE} from '../domain/agency-id-list-value.table';
-import {createTableColumns, ScoreTableViewComponent} from '../../common/score-table';
-import {searchedInMemoryLoad, searchRows} from '../../common/list-search/searched-in-memory-load';
-import {SpellingCorrectionService} from '../../common/list-search/spelling-correction';
-import {catchError, finalize, switchMap, take} from 'rxjs/operators';
-import {v4 as uuid} from 'uuid';
+import { AgencyIdListDetails, AgencyIdListValue, AgencyIdListValueDetails } from '../domain/agency-id-list';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AgencyIdListValueDialogComponent } from '../agency-id-list-value-dialog/agency-id-list-value-dialog.component';
+import { SelectionModel } from '@angular/cdk/collections';
+import { AGENCY_ID_LIST_VALUE_SEARCH, AGENCY_ID_LIST_VALUE_TABLE } from '../domain/agency-id-list-value.table';
+import { createTableColumns, ScoreTableViewComponent } from '../../common/score-table';
+import { searchedInMemoryLoad, searchRows } from '../../common/list-search/searched-in-memory-load';
+import { SpellingCorrectionService } from '../../common/list-search/spelling-correction';
+import { catchError, finalize, switchMap, take } from 'rxjs/operators';
+import { v4 as uuid } from 'uuid';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {forkJoin, Observable, of, ReplaySubject, Subscription} from 'rxjs';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {WorkingRelease} from '../../release-management/domain/release';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {AgencyIdListCommentControl} from './agency-id-list-comment-component';
-import {RxStompService} from '../../common/score-rx-stomp';
-import {Message} from '@stomp/stompjs';
+import { forkJoin, Observable, of, ReplaySubject, Subscription } from 'rxjs';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { WorkingRelease } from '../../release-management/domain/release';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { AgencyIdListCommentControl } from './agency-id-list-comment-component';
+import { RxStompService } from '../../common/score-rx-stomp';
+import { Message } from '@stomp/stompjs';
 import { hashCode, initFilter, HighlightSearch } from '../../common/utility';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
-import {MatIconButton, MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatInput} from '@angular/material/input';
-import {MatCheckbox} from '@angular/material/checkbox';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { ScoreMatSelectComponent } from '../../common/score-mat-select/score-mat-select.component';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {MatSelect} from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatSelect } from '@angular/material/select';
 import { GithubIssueBoxComponent } from '../../cc-management/github-issue-box/github-issue-box.component';
-import {MatToolbar} from '@angular/material/toolbar';
+import { MatToolbar } from '@angular/material/toolbar';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 import { AgencyIdListListComponent } from '../agency-id-list-list/agency-id-list-list.component';
-import {receiveCommentEvent} from '../../cc-management/domain/receive-comment-event';
+import { receiveCommentEvent } from '../../cc-management/domain/receive-comment-event';
 
 @Component({
-    selector: 'score-agency-id-list-detail',
-    templateUrl: './agency-id-list-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./agency-id-list-detail.component.css'],
-    imports: [SidenavPageComponent, MatIconButton, MatIcon, MatButton, MatCard, MatCardContent, MatFormField, MatTooltip, MatLabel, MatInput, FormsModule, MatCheckbox, ScoreMatSelectComponent, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatSelect, GithubIssueBoxComponent, MatToolbar, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, AsyncPipe, HighlightSearch]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SidenavPageComponent, MatIconButton, MatIcon, MatButton, MatCard, MatCardContent, MatFormField, MatTooltip, MatLabel, MatInput, FormsModule, MatCheckbox, ScoreMatSelectComponent, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatSelect, GithubIssueBoxComponent, MatToolbar, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, AsyncPipe, HighlightSearch],
+  selector: 'score-agency-id-list-detail',
+  styleUrl: './agency-id-list-detail.component.css',
+  templateUrl: './agency-id-list-detail.component.html'
 })
 export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
   private service = inject(AgencyIdListService);
@@ -99,14 +99,14 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
 
   /** What the compact row shows of a value: made once for a row. Clicking it opens the value, as the row of the columns does. */
   readonly compactRecord = memoizeRow((value: AgencyIdListValueDetails): CompactRecord => ({
-    badges: value.deprecated ? [{text: 'Deprecated', kind: 'state', cssClass: 'cl-state', state: 'Deprecated'}] : [],
+    badges: value.deprecated ? [{ text: 'Deprecated', kind: 'state', cssClass: 'cl-state', state: 'Deprecated' }] : [],
     title: value.value,
     titleLabel: 'Value',
     subtitle: value.name,
     subtitleLabel: value.name ? 'Name' : undefined,
     meta: [
-      ...(value.definition?.content ? [{label: 'Definition', value: value.definition.content, priority: 2 as const}] : []),
-      ...(value.definition?.source ? [{label: 'Source', value: value.definition.source, priority: 4 as const}] : [])
+      ...(value.definition?.content ? [{ label: 'Definition', value: value.definition.content, priority: 2 as const }] : []),
+      ...(value.definition?.source ? [{ label: 'Source', value: value.definition.source, priority: 4 as const }] : [])
     ]
   }));
 
@@ -126,7 +126,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
   readonly allRows = () => searchRows(this.view().shownSearchTerm(), this.values, AGENCY_ID_LIST_VALUE_SEARCH);
   readonly rowKey = (row: AgencyIdListValueDetails) => row.guid;
   readonly rowSelectable = (row: AgencyIdListValueDetails) => this.isAvailable(row) && !this.isRevisionValue(row as unknown as AgencyIdListValue);
-  @ViewChild(SidenavPageComponent, {static: true}) sidenavPage: SidenavPageComponent;
+  @ViewChild(SidenavPageComponent, { static: true }) sidenavPage: SidenavPageComponent;
 
   get sidenav(): MatSidenav {
     return this.sidenavPage.sidenav;
@@ -149,13 +149,13 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
 
     // load an agency ID list by given manifest id
     this.route.paramMap.pipe(
-        switchMap((params: ParamMap) => {
-          this.manifestId = Number(params.get('manifestId'));
-          this.subscribeEvent();
-          return forkJoin([
-            this.service.getAgencyIdListDetails(this.manifestId)
-          ]);
-        })
+      switchMap((params: ParamMap) => {
+        this.manifestId = Number(params.get('manifestId'));
+        this.subscribeEvent();
+        return forkJoin([
+          this.service.getAgencyIdListDetails(this.manifestId)
+        ]);
+      })
     ).subscribe(([agencyIdList]) => {
       this.namespaceService.getNamespaceSummaries(agencyIdList.library.libraryId).subscribe(namespaces => {
         this.namespaces = namespaces;
@@ -246,7 +246,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
       search = search.toLowerCase();
     }
     this.valueFilteredList.next(
-        this.agencyIdList.valueList.filter(value => value.name.toLowerCase().indexOf(search) > -1)
+      this.agencyIdList.valueList.filter(value => value.name.toLowerCase().indexOf(search) > -1)
     );
   }
 
@@ -278,7 +278,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
       const copiedValue = JSON.parse(JSON.stringify(agencyIdListValue));
       if (this.hasRevision) {
         const lastRevisionValue = this.prevAgencyIdList.valueList.find(
-            e => e.guid === agencyIdListValue.guid);
+          e => e.guid === agencyIdListValue.guid);
         dialogConfig.data.lastRevisionValue = lastRevisionValue;
       }
       dialogConfig.data.agencyIdListValue = copiedValue;
@@ -577,7 +577,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
     // the GitHub status post for the user to edit); otherwise the generic confirm dialog runs unchanged
     // (issue #1533).
     this.githubService.getStatus()
-        .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+        .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
         .subscribe(status => {
           if (status.enabled && usesStateChangeDialog(this.agencyIdList.state, state)) {
             const target = {
@@ -587,7 +587,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
               state: this.agencyIdList.state
             };
             this.dialog.open(StateChangeDialogComponent, {
-              data: {header, content, actionLabel: action, toState: state, targets: [target]},
+              data: { header, content, actionLabel: action, toState: state, targets: [target] },
               autoFocus: false
             }).afterClosed().subscribe((result: StateChangeDialogResult | undefined) => {
               if (!result || !result.confirmed) {
@@ -786,7 +786,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
     // the generic confirm dialog runs. The data-loss warning travels in `content` on BOTH paths, so it
     // is shown regardless of GitHub status.
     this.githubService.getStatus()
-        .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+        .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
         .subscribe(status => {
           if (status.enabled) {
             const target = {
@@ -796,7 +796,7 @@ export class AgencyIdListDetailComponent implements OnInit, OnDestroy {
               state: this.agencyIdList.state
             };
             this.dialog.open(StateChangeDialogComponent, {
-              data: {header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target]},
+              data: { header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target] },
               autoFocus: false
             }).afterClosed().subscribe((result: StateChangeDialogResult | undefined) => {
               if (!result || !result.confirmed) {

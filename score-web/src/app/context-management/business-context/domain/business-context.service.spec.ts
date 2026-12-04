@@ -1,8 +1,8 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {BusinessContextService} from './business-context.service';
-import {BusinessContext} from './business-context';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { BusinessContextService } from './business-context.service';
+import { BusinessContext } from './business-context';
 
 /**
  * Locks the REST contract the BIE editor relies on for immediate assign/unassign (Business Contexts are
@@ -14,7 +14,7 @@ describe('BusinessContextService REST contract', () => {
   let httpTesting: HttpTestingController;
 
   const ctx = (id: number): BusinessContext =>
-    ({businessContextId: id, name: 'ctx-' + id, guid: 'g-' + id} as BusinessContext);
+    ({ businessContextId: id, name: 'ctx-' + id, guid: 'g-' + id } as BusinessContext);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -55,7 +55,7 @@ describe('BusinessContextService REST contract', () => {
     service.delete(7, 8).subscribe();
     const req = httpTesting.expectOne('/api/business-contexts');
     expect(req.request.method).toBe('DELETE');
-    expect(req.request.body).toEqual({businessContextIdList: [7, 8]});
+    expect(req.request.body).toEqual({ businessContextIdList: [7, 8] });
     req.flush({});
   });
 });

@@ -1,33 +1,33 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {BusinessTermService} from '../domain/business-term.service';
-import {BusinessTermDetails} from '../domain/business-term';
-import {MatDialog} from '@angular/material/dialog';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSort} from '@angular/material/sort';
-import {hashCode, openExternalUrl} from '../../common/utility';
-import {forkJoin} from 'rxjs';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BusinessTermService } from '../domain/business-term.service';
+import { BusinessTermDetails } from '../domain/business-term';
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort } from '@angular/material/sort';
+import { hashCode, openExternalUrl } from '../../common/utility';
+import { forkJoin } from 'rxjs';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
 import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatIconButton, MatButton} from '@angular/material/button';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'score-business-term-detail',
-    templateUrl: './business-term-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./business-term-detail.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatIconButton, MatIconButtonSizesModule, MatTooltip, MatIcon, MatButton]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatIconButton, MatIconButtonSizesModule, MatTooltip, MatIcon, MatButton],
+  selector: 'score-business-term-detail',
+  styleUrl: './business-term-detail.component.css',
+  templateUrl: './business-term-detail.component.html'
 })
 export class BusinessTermDetailComponent implements OnInit {
   private service = inject(BusinessTermService);
@@ -44,8 +44,8 @@ export class BusinessTermDetailComponent implements OnInit {
   hashCode;
   disabled: boolean;
 
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild(MatSort, { static: true }) sort: MatSort;
+  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
   ngOnInit() {
     this.businessTerm = new BusinessTermDetails();
@@ -111,9 +111,9 @@ export class BusinessTermDetailComponent implements OnInit {
 
   checkUniqueness(businessTerm: BusinessTermDetails, callbackFn?) {
     this.service.checkUniqueness(
-        businessTerm.businessTermId,
-        businessTerm.businessTerm,
-        businessTerm.externalReferenceUri).subscribe(resp => {
+      businessTerm.businessTermId,
+      businessTerm.businessTerm,
+      businessTerm.externalReferenceUri).subscribe(resp => {
       if (!resp) {
         this.openDialogBusinessTermUpdate();
         return;

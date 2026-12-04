@@ -1,4 +1,4 @@
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   StructureChangeReport,
   ValidationLocation,
@@ -6,11 +6,11 @@ import {
   ValidationSession,
   ValidationSeverity
 } from '../../validation/validation';
-import {ValidationService} from '../../validation/validation.service';
-import {NodeNavigator} from '../../validation/validation-navigator';
-import {TreeNodeDecoration, TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {CcFlatNode, CcFlatNodeDataSource} from './cc-flat-tree';
-import {findNodeByLocation} from './cc-node-navigator';
+import { ValidationService } from '../../validation/validation.service';
+import { NodeNavigator } from '../../validation/validation-navigator';
+import { TreeNodeDecoration, TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { CcFlatNode, CcFlatNodeDataSource } from './cc-flat-tree';
+import { findNodeByLocation } from './cc-node-navigator';
 
 /** What a validation on a page with a tree of core components needs from the page. */
 export interface CcTreeValidationHost {
@@ -33,9 +33,9 @@ export interface ValidationMarker {
 }
 
 const SEVERITY_ICON: { [severity: string]: { icon: string; color: string } } = {
-  ERROR: {icon: 'error', color: '#d32f2f'},
-  WARNING: {icon: 'warning', color: '#f57c00'},
-  INFO: {icon: 'info', color: '#1976d2'}
+  ERROR: { icon: 'error', color: '#d32f2f' },
+  WARNING: { icon: 'warning', color: '#f57c00' },
+  INFO: { icon: 'info', color: '#1976d2' }
 };
 
 /**
@@ -108,7 +108,7 @@ export class CcTreeValidation extends ValidationSession implements NodeNavigator
 
   readonly marker = (node: CcFlatNode): ValidationMarker | undefined => {
     const severity = this.severityAt(node.path);
-    return severity ? {severity, stale: this.stale, messages: this.messagesAt(node.path)} : undefined;
+    return severity ? { severity, stale: this.stale, messages: this.messagesAt(node.path) } : undefined;
   };
 
   /**
@@ -120,7 +120,7 @@ export class CcTreeValidation extends ValidationSession implements NodeNavigator
     const decorations: TreeNodeDecoration[] = [];
     if (node.level === 0 && this.badgeCount > 0) {
       const look = SEVERITY_ICON[this.errorCount > 0 ? 'ERROR' : 'WARNING'];
-      decorations.push({id: 'cc-validation-show', ...look, tooltip: 'Show validation results', onClick: () => this.show(null)});
+      decorations.push({ id: 'cc-validation-show', ...look, tooltip: 'Show validation results', onClick: () => this.show(null) });
     }
     const marker = this.marker(node);
     if (marker) {
@@ -180,7 +180,7 @@ export class CcTreeValidation extends ValidationSession implements NodeNavigator
       next: report => {
         this.keepingDetailAtEnd(() => this.apply(report));
         if (!this.hasReport) {
-          this.snackBar.open('No issues found', '', {duration: 3000});
+          this.snackBar.open('No issues found', '', { duration: 3000 });
         }
       },
       error: err => {
@@ -204,7 +204,7 @@ export class CcTreeValidation extends ValidationSession implements NodeNavigator
         return false;
       }
       this.markStale();
-      this.snackBar.open('That node is no longer in the tree — re-validate', '', {duration: 4000});
+      this.snackBar.open('That node is no longer in the tree — re-validate', '', { duration: 4000 });
       return false;
     }
     if (node.parent) {

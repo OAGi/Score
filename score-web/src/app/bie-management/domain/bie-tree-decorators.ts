@@ -1,7 +1,7 @@
-import {faCircleExclamation, faRecycle, faSitemap} from '@fortawesome/free-solid-svg-icons';
-import {TreeNodeDecoration, TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {BieFlatNode} from './bie-flat-tree';
-import {BieUpliftSourceFlatNode, BieUpliftTargetFlatNode} from '../bie-uplift/domain/bie-uplift';
+import { faCircleExclamation, faRecycle, faSitemap } from '@fortawesome/free-solid-svg-icons';
+import { TreeNodeDecoration, TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { BieFlatNode } from './bie-flat-tree';
+import { BieUpliftSourceFlatNode, BieUpliftTargetFlatNode } from '../bie-uplift/domain/bie-uplift';
 
 const STATUS_ICON = 'node-status-icon ps-3 pointer';
 
@@ -21,7 +21,7 @@ export class BieStatusDecorator implements TreeNodeDecorator<BieFlatNode> {
       });
     }
     if (node.inherited) {
-      decorations.push({faIcon: faSitemap, tooltip: 'Inherited', cssClass: STATUS_ICON});
+      decorations.push({ faIcon: faSitemap, tooltip: 'Inherited', cssClass: STATUS_ICON });
     }
     return decorations;
   }
@@ -31,7 +31,7 @@ export class BieStatusDecorator implements TreeNodeDecorator<BieFlatNode> {
 export class BieUpliftSourceStatusDecorator implements TreeNodeDecorator<BieUpliftSourceFlatNode> {
 
   decorationsFor(node: BieUpliftSourceFlatNode): TreeNodeDecoration[] {
-    return node.reused ? [{faIcon: faRecycle, tooltip: 'Reused', cssClass: STATUS_ICON}] : [];
+    return node.reused ? [{ faIcon: faRecycle, tooltip: 'Reused', cssClass: STATUS_ICON }] : [];
   }
 }
 

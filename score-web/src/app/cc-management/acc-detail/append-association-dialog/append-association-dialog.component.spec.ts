@@ -1,4 +1,4 @@
-import {AppendAssociationDialogComponent} from './append-association-dialog.component';
+import { AppendAssociationDialogComponent } from './append-association-dialog.component';
 
 describe('AppendAssociationDialogComponent', () => {
   it('should be defined', () => {

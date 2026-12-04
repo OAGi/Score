@@ -1,5 +1,5 @@
-import {Route} from '@angular/router';
-import {BIE_MANAGEMENT_ROUTES} from './bie-management.routes';
+import { Route } from '@angular/router';
+import { BIE_MANAGEMENT_ROUTES } from './bie-management.routes';
 
 /** The first route that takes a path wins, so what 'profile_bie/:id' would take must come after the other screens. */
 describe('BIE_MANAGEMENT_ROUTES', () => {

@@ -1,4 +1,4 @@
-import {APIRequestContext, expect, request as apiRequest, test} from '@playwright/test';
+import { APIRequestContext, expect, request as apiRequest, test } from '@playwright/test';
 
 /**
  * #1638 sibling view order — release scoping & cross-reference, end-to-end.
@@ -54,7 +54,7 @@ if (!(USERNAME && PASSWORD)) {
     // Serial: these tests share one APIRequestContext + one DB row (the weight under accA) and one
     // beforeAll/afterAll lifecycle. Under fullyParallel they would otherwise split across workers, each
     // running afterAll's delete — clobbering the other worker's row mid-test.
-    test.describe.configure({mode: 'serial'});
+    test.describe.configure({ mode: 'serial' });
 
     let api: APIRequestContext;
     let skipReason: string | null = null;
@@ -147,13 +147,13 @@ if (!(USERNAME && PASSWORD)) {
 
     async function putWeight(accManifestId: number, asccManifestId: number, weight: number | null) {
       const res = await api.put(`/api/bie-view-order/acc/${accManifestId}`,
-        {data: {entries: [{asccManifestId, weight}]}});
+        { data: { entries: [{ asccManifestId, weight }] } });
       expect(res.ok(), `PUT /bie-view-order/acc/${accManifestId} -> ${res.status()}`).toBeTruthy();
     }
 
     test.beforeAll(async () => {
-      api = await apiRequest.newContext({baseURL: BASE_URL});
-      const login = await api.post('/api/login', {form: {username: USERNAME!, password: PASSWORD!}});
+      api = await apiRequest.newContext({ baseURL: BASE_URL });
+      const login = await api.post('/api/login', { form: { username: USERNAME!, password: PASSWORD! } });
       if (!login.ok()) {
         skipReason = `login failed (${login.status()}) — need valid developer credentials`;
         return;

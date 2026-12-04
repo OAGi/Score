@@ -1,8 +1,8 @@
-import {Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {faRecycle} from '@fortawesome/free-solid-svg-icons';
-import {TreeNodeDecoration, TreeNodeDecorator} from './tree-decorator';
-import {TreeNodeDecorationsComponent} from './tree-node-decorations.component';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { faRecycle } from '@fortawesome/free-solid-svg-icons';
+import { TreeNodeDecoration, TreeNodeDecorator } from './tree-decorator';
+import { TreeNodeDecorationsComponent } from './tree-node-decorations.component';
 
 interface Row {
   name: string;
@@ -10,7 +10,7 @@ interface Row {
 
 /** A feature that has nothing to do with validation: the tree must draw it all the same. */
 function decorator(by: (row: Row) => TreeNodeDecoration[]): TreeNodeDecorator<Row> {
-  return {decorationsFor: by};
+  return { decorationsFor: by };
 }
 
 @Component({
@@ -21,7 +21,7 @@ function decorator(by: (row: Row) => TreeNodeDecoration[]): TreeNodeDecorator<Ro
     </span>`
 })
 class HostComponent {
-  node: Row = {name: 'Amount'};
+  node: Row = { name: 'Amount' };
   decorators: TreeNodeDecorator<Row>[] = [];
   rowClicks = 0;
 }
@@ -31,7 +31,7 @@ describe('TreeNodeDecorationsComponent', () => {
   let host: HostComponent;
   let root: HTMLElement;
 
-  const render = (decorators: TreeNodeDecorator<Row>[], node: Row = {name: 'Amount'}) => {
+  const render = (decorators: TreeNodeDecorator<Row>[], node: Row = { name: 'Amount' }) => {
     TestBed.configureTestingModule({});
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
@@ -56,7 +56,7 @@ describe('TreeNodeDecorationsComponent', () => {
   });
 
   it('draws the icon in the colour the feature gives', () => {
-    render([decorator(() => [{icon: 'bolt', color: 'rgb(1, 2, 3)'}])]);
+    render([decorator(() => [{ icon: 'bolt', color: 'rgb(1, 2, 3)' }])]);
 
     const icon = decorations()[0].querySelector<HTMLElement>('mat-icon');
     expect(icon.textContent.trim()).toBe('bolt');
@@ -68,22 +68,22 @@ describe('TreeNodeDecorationsComponent', () => {
     render([decorator(row => {
       asked.push(row.name);
       return [];
-    })], {name: 'Name'});
+    })], { name: 'Name' });
 
     expect(asked).toContain('Name');
   });
 
   it('draws what every feature shows, in the order of the features and then of their decorations', () => {
     render([
-      decorator(() => [{icon: 'a'}, {icon: 'b'}]),
-      decorator(() => [{icon: 'c'}])
+      decorator(() => [{ icon: 'a' }, { icon: 'b' }]),
+      decorator(() => [{ icon: 'c' }])
     ]);
 
     expect(decorations().map(d => d.querySelector('mat-icon').textContent.trim())).toEqual(['a', 'b', 'c']);
   });
 
   it('gives a feature its id and class to find its decoration by', () => {
-    render([decorator(() => [{icon: 'a', id: 'my-feature', cssClass: 'my-class', onClick: () => undefined}])]);
+    render([decorator(() => [{ icon: 'a', id: 'my-feature', cssClass: 'my-class', onClick: () => undefined }])]);
 
     const element = root.querySelector('#my-feature');
     expect(element).not.toBeNull();
@@ -91,7 +91,7 @@ describe('TreeNodeDecorationsComponent', () => {
   });
 
   it('dims a decoration the feature says is dimmed', () => {
-    render([decorator(() => [{icon: 'a', opacity: 0.45}, {icon: 'b'}])]);
+    render([decorator(() => [{ icon: 'a', opacity: 0.45 }, { icon: 'b' }])]);
 
     expect(decorations().map(d => d.style.opacity)).toEqual(['0.45', '1']);
   });
@@ -99,7 +99,7 @@ describe('TreeNodeDecorationsComponent', () => {
   describe('a decoration with a click', () => {
     it('is a button, and a click does what the feature says', () => {
       const clicked = vi.fn();
-      render([decorator(() => [{icon: 'a', onClick: clicked}])]);
+      render([decorator(() => [{ icon: 'a', onClick: clicked }])]);
 
       expect(decorations()[0].tagName).toBe('BUTTON');
       decorations()[0].click();
@@ -108,7 +108,7 @@ describe('TreeNodeDecorationsComponent', () => {
     });
 
     it('does not select the row it is on', () => {
-      render([decorator(() => [{icon: 'a', onClick: () => undefined}])]);
+      render([decorator(() => [{ icon: 'a', onClick: () => undefined }])]);
 
       decorations()[0].click();
 
@@ -118,7 +118,7 @@ describe('TreeNodeDecorationsComponent', () => {
 
   describe('a decoration without a click', () => {
     it('is only shown: no button, and a click on it is a click on the row', () => {
-      render([decorator(() => [{icon: 'a'}])]);
+      render([decorator(() => [{ icon: 'a' }])]);
 
       expect(decorations()[0].tagName).toBe('SPAN');
       decorations()[0].click();
@@ -129,7 +129,7 @@ describe('TreeNodeDecorationsComponent', () => {
 
   describe('a text', () => {
     it('is drawn as it is, with the classes the feature gives', () => {
-      render([decorator(() => [{text: '0..3', cssClass: 'node-cardinality ps-2'}])]);
+      render([decorator(() => [{ text: '0..3', cssClass: 'node-cardinality ps-2' }])]);
 
       const text = decorations()[0];
       expect(text.tagName).toBe('SPAN');
@@ -139,7 +139,7 @@ describe('TreeNodeDecorationsComponent', () => {
     });
 
     it('is drawn when it is an empty string', () => {
-      render([decorator(() => [{text: ''}])]);
+      render([decorator(() => [{ text: '' }])]);
 
       expect(decorations().length).toBe(1);
     });
@@ -147,7 +147,7 @@ describe('TreeNodeDecorationsComponent', () => {
 
   describe('a Font Awesome icon', () => {
     it('is drawn with the classes and the tooltip of the feature, and is not a Material icon', () => {
-      render([decorator(() => [{faIcon: faRecycle, tooltip: 'Reused', cssClass: 'node-status-icon ps-3 pointer'}])]);
+      render([decorator(() => [{ faIcon: faRecycle, tooltip: 'Reused', cssClass: 'node-status-icon ps-3 pointer' }])]);
 
       const icon = decorations()[0];
       expect(icon.tagName).toBe('FA-ICON');
@@ -158,7 +158,7 @@ describe('TreeNodeDecorationsComponent', () => {
 
     it('runs what the click does, with the click', () => {
       const clicks: MouseEvent[] = [];
-      render([decorator(() => [{faIcon: faRecycle, onClick: event => clicks.push(event)}])]);
+      render([decorator(() => [{ faIcon: faRecycle, onClick: event => clicks.push(event) }])]);
 
       decorations()[0].click();
 
@@ -167,7 +167,7 @@ describe('TreeNodeDecorationsComponent', () => {
     });
 
     it('is only shown without a click: a click on it is a click on the row', () => {
-      render([decorator(() => [{faIcon: faRecycle}])]);
+      render([decorator(() => [{ faIcon: faRecycle }])]);
 
       decorations()[0].click();
 
@@ -178,9 +178,9 @@ describe('TreeNodeDecorationsComponent', () => {
   describe('the order', () => {
     it('is the order of the decorators, whatever they show', () => {
       render([
-        decorator(() => [{text: 'first'}]),
-        decorator(() => [{faIcon: faRecycle, cssClass: 'second'}]),
-        decorator(() => [{icon: 'bolt', cssClass: 'third'}, {text: 'fourth'}])
+        decorator(() => [{ text: 'first' }]),
+        decorator(() => [{ faIcon: faRecycle, cssClass: 'second' }]),
+        decorator(() => [{ icon: 'bolt', cssClass: 'third' }, { text: 'fourth' }])
       ]);
 
       const shown = decorations().map(e => e.textContent?.trim() || e.className);
@@ -191,8 +191,8 @@ describe('TreeNodeDecorationsComponent', () => {
     });
 
     it('changes with the decorators, not with the feature', () => {
-      const a = decorator(() => [{text: 'a'}]);
-      const b = decorator(() => [{text: 'b'}]);
+      const a = decorator(() => [{ text: 'a' }]);
+      const b = decorator(() => [{ text: 'b' }]);
 
       render([b, a]);
 

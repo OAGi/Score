@@ -1,8 +1,8 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {WorkItemCard, WorkItemCardComponent} from '../state-dashboard/work-item-card.component';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { WorkItemCard, WorkItemCardComponent } from '../state-dashboard/work-item-card.component';
 
 /** Why the signed-in user cannot accept, shown under the item. `id` is the data-id of the message. */
 export interface RequestWarning {
@@ -17,12 +17,11 @@ export interface RequestWarning {
  * shows it.
  */
 @Component({
-  selector: 'score-ownership-transfer-request',
-  standalone: true,
-  imports: [MatButton, MatIcon, MatProgressSpinner, WorkItemCardComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './ownership-transfer-request.component.html',
-  styleUrl: './ownership-transfer-request.component.css'
+  imports: [MatButton, MatIcon, MatProgressSpinner, WorkItemCardComponent],
+  selector: 'score-ownership-transfer-request',
+  styleUrl: './ownership-transfer-request.component.css',
+  templateUrl: './ownership-transfer-request.component.html'
 })
 export class OwnershipTransferRequestComponent {
   @Input() loading = false;

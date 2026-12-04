@@ -1,15 +1,14 @@
-import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {CarouselComponent} from '../carousel/carousel.component';
-import {WorkItemCard, WorkItemCardComponent} from './work-item-card.component';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { CarouselComponent } from '../carousel/carousel.component';
+import { WorkItemCard, WorkItemCardComponent } from './work-item-card.component';
 
 /** A carousel of recent work cards that shows skeleton cards on init until `items` arrives. */
 @Component({
-  selector: 'score-work-item-list',
-  standalone: true,
-  imports: [CarouselComponent, WorkItemCardComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './work-item-list.component.html',
+  imports: [CarouselComponent, WorkItemCardComponent],
+  selector: 'score-work-item-list',
   styleUrl: './work-item-list.component.css',
+  templateUrl: './work-item-list.component.html',
 })
 export class WorkItemListComponent {
   @Input() items: WorkItemCard[] | undefined;

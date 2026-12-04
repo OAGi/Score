@@ -1,25 +1,25 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
-import {BieListEntry} from '../../bie-list/domain/bie-list';
-import {BieListService} from '../../bie-list/domain/bie-list.service';
-import {bieLinkQuery, BIE_FILTERS as F, BIE_TABLE} from '../../bie-list/domain/bie.table';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogClose } from '@angular/material/dialog';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
+import { BieListService } from '../../bie-list/domain/bie-list.service';
+import { bieLinkQuery, BIE_FILTERS as F, BIE_TABLE } from '../../bie-list/domain/bie.table';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
 import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
-import {MatDivider} from '@angular/material/list';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatDivider } from '@angular/material/list';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { PastTensePipe } from '../../../common/utility';
 
 const PICKER_TABLE = defineTable({
@@ -30,11 +30,11 @@ const PICKER_TABLE = defineTable({
 });
 
 @Component({
-    selector: 'score-pagination-response-dialog',
-    templateUrl: './pagination-response-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./pagination-response-dialog.component.css'],
-    imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, MatDialogClose, DatePipe, PastTensePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, MatDialogClose, DatePipe, PastTensePipe],
+  selector: 'score-pagination-response-dialog',
+  styleUrl: './pagination-response-dialog.component.css',
+  templateUrl: './pagination-response-dialog.component.html'
 })
 export class PaginationResponseDialogComponent {
   dialogRef = inject<MatDialogRef<PaginationResponseDialogComponent>>(MatDialogRef);
@@ -48,7 +48,7 @@ export class PaginationResponseDialogComponent {
 
   readonly ready = signal(false);
   /** Locked to a library, and to the BIEs that the user can view. */
-  readonly extraParams = signal<Record<string, string>>({libraryId: '' + this.data.library?.libraryId, access: 'CanView'});
+  readonly extraParams = signal<Record<string, string>>({ libraryId: '' + this.data.library?.libraryId, access: 'CanView' });
   release = this.data.release;
 
   readonly load = (params: HttpParams) => this.bieListService.getBieListPage(params);

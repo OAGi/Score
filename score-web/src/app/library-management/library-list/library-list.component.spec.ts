@@ -1,4 +1,4 @@
-import {LibraryListComponent} from './library-list.component';
+import { LibraryListComponent } from './library-list.component';
 
 describe('LibraryListComponent', () => {
   it('should be defined', () => {

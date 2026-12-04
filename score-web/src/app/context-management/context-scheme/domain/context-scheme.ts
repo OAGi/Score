@@ -1,7 +1,7 @@
-import {PageRequest, WhoAndWhen} from '../../../basis/basis';
-import {ScoreUser} from '../../../authentication/domain/auth';
-import {ContextCategorySummary} from '../../context-category/domain/context-category';
-import {CodeListSummary} from '../../../code-list-management/domain/code-list';
+import { PageRequest, WhoAndWhen } from '../../../basis/basis';
+import { ScoreUser } from '../../../authentication/domain/auth';
+import { ContextCategorySummary } from '../../context-category/domain/context-category';
+import { CodeListSummary } from '../../../code-list-management/domain/code-list';
 
 export class ContextSchemeSummary {
   contextSchemeId: number;

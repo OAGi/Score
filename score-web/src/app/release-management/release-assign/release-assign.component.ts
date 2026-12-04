@@ -1,13 +1,13 @@
-import {CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag, CdkDragPlaceholder} from '@angular/cdk/drag-drop';
+import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag, CdkDragPlaceholder } from '@angular/cdk/drag-drop';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {faAngleDoubleLeft, faAngleDoubleRight, faSort} from '@fortawesome/free-solid-svg-icons';
-import {forkJoin, ReplaySubject} from 'rxjs';
-import {finalize, switchMap} from 'rxjs/operators';
-import {AuthService} from '../../authentication/auth.service';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {ReleaseService} from '../domain/release.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { faAngleDoubleLeft, faAngleDoubleRight, faSort } from '@fortawesome/free-solid-svg-icons';
+import { forkJoin, ReplaySubject } from 'rxjs';
+import { finalize, switchMap } from 'rxjs/operators';
+import { AuthService } from '../../authentication/auth.service';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { ReleaseService } from '../domain/release.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import {
   AssignableList,
@@ -18,33 +18,33 @@ import {
   ReleaseValidationResponse,
   ValidationMessage
 } from '../domain/release';
-import {AccountListService} from '../../account-management/domain/account-list.service';
-import {NamespaceDetails} from '../../namespace-management/domain/namespace';
+import { AccountListService } from '../../account-management/domain/account-list.service';
+import { NamespaceDetails } from '../../namespace-management/domain/namespace';
 import { filter, hashCode, DateAgoPipe, SeparatePipe } from '../../common/utility';
-import {WebPageInfoService} from '../../basis/basis.service';
+import { WebPageInfoService } from '../../basis/basis.service';
 import { BasePageComponent } from '../../common/base-page/base-page.component';
-import {MatCard, MatCardContent} from '@angular/material/card';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import { SearchBarComponent } from '../../common/search-bar/search-bar.component';
-import {MatFormField, MatLabel, MatError} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { NgStyle, AsyncPipe } from '@angular/common';
-import {MatButton} from '@angular/material/button';
-import {Subscription} from 'rxjs';
-import {matchesName, rankByName, searchedDen} from '../../common/list-search/name-search';
-import {SpellingCorrectionService} from '../../common/list-search/spelling-correction';
-import {CorrectedQueryComponent, QueryCorrection} from '../../common/list-search/corrected-query.component';
+import { MatButton } from '@angular/material/button';
+import { Subscription } from 'rxjs';
+import { matchesName, rankByName, searchedDen } from '../../common/list-search/name-search';
+import { SpellingCorrectionService } from '../../common/list-search/spelling-correction';
+import { CorrectedQueryComponent, QueryCorrection } from '../../common/list-search/corrected-query.component';
 
 export const RELEASE_ASSIGN_TYPE_OPTIONS: { value: string, label: string }[] = [
-  {value: 'ACC', label: 'ACC'},
-  {value: 'ASCCP', label: 'ASCCP'},
-  {value: 'BCCP', label: 'BCCP'},
-  {value: 'DT', label: 'DT'},
-  {value: 'CODE_LIST', label: 'Code List'},
-  {value: 'AGENCY_ID_LIST', label: 'Agency ID List'},
+  { value: 'ACC', label: 'ACC' },
+  { value: 'ASCCP', label: 'ASCCP' },
+  { value: 'BCCP', label: 'BCCP' },
+  { value: 'DT', label: 'DT' },
+  { value: 'CODE_LIST', label: 'Code List' },
+  { value: 'AGENCY_ID_LIST', label: 'Agency ID List' },
 ];
 
 /** The states that a developer's component may have on this screen. */
@@ -53,11 +53,11 @@ export const RELEASE_ASSIGN_STATE_OPTIONS: string[] = ['WIP', 'Draft', 'Candidat
 export const RELEASE_ASSIGN_DEFAULT_STATES: string[] = ['WIP', 'Draft', 'Candidate'];
 
 @Component({
-    selector: 'score-release-list',
-    templateUrl: './release-assign.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./release-assign.component.css'],
-    imports: [CorrectedQueryComponent, BasePageComponent, MatCard, SearchBarComponent, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, FaIconComponent, MatTooltip, CdkDropList, CdkDrag, CdkDragPlaceholder, RouterLink, NgStyle, MatError, MatButton, AsyncPipe, DateAgoPipe, SeparatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CorrectedQueryComponent, BasePageComponent, MatCard, SearchBarComponent, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, FaIconComponent, MatTooltip, CdkDropList, CdkDrag, CdkDragPlaceholder, RouterLink, NgStyle, MatError, MatButton, AsyncPipe, DateAgoPipe, SeparatePipe],
+  selector: 'score-release-list',
+  styleUrl: './release-assign.component.css',
+  templateUrl: './release-assign.component.html'
 })
 export class ReleaseAssignComponent implements OnInit {
   private service = inject(ReleaseService);
@@ -106,12 +106,12 @@ export class ReleaseAssignComponent implements OnInit {
     this.isLoading = true;
     this.route.paramMap.pipe(
       switchMap((params: ParamMap) => {
-          const releaseId = params.get('id');
-          return forkJoin([
-            this.service.getReleaseDetail(releaseId),
-            this.service.getReleaseAssignable(releaseId),
-            this.accountService.getAccountNames()
-          ]);
+        const releaseId = params.get('id');
+        return forkJoin([
+          this.service.getReleaseDetail(releaseId),
+          this.service.getReleaseAssignable(releaseId),
+          this.accountService.getAccountNames()
+        ]);
         }
       )).subscribe(([resp, map, accounts]) => {
       this.releaseDetail = resp;
@@ -130,7 +130,7 @@ export class ReleaseAssignComponent implements OnInit {
     }, err => {
       this.isLoading = false;
       this.snackBar.open(err.status === 403 ? 'You do not have access permission.'
-        : (err.status === 404 ? 'The requested release is unavailable.' : 'Something\'s wrong.'), '', {duration: 3000});
+        : (err.status === 404 ? 'The requested release is unavailable.' : 'Something\'s wrong.'), '', { duration: 3000 });
       this.router.navigateByUrl('/release');
     });
   }
@@ -258,10 +258,10 @@ export class ReleaseAssignComponent implements OnInit {
       den => nodes().filter(node => this.isVisible(node, den)),
       found => found.length === 0,
       () => nodes().map(node => node.den)
-    ).subscribe(({result, correctedQuery}) => {
+    ).subscribe(({ result, correctedQuery }) => {
       const visible = new Set(result);
       nodes().forEach(node => node.visible = visible.has(node));
-      this.denCorrection = correctedQuery ? {requested: term, shown: correctedQuery} : null;
+      this.denCorrection = correctedQuery ? { requested: term, shown: correctedQuery } : null;
       this.orderBySearch(correctedQuery ?? term);
     });
   }

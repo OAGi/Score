@@ -1,10 +1,10 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
 
-import {ContextSchemeListComponent} from './context-scheme-list/context-scheme-list.component';
-import {ContextSchemeCreateComponent} from './context-scheme-create/context-scheme-create.component';
-import {ContextSchemeDetailComponent} from './context-scheme-detail/context-scheme-detail.component';
+import { ContextSchemeListComponent } from './context-scheme-list/context-scheme-list.component';
+import { ContextSchemeCreateComponent } from './context-scheme-create/context-scheme-create.component';
+import { ContextSchemeDetailComponent } from './context-scheme-detail/context-scheme-detail.component';
 
 export const CONTEXT_SCHEME_ROUTES: Routes = [
   {

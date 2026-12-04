@@ -1,9 +1,9 @@
-import {Routes} from '@angular/router';
+import { Routes } from '@angular/router';
 
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
 
-import {BieUpliftComponent} from './bie-uplift.component';
-import {BieUpliftProfileBieComponent} from './bie-uplift-profile-bie.component';
+import { BieUpliftComponent } from './bie-uplift.component';
+import { BieUpliftProfileBieComponent } from './bie-uplift-profile-bie.component';
 
 /** Uplift of a BIE to another release: it is opened less than the other BIE screens, so it is loaded when it is first opened. */
 

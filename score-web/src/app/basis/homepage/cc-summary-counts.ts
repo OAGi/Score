@@ -1,21 +1,21 @@
-import {Destination} from '../../common/destinations/destinations';
-import {encodeListQuery} from '../../common/state-progress-bar/state-progress-bar';
+import { Destination } from '../../common/destinations/destinations';
+import { encodeListQuery } from '../../common/state-progress-bar/state-progress-bar';
 
 /** type -> username -> state -> count, as the summary API returns it. */
-export type CcCountsByTypesUsersAndStates = {[type: string]: {[username: string]: {[state: string]: number}}};
+export type CcCountsByTypesUsersAndStates = { [type: string]: { [username: string]: { [state: string]: number } } };
 
 /** username -> state -> count. */
-export type CountsByUsersAndStates = {[username: string]: {[state: string]: number}};
+export type CountsByUsersAndStates = { [username: string]: { [state: string]: number } };
 
 /** The states that the summary counts: a list that is opened for a number without a state is limited to them, so that it lists what was counted. */
 export const CC_COUNTED_STATES = ['WIP', 'Draft', 'Candidate'];
 
 /** What the summary counts, by the page that lists it: a number opens the list of one of these. */
-export const CC_KINDS: {kind: string, label: string, route: string, types: string[]}[] = [
-  {kind: 'cc', label: 'Core Components', route: '/core_component', types: ['ACC', 'ASCCP', 'BCCP']},
-  {kind: 'dt', label: 'Data Types', route: '/data_type', types: ['DT', 'CDT', 'BDT']},
-  {kind: 'codeList', label: 'Code Lists', route: '/code_list', types: ['CODE_LIST']},
-  {kind: 'agencyIdList', label: 'Agency ID Lists', route: '/agency_id_list', types: ['AGENCY_ID_LIST']},
+export const CC_KINDS: { kind: string, label: string, route: string, types: string[] }[] = [
+  { kind: 'cc', label: 'Core Components', route: '/core_component', types: ['ACC', 'ASCCP', 'BCCP'] },
+  { kind: 'dt', label: 'Data Types', route: '/data_type', types: ['DT', 'CDT', 'BDT'] },
+  { kind: 'codeList', label: 'Code Lists', route: '/code_list', types: ['CODE_LIST'] },
+  { kind: 'agencyIdList', label: 'Agency ID Lists', route: '/agency_id_list', types: ['AGENCY_ID_LIST'] },
 ];
 
 function add(result: CountsByUsersAndStates, byUsers: CountsByUsersAndStates) {
@@ -28,9 +28,9 @@ function add(result: CountsByUsersAndStates, byUsers: CountsByUsersAndStates) {
 }
 
 /** kind -> username -> state -> count, summed over the types of each kind. */
-export function ccCountsByKinds(byTypes: CcCountsByTypesUsersAndStates | undefined): {[kind: string]: CountsByUsersAndStates} {
-  const result: {[kind: string]: CountsByUsersAndStates} = {};
-  for (const {kind, types} of CC_KINDS) {
+export function ccCountsByKinds(byTypes: CcCountsByTypesUsersAndStates | undefined): { [kind: string]: CountsByUsersAndStates } {
+  const result: { [kind: string]: CountsByUsersAndStates } = {};
+  for (const { kind, types } of CC_KINDS) {
     result[kind] = {};
     for (const type of types) {
       add(result[kind], byTypes?.[type] ?? {});
@@ -66,23 +66,23 @@ export function ccCountOfState(
  * `filter` is what every list carries, such as the release.
  */
 export function ccDestinations(
-  byKinds: {[kind: string]: CountsByUsersAndStates},
-  filter: {key: string, value: any}[],
+  byKinds: { [kind: string]: CountsByUsersAndStates },
+  filter: { key: string, value: any }[],
   state?: string,
   username?: string
 ): Destination[] {
-  const params: {key: string, value: any}[] = [
-    {key: 'states', value: state ?? CC_COUNTED_STATES.join(',')},
-    ...(username ? [{key: 'ownerLoginIdList', value: username}] : []),
+  const params: { key: string, value: any }[] = [
+    { key: 'states', value: state ?? CC_COUNTED_STATES.join(',') },
+    ...(username ? [{ key: 'ownerLoginIdList', value: username }] : []),
     ...filter
   ];
   return CC_KINDS
-    .map(kind => ({kind, count: ccCountOfState(byKinds[kind.kind] ?? {}, state, username)}))
+    .map(kind => ({ kind, count: ccCountOfState(byKinds[kind.kind] ?? {}, state, username) }))
     .filter(e => e.count > 0)
-    .map(({kind, count}) => ({
+    .map(({ kind, count }) => ({
       label: kind.label + ' (' + count + ')',
       route: kind.route,
       // The Core Component list would otherwise leave out the types that the user has unticked there.
-      queryParams: {q: encodeListQuery(kind.kind === 'cc' ? [...params, {key: 'types', value: kind.types.join(',')}] : params)}
+      queryParams: { q: encodeListQuery(kind.kind === 'cc' ? [...params, { key: 'types', value: kind.types.join(',') }] : params) }
     }));
 }

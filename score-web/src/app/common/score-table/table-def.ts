@@ -1,4 +1,4 @@
-import {SortDirection} from '@angular/material/sort';
+import { SortDirection } from '@angular/material/sort';
 
 /** A column of a table. `label` is what the user sees in the column selector, and also the name persisted in localStorage. */
 export interface TableColumnDef {

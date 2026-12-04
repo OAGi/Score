@@ -1,7 +1,7 @@
-import {Routes} from '@angular/router';
-import {AuthService} from '../authentication/auth.service';
+import { Routes } from '@angular/router';
+import { AuthService } from '../authentication/auth.service';
 
-import {LogListComponent} from './log-list/log-list.component';
+import { LogListComponent } from './log-list/log-list.component';
 
 export const LOG_MANAGEMENT_ROUTES: Routes = [
   {

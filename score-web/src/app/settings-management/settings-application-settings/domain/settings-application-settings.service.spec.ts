@@ -1,7 +1,7 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {SettingsApplicationSettingsService} from './settings-application-settings.service';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { SettingsApplicationSettingsService } from './settings-application-settings.service';
 
 describe('SettingsApplicationSettingsService', () => {
   let service: SettingsApplicationSettingsService;
@@ -22,19 +22,19 @@ describe('SettingsApplicationSettingsService', () => {
 
     const req = http.expectOne('/api/accounts/email-validation');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({q: 'token'});
+    expect(req.request.body).toEqual({ q: 'token' });
     req.flush(null);
   });
 
   it('previews a filename expression with the samples the user edited', () => {
-    service.previewFilenameExpression('bie-schema', '{BIE ID}', '-{Incremental}', {'BIE ID': '7'}, ['A', 'B']).subscribe();
+    service.previewFilenameExpression('bie-schema', '{BIE ID}', '-{Incremental}', { 'BIE ID': '7' }, ['A', 'B']).subscribe();
 
     const req = http.expectOne('/api/application/filename-expression/bie-schema/preview');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       expression: '{BIE ID}',
       duplicateHandlerExpression: '-{Incremental}',
-      sampleValues: {'BIE ID': '7'},
+      sampleValues: { 'BIE ID': '7' },
       sampleBusinessContextNames: ['A', 'B']
     });
     req.flush({});
@@ -53,7 +53,7 @@ describe('SettingsApplicationSettingsService', () => {
     service.validateFilenameExpression('bie-schema', '{BIE ID}', '~{BIE ID}').subscribe();
 
     const req = http.expectOne('/api/application/filename-expression/bie-schema/validate');
-    expect(req.request.body).toEqual({expression: '{BIE ID}', duplicateHandlerExpression: '~{BIE ID}'});
+    expect(req.request.body).toEqual({ expression: '{BIE ID}', duplicateHandlerExpression: '~{BIE ID}' });
     req.flush(null);
   });
 
@@ -63,8 +63,8 @@ describe('SettingsApplicationSettingsService', () => {
 
     const req = http.expectOne('/api/application/filename-expression/bie-schema/suggest');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({text: '{BIE Pro', caret: 8, duplicateHandler: false});
-    req.flush({from: 1, to: 8, items: [{label: 'BIE Property Term', insert: 'BIE Property Term', detail: 'd', caretBack: 0}]});
+    expect(req.request.body).toEqual({ text: '{BIE Pro', caret: 8, duplicateHandler: false });
+    req.flush({ from: 1, to: 8, items: [{ label: 'BIE Property Term', insert: 'BIE Property Term', detail: 'd', caretBack: 0 }] });
     expect(result.items[0].label).toBe('BIE Property Term');
   });
 
@@ -73,6 +73,6 @@ describe('SettingsApplicationSettingsService', () => {
 
     const req = http.expectOne('/api/application/filename-expression/bie-package-schema/suggest');
     expect(req.request.body.duplicateHandler).toBe(true);
-    req.flush({from: 0, to: 0, items: []});
+    req.flush({ from: 0, to: 0, items: [] });
   });
 });

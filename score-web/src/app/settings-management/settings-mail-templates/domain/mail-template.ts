@@ -15,8 +15,8 @@ export interface MailTemplateInfo {
 }
 
 export const MAIL_CONTENT_TYPES = [
-  {value: 'text/html', label: 'HTML'},
-  {value: 'text/plain', label: 'Plain text'}
+  { value: 'text/html', label: 'HTML' },
+  { value: 'text/plain', label: 'Plain text' }
 ];
 
 /** The longest subject the server stores. */
@@ -61,7 +61,7 @@ export function placeholderProblems(text: string, known: string[]): PlaceholderP
     const close = text.indexOf('}', from + 2);
     const nextOpening = text.indexOf('${', from + 2);
     if (close === -1 || (nextOpening !== -1 && nextOpening < close)) {
-      problems.push({from, to: from + 2, kind: 'unclosed', message: 'This placeholder is not closed: add }.'});
+      problems.push({ from, to: from + 2, kind: 'unclosed', message: 'This placeholder is not closed: add }.' });
       continue;
     }
     const name = text.slice(from + 2, close).split(':')[0].trim();

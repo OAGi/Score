@@ -1,5 +1,5 @@
-import {ContextSchemeCreateComponent} from './context-scheme-create.component';
-import {ContextSchemeValue} from '../domain/context-scheme';
+import { ContextSchemeCreateComponent } from './context-scheme-create.component';
+import { ContextSchemeValue } from '../domain/context-scheme';
 
 describe('ContextSchemeCreateComponent', () => {
   it('should be defined', () => {
@@ -8,7 +8,7 @@ describe('ContextSchemeCreateComponent', () => {
 });
 
 function value(guid: string | undefined, val: string, meaning = ''): ContextSchemeValue {
-  return {guid, value: val, meaning} as ContextSchemeValue;
+  return { guid, value: val, meaning } as ContextSchemeValue;
 }
 
 /**
@@ -19,7 +19,7 @@ function value(guid: string | undefined, val: string, meaning = ''): ContextSche
  */
 describe('ContextSchemeCreateComponent.isDuplicateContextSchemeValue (#1744 class)', () => {
   function ctxWith(data: ContextSchemeValue[]): any {
-    const ctx: any = {values: data};
+    const ctx: any = { values: data };
     ctx.isDuplicateContextSchemeValue = ContextSchemeCreateComponent.prototype.isDuplicateContextSchemeValue;
     return ctx;
   }
@@ -65,8 +65,8 @@ describe('ContextSchemeCreateComponent.isDisabled', () => {
   });
 
   it('is disabled when Scheme ID, Agency ID or Version is whitespace-only', () => {
-    expect(disabledFor({schemeId: '   '})).toBe(true);
-    expect(disabledFor({schemeAgencyId: '   '})).toBe(true);
-    expect(disabledFor({schemeVersionId: '   '})).toBe(true);
+    expect(disabledFor({ schemeId: '   ' })).toBe(true);
+    expect(disabledFor({ schemeAgencyId: '   ' })).toBe(true);
+    expect(disabledFor({ schemeVersionId: '   ' })).toBe(true);
   });
 });

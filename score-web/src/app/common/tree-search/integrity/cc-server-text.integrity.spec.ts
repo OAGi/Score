@@ -1,5 +1,5 @@
-import {describe, expect, it} from 'vitest';
-import {BACKEND, ENABLED, backend, lit, sql} from './integrity-env';
+import { describe, expect, it } from 'vitest';
+import { BACKEND, ENABLED, backend, lit, sql } from './integrity-env';
 
 /**
  * The text of the core components that the backend searches (`CcSearchAttribute`) against an independent SQL count:
@@ -19,25 +19,25 @@ interface Table {
 }
 
 const TABLES: Record<Type, Table> = {
-  accs: {type: 'accs', manifest: 'acc_manifest', id: 'acc_manifest_id', table: 'acc'},
-  asccs: {type: 'asccs', manifest: 'ascc_manifest', id: 'ascc_manifest_id', table: 'ascc'},
-  asccps: {type: 'asccps', manifest: 'asccp_manifest', id: 'asccp_manifest_id', table: 'asccp'},
-  bccs: {type: 'bccs', manifest: 'bcc_manifest', id: 'bcc_manifest_id', table: 'bcc'},
-  bccps: {type: 'bccps', manifest: 'bccp_manifest', id: 'bccp_manifest_id', table: 'bccp'},
-  dts: {type: 'dts', manifest: 'dt_manifest', id: 'dt_manifest_id', table: 'dt'},
-  dtScs: {type: 'dtScs', manifest: 'dt_sc_manifest', id: 'dt_sc_manifest_id', table: 'dt_sc'}
+  accs: { type: 'accs', manifest: 'acc_manifest', id: 'acc_manifest_id', table: 'acc' },
+  asccs: { type: 'asccs', manifest: 'ascc_manifest', id: 'ascc_manifest_id', table: 'ascc' },
+  asccps: { type: 'asccps', manifest: 'asccp_manifest', id: 'asccp_manifest_id', table: 'asccp' },
+  bccs: { type: 'bccs', manifest: 'bcc_manifest', id: 'bcc_manifest_id', table: 'bcc' },
+  bccps: { type: 'bccps', manifest: 'bccp_manifest', id: 'bccp_manifest_id', table: 'bccp' },
+  dts: { type: 'dts', manifest: 'dt_manifest', id: 'dt_manifest_id', table: 'dt' },
+  dtScs: { type: 'dtScs', manifest: 'dt_sc_manifest', id: 'dt_sc_manifest_id', table: 'dt_sc' }
 };
 
 /** What each attribute reads, per type of component: written down independently of the repository, from the data model. */
 const COLUMNS: Record<string, Partial<Record<Type, string>>> = {
-  definition: {accs: 'definition', asccs: 'definition', asccps: 'definition', bccs: 'definition', bccps: 'definition', dts: 'definition', dtScs: 'definition'},
-  definition_source: {accs: 'definition_source', asccs: 'definition_source', asccps: 'definition_source', bccs: 'definition_source', bccps: 'definition_source', dts: 'definition_source', dtScs: 'definition_source'},
-  association_definition: {asccs: 'definition', bccs: 'definition'},
-  component_definition: {asccps: 'definition', bccps: 'definition', dtScs: 'definition'},
-  type_definition: {accs: 'definition', dts: 'definition'},
-  default_value: {bccs: 'default_value', bccps: 'default_value', dtScs: 'default_value'},
-  fixed_value: {bccs: 'fixed_value', bccps: 'fixed_value', dtScs: 'fixed_value'},
-  content_component_definition: {dts: 'content_component_definition'}
+  definition: { accs: 'definition', asccs: 'definition', asccps: 'definition', bccs: 'definition', bccps: 'definition', dts: 'definition', dtScs: 'definition' },
+  definition_source: { accs: 'definition_source', asccs: 'definition_source', asccps: 'definition_source', bccs: 'definition_source', bccps: 'definition_source', dts: 'definition_source', dtScs: 'definition_source' },
+  association_definition: { asccs: 'definition', bccs: 'definition' },
+  component_definition: { asccps: 'definition', bccps: 'definition', dtScs: 'definition' },
+  type_definition: { accs: 'definition', dts: 'definition' },
+  default_value: { bccs: 'default_value', bccps: 'default_value', dtScs: 'default_value' },
+  fixed_value: { bccs: 'fixed_value', bccps: 'fixed_value', dtScs: 'fixed_value' },
+  content_component_definition: { dts: 'content_component_definition' }
 };
 
 /** The condition on a column, spelled without LIKE so that the backend's pattern building is not what is trusted. */
@@ -85,7 +85,7 @@ interface Answer {
 async function asked(root: number, attribute: string, operator: Operator, value: string, caseSensitive: boolean): Promise<Record<Type, number[]>> {
   const answer = await backend<Answer>('/core-components/search-nodes', {
     asccpManifestId: root,
-    predicates: [{id: 'p', attribute, operator, value, caseSensitive}]
+    predicates: [{ id: 'p', attribute, operator, value, caseSensitive }]
   });
   const sorted = {} as Record<Type, number[]>;
   for (const type of Object.keys(TABLES) as Type[]) {

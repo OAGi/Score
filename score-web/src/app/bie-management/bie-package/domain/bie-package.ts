@@ -1,10 +1,10 @@
-import {PageRequest, WhoAndWhen} from '../../../basis/basis';
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../../../common/utility';
-import {ScoreUser} from '../../../authentication/domain/auth';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {LibrarySummary} from '../../../library-management/domain/library';
+import { PageRequest, WhoAndWhen } from '../../../basis/basis';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../../../common/utility';
+import { ScoreUser } from '../../../authentication/domain/auth';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { LibrarySummary } from '../../../library-management/domain/library';
 
 export class BiePackageListEntry {
   biePackageId: number;
@@ -133,7 +133,7 @@ export class BieListInBiePackageRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.biePackageId = (params.get('biePackageId')) ? Number(params.get('biePackageId')) : 0;
     this.page.sortActives = (params.get('sortActives')) ? Array.from(params.get('sortActives').split(',')) : undefined;

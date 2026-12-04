@@ -12,9 +12,9 @@ import {
   output,
   viewChild
 } from '@angular/core';
-import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
-import type {EditorView} from '@codemirror/view';
-import type {MailTemplateEditorState} from './mail-template-codemirror';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { EditorView } from '@codemirror/view';
+import type { MailTemplateEditorState } from './mail-template-codemirror';
 
 /**
  * An editor of the content of a mail template, for a form: it works with `ngModel`, the value being the text.
@@ -26,11 +26,11 @@ import type {MailTemplateEditorState} from './mail-template-codemirror';
  * ```
  */
 @Component({
-  selector: 'score-mail-template-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './mail-template-editor.component.html',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => MailTemplateEditorComponent), multi: true }],
+  selector: 'score-mail-template-editor',
   styleUrl: './mail-template-editor.component.css',
-  providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => MailTemplateEditorComponent), multi: true}]
+  templateUrl: './mail-template-editor.component.html'
 })
 export class MailTemplateEditorComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
@@ -47,7 +47,7 @@ export class MailTemplateEditorComponent implements ControlValueAccessor, AfterV
   private view?: EditorView;
   private codemirror?: typeof import('./mail-template-codemirror');
   private destroyed = false;
-  private readonly editorState: MailTemplateEditorState = {placeholders: [], html: true};
+  private readonly editorState: MailTemplateEditorState = { placeholders: [], html: true };
   /** CodeMirror is loaded when the editor is first shown: this is settled when the editor is made. */
   ready: Promise<void> = Promise.resolve();
   /** The form is writing a value: the editor shows it, and does not tell the form that it was changed. */
@@ -113,7 +113,7 @@ export class MailTemplateEditorComponent implements ControlValueAccessor, AfterV
     if (!view) {
       return;
     }
-    view.dispatch(view.state.replaceSelection(text), {scrollIntoView: true});
+    view.dispatch(view.state.replaceSelection(text), { scrollIntoView: true });
     view.focus();
   }
 
@@ -121,7 +121,7 @@ export class MailTemplateEditorComponent implements ControlValueAccessor, AfterV
     if (!this.view || text === this.text) {
       return;
     }
-    this.view.dispatch({changes: {from: 0, to: this.view.state.doc.length, insert: text}});
+    this.view.dispatch({ changes: { from: 0, to: this.view.state.doc.length, insert: text } });
   }
 
   // ControlValueAccessor

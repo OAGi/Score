@@ -1,47 +1,47 @@
-import {ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { Location, NgStyle, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { hashCode, saveAsBlobResponse, PastTensePipe } from '../../../common/utility';
-import {SelectionModel} from '@angular/cdk/collections';
-import {catchError, map, tap} from 'rxjs/operators';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {BiePackageDetails} from '../domain/bie-package';
-import {BieListEntry} from '../../bie-list/domain/bie-list';
-import {BiePackageService} from '../domain/bie-package.service';
+import { SelectionModel } from '@angular/cdk/collections';
+import { catchError, map, tap } from 'rxjs/operators';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { BiePackageDetails } from '../domain/bie-package';
+import { BieListEntry } from '../../bie-list/domain/bie-list';
+import { BiePackageService } from '../domain/bie-package.service';
 import {
   addDialogData,
   BiePackageBieDialogComponent,
   replaceDialogData
 } from '../bie-package-add-bie-dialog/bie-package-bie-dialog.component';
-import {BIE_TABLE, bieLinkQuery} from '../../bie-list/domain/bie.table';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {forkJoin, of} from 'rxjs';
-import {BieExpressOption} from '../../bie-express/domain/generate-expression';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
+import { BIE_TABLE, bieLinkQuery } from '../../bie-list/domain/bie.table';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { forkJoin, of } from 'rxjs';
+import { BieExpressOption } from '../../bie-express/domain/generate-expression';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../../common/app-title.strategy';
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
-import {MatButton} from '@angular/material/button';
-import {MatCard, MatCardContent, MatCardHeader} from '@angular/material/card';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent, MatCardHeader } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatToolbar} from '@angular/material/toolbar';
-import {MatIcon} from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatIcon } from '@angular/material/icon';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
-import {MatTooltip} from '@angular/material/tooltip';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
 import { BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatRadioGroup, MatRadioButton} from '@angular/material/radio';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { BiePackageListComponent } from '../bie-package-list/bie-package-list.component';
 
 /** The BIEs of a package: the column settings are those of every list of BIEs; there is no search. */
@@ -51,11 +51,11 @@ const BIE_PACKAGE_BIE_TABLE = defineTable({
 });
 
 @Component({
-    selector: 'score-bie-package-detail',
-    templateUrl: './bie-package-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./bie-package-detail.component.css'],
-    imports: [DetailPageComponent, MatButton, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatProgressSpinner, MatCardHeader, MatToolbar, MatIcon, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatCheckbox, MatRadioGroup, MatRadioButton, MatMenuTrigger, MatMenu, MatMenuItem, DatePipe, PastTensePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, MatButton, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatProgressSpinner, MatCardHeader, MatToolbar, MatIcon, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, ScoreCompactDefDirective, BieCompactRowComponent, MatCheckbox, MatRadioGroup, MatRadioButton, MatMenuTrigger, MatMenu, MatMenuItem, DatePipe, PastTensePipe],
+  selector: 'score-bie-package-detail',
+  styleUrl: './bie-package-detail.component.css',
+  templateUrl: './bie-package-detail.component.html'
 })
 export class BiePackageDetailComponent implements OnInit {
   private biePackageService = inject(BiePackageService);
@@ -86,7 +86,7 @@ export class BiePackageDetailComponent implements OnInit {
   readonly view = viewChild.required<ScoreTableViewComponent<BieListEntry>>(ScoreTableViewComponent);
   selection = new SelectionModel<BieListEntry>(true, [], true, (a, b) => a.topLevelAsbiepId === b.topLevelAsbiepId);
   readonly rowKey = (row: BieListEntry) => row;
-  readonly rowClass = (row: BieListEntry) => ({'highlight': row.status === 'Duplication'});
+  readonly rowClass = (row: BieListEntry) => ({ 'highlight': row.status === 'Duplication' });
   biePackageId: number;
   /** The list waits for the package. */
   readonly ready = signal(false);
@@ -108,7 +108,7 @@ export class BiePackageDetailComponent implements OnInit {
     })
   );
   /** Whether any part (even 1px) of the desktop inline Generate button is currently visible in the viewport. */
-  private readonly desktopGenerateBtn = viewChild('desktopGenerateBtn', {read: ElementRef});
+  private readonly desktopGenerateBtn = viewChild('desktopGenerateBtn', { read: ElementRef });
   readonly desktopGenerateVisible = signal(false);
 
   constructor() {
@@ -118,7 +118,7 @@ export class BiePackageDetailComponent implements OnInit {
         this.desktopGenerateVisible.set(false);
         return;
       }
-      const observer = new IntersectionObserver(([entry]) => this.desktopGenerateVisible.set(entry.isIntersecting), {threshold: 0});
+      const observer = new IntersectionObserver(([entry]) => this.desktopGenerateVisible.set(entry.isIntersecting), { threshold: 0 });
       observer.observe(btn);
       onCleanup(() => observer.disconnect());
     });
@@ -288,7 +288,7 @@ export class BiePackageDetailComponent implements OnInit {
 
     const removeBieAction = () => {
       this.biePackageService.deleteBieInBiePackage(
-          this.biePackage.biePackageId, ...bieLists.map(e => e.topLevelAsbiepId)).subscribe(_ => {
+        this.biePackage.biePackageId, ...bieLists.map(e => e.topLevelAsbiepId)).subscribe(_ => {
         this.snackBar.open('Removed', '', {
           duration: 3000,
         });
@@ -302,10 +302,10 @@ export class BiePackageDetailComponent implements OnInit {
 
       // Create an array of observables for each BIE
       const observables = bieLists.map(bie =>
-          this.biePackageService.exists(this.biePackage.prev.biePackageId, bie.topLevelAsbiepId).pipe(
-              map(_ => bie), // if exists, keep bie; else null
-              catchError(() => of(null))          // handle errors gracefully
-          )
+        this.biePackageService.exists(this.biePackage.prev.biePackageId, bie.topLevelAsbiepId).pipe(
+          map(_ => bie), // if exists, keep bie; else null
+          catchError(() => of(null))          // handle errors gracefully
+        )
       );
 
       // Run all observables in parallel

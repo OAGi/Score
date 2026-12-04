@@ -1,9 +1,9 @@
-import {HttpClient, HttpParams, HttpResponse} from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {PageResponse} from '../../basis/basis';
-import {AssignableMap, AssignableNode} from '../../release-management/domain/release';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { PageResponse } from '../../basis/basis';
+import { AssignableMap, AssignableNode } from '../../release-management/domain/release';
 import {
   ModuleElement,
   ModuleSet,
@@ -18,32 +18,32 @@ import {
   ModuleSetSummary
 } from './module';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ModuleService {
   private http = inject(HttpClient);
 
   getModuleSetSummaries(libraryId: number): Observable<ModuleSetSummary[]> {
     let params = new HttpParams()
         .set('libraryId', '' + libraryId);
-    return this.http.get<ModuleSetSummary[]>('/api/module-sets/summaries', {params});
+    return this.http.get<ModuleSetSummary[]>('/api/module-sets/summaries', { params });
   }
 
   getModuleSetListPage(params: HttpParams): Observable<PageResponse<ModuleSetListEntry>> {
-    return this.http.get<PageResponse<ModuleSetListEntry>>('/api/module-sets', {params}).pipe(
-        map((res: PageResponse<ModuleSetListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<ModuleSetListEntry>>('/api/module-sets', { params }).pipe(
+      map((res: PageResponse<ModuleSetListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -157,7 +157,7 @@ export class ModuleService {
     if (!!name) {
       params = params.set('name', name);
     }
-    return this.http.get<ModuleSetReleaseSummary[]>('/api/module-set-releases/summaries', {params});
+    return this.http.get<ModuleSetReleaseSummary[]>('/api/module-set-releases/summaries', { params });
   }
 
   getModuleSetReleaseList(request?: ModuleSetReleaseListRequest): Observable<PageResponse<ModuleSetReleaseListEntry>> {
@@ -197,26 +197,26 @@ export class ModuleService {
     if (moduleSetReleaseId) {
       params = params.set('moduleSetReleaseId', '' + moduleSetReleaseId);
     }
-    return this.http.get<boolean>('/api/module-set-releases/check-name-uniqueness', {params});
+    return this.http.get<boolean>('/api/module-set-releases/check-name-uniqueness', { params });
   }
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getModuleSetReleaseListPage(params: HttpParams): Observable<PageResponse<ModuleSetReleaseListEntry>> {
-    return this.http.get<PageResponse<ModuleSetReleaseListEntry>>('/api/module-set-releases', {params}).pipe(
-        map((res: PageResponse<ModuleSetReleaseListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<ModuleSetReleaseListEntry>>('/api/module-set-releases', { params }).pipe(
+      map((res: PageResponse<ModuleSetReleaseListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -225,7 +225,7 @@ export class ModuleService {
     if (expressionVersion) {
       params = params.set('expressionVersion', expressionVersion);
     }
-    return this.http.get<ModuleSetReleaseValidateResponse>('/api/module-set-releases/' + moduleSetReleaseId + '/validate', {params});
+    return this.http.get<ModuleSetReleaseValidateResponse>('/api/module-set-releases/' + moduleSetReleaseId + '/validate', { params });
   }
 
   progressValidation(moduleSetReleaseId: number, requestId: string): Observable<ModuleSetReleaseValidateResponse> {
@@ -256,25 +256,25 @@ export class ModuleService {
     return this.http.post<any>('/api/module-set-releases/' + moduleSetRelease.moduleSetReleaseId + '/assign', {
       nodes: nodes.map(node => {
         if ('ACC' === node.type) {
-          return {accManifestId: node.manifestId};
+          return { accManifestId: node.manifestId };
         }
         else if ('ASCCP' === node.type) {
-          return {asccpManifestId: node.manifestId};
+          return { asccpManifestId: node.manifestId };
         }
         else if ('BCCP' === node.type) {
-          return {bccpManifestId: node.manifestId};
+          return { bccpManifestId: node.manifestId };
         }
         else if ('DT' === node.type) {
-          return {dtManifestId: node.manifestId};
+          return { dtManifestId: node.manifestId };
         }
         else if ('CODE_LIST' === node.type) {
-          return {codeListManifestId: node.manifestId};
+          return { codeListManifestId: node.manifestId };
         }
         else if ('AGENCY_ID_LIST' === node.type) {
-          return {agencyIdListManifestId: node.manifestId};
+          return { agencyIdListManifestId: node.manifestId };
         }
         else if ('XBT' === node.type) {
-          return {xbtManifestId: node.manifestId};
+          return { xbtManifestId: node.manifestId };
         }
       }),
       moduleId,
@@ -288,25 +288,25 @@ export class ModuleService {
     return this.http.post<any>('/api/module-set-releases/' + moduleSetRelease.moduleSetReleaseId + '/unassign', {
       nodes: nodes.map(node => {
         if ('ACC' === node.type) {
-          return {accManifestId: node.manifestId};
+          return { accManifestId: node.manifestId };
         }
         else if ('ASCCP' === node.type) {
-          return {asccpManifestId: node.manifestId};
+          return { asccpManifestId: node.manifestId };
         }
         else if ('BCCP' === node.type) {
-          return {bccpManifestId: node.manifestId};
+          return { bccpManifestId: node.manifestId };
         }
         else if ('DT' === node.type) {
-          return {dtManifestId: node.manifestId};
+          return { dtManifestId: node.manifestId };
         }
         else if ('CODE_LIST' === node.type) {
-          return {codeListManifestId: node.manifestId};
+          return { codeListManifestId: node.manifestId };
         }
         else if ('AGENCY_ID_LIST' === node.type) {
-          return {agencyIdListManifestId: node.manifestId};
+          return { agencyIdListManifestId: node.manifestId };
         }
         else if ('XBT' === node.type) {
-          return {xbtManifestId: node.manifestId};
+          return { xbtManifestId: node.manifestId };
         }
       }),
       moduleId,

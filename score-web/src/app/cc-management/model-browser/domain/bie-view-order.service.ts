@@ -1,7 +1,7 @@
-import {inject, Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {BieViewOrderEntry, BieViewOrderUpdateEntry} from './bie-view-order';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { BieViewOrderEntry, BieViewOrderUpdateEntry } from './bie-view-order';
 
 /**
  * Reads/writes the instance-level sibling view order (Issue #1638). The weights are fetched LAZILY,
@@ -10,7 +10,7 @@ import {BieViewOrderEntry, BieViewOrderUpdateEntry} from './bie-view-order';
  * applied on the frontend when flattening the sibling list. NOT used for generated output or the CC
  * editor. The data shapes and the pure ordering logic live in {@link ./bie-view-order}.
  */
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BieViewOrderService {
   private http = inject(HttpClient);
 
@@ -21,7 +21,7 @@ export class BieViewOrderService {
 
   /** Upsert the affected child weights under the view parent {@code accManifestId} (developer-only). */
   updateViewOrder(accManifestId: number, entries: BieViewOrderUpdateEntry[]): Observable<void> {
-    return this.http.put<void>('/api/bie-view-order/acc/' + accManifestId, {entries});
+    return this.http.put<void>('/api/bie-view-order/acc/' + accManifestId, { entries });
   }
 
   /** Remove every child weight stored directly under the view parent {@code accManifestId} (developer-only). */

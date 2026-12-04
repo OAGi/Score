@@ -1,19 +1,19 @@
-import {Component} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {CcCompactRowComponent, CcCompactRowElement} from './cc-compact-row.component';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { CcCompactRowComponent, CcCompactRowElement } from './cc-compact-row.component';
 
 const ELEMENT: CcCompactRowElement = {
   guid: 'abc123',
   state: 'ReleaseDraft',
   deprecated: true,
-  tagList: [{name: 'T1', backgroundColor: '#eee', textColor: '#111'}],
-  log: {revisionNum: 7},
-  owner: {loginId: 'owner1'},
+  tagList: [{ name: 'T1', backgroundColor: '#eee', textColor: '#111' }],
+  log: { revisionNum: 7 },
+  owner: { loginId: 'owner1' },
   module: 'Model\\Nouns\\BOM',
-  definition: {content: 'What it is.'},
-  lastUpdated: {when: new Date(2026, 9, 26, 10, 56), who: {loginId: 'updater1'}}
+  definition: { content: 'What it is.' },
+  lastUpdated: { when: new Date(2026, 9, 26, 10, 56), who: { loginId: 'updater1' } }
 };
 
 @Component({
@@ -37,7 +37,7 @@ describe('CcCompactRowComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        {provide: WebPageInfoService, useValue: {getComponentStateColorSet: () => ({background: 'rgb(1, 2, 3)', font: 'rgb(4, 5, 6)'})}}
+        { provide: WebPageInfoService, useValue: { getComponentStateColorSet: () => ({ background: 'rgb(1, 2, 3)', font: 'rgb(4, 5, 6)' }) } }
       ]
     });
     const fixture = TestBed.createComponent(HostComponent);
@@ -67,7 +67,7 @@ describe('CcCompactRowComponent', () => {
   });
 
   it('leaves out the module and the definition of a component that has none', () => {
-    const el = render(host => host.element = {...ELEMENT, module: undefined, definition: undefined});
+    const el = render(host => host.element = { ...ELEMENT, module: undefined, definition: undefined });
     expect(el.querySelector('.cc-module')).toBeNull();
     expect(el.querySelector('.cc-definition')).toBeNull();
   });

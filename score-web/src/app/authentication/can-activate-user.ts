@@ -1,13 +1,13 @@
-import {inject, Injector} from '@angular/core';
-import {ActivatedRouteSnapshot, CanActivateFn, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {catchError, map} from 'rxjs/operators';
-import {of} from 'rxjs';
-import {AuthService} from './auth.service';
-import {UserToken} from './domain/auth';
-import {ROLE} from './domain/role';
-import {RxStompService} from '../common/score-rx-stomp';
-import {environment} from '../../environments/environment';
+import { inject, Injector } from '@angular/core';
+import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { catchError, map } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { AuthService } from './auth.service';
+import { UserToken } from './domain/auth';
+import { ROLE } from './domain/role';
+import { RxStompService } from '../common/score-rx-stomp';
+import { environment } from '../../environments/environment';
 
 /**
  * What a page asks of the signed-in user: why the page is not available to the user, as the end of "<page> is …",
@@ -75,8 +75,8 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
     };
 
     const verdict = () => auth.isAuthenticated()
-      ? {signedIn: true, reason: rule(auth.getUserToken())}
-      : {signedIn: false, reason: undefined};
+      ? { signedIn: true, reason: rule(auth.getUserToken()) }
+      : { signedIn: false, reason: undefined };
 
     const stored = verdict();
     if (stored.signedIn && !stored.reason) {
@@ -106,7 +106,7 @@ export function canActivateUser(rule: AccessRule = () => undefined, redirectTo =
         if (!fresh.reason) {
           return letIn();
         }
-        snackBar.open(`${pageTitle(route) ? `'${pageTitle(route)}'` : 'This page'} is ${fresh.reason}.`, '', {duration: 3000});
+        snackBar.open(`${pageTitle(route) ? `'${pageTitle(route)}'` : 'This page'} is ${fresh.reason}.`, '', { duration: 3000 });
         return router.parseUrl(redirectTo);
       }),
       catchError(err => {

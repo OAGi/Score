@@ -1,14 +1,14 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {CodeListService} from './code-list.service';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { CodeListService } from './code-list.service';
 
 describe('CodeListService.checkUniqueness', () => {
   let service: CodeListService;
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({providers: [CodeListService, provideHttpClient(), provideHttpClientTesting()]});
+    TestBed.configureTestingModule({ providers: [CodeListService, provideHttpClient(), provideHttpClientTesting()] });
     service = TestBed.inject(CodeListService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -17,7 +17,7 @@ describe('CodeListService.checkUniqueness', () => {
 
   const check = (agencyIdListValue: any) => {
     service.checkUniqueness({
-      release: {releaseId: 1}, listId: 'L', versionId: '1', agencyIdListValue
+      release: { releaseId: 1 }, listId: 'L', versionId: '1', agencyIdListValue
     } as any).subscribe();
     const req = http.expectOne(r => r.url === '/api/code-lists/check-uniqueness');
     req.flush(false);
@@ -26,11 +26,11 @@ describe('CodeListService.checkUniqueness', () => {
 
   it('omits the agency parameter when the code list has no Agency ID List Value', () => {
     expect(check(undefined).has('agencyIdListValueManifestId')).toBe(false);
-    expect(check({agencyIdListValueManifestId: undefined}).has('agencyIdListValueManifestId')).toBe(false);
+    expect(check({ agencyIdListValueManifestId: undefined }).has('agencyIdListValueManifestId')).toBe(false);
   });
 
   it('sends the Agency ID List Value manifest id when there is one', () => {
-    expect(check({agencyIdListValueManifestId: 9}).get('agencyIdListValueManifestId')).toBe('9');
+    expect(check({ agencyIdListValueManifestId: 9 }).get('agencyIdListValueManifestId')).toBe('9');
   });
 });
 
@@ -39,7 +39,7 @@ describe('CodeListService.deleteComment', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({providers: [CodeListService, provideHttpClient(), provideHttpClientTesting()]});
+    TestBed.configureTestingModule({ providers: [CodeListService, provideHttpClient(), provideHttpClientTesting()] });
     service = TestBed.inject(CodeListService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -55,7 +55,7 @@ describe('CodeListService.deleteComment', () => {
   });
 
   it('sends DELETE /api/comments/{commentId} without a body', () => {
-    service.deleteComment({commentId: 7} as any).subscribe();
+    service.deleteComment({ commentId: 7 } as any).subscribe();
     const req = http.expectOne('/api/comments/7');
     expect(req.request.method).toBe('DELETE');
     req.flush(null);

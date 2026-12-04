@@ -1,15 +1,15 @@
-import {ChangeDetectionStrategy, Component, inject, Input} from '@angular/core';
-import {DatePipe, NgStyle} from '@angular/common';
-import {RouterLink} from '@angular/router';
-import {MatCardModule} from '@angular/material/card';
-import {WebPageInfoService} from '../../basis/basis.service';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
+import { DatePipe, NgStyle } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { WebPageInfoService } from '../../basis/basis.service';
 
-import {DateAgoPipe} from '../utility';
+import { DateAgoPipe } from '../utility';
 
-import {SeparatePipe} from '../utility';
+import { SeparatePipe } from '../utility';
 
 /** A label and its value; `placeholder` is what is shown, dimmed, when there is no value (a pair without either is left out). */
-type Pair = {label: string, value: string | number | undefined, placeholder?: string};
+type Pair = { label: string, value: string | number | undefined, placeholder?: string };
 
 /** What the card shows of an item the user is working on. */
 export interface WorkItemCard {
@@ -33,12 +33,11 @@ export interface WorkItemCard {
  * state badge (as the lists show it) at the left, its revision and update at the right end, and a few of its details below.
  */
 @Component({
-  selector: 'score-work-item-card',
-  standalone: true,
-  imports: [RouterLink, DatePipe, NgStyle, MatCardModule, DateAgoPipe, SeparatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './work-item-card.component.html',
-  styleUrl: './work-item-card.component.css'
+  imports: [RouterLink, DatePipe, NgStyle, MatCardModule, DateAgoPipe, SeparatePipe],
+  selector: 'score-work-item-card',
+  styleUrl: './work-item-card.component.css',
+  templateUrl: './work-item-card.component.html'
 })
 export class WorkItemCardComponent {
   private webPageInfo = inject(WebPageInfoService);
@@ -56,7 +55,7 @@ export class WorkItemCardComponent {
       return {};
     }
     const colors = this.webPageInfo.getComponentStateColorSet(this.item.state);
-    return colors ? {'background-color': colors.background, 'color': colors.font} : {};
+    return colors ? { 'background-color': colors.background, 'color': colors.font } : {};
   }
 
   hasValue(pair: Pair): boolean {

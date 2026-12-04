@@ -1,21 +1,21 @@
-import {Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {of, Subject} from 'rxjs';
-import {vi} from 'vitest';
-import {HomepageComponent} from './homepage.component';
-import {AuthService} from '../../authentication/auth.service';
-import {WebPageInfoService} from '../basis.service';
-import {CcListService} from '../../cc-management/cc-list/domain/cc-list.service';
-import {BieListService} from '../../bie-management/bie-list/domain/bie-list.service';
-import {CodeListService} from '../../code-list-management/domain/code-list.service';
-import {AgencyIdListService} from '../../agency-id-list-management/domain/agency-id-list.service';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {LibraryService} from '../../library-management/domain/library.service';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of, Subject } from 'rxjs';
+import { vi } from 'vitest';
+import { HomepageComponent } from './homepage.component';
+import { AuthService } from '../../authentication/auth.service';
+import { WebPageInfoService } from '../basis.service';
+import { CcListService } from '../../cc-management/cc-list/domain/cc-list.service';
+import { BieListService } from '../../bie-management/bie-list/domain/bie-list.service';
+import { CodeListService } from '../../code-list-management/domain/code-list.service';
+import { AgencyIdListService } from '../../agency-id-list-management/domain/agency-id-list.service';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { LibraryService } from '../../library-management/domain/library.service';
 
-@Component({standalone: true, template: ''})
+@Component({ template: '' })
 class EmptyRouteStub {}
 
 describe('Homepage loading skeletons and parallel API calls', () => {
@@ -35,20 +35,20 @@ describe('Homepage loading skeletons and parallel API calls', () => {
     getSummaryCcList = vi.fn(() => ccSummary$);
     getSummaryBieList = vi.fn(() => bieSummary$);
 
-    const stateColor = {background: '#1976d2', font: '#fff'};
+    const stateColor = { background: '#1976d2', font: '#fff' };
     TestBed.configureTestingModule({
       imports: [HomepageComponent, NoopAnimationsModule],
       providers: [
-        provideRouter(['core_component', 'data_type', 'code_list', 'agency_id_list', 'profile_bie'].map(path => ({path, component: EmptyRouteStub}))),
-        {provide: AuthService, useValue: {getUserToken: () => ({username: 'oagis', roles: ['developer'], tenant: {enabled: false}})}},
-        {provide: WebPageInfoService, useValue: {getComponentStateColorSet: () => stateColor, getReleaseStateColorSet: () => stateColor}},
-        {provide: LibraryService, useValue: {getLibrarySummaryList: () => of([{libraryId: 1, name: 'connectSpec', isDefault: true}])}},
-        {provide: CodeListService, useValue: {getCodeListListPage: () => of({list: []})}},
-        {provide: AgencyIdListService, useValue: {getAgencyIdListListPage: () => of({list: []})}},
-        {provide: NamespaceService, useValue: {getNamespaceSummaries: () => of([])}},
-        {provide: ReleaseService, useValue: {getWorkingRelease}},
-        {provide: CcListService, useValue: {getSummaryCcList}},
-        {provide: BieListService, useValue: {getSummaryBieList}},
+        provideRouter(['core_component', 'data_type', 'code_list', 'agency_id_list', 'profile_bie'].map(path => ({ path, component: EmptyRouteStub }))),
+        { provide: AuthService, useValue: { getUserToken: () => ({ username: 'oagis', roles: ['developer'], tenant: { enabled: false } }) } },
+        { provide: WebPageInfoService, useValue: { getComponentStateColorSet: () => stateColor, getReleaseStateColorSet: () => stateColor } },
+        { provide: LibraryService, useValue: { getLibrarySummaryList: () => of([{ libraryId: 1, name: 'connectSpec', isDefault: true }]) } },
+        { provide: CodeListService, useValue: { getCodeListListPage: () => of({ list: [] }) } },
+        { provide: AgencyIdListService, useValue: { getAgencyIdListListPage: () => of({ list: [] }) } },
+        { provide: NamespaceService, useValue: { getNamespaceSummaries: () => of([]) } },
+        { provide: ReleaseService, useValue: { getWorkingRelease } },
+        { provide: CcListService, useValue: { getSummaryCcList } },
+        { provide: BieListService, useValue: { getSummaryBieList } },
       ],
     });
 
@@ -77,7 +77,7 @@ describe('Homepage loading skeletons and parallel API calls', () => {
     expect(el.textContent).not.toContain('BIEs (0)');
 
     // Resolve working release and CC summary
-    workingRelease$.next({releaseId: 7, releaseNum: 'Working', workingRelease: true, state: 'Initialized'});
+    workingRelease$.next({ releaseId: 7, releaseNum: 'Working', workingRelease: true, state: 'Initialized' });
     workingRelease$.complete();
     ccSummary$.next({
       numberOfTotalCcByStates: {},
@@ -85,7 +85,7 @@ describe('Homepage loading skeletons and parallel API calls', () => {
       ccByUsersAndStates: {},
       myRecentCCs: [],
       ccByTypesUsersAndStates: {
-        ACC: {oagis: {WIP: 5}},
+        ACC: { oagis: { WIP: 5 } },
       },
     });
     ccSummary$.complete();
@@ -102,9 +102,9 @@ describe('Homepage loading skeletons and parallel API calls', () => {
 
     // Resolve BIE summary
     bieSummary$.next({
-      numberOfTotalBieByStates: {WIP: 3},
+      numberOfTotalBieByStates: { WIP: 3 },
       numberOfMyBieByStates: {},
-      bieByUsersAndStates: {oagis: {WIP: 3}},
+      bieByUsersAndStates: { oagis: { WIP: 3 } },
       myRecentBIEs: [],
     });
     bieSummary$.complete();

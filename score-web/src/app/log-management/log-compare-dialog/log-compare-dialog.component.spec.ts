@@ -1,9 +1,9 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {of} from 'rxjs';
-import {LogService} from '../domain/log.service';
-import {LogCompareDialogComponent} from './log-compare-dialog.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
+import { LogService } from '../domain/log.service';
+import { LogCompareDialogComponent } from './log-compare-dialog.component';
 
 const sc = (guid: string, propertyTerm: string, cardinalityMax: number) => ({
   guid,
@@ -24,7 +24,7 @@ const bcc = (entityType: string, defaultValue: string | null, fixedValue: string
   guid: 'bcc-guid',
   // The server writes the component in lower case.
   component: 'bcc',
-  toBccp: {den: 'Amount. Amount'},
+  toBccp: { den: 'Amount. Amount' },
   cardinalityMin: 0,
   cardinalityMax: 1,
   entityType,
@@ -46,9 +46,9 @@ describe('LogCompareDialogComponent of a Data Type', () => {
     TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
       providers: [
-        {provide: LogService, useValue: {getSnapshot: (id: number) => of(snapshots.get(id))}},
-        {provide: MatDialogRef, useValue: {close: () => undefined}},
-        {provide: MAT_DIALOG_DATA, useValue: {before: 1, after: 2}},
+        { provide: LogService, useValue: { getSnapshot: (id: number) => of(snapshots.get(id)) } },
+        { provide: MatDialogRef, useValue: { close: () => undefined } },
+        { provide: MAT_DIALOG_DATA, useValue: { before: 1, after: 2 } },
       ],
     });
     fixture = TestBed.createComponent(LogCompareDialogComponent);
@@ -100,9 +100,9 @@ describe('LogCompareDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
       providers: [
-        {provide: LogService, useValue: {getSnapshot: (id: number) => of(snapshots.get(id))}},
-        {provide: MatDialogRef, useValue: {close: () => undefined}},
-        {provide: MAT_DIALOG_DATA, useValue: {before: 1, after: 2}},
+        { provide: LogService, useValue: { getSnapshot: (id: number) => of(snapshots.get(id)) } },
+        { provide: MatDialogRef, useValue: { close: () => undefined } },
+        { provide: MAT_DIALOG_DATA, useValue: { before: 1, after: 2 } },
       ],
     });
     fixture = TestBed.createComponent(LogCompareDialogComponent);
@@ -133,7 +133,7 @@ describe('LogCompareDialogComponent', () => {
   });
 
   it('does not show the BCC fields of an ASCC', () => {
-    const ascc = {guid: 'ascc-guid', component: 'ascc', toAsccp: {den: 'Party. Party'}, cardinalityMin: 0, cardinalityMax: 1};
+    const ascc = { guid: 'ascc-guid', component: 'ascc', toAsccp: { den: 'Party. Party' }, cardinalityMin: 0, cardinalityMax: 1 };
     const el = open(acc(ascc), acc(ascc));
 
     expect(labelsOfCards(el)).not.toContain('Entity Type');

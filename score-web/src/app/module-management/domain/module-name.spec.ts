@@ -1,4 +1,4 @@
-import {moduleNameError} from './module-name';
+import { moduleNameError } from './module-name';
 
 describe('moduleNameError', () => {
   it.each(['a/b', 'a\\b', '..', '.', '. .', 'a:b', 'a*b', 'a?b', 'a"b', 'a<b', 'a>b', 'a|b', 'a\nb', 'a\u0000b', '../x'])(

@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {MessageDetails, MessageListEntry} from './messageDetails';
-import {map} from 'rxjs/operators';
-import {PageResponse} from '../../basis/basis';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { MessageDetails, MessageListEntry } from './messageDetails';
+import { map } from 'rxjs/operators';
+import { PageResponse } from '../../basis/basis';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class MessageService {
   private http = inject(HttpClient);
 
@@ -26,17 +26,17 @@ export class MessageService {
   }
 
   getMessageList(params: HttpParams): Observable<PageResponse<MessageListEntry>> {
-    return this.http.get<PageResponse<MessageListEntry>>('/api/messages', {params}).pipe(
-        map((res: PageResponse<MessageListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            }
-          }))
+    return this.http.get<PageResponse<MessageListEntry>>('/api/messages', { params }).pipe(
+      map((res: PageResponse<MessageListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          }
         }))
+      }))
     );
   }
 

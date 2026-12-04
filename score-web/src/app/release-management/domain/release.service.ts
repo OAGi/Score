@@ -1,5 +1,5 @@
-import {HttpClient, HttpParams, HttpResponse} from '@angular/common/http';
-import {forkJoin, Observable} from 'rxjs';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { forkJoin, Observable } from 'rxjs';
 import { Injectable, inject } from '@angular/core';
 import {
   AssignableMap,
@@ -11,8 +11,8 @@ import {
   ReleaseValidationRequest,
   ReleaseValidationResponse
 } from './release';
-import {PageResponse} from '../../basis/basis';
-import {map} from 'rxjs/operators';
+import { PageResponse } from '../../basis/basis';
+import { map } from 'rxjs/operators';
 
 /** The lists that count their entries per branch, by their path under `/api`. */
 export type CountedList = 'bies' | 'business-terms' | 'code-lists';
@@ -20,10 +20,10 @@ export type CountedList = 'bies' | 'business-terms' | 'code-lists';
 /** The branches, each with its number among the counts (0 where the counts leave it out). */
 function withReleaseCounts(releases: ReleaseSummary[], counts: ReleaseCount[]): ReleaseSummary[] {
   const countOf = new Map(counts.map(c => [c.releaseNum, c.count]));
-  return releases.map(r => ({...r, count: countOf.get(r.releaseNum) ?? 0}));
+  return releases.map(r => ({ ...r, count: countOf.get(r.releaseNum) ?? 0 }));
 }
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ReleaseService {
   private http = inject(HttpClient);
 
@@ -32,7 +32,7 @@ export class ReleaseService {
     if (!!states && states.length > 0) {
       params = params.set('releaseStates', states.join(','));
     }
-    return this.http.get<ReleaseSummary[]>('/api/releases/summaries', {params});
+    return this.http.get<ReleaseSummary[]>('/api/releases/summaries', { params });
   }
 
   /**
@@ -45,7 +45,7 @@ export class ReleaseService {
     let params = new HttpParams();
     Object.entries(filter).forEach(([key, value]) => params = params.set(key, value));
     params = params.set('libraryId', libraryId);
-    return this.http.get<ReleaseCount[]>('/api/' + list + '/counts', {params});
+    return this.http.get<ReleaseCount[]>('/api/' + list + '/counts', { params });
   }
 
   /**
@@ -61,25 +61,25 @@ export class ReleaseService {
 
   getWorkingRelease(libraryId: number): Observable<ReleaseSummary> {
     const params = new HttpParams().set('libraryId', libraryId);
-    return this.http.get<ReleaseSummary>('/api/releases/working', {params});
+    return this.http.get<ReleaseSummary>('/api/releases/working', { params });
   }
 
   getReleaseListPage(params: HttpParams): Observable<PageResponse<ReleaseListEntry>> {
-    return this.http.get<PageResponse<ReleaseListEntry>>('/api/releases', {params}).pipe(
-        map((res: PageResponse<ReleaseListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<ReleaseListEntry>>('/api/releases', { params }).pipe(
+      map((res: PageResponse<ReleaseListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -116,7 +116,7 @@ export class ReleaseService {
     } else {
       const params = new HttpParams()
         .set('releaseIds', releaseIds.join(','));
-      return this.http.delete('/api/releases', {params});
+      return this.http.delete('/api/releases', { params });
     }
   }
 
@@ -133,7 +133,7 @@ export class ReleaseService {
   }
 
   updateState(releaseId: number, state: string): Observable<any> {
-    return this.http.post<ReleaseValidationResponse>('/api/releases/' + releaseId + '/state', {state});
+    return this.http.post<ReleaseValidationResponse>('/api/releases/' + releaseId + '/state', { state });
   }
 
   /** Gives back a release that was left being drafted or published to the state it was in before. */

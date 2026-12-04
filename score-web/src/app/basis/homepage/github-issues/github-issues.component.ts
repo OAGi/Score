@@ -1,31 +1,31 @@
-import {DatePipe, DecimalPipe, NgTemplateOutlet} from '@angular/common';
-import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Input, OnChanges, OnInit, computed, inject, signal} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
-import {PageEvent} from '@angular/material/paginator';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {MatSortModule, Sort} from '@angular/material/sort';
-import {MatTableModule} from '@angular/material/table';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {MatOption} from '@angular/material/core';
-import {MatSelect, MatSelectTrigger} from '@angular/material/select';
-import {RouterLink} from '@angular/router';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faList, faUser} from '@fortawesome/free-solid-svg-icons';
-import {Observable, of, ReplaySubject, Subject} from 'rxjs';
-import {catchError, map, switchMap} from 'rxjs/operators';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Input, OnChanges, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { PageEvent } from '@angular/material/paginator';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatOption } from '@angular/material/core';
+import { MatSelect, MatSelectTrigger } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faList, faUser } from '@fortawesome/free-solid-svg-icons';
+import { Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import {
   GithubIntegrationService, GithubStatus, LibraryIssue, LibraryIssuesRequest, LibraryMilestone
 } from '../../../cc-management/domain/github-integration.service';
-import {PageResponse} from '../../basis';
+import { PageResponse } from '../../basis';
 import {
   compactIssue, componentLink, defaultMilestone, issueLabel, searchMilestones, sortMilestones
 } from './github-issues';
-import {RecordCompactRowComponent} from '../../../common/record-compact-row/record-compact-row.component';
-import {memoizeRow} from '../../../common/record-compact-row/memoize-row';
-import {ScorePaginator} from '../../../common/score-paginator/score-paginator.component';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { memoizeRow } from '../../../common/record-compact-row/memoize-row';
+import { ScorePaginator } from '../../../common/score-paginator/score-paginator.component';
 import {
   ScoreTableColumnResizeDirective
 } from '../../../common/score-table-column-resize/score-table-column-resize.directive';
@@ -41,14 +41,14 @@ const COMPACT_BELOW = 1024;
  * chosen milestone, state, scope, sort and paginator ask for.
  */
 @Component({
-  selector: 'score-github-issues',
-  templateUrl: './github-issues.component.html',
-  // The toggle looks like the Chart/Table toggle of the Overview panels, so it shares that stylesheet.
-  styleUrls: ['../../../common/state-dashboard/view-toggle.component.css', './github-issues.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, MatButtonToggleModule, MatProgressSpinnerModule, MatSortModule, MatTableModule, MatTooltipModule, FaIconComponent,
     ScorePaginator, ScoreTableColumnResizeDirective, DatePipe, DecimalPipe, ReactiveFormsModule, MatSelect, MatSelectTrigger,
-    MatOption, MatSelectSearchComponent, RecordCompactRowComponent, NgTemplateOutlet]
+    MatOption, MatSelectSearchComponent, RecordCompactRowComponent, NgTemplateOutlet],
+  selector: 'score-github-issues',
+  // The toggle looks like the Chart/Table toggle of the Overview panels, so it shares that stylesheet.
+  styleUrls: ['../../../common/state-dashboard/view-toggle.component.css', './github-issues.component.css'],
+  templateUrl: './github-issues.component.html'
 })
 export class GithubIssuesComponent implements OnInit, OnChanges {
   private service = inject(GithubIntegrationService);
@@ -57,7 +57,7 @@ export class GithubIssuesComponent implements OnInit, OnChanges {
 
   @Input() libraryId!: number;
   @Input() username = '';
-  @Input() stateStyle: (state: string) => {bg_color: string, text_color: string};
+  @Input() stateStyle: (state: string) => { bg_color: string, text_color: string };
 
   enabled = false;
   loading = true;
@@ -72,9 +72,9 @@ export class GithubIssuesComponent implements OnInit, OnChanges {
   readonly columns = ['issue', 'assignees', 'components', 'linkedAt'];
   /** Which issues are listed: the open ones or the closed ones, as on GitHub. */
   state: 'open' | 'closed' = 'open';
-  readonly states = [{value: 'open', label: 'Open'}, {value: 'closed', label: 'Closed'}] as const;
+  readonly states = [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }] as const;
   /** The sort of the table, as its header shows it: the latest link first until another is chosen. */
-  sort: Sort = {active: 'linkedAt', direction: 'desc'};
+  sort: Sort = { active: 'linkedAt', direction: 'desc' };
   /** The issues of the current page. The last ones stay while the next are read, so the table is not rebuilt. */
   rows: LibraryIssue[] = [];
   /** The count of the issues over all the pages. */
@@ -88,7 +88,7 @@ export class GithubIssuesComponent implements OnInit, OnChanges {
   /** The width of the component, which the table fills; 0 until it is measured. */
   readonly width = signal(0);
   readonly compact = computed(() => this.width() > 0 && this.width() <= COMPACT_BELOW);
-  readonly milestoneSearch = new FormControl('', {nonNullable: true});
+  readonly milestoneSearch = new FormControl('', { nonNullable: true });
   readonly mineIcon = faUser;
   readonly allIcon = faList;
 
@@ -132,7 +132,7 @@ export class GithubIssuesComponent implements OnInit, OnChanges {
       }
     });
     this.service.getStatus().pipe(
-      catchError(() => of<GithubStatus>({enabled: false, connected: false})),
+      catchError(() => of<GithubStatus>({ enabled: false, connected: false })),
       switchMap(status => {
         this.enabled = !!status.enabled;
         if (!this.enabled) {
@@ -174,7 +174,7 @@ export class GithubIssuesComponent implements OnInit, OnChanges {
     if (!this.selected) {
       return 0;
     }
-    const {openCount, closedCount, myOpenCount, myClosedCount} = this.selected;
+    const { openCount, closedCount, myOpenCount, myClosedCount } = this.selected;
     if (this.scope === 'mine') {
       return state === 'open' ? myOpenCount : myClosedCount;
     }

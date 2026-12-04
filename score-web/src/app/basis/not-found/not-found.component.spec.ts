@@ -1,4 +1,4 @@
-import {NotFoundComponent} from './not-found.component';
+import { NotFoundComponent } from './not-found.component';
 
 describe('NotFoundComponent', () => {
   it('should be defined', () => {

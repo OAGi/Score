@@ -1,18 +1,18 @@
-import {ChangeDetectionStrategy, Component, inject, viewChild} from '@angular/core';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {BusinessContextListEntry} from '../domain/business-context';
-import {BusinessContextService} from '../domain/business-context.service';
-import {BUSINESS_CONTEXT_TABLE} from '../domain/business-context.table';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {createTableColumns, ScoreTableViewComponent} from '../../../common/score-table';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
-import {businessContextCompactRecord} from '../domain/business-context-compact';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { BusinessContextListEntry } from '../domain/business-context';
+import { BusinessContextService } from '../domain/business-context.service';
+import { BUSINESS_CONTEXT_TABLE } from '../domain/business-context.table';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { createTableColumns, ScoreTableViewComponent } from '../../../common/score-table';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
+import { businessContextCompactRecord } from '../domain/business-context-compact';
 import { ListPageComponent } from '../../../common/list-page/list-page.component';
 import { ResponsiveButtonComponent } from '../../../common/responsive-button/responsive-button.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
 import { RouterLink } from '@angular/router';
 import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
@@ -20,10 +20,10 @@ import { RecordCompactRowComponent } from '../../../common/record-compact-row/re
 import { DatePipe } from '@angular/common';
 
 @Component({
-    selector: 'score-business-context',
-    templateUrl: './business-context-list.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, ResponsiveButtonComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, RouterLink, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe],
+  selector: 'score-business-context',
+  templateUrl: './business-context-list.component.html'
 })
 export class BusinessContextListComponent {
   private service = inject(BusinessContextService);

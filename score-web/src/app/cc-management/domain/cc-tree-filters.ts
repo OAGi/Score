@@ -1,5 +1,5 @@
-import type {CcFlatNode} from './cc-flat-tree';
-import {TreeNodeFilter} from '../../common/tree-viewport/tree-filter';
+import type { CcFlatNode } from './cc-flat-tree';
+import { TreeNodeFilter } from '../../common/tree-viewport/tree-filter';
 
 export const HIDE_PROHIBITED_FILTER = 'hideProhibited';
 

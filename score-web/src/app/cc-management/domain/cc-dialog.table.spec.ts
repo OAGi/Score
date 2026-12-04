@@ -1,4 +1,4 @@
-import {ccStateList, ccStateOptions, pickableCcStates} from './cc-dialog.table';
+import { ccStateList, ccStateOptions, pickableCcStates } from './cc-dialog.table';
 
 describe('ccStateList', () => {
   it('has the developer states, and ReleaseDraft and Deleted, on the Working branch', () => {
@@ -23,6 +23,6 @@ describe('pickableCcStates', () => {
 describe('ccStateOptions', () => {
   it('labels the states it is given, and no others', () => {
     expect(ccStateOptions(['Draft', 'ReleaseDraft'])).toEqual([
-      {value: 'Draft', label: 'Draft'}, {value: 'ReleaseDraft', label: 'Release Draft'}]);
+      { value: 'Draft', label: 'Draft' }, { value: 'ReleaseDraft', label: 'Release Draft' }]);
   });
 });

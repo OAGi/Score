@@ -10,37 +10,37 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef, MatDialogClose} from '@angular/material/dialog';
-import {BusinessContextValue} from '../domain/business-context';
-import {ContextSchemeSummary, ContextSchemeValueListRequest, ContextSchemeValueSummary} from '../../context-scheme/domain/context-scheme';
-import {ContextSchemeService} from '../../context-scheme/domain/context-scheme.service';
-import {hashCode} from '../../../common/utility';
-import {forkJoin, ReplaySubject} from 'rxjs';
-import {ContextCategoryService} from '../../context-category/domain/context-category.service';
-import {ContextCategorySummary} from '../../context-category/domain/context-category';
-import {PageRequest} from '../../../basis/basis';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogClose } from '@angular/material/dialog';
+import { BusinessContextValue } from '../domain/business-context';
+import { ContextSchemeSummary, ContextSchemeValueListRequest, ContextSchemeValueSummary } from '../../context-scheme/domain/context-scheme';
+import { ContextSchemeService } from '../../context-scheme/domain/context-scheme.service';
+import { hashCode } from '../../../common/utility';
+import { forkJoin, ReplaySubject } from 'rxjs';
+import { ContextCategoryService } from '../../context-category/domain/context-category.service';
+import { ContextCategorySummary } from '../../context-category/domain/context-category';
+import { PageRequest } from '../../../basis/basis';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {finalize} from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {MatInput} from '@angular/material/input';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatInput } from '@angular/material/input';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { AsyncPipe } from '@angular/common';
 
 const SCROLL_EPSILON = 4;
 
 @Component({
-    selector: 'score-business-context-value-dialog',
-    templateUrl: './business-context-value-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./business-context-value-dialog.component.css'],
-    imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatTooltip, MatButton, MatDialogClose, MatIcon, AsyncPipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatTooltip, MatButton, MatDialogClose, MatIcon, AsyncPipe],
+  selector: 'score-business-context-value-dialog',
+  styleUrl: './business-context-value-dialog.component.css',
+  templateUrl: './business-context-value-dialog.component.html'
 })
 export class BusinessContextValueDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   dialogRef = inject<MatDialogRef<BusinessContextValueDialogComponent>>(MatDialogRef);
@@ -201,7 +201,7 @@ export class BusinessContextValueDialogComponent implements OnInit, AfterViewIni
       : 0;
     const step = (firstSlide?.offsetWidth || wrapper.clientWidth) + gap;
     if (typeof wrapper.scrollBy === 'function') {
-      wrapper.scrollBy({left: direction * step, behavior: 'smooth'});
+      wrapper.scrollBy({ left: direction * step, behavior: 'smooth' });
     } else {
       wrapper.scrollLeft += direction * step;
     }
@@ -265,10 +265,10 @@ export class BusinessContextValueDialogComponent implements OnInit, AfterViewIni
       search = search.toLowerCase();
     }
     this.filteredContextSchemeList.next(
-        this.schemesInScope().filter(contextScheme =>
-            contextScheme.schemeName.toLowerCase().indexOf(search) > -1 ||
-            contextScheme.schemeId.toLowerCase().indexOf(search) > -1 ||
-            contextScheme.schemeAgencyId.toLowerCase().indexOf(search) > -1)
+      this.schemesInScope().filter(contextScheme =>
+        contextScheme.schemeName.toLowerCase().indexOf(search) > -1 ||
+        contextScheme.schemeId.toLowerCase().indexOf(search) > -1 ||
+        contextScheme.schemeAgencyId.toLowerCase().indexOf(search) > -1)
     );
   }
 
@@ -282,9 +282,9 @@ export class BusinessContextValueDialogComponent implements OnInit, AfterViewIni
     }
     // Meaning is optional, so a value can have none.
     this.filteredContextSchemeValueList.next(
-        this.valuesInScope().filter(contextSchemeValue =>
-            contextSchemeValue.value.toLowerCase().indexOf(search) > -1 ||
-            (contextSchemeValue.meaning ?? '').toLowerCase().indexOf(search) > -1)
+      this.valuesInScope().filter(contextSchemeValue =>
+        contextSchemeValue.value.toLowerCase().indexOf(search) > -1 ||
+        (contextSchemeValue.meaning ?? '').toLowerCase().indexOf(search) > -1)
     );
   }
 

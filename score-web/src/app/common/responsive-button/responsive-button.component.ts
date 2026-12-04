@@ -1,8 +1,8 @@
-import {booleanAttribute, ChangeDetectionStrategy, Component, input, output} from '@angular/core';
-import {MatButton, MatIconButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
-import {MatTooltip} from '@angular/material/tooltip';
-import {RouterLink} from '@angular/router';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 
 /**
  * A button of the toolbar of a page that keeps to its place on a narrow screen. On a wide one it is a button with its text ("New Module
@@ -16,11 +16,11 @@ import {RouterLink} from '@angular/router';
  * ```
  */
 @Component({
-  selector: 'score-responsive-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, MatIconButton, MatIcon, MatTooltip, RouterLink],
-  templateUrl: './responsive-button.component.html',
-  styleUrl: './responsive-button.component.css'
+  selector: 'score-responsive-button',
+  styleUrl: './responsive-button.component.css',
+  templateUrl: './responsive-button.component.html'
 })
 export class ResponsiveButtonComponent {
   /** What the button says. */
@@ -29,7 +29,7 @@ export class ResponsiveButtonComponent {
   readonly icon = input('add');
   /** `warn` for a button that discards. */
   readonly color = input<'primary' | 'warn'>('primary');
-  readonly disabled = input(false, {transform: booleanAttribute});
+  readonly disabled = input(false, { transform: booleanAttribute });
   /** Where the button leads to (a router link, as the ones of the page are), instead of `pressed`. */
   readonly link = input<string>();
   /** The button is pressed (not for one that has a `link`). */

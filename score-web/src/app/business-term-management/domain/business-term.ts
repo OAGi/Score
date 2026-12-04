@@ -1,11 +1,11 @@
-import {PageRequest, WhoAndWhen} from '../../basis/basis';
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../../common/utility';
-import {ScoreUser} from '../../authentication/domain/auth';
-import {BusinessContextSummary} from '../../context-management/business-context/domain/business-context';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {ReleaseSummary} from '../../release-management/domain/release';
+import { PageRequest, WhoAndWhen } from '../../basis/basis';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../../common/utility';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { BusinessContextSummary } from '../../context-management/business-context/domain/business-context';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { ReleaseSummary } from '../../release-management/domain/release';
 
 
 export class AsbieBbieListEntry {
@@ -57,7 +57,7 @@ export class BusinessTermListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.page.sortActive = params.get('sortActive');
     if (!this.page.sortActive) {
@@ -172,7 +172,7 @@ export class AssignedBtListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.page.sortActive = params.get('sortActive');
     if (!this.page.sortActive) {

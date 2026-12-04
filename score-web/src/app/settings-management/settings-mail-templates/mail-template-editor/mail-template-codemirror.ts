@@ -1,10 +1,10 @@
-import {Compartment, EditorState, Extension} from '@codemirror/state';
-import {EditorView, keymap, lineNumbers} from '@codemirror/view';
-import {defaultKeymap, history, historyKeymap, indentLess, insertTab} from '@codemirror/commands';
-import {bracketMatching, defaultHighlightStyle, syntaxHighlighting, syntaxTree} from '@codemirror/language';
-import {html} from '@codemirror/lang-html';
-import {Diagnostic, diagnosticCount, forceLinting, linter, lintGutter} from '@codemirror/lint';
-import {placeholderProblems} from '../domain/mail-template';
+import { Compartment, EditorState, Extension } from '@codemirror/state';
+import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap, indentLess, insertTab } from '@codemirror/commands';
+import { bracketMatching, defaultHighlightStyle, syntaxHighlighting, syntaxTree } from '@codemirror/language';
+import { html } from '@codemirror/lang-html';
+import { Diagnostic, diagnosticCount, forceLinting, linter, lintGutter } from '@codemirror/lint';
+import { placeholderProblems } from '../domain/mail-template';
 
 /**
  * The part of the mail template editor that is made of CodeMirror. Nothing else imports this file but through `import()`,
@@ -62,7 +62,7 @@ function mailLinter(editorState: MailTemplateEditorState) {
       });
     }
     return diagnostics;
-  }, {delay: 300});
+  }, { delay: 300 });
 }
 
 export function createMailTemplateEditorView(options: MailTemplateEditorOptions): EditorView {
@@ -78,14 +78,14 @@ export function createMailTemplateEditorView(options: MailTemplateEditorOptions)
     EditorView.lineWrapping,
     EditorState.tabSize.of(2),
     EditorView.theme({
-      '&': {fontSize: '12px', height: '100%'},
-      '.cm-content': {fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'},
-      '.cm-scroller': {overflow: 'auto', lineHeight: '18px'}
+      '&': { fontSize: '12px', height: '100%' },
+      '.cm-content': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
+      '.cm-scroller': { overflow: 'auto', lineHeight: '18px' }
     }),
     keymap.of([
       // Tab is a tab character of the text, as in an editor of code; Ctrl-m (Alt-Shift-m on macOS), or Esc and then Tab,
       // leaves the editor for the next control
-      {key: 'Tab', run: insertTab, shift: indentLess},
+      { key: 'Tab', run: insertTab, shift: indentLess },
       ...defaultKeymap,
       ...historyKeymap
     ]),
@@ -101,12 +101,12 @@ export function createMailTemplateEditorView(options: MailTemplateEditorOptions)
       }
     })
   ];
-  return new EditorView({parent: options.parent, state: EditorState.create({doc: options.doc, extensions})});
+  return new EditorView({ parent: options.parent, state: EditorState.create({ doc: options.doc, extensions }) });
 }
 
 /** The content type changed: the HTML is colored and checked, or it is not. */
 export function setMailTemplateEditorHtml(view: EditorView, state: MailTemplateEditorState): void {
-  view.dispatch({effects: language.reconfigure(languageExtension(state.html))});
+  view.dispatch({ effects: language.reconfigure(languageExtension(state.html)) });
   forceLinting(view);
 }
 

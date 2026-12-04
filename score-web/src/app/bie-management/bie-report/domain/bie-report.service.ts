@@ -1,9 +1,9 @@
-import {HttpClient} from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
-import {ReuseReport} from './bie-report';
+import { Observable } from 'rxjs';
+import { ReuseReport } from './bie-report';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class BieReportService {
   private http = inject(HttpClient);
 

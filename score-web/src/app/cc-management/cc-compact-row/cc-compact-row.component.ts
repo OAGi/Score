@@ -1,10 +1,10 @@
-import {booleanAttribute, ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
-import {DatePipe, NgStyle, NgTemplateOutlet} from '@angular/common';
-import {RouterLink} from '@angular/router';
-import {MatChip} from '@angular/material/chips';
-import {WebPageInfoService} from '../../basis/basis.service';
+import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { DatePipe, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatChip } from '@angular/material/chips';
+import { WebPageInfoService } from '../../basis/basis.service';
 
-import {SeparatePipe} from '../../common/utility';
+import { SeparatePipe } from '../../common/utility';
 
 /** What of a core component (or data type) the compact row shows. The list endpoints give more; this is all it reads. */
 export interface CcCompactRowElement {
@@ -32,11 +32,11 @@ export interface CcCompactRowElement {
  * and the definition follow it, on the same line while the width allows: the definition goes first, then the module, as it narrows.
  */
 @Component({
-  selector: 'score-cc-compact-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, NgStyle, NgTemplateOutlet, RouterLink, MatChip, SeparatePipe],
-  templateUrl: './cc-compact-row.component.html',
-  styleUrl: './cc-compact-row.component.css'
+  selector: 'score-cc-compact-row',
+  styleUrl: './cc-compact-row.component.css',
+  templateUrl: './cc-compact-row.component.html'
 })
 export class CcCompactRowComponent {
   protected readonly webPageInfo = inject(WebPageInfoService);
@@ -47,7 +47,7 @@ export class CcCompactRowComponent {
   /** Where the name leads to. */
   readonly link = input<string>();
   /** The link opens in a new tab (a dialog must not be left). */
-  readonly external = input(false, {transform: booleanAttribute});
+  readonly external = input(false, { transform: booleanAttribute });
   /** The kind of component (ACC, ASCCP, BCCP, ...), in a chip above the state. */
   readonly type = input<string>();
   /** Marks the component as new in its library. */

@@ -1,10 +1,10 @@
-import {Routes} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
+import { Routes } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
 
-import {ModuleSetReleaseAssignComponent} from './module-set-release-assign/module-set-release-assign.component';
-import {ModuleSetReleaseCreateComponent} from './module-set-release-create/module-set-release-create.component';
-import {ModuleSetReleaseDetailComponent} from './module-set-release-detail/module-set-release-detail.component';
-import {ModuleSetReleaseListComponent} from './module-set-release-list/module-set-release-list.component';
+import { ModuleSetReleaseAssignComponent } from './module-set-release-assign/module-set-release-assign.component';
+import { ModuleSetReleaseCreateComponent } from './module-set-release-create/module-set-release-create.component';
+import { ModuleSetReleaseDetailComponent } from './module-set-release-detail/module-set-release-detail.component';
+import { ModuleSetReleaseListComponent } from './module-set-release-list/module-set-release-list.component';
 
 export const MODULE_SET_RELEASE_ROUTES: Routes = [
   {

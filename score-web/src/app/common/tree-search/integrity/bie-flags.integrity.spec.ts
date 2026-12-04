@@ -1,9 +1,9 @@
-import {describe, expect, it} from 'vitest';
-import {BACKEND, ENABLED, backend, sql, sqlNumber} from './integrity-env';
-import {BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDatabase} from '../../../bie-management/domain/bie-flat-tree';
-import {CcGraph} from '../../../cc-management/domain/core-component-node';
-import {DagPathSearch} from '../dag-path-search';
-import {PathPattern} from '../path-pattern';
+import { describe, expect, it } from 'vitest';
+import { BACKEND, ENABLED, backend, sql, sqlNumber } from './integrity-env';
+import { BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDatabase } from '../../../bie-management/domain/bie-flat-tree';
+import { CcGraph } from '../../../cc-management/domain/core-component-node';
+import { DagPathSearch } from '../dag-path-search';
+import { PathPattern } from '../path-pattern';
 
 /**
  * The attributes of the BIE trees that come from what is set on the BIE (used, nillable, deprecated, display
@@ -46,7 +46,7 @@ describe.skipIf(!ENABLED)('BIE flags against SQL (' + BACKEND + ')', () => {
    * is above it (the edit tree does not show them) and no ASCCP comes twice above it (the second one is shown, but not
    * expanded). A used row below an unused ASBIE is shown as unused, whatever its row says.
    */
-  function shownRows(owner: number, userExtensionGroups: Set<string>, graph?: CcGraph): {bbie: string[], asbie: string[], sc: string[]} {
+  function shownRows(owner: number, userExtensionGroups: Set<string>, graph?: CcGraph): { bbie: string[], asbie: string[], sc: string[] } {
     const asbies = sql(`select path, is_used, asbie_id from asbie where owner_top_level_asbiep_id = ${owner}`);
     const used = new Map(asbies.map(([path, flag]) => [path, flag === '1']));
     const edges = graph?.graph.edges ?? {};
@@ -96,7 +96,7 @@ describe.skipIf(!ENABLED)('BIE flags against SQL (' + BACKEND + ')', () => {
     const owners = sql('select top_level_asbiep_id from top_level_asbiep order by 1').map(r => Number(r[0]));
     const userExtensionGroups = new Set(sql(`select m.asccp_manifest_id from asccp_manifest m join asccp a on a.asccp_id = m.asccp_id where a.property_term like '%User Extension Group'`).map(r => r[0]));
     const graphsByOwner = new Map<number, CcGraph>();
-    const classes: Record<string, string[]> = {equal: [], 'engine has more': [], 'engine has fewer': [], error: []};
+    const classes: Record<string, string[]> = { equal: [], 'engine has more': [], 'engine has fewer': [], error: [] };
     for (const owner of owners) {
       let db: BieFlatNodeDatabase<BieFlatNode>;
       try { db = await database(owner); } catch (e) { continue; }
@@ -154,7 +154,7 @@ describe.skipIf(!ENABLED)('BIE flags against SQL (' + BACKEND + ')', () => {
         named: total(db, '//*[display_name = "Zq Fixture"]'),
         namedContains: total(db, '//*[contains(display_name, "zQ fix")]'),
         namedCs: (() => { const root = db.rootNode; const g = db.searchGraph(root); const pattern = new PathPattern('//*[display_name = "zq fixture"]', true);
-          return new DagPathSearch(g.dag, pattern).search({ancestors: [], record: g.recordOf(root), mask: pattern.stepAll([[root.name]], [a => g.dag.attributes?.[a]?.[g.recordOf(root)]])}).total; })()
+          return new DagPathSearch(g.dag, pattern).search({ ancestors: [], record: g.recordOf(root), mask: pattern.stepAll([[root.name]], [a => g.dag.attributes?.[a]?.[g.recordOf(root)]]) }).total; })()
       };
     };
     const before = await counts();

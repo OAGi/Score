@@ -1,16 +1,16 @@
-import {Component, Inject, inject, ChangeDetectionStrategy} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {OasOAuthFlow, OasSecurityScheme} from '../domain/openapi-doc';
-import {scopeNameError, securitySchemeNameError} from '../domain/oas-security-names';
+import { Component, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { OasOAuthFlow, OasSecurityScheme } from '../domain/openapi-doc';
+import { scopeNameError, securitySchemeNameError } from '../domain/oas-security-names';
 import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
-import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
+import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatInput} from '@angular/material/input';
-import {MatIconButton, MatButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatInput } from '@angular/material/input';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * Issue #1729: dialog to add or edit a single OpenAPI Security Scheme. For oauth2 schemes it embeds a
@@ -18,11 +18,11 @@ import {MatIcon} from '@angular/material/icon';
  * a working copy and returns it on save; the caller persists the whole document.
  */
 @Component({
-    selector: 'score-oas-doc-security-scheme-dialog',
-    templateUrl: './oas-doc-security-scheme-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./oas-doc-security-scheme-dialog.component.css'],
-    imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatHint, MatIconButton, MatTooltip, MatIcon, MatButton]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatHint, MatIconButton, MatTooltip, MatIcon, MatButton],
+  selector: 'score-oas-doc-security-scheme-dialog',
+  styleUrl: './oas-doc-security-scheme-dialog.component.css',
+  templateUrl: './oas-doc-security-scheme-dialog.component.html'
 })
 export class OasDocSecuritySchemeDialogComponent {
   private dialogRef = inject(MatDialogRef<OasDocSecuritySchemeDialogComponent>);
@@ -37,22 +37,22 @@ export class OasDocSecuritySchemeDialogComponent {
   private previousType: string;
 
   securitySchemeTypes = [
-    {value: 'apiKey', label: 'API Key'},
-    {value: 'http', label: 'HTTP'},
-    {value: 'oauth2', label: 'OAuth 2.0'},
-    {value: 'openIdConnect', label: 'OpenID Connect'}
+    { value: 'apiKey', label: 'API Key' },
+    { value: 'http', label: 'HTTP' },
+    { value: 'oauth2', label: 'OAuth 2.0' },
+    { value: 'openIdConnect', label: 'OpenID Connect' }
   ];
   // deviceAuthorization is an OpenAPI 3.2+ flow; the document targets 3.0, so it is not offered here
   // (the generator also gates it on version >= 3.2). Re-add when 3.2 output is supported.
   flowTypes = [
-    {value: 'authorizationCode', label: 'Authorization Code'},
-    {value: 'implicit', label: 'Implicit'},
-    {value: 'password', label: 'Password'},
-    {value: 'clientCredentials', label: 'Client Credentials'}
+    { value: 'authorizationCode', label: 'Authorization Code' },
+    { value: 'implicit', label: 'Implicit' },
+    { value: 'password', label: 'Password' },
+    { value: 'clientCredentials', label: 'Client Credentials' }
   ];
 
   constructor(@Inject(MAT_DIALOG_DATA) data: any) {
-    this.scheme = data.scheme || ({type: 'apiKey'} as OasSecurityScheme);
+    this.scheme = data.scheme || ({ type: 'apiKey' } as OasSecurityScheme);
     this.isNew = !!data.isNew;
     this.existingNames = data.existingNames || [];
     if (!this.scheme.type) {
@@ -156,9 +156,9 @@ export class OasDocSecuritySchemeDialogComponent {
     const flow: OasOAuthFlow = {
       flowType,
       scopes: [
-        {scopeName: 'read', description: 'Grants read access'},
-        {scopeName: 'write', description: 'Grants write access'},
-        {scopeName: 'admin', description: 'Grants access to admin operations'}
+        { scopeName: 'read', description: 'Grants read access' },
+        { scopeName: 'write', description: 'Grants write access' },
+        { scopeName: 'admin', description: 'Grants access to admin operations' }
       ]
     };
     if (this.needsAuthUrl(flowType)) {
@@ -207,7 +207,7 @@ export class OasDocSecuritySchemeDialogComponent {
     if (!flow.scopes) {
       flow.scopes = [];
     }
-    flow.scopes.push({scopeName: '', description: ''});
+    flow.scopes.push({ scopeName: '', description: '' });
   }
 
   removeScope(flow: OasOAuthFlow, index: number) {

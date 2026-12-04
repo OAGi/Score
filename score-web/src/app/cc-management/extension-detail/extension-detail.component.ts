@@ -1,16 +1,16 @@
-import {CcSearchService, ccServerSearchOf} from '../domain/cc-server-search';
-import {CARDINALITY_MAX_PATTERN} from '../../common/cardinality-max-pattern';
-import {CdkDragDrop} from '@angular/cdk/drag-drop';
+import { CcSearchService, ccServerSearchOf } from '../domain/cc-server-search';
+import { CARDINALITY_MAX_PATTERN } from '../../common/cardinality-max-pattern';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatSidenav} from '@angular/material/sidenav';
-import {SidenavPageComponent} from '../../common/sidenav-page/sidenav-page.component';
-import {catchError, finalize, switchMap, take} from 'rxjs/operators';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {MatDialog} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { MatSidenav } from '@angular/material/sidenav';
+import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
+import { catchError, finalize, switchMap, take } from 'rxjs/operators';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   AccFlatNode,
   AsccpFlatNode,
@@ -20,13 +20,13 @@ import {
   CcFlatNodeDataSource,
   CcFlatNodeDataSourceSearcher
 } from '../domain/cc-flat-tree';
-import {CcTreeViewportComponent} from '../cc-tree-viewport/cc-tree-viewport.component';
-import {ValidationService} from '../../validation/validation.service';
-import {CcTreeValidation, CcTreeValidationHost} from '../domain/cc-tree-validation';
-import {TreeViewportNodeKey} from '../../common/tree-viewport/tree-viewport.component';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {findPreviousAssociation} from '../domain/association-revision';
-import {GithubIntegrationService, GithubStatus} from '../domain/github-integration.service';
+import { CcTreeViewportComponent } from '../cc-tree-viewport/cc-tree-viewport.component';
+import { ValidationService } from '../../validation/validation.service';
+import { CcTreeValidation, CcTreeValidationHost } from '../domain/cc-tree-validation';
+import { TreeViewportNodeKey } from '../../common/tree-viewport/tree-viewport.component';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { findPreviousAssociation } from '../domain/association-revision';
+import { GithubIntegrationService, GithubStatus } from '../domain/github-integration.service';
 import {
   StateChangeDialogComponent,
   StateChangeDialogResult,
@@ -63,39 +63,39 @@ import {
   Semantics,
   UserExtensionGroup
 } from '../domain/core-component-node';
-import {initFilter, trim, UnboundedPipe} from '../../common/utility';
-import {AppendAssociationDialogComponent} from '../acc-detail/append-association-dialog/append-association-dialog.component';
+import { initFilter, trim, UnboundedPipe } from '../../common/utility';
+import { AppendAssociationDialogComponent } from '../acc-detail/append-association-dialog/append-association-dialog.component';
 import { AbstractControl, FormControl, ValidationErrors, Validators, FormsModule } from '@angular/forms';
-import {AuthService} from '../../authentication/auth.service';
-import {CommentControl} from '../domain/comment-component';
-import {forkJoin, of, ReplaySubject, Subscription} from 'rxjs';
-import {Location} from '@angular/common';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {CcList} from '../cc-list/domain/cc-list';
-import {SearchOptionsService} from '../search-options-dialog/domain/search-options-service';
-import {SearchOptionsDialogComponent} from '../search-options-dialog/search-options-dialog.component';
-import {FindUsagesDialogComponent} from '../find-usages-dialog/find-usages-dialog.component';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {RxStompService} from '../../common/score-rx-stomp';
-import {Message} from '@stomp/stompjs';
-import {ShortTag, Tag} from '../../tag-management/domain/tag';
-import {TagService} from '../../tag-management/domain/tag.service';
-import {EditTagsDialogComponent} from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
-import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {ccNodeUrl} from '../domain/cc-node-url';
+import { AuthService } from '../../authentication/auth.service';
+import { CommentControl } from '../domain/comment-component';
+import { forkJoin, of, ReplaySubject, Subscription } from 'rxjs';
+import { Location } from '@angular/common';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { CcList } from '../cc-list/domain/cc-list';
+import { SearchOptionsService } from '../search-options-dialog/domain/search-options-service';
+import { SearchOptionsDialogComponent } from '../search-options-dialog/search-options-dialog.component';
+import { FindUsagesDialogComponent } from '../find-usages-dialog/find-usages-dialog.component';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { RxStompService } from '../../common/score-rx-stomp';
+import { Message } from '@stomp/stompjs';
+import { ShortTag, Tag } from '../../tag-management/domain/tag';
+import { TagService } from '../../tag-management/domain/tag.service';
+import { EditTagsDialogComponent } from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { CardinalityDecorator } from '../../common/tree-viewport/cardinality-decorator';
+import { TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { ccNodeUrl } from '../domain/cc-node-url';
 import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
 import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
-import {MatButton} from '@angular/material/button';
-import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatDivider} from '@angular/material/list';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatDivider } from '@angular/material/list';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 import { AccPanelComponent } from '../detail-panels/acc-panel.component';
 import { AsccPanelComponent } from '../detail-panels/ascc-panel.component';
 import { AsccpPanelComponent } from '../detail-panels/asccp-panel.component';
@@ -104,15 +104,15 @@ import { BccpPanelComponent } from '../detail-panels/bccp-panel.component';
 import { DtPanelComponent } from '../detail-panels/dt-panel.component';
 import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
 import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
-import {receiveCommentEvent} from '../domain/receive-comment-event';
-import {buildNodeLink} from '../../common/node-link';
+import { receiveCommentEvent } from '../domain/receive-comment-event';
+import { buildNodeLink } from '../../common/node-link';
 
 @Component({
-    selector: 'score-extension-detail',
-    templateUrl: './extension-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./extension-detail.component.css'],
-    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, MatMenuTrigger, MatIcon, AccPanelComponent, AsccPanelComponent, AsccpPanelComponent, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, MatMenuTrigger, MatIcon, AccPanelComponent, AsccPanelComponent, AsccpPanelComponent, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent],
+  selector: 'score-extension-detail',
+  styleUrl: './extension-detail.component.css',
+  templateUrl: './extension-detail.component.html'
 })
 export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValidationHost {
 
@@ -171,12 +171,12 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
   initialExpandDepth = 10;
 
   contextMenuItem: CcFlatNode;
-  @ViewChild(SidenavPageComponent, {static: true}) sidenavPage: SidenavPageComponent;
+  @ViewChild(SidenavPageComponent, { static: true }) sidenavPage: SidenavPageComponent;
 
   get sidenav(): MatSidenav {
     return this.sidenavPage.sidenav;
   }
-  @ViewChild(CcTreeViewportComponent, {static: true}) treeViewport: CcTreeViewportComponent;
+  @ViewChild(CcTreeViewportComponent, { static: true }) treeViewport: CcTreeViewportComponent;
 
   /** What this page knows about its last validation; it is not saved anywhere. */
   validation = new CcTreeValidation(this, this.validationService, this.snackBar);
@@ -185,7 +185,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
 
   /** Shows the cardinality of the nodes, unless the user hides it. */
   readonly cardinality = new CardinalityDecorator<CcFlatNode>(
-    {userToken: () => this.auth.getUserToken(), key: 'CC-Settings-Hide-Cardinality'});
+    { userToken: () => this.auth.getUserToken(), key: 'CC-Settings-Hide-Cardinality' });
 
   /** What the tree shows besides the names of the nodes, in this order. */
   readonly decorators: TreeNodeDecorator<CcFlatNode>[] = [...this.validation.decorators, this.cardinality];
@@ -446,7 +446,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
       this.cardinality.restore();
 
       if (snackMsg) {
-        this.snackBar.open(snackMsg, '', {duration: 3000});
+        this.snackBar.open(snackMsg, '', { duration: 3000 });
       }
       this.isUpdating = false;
     }, err => {
@@ -803,18 +803,18 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     switch (association.type.toUpperCase()) {
       case 'ASCCP':
         call = this.service.appendAscc(
-            this.rootNode.manifestId,
-            association.manifestId,
-            pos,
-            (this.asAccDetail(this.rootNode).oagisComponentType === AttributeGroup.value) ? true : false
+          this.rootNode.manifestId,
+          association.manifestId,
+          pos,
+          (this.asAccDetail(this.rootNode).oagisComponentType === AttributeGroup.value) ? true : false
         );
         break;
       case 'BCCP':
         call = this.service.appendBcc(
-            this.rootNode.manifestId,
-            association.manifestId,
-            pos,
-            (this.asAccDetail(this.rootNode).oagisComponentType === AttributeGroup.value) ? true : false
+          this.rootNode.manifestId,
+          association.manifestId,
+          pos,
+          (this.asAccDetail(this.rootNode).oagisComponentType === AttributeGroup.value) ? true : false
         );
         break;
     }
@@ -841,7 +841,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     // the GitHub status post for the user to edit); otherwise the generic confirm dialog runs unchanged
     // (issue #1533).
     this.githubService.getStatus()
-        .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+        .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
         .subscribe(status => {
           if (status.enabled && usesStateChangeDialog(this.rootNode.state, state)) {
             const target = {
@@ -851,13 +851,13 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
               state: this.rootNode.state
             };
             this.dialog.open(StateChangeDialogComponent, {
-              data: {header, content, actionLabel: action, toState: state, targets: [target]},
+              data: { header, content, actionLabel: action, toState: state, targets: [target] },
               autoFocus: false
             }).afterClosed()
                 .pipe(
-                    finalize(() => {
-                      this.isUpdating = false;
-                    })
+                  finalize(() => {
+                    this.isUpdating = false;
+                  })
                 )
                 .subscribe((result: StateChangeDialogResult | undefined) => {
                   if (!result || !result.confirmed) {
@@ -873,9 +873,9 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
 
             this.confirmDialogService.open(dialogConfig).afterClosed()
                 .pipe(
-                    finalize(() => {
-                      this.isUpdating = false;
-                    })
+                  finalize(() => {
+                    this.isUpdating = false;
+                  })
                 )
                 .subscribe(result => {
                   if (!result) {
@@ -890,7 +890,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
   private _doUpdateState(state: string, comment?: string, projectFieldOptionOverride?: string) {
     this.service.updateState(this.rootNode.type, this.rootNode.manifestId, state, comment, projectFieldOptionOverride).subscribe({
       next: () => {
-        this.snackBar.open('Updated', '', {duration: 3000});
+        this.snackBar.open('Updated', '', { duration: 3000 });
 
         this.service.getAccDetails(this.manifestId).subscribe({
           next: accDetails => this.afterStateChanged(accDetails.state, accDetails.access),
@@ -1091,7 +1091,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     }
     const isWhitespace = control.value.toString().trim().length === 0;
     const isValid = !isWhitespace;
-    return isValid ? null : {whitespace: true};
+    return isValid ? null : { whitespace: true };
   }
 
   _setCardinalityMinFormControl(node?: CcFlatNode) {
@@ -1126,7 +1126,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
       if (this.asBccpDetail(node).bcc.entityType === 'Attribute') {
         validators.push((control: AbstractControl): ValidationErrors | null => {
           if (obj.cardinalityMin > 1) {
-            return {min: 'Cardinality Min must be less than or equals to ' + 1};
+            return { min: 'Cardinality Min must be less than or equals to ' + 1 };
           }
           return null;
         });
@@ -1140,35 +1140,35 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
       }
       validators.push((control: AbstractControl): ValidationErrors | null => {
         if (Number(control.value) < 0) {
-          return {min: 'Cardinality Min must be bigger than or equals to ' + 0};
+          return { min: 'Cardinality Min must be bigger than or equals to ' + 0 };
         }
         if (Number(control.value) > prevRevision.cardinality.min) {
-          return {max: 'Cardinality Min must be less than or equals to ' + prevRevision.cardinality.min};
+          return { max: 'Cardinality Min must be less than or equals to ' + prevRevision.cardinality.min };
         }
         if (obj.cardinalityMax >= 0 && Number(control.value) > obj.cardinalityMax) {
-          return {max: 'Cardinality Min must be less than or equals to ' + obj.cardinalityMax};
+          return { max: 'Cardinality Min must be less than or equals to ' + obj.cardinalityMax };
         }
         return null;
       });
     } else {
       validators.push((control: AbstractControl): ValidationErrors | null => {
         if (obj.cardinalityMax >= 0 && Number(control.value) > obj.cardinalityMax) {
-          return {max: 'Cardinality Min must be less than or equals to ' + obj.cardinalityMax};
+          return { max: 'Cardinality Min must be less than or equals to ' + obj.cardinalityMax };
         }
         return null;
       });
     }
 
     this.ccCardinalityMin = new FormControl({
-        value: obj.cardinalityMin,
-        disabled
+      value: obj.cardinalityMin,
+      disabled
       }, validators
     );
     this.ccCardinalityMin.valueChanges.subscribe(value => {
       if (this.ccCardinalityMin.valid) {
         value = typeof value === 'number' ? value : Number.parseInt(value, 10);
         obj.cardinalityMin = Number(value);
-        this.ccCardinalityMax.updateValueAndValidity({onlySelf: true, emitEvent: false});
+        this.ccCardinalityMax.updateValueAndValidity({ onlySelf: true, emitEvent: false });
       }
     });
   }
@@ -1205,10 +1205,10 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
       if (this.asBccpDetail(node).bcc.entityType === 'Attribute') {
         validators.push((control: AbstractControl): ValidationErrors | null => {
           if (Number(control.value) < 0) {
-            return {max: 'Cardinality Max must be greater than or equals to ' + 0};
+            return { max: 'Cardinality Max must be greater than or equals to ' + 0 };
           }
           if (Number(control.value) > 1) {
-            return {max: 'Cardinality Max must be less than or equals to ' + 1};
+            return { max: 'Cardinality Max must be less than or equals to ' + 1 };
           }
           return null;
         });
@@ -1228,13 +1228,13 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
           return null;
         }
         if (prevRevision.cardinality.max === -1) {
-          return {max: 'Cardinality Max cannot be changed'};
+          return { max: 'Cardinality Max cannot be changed' };
         }
         if (controlValue < prevRevision.cardinality.max) {
-          return {min: 'Cardinality Max must be greater than ' + prevRevision.cardinality.max};
+          return { min: 'Cardinality Max must be greater than ' + prevRevision.cardinality.max };
         }
         if (controlValue < obj.cardinalityMin) {
-          return {min: 'Cardinality Max must be greater than ' + obj.cardinalityMin};
+          return { min: 'Cardinality Max must be greater than ' + obj.cardinalityMin };
         }
         return null;
       });
@@ -1247,21 +1247,21 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
           return null;
         }
         if (controlValue < obj.cardinalityMin) {
-          return {min: 'Cardinality Max must be greater than ' + obj.cardinalityMin};
+          return { min: 'Cardinality Max must be greater than ' + obj.cardinalityMin };
         }
         return null;
       });
     }
     this.ccCardinalityMax = new FormControl({
-        value: new UnboundedPipe().transform(obj.cardinalityMax),
-        disabled
+      value: new UnboundedPipe().transform(obj.cardinalityMax),
+      disabled
       }, validators
     );
     this.ccCardinalityMax.valueChanges.subscribe(value => {
       if (this.ccCardinalityMax.valid) {
         value = (value === 'unbounded') ? -1 : (typeof value === 'number' ? value : Number.parseInt(value, 10));
         obj.cardinalityMax = value;
-        this.ccCardinalityMin.updateValueAndValidity({onlySelf: true, emitEvent: false});
+        this.ccCardinalityMin.updateValueAndValidity({ onlySelf: true, emitEvent: false });
       }
     });
   }
@@ -1332,7 +1332,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
         this.isUpdating = true;
         this.service.updateState(this.type, this.manifestId, 'Deleted').subscribe({
           next: () => {
-            this.snackBar.open('Deleted', '', {duration: 3000});
+            this.snackBar.open('Deleted', '', { duration: 3000 });
             this.router.navigateByUrl('/core_component');
           },
           error: err => {
@@ -1357,7 +1357,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
         this.isUpdating = true;
         this.service.purge('Extension', this.manifestId).subscribe({
           next: () => {
-            this.snackBar.open('Purged', '', {duration: 3000});
+            this.snackBar.open('Purged', '', { duration: 3000 });
             this.router.navigateByUrl('/core_component');
           },
           error: err => {
@@ -1382,7 +1382,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
           this.isUpdating = true;
           this.service.updateState(this.rootNode.type, this.rootNode.manifestId, 'WIP').subscribe({
             next: () => {
-              this.snackBar.open('Restored', '', {duration: 3000});
+              this.snackBar.open('Restored', '', { duration: 3000 });
 
               this.service.getAccDetails(this.manifestId).subscribe({
                 next: accDetails => this.afterStateChanged(accDetails.state, accDetails.access),
@@ -1567,14 +1567,14 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     const currentItem = nodes[previousIndex];
     const request = new CcSeqUpdateRequest();
     request.item = new AsccpOrBccpManifestId(
-        (currentItem.type === 'ASCCP') ? currentItem.manifestId : undefined,
-        (currentItem.type === 'BCCP') ? currentItem.manifestId : undefined
+      (currentItem.type === 'ASCCP') ? currentItem.manifestId : undefined,
+      (currentItem.type === 'BCCP') ? currentItem.manifestId : undefined
     );
     const after = this.getAfterNodeForSeq(nodes, currentIndex, previousIndex);
     if (after) {
       request.after = new AsccpOrBccpManifestId(
-          (after.type === 'ASCCP') ? after.manifestId : undefined,
-          (after.type === 'BCCP') ? after.manifestId : undefined
+        (after.type === 'ASCCP') ? after.manifestId : undefined,
+        (after.type === 'BCCP') ? after.manifestId : undefined
       );
       if (request.item.id === request.after.id) {
         return;
@@ -1588,7 +1588,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     });
   }
 
-  onTreeKey({node, event}: TreeViewportNodeKey<CcFlatNode>) {
+  onTreeKey({ node, event }: TreeViewportNodeKey<CcFlatNode>) {
     if (event.key === 'c' || event.key === 'C') {
       this.contextMenuItem = node;
       this.openComments(node.type, node);
@@ -1610,7 +1610,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
     // the generic confirm dialog runs. The data-loss warning travels in `content` on BOTH paths, so it
     // is shown regardless of GitHub status.
     this.githubService.getStatus()
-      .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+      .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
       .subscribe(status => {
         if (status.enabled) {
           const target = {
@@ -1620,7 +1620,7 @@ export class ExtensionDetailComponent implements OnInit, OnDestroy, CcTreeValida
             state: this.rootNode.state
           };
           this.dialog.open(StateChangeDialogComponent, {
-            data: {header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target]},
+            data: { header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target] },
             autoFocus: false
           }).afterClosed().subscribe((result: StateChangeDialogResult | undefined) => {
             if (!result || !result.confirmed) {

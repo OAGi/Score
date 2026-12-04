@@ -1,23 +1,20 @@
-import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {BieListService} from '../bie-list/domain/bie-list.service';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {PlantUmlService} from '../../common/plantuml-diagram/plantuml.service';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatTabGroup, MatTab} from '@angular/material/tabs';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import {DialogPageComponent} from '../../common/dialog-page/dialog-page.component';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { BieListService } from '../bie-list/domain/bie-list.service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { PlantUmlService } from '../../common/plantuml-diagram/plantuml.service';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTabGroup, MatTab } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
 
 @Component({
-  selector: 'score-bie-diagram-dialog',
-  templateUrl: './bie-diagram-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-diagram-dialog.component.css'],
   imports: [
     DialogPageComponent,
     MatButtonModule,
@@ -27,7 +24,10 @@ import {DialogPageComponent} from '../../common/dialog-page/dialog-page.componen
     MatTabGroup,
     MatTab,
     MatTooltipModule,
-  ]
+  ],
+  selector: 'score-bie-diagram-dialog',
+  styleUrl: './bie-diagram-dialog.component.css',
+  templateUrl: './bie-diagram-dialog.component.html'
 })
 export class BieDiagramDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<BieDiagramDialogComponent>>(MatDialogRef);

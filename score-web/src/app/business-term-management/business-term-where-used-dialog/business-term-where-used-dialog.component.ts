@@ -1,16 +1,16 @@
-import {ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, ViewEncapsulation} from '@angular/core';
-import {MAT_DIALOG_DATA} from '@angular/material/dialog';
-import {finalize} from 'rxjs/operators';
-import {BusinessContextSummary} from '../../context-management/business-context/domain/business-context';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {BusinessTermUsage} from '../domain/business-term';
-import {BusinessTermService} from '../domain/business-term.service';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, ViewEncapsulation } from '@angular/core';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { finalize } from 'rxjs/operators';
+import { BusinessContextSummary } from '../../context-management/business-context/domain/business-context';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { BusinessTermUsage } from '../domain/business-term';
+import { BusinessTermService } from '../domain/business-term.service';
 import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
-import {MatProgressBar} from '@angular/material/progress-bar';
-import {MatCardContent} from '@angular/material/card';
-import {MatDivider} from '@angular/material/divider';
-import {SearchBarComponent} from '../../common/search-bar/search-bar.component';
-import {matchesName} from '../../common/list-search/name-search';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatCardContent } from '@angular/material/card';
+import { MatDivider } from '@angular/material/divider';
+import { SearchBarComponent } from '../../common/search-bar/search-bar.component';
+import { matchesName } from '../../common/list-search/name-search';
 import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
 import { BusinessContextSelectorComponent } from '../../common/business-context-selector/business-context-selector.component';
 import { BusinessTermUsageTreeComponent } from '../business-term-usage-tree/business-term-usage-tree.component';
@@ -25,12 +25,12 @@ export interface BusinessTermWhereUsedDialogData {
 
 /** The BIEs that a business term is assigned to: the tree of each, as in the BIE editor, down to the assigned nodes. */
 @Component({
-    selector: 'score-business-term-where-used-dialog',
-    templateUrl: './business-term-where-used-dialog.component.html',
-    styleUrls: ['./business-term-where-used-dialog.component.css'],
-    encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DialogPageComponent, MatProgressBar, MatCardContent, MatDivider, SearchBarComponent, BranchSelectorComponent, BusinessContextSelectorComponent, BusinessTermUsageTreeComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  encapsulation: ViewEncapsulation.None,
+  imports: [DialogPageComponent, MatProgressBar, MatCardContent, MatDivider, SearchBarComponent, BranchSelectorComponent, BusinessContextSelectorComponent, BusinessTermUsageTreeComponent],
+  selector: 'score-business-term-where-used-dialog',
+  styleUrl: './business-term-where-used-dialog.component.css',
+  templateUrl: './business-term-where-used-dialog.component.html'
 })
 export class BusinessTermWhereUsedDialogComponent implements OnInit {
   private service = inject(BusinessTermService);
@@ -46,8 +46,8 @@ export class BusinessTermWhereUsedDialogComponent implements OnInit {
   readonly releases = computed(() => {
     const byId = new Map<number, ReleaseSummary>();
     this.usages().forEach(usage => byId.set(usage.releaseId,
-      {releaseId: usage.releaseId, releaseNum: usage.releaseNum, state: '', workingRelease: false}));
-    return [...byId.values()].sort((a, b) => b.releaseNum.localeCompare(a.releaseNum, undefined, {numeric: true}));
+      { releaseId: usage.releaseId, releaseNum: usage.releaseNum, state: '', workingRelease: false }));
+    return [...byId.values()].sort((a, b) => b.releaseNum.localeCompare(a.releaseNum, undefined, { numeric: true }));
   });
   readonly selectedReleases = signal<ReleaseSummary[]>([]);
 

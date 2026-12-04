@@ -10,13 +10,13 @@ import {
   OnDestroy,
   viewChild
 } from '@angular/core';
-import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
-import {MatIconButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import type {EditorView} from '@codemirror/view';
-import {formatJson, JsonFormatResult, minifyJson} from './json-format';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import type { EditorView } from '@codemirror/view';
+import { formatJson, JsonFormatResult, minifyJson } from './json-format';
 
 /**
  * An editor of JSON text, for a form: it works with `ngModel` and reactive forms, the value being the text.
@@ -31,12 +31,12 @@ import {formatJson, JsonFormatResult, minifyJson} from './json-format';
  * to tell. The editor only tells whether the text is JSON.
  */
 @Component({
-  selector: 'score-json-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatIconButton, MatIconButtonSizesModule, MatIcon, MatTooltip],
-  templateUrl: './json-editor.component.html',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => JsonEditorComponent), multi: true }],
+  selector: 'score-json-editor',
   styleUrl: './json-editor.component.css',
-  providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => JsonEditorComponent), multi: true}]
+  templateUrl: './json-editor.component.html'
 })
 export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
@@ -116,7 +116,7 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
     if (!this.view || text === this.text) {
       return;
     }
-    this.view.dispatch({changes: {from: 0, to: this.view.state.doc.length, insert: text}});
+    this.view.dispatch({ changes: { from: 0, to: this.view.state.doc.length, insert: text } });
   }
 
   /** Indent the text, if it is JSON; if it is not, say why and leave it as it is. */
@@ -131,7 +131,7 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
 
   private apply(result: JsonFormatResult) {
     if (result.error !== undefined) {
-      this.status = {text: result.error, error: true};
+      this.status = { text: result.error, error: true };
       this.cdr.markForCheck();
       return;
     }
@@ -146,9 +146,9 @@ export class JsonEditorComponent implements ControlValueAccessor, AfterViewInit,
     } else {
       try {
         JSON.parse(text);
-        this.status = {text: 'Valid JSON', error: false};
+        this.status = { text: 'Valid JSON', error: false };
       } catch (e) {
-        this.status = {text: (e as Error).message, error: true};
+        this.status = { text: (e as Error).message, error: true };
       }
     }
     this.cdr.markForCheck();

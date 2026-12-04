@@ -1,5 +1,5 @@
-import {Observable} from 'rxjs';
-import {ServerPredicate, serverFlagName} from '../../common/tree-search/server-predicate';
+import { Observable } from 'rxjs';
+import { ServerPredicate, serverFlagName } from '../../common/tree-search/server-predicate';
 
 /** A place of a BIE that the backend found text in: the row that holds it and where in the BIE it is. */
 export interface BieSearchNodeKey {
@@ -55,7 +55,7 @@ export class BieServerMarks {
   }
 
   /** The flags of the predicates that hold for the rows (a place has a row in several tables). */
-  flagsOf(rows: {table: string, hashPath: string, ownerTopLevelAsbiepId?: number}[]): string[] {
+  flagsOf(rows: { table: string, hashPath: string, ownerTopLevelAsbiepId?: number }[]): string[] {
     const flags = new Set<string>();
     for (const row of rows) {
       const bare = row.table + '|' + row.hashPath;
@@ -113,7 +113,7 @@ export const BIE_VALUE_DOMAIN_ATTRIBUTES: ReadonlySet<string> = new Set(['value_
  * place is judged by its row and never by the default of its data type, and the places above it have to be told apart.
  */
 export const BIE_VALUE_DOMAIN_ROW_PREDICATE: ServerPredicate =
-  {id: 'value_domain_row', flag: serverFlagName('value_domain_row'), attribute: 'value_domain', operator: 'CONTAINS', value: ''};
+  { id: 'value_domain_row', flag: serverFlagName('value_domain_row'), attribute: 'value_domain', operator: 'CONTAINS', value: '' };
 
 /**
  * The attributes of a BBIEP or a BBIE_SC about the value constraint: a fixed value or a default value. A place whose BIE
@@ -127,8 +127,8 @@ export const BIE_VALUE_CONSTRAINT_ATTRIBUTES: ReadonlySet<string> = new Set(['fi
  * one that stores a default value. A place with either is judged by its row, and never by the value of its core component.
  */
 export const BIE_VALUE_CONSTRAINT_ROW_PREDICATES: readonly ServerPredicate[] = [
-  {id: 'fixed_value_row', flag: serverFlagName('fixed_value_row'), attribute: 'fixed_value', operator: 'CONTAINS', value: ''},
-  {id: 'default_value_row', flag: serverFlagName('default_value_row'), attribute: 'default_value', operator: 'CONTAINS', value: ''}
+  { id: 'fixed_value_row', flag: serverFlagName('fixed_value_row'), attribute: 'fixed_value', operator: 'CONTAINS', value: '' },
+  { id: 'default_value_row', flag: serverFlagName('default_value_row'), attribute: 'default_value', operator: 'CONTAINS', value: '' }
 ];
 
 /** The attributes the component search answers too, for the places the BIE stores nothing about. */

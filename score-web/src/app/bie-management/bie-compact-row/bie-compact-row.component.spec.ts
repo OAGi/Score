@@ -1,8 +1,8 @@
-import {Component} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {BieCompactRowComponent, BieCompactRowElement} from './bie-compact-row.component';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { BieCompactRowComponent, BieCompactRowElement } from './bie-compact-row.component';
 
 const ELEMENT: BieCompactRowElement = {
   guid: 'guid-1',
@@ -12,14 +12,14 @@ const ELEMENT: BieCompactRowElement = {
   deprecated: true,
   deprecatedReason: 'Replaced',
   deprecatedRemark: 'Use v2',
-  release: {releaseNum: '10.13.2'},
-  owner: {loginId: 'owner1'},
+  release: { releaseNum: '10.13.2' },
+  owner: { loginId: 'owner1' },
   version: '1.2',
   status: 'Working',
   bizTerm: 'Order',
   remark: 'A remark',
-  businessContextList: [{businessContextId: 1, name: 'bc1'}, {businessContextId: 2, name: 'bc2'}],
-  lastUpdated: {when: new Date(2026, 9, 26, 10, 56), who: {loginId: 'updater1'}}
+  businessContextList: [{ businessContextId: 1, name: 'bc1' }, { businessContextId: 2, name: 'bc2' }],
+  lastUpdated: { when: new Date(2026, 9, 26, 10, 56), who: { loginId: 'updater1' } }
 };
 
 @Component({
@@ -38,7 +38,7 @@ describe('BieCompactRowComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        {provide: WebPageInfoService, useValue: {getComponentStateColorSet: () => ({background: 'rgb(1, 2, 3)', font: 'rgb(4, 5, 6)'})}}
+        { provide: WebPageInfoService, useValue: { getComponentStateColorSet: () => ({ background: 'rgb(1, 2, 3)', font: 'rgb(4, 5, 6)' }) } }
       ]
     });
     const fixture = TestBed.createComponent(HostComponent);

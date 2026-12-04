@@ -1,131 +1,131 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {canReceiveOwnership, transferDialogRoles} from '../../common/ownership-transfer';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { canReceiveOwnership, transferDialogRoles } from '../../common/ownership-transfer';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {forkJoin, of} from 'rxjs';
-import {catchError, finalize, take, tap} from 'rxjs/operators';
-import {CcListService} from '../cc-list/domain/cc-list.service';
-import {CcListEntry} from '../cc-list/domain/cc-list';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {AuthService} from '../../authentication/auth.service';
-import {MailService} from '../../common/score-mail.service';
-import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
-import {AccountList} from '../../account-management/domain/accounts';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {GithubIntegrationService, GithubStatus} from '../domain/github-integration.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError, finalize, take, tap } from 'rxjs/operators';
+import { CcListService } from '../cc-list/domain/cc-list.service';
+import { CcListEntry } from '../cc-list/domain/cc-list';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { AuthService } from '../../authentication/auth.service';
+import { MailService } from '../../common/score-mail.service';
+import { TransferOwnershipDialogComponent } from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
+import { AccountList } from '../../account-management/domain/accounts';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { GithubIntegrationService, GithubStatus } from '../domain/github-integration.service';
 import {
   StateChangeDialogComponent,
   StateChangeDialogResult,
   usesStateChangeDialog
 } from '../state-change-dialog/state-change-dialog.component';
 import { saveAsBlobResponse, HighlightSearch, SeparatePipe } from '../../common/utility';
-import {ReleaseSummary, WorkingRelease} from '../../release-management/domain/release';
-import {ReleaseChoice} from '../../release-management/domain/release-choice';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {AboutService} from '../../basis/about/domain/about.service';
-import {TagService} from '../../tag-management/domain/tag.service';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {loadDtFilterTypes} from '../domain/cc-filter-types';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LibraryChoice} from '../../library-management/domain/library-choice';
-import {LibraryService} from '../../library-management/domain/library.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
-import {ccStateList, ccStateOptions} from '../domain/cc-dialog.table';
+import { ReleaseSummary, WorkingRelease } from '../../release-management/domain/release';
+import { ReleaseChoice } from '../../release-management/domain/release-choice';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { AboutService } from '../../basis/about/domain/about.service';
+import { TagService } from '../../tag-management/domain/tag.service';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { loadDtFilterTypes } from '../domain/cc-filter-types';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LibraryChoice } from '../../library-management/domain/library-choice';
+import { LibraryService } from '../../library-management/domain/library.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../common/score-table';
+import { ccStateList, ccStateOptions } from '../domain/cc-dialog.table';
 
-import {CreateBdtDialogComponent} from './create-bdt-dialog/create-bdt-dialog.component';
+import { CreateBdtDialogComponent } from './create-bdt-dialog/create-bdt-dialog.component';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
 import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
-import {MatIconButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
 import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
-import {MatDivider} from '@angular/material/list';
-import {MatSlideToggle} from '@angular/material/slide-toggle';
+import { MatDivider } from '@angular/material/list';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
 import { NgStyle, DatePipe } from '@angular/common';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { CcCompactRowComponent } from '../cc-compact-row/cc-compact-row.component';
 import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
-import {MatCard, MatCardHeader, MatCardSubtitle, MatCardContent} from '@angular/material/card';
-const TRUE_FALSE = [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}];
+import { MatCard, MatCardHeader, MatCardSubtitle, MatCardContent } from '@angular/material/card';
+const TRUE_FALSE = [{ value: 'true', label: 'True' }, { value: 'false', label: 'False' }];
 
 const DT_TABLE = defineTable({
   storageKey: 'TableColumns-DataTypePage',
   columns: [
-    {id: 'state', label: 'State', width: 104, sortable: true},
-    {id: 'den', label: 'DEN', width: 0, sortable: true},
-    {id: 'valueDomain', label: 'Value Domain', width: 126, sortable: true},
-    {id: 'sixDigitId', label: 'Six Hexadecimal ID', width: 140, sortable: true},
-    {id: 'revision', label: 'Revision', width: 80, sortable: true},
-    {id: 'owner', label: 'Owner', width: 140, sortable: true},
-    {id: 'module', label: 'Module', width: 400, sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true},
+    { id: 'state', label: 'State', width: 104, sortable: true },
+    { id: 'den', label: 'DEN', width: 0, sortable: true },
+    { id: 'valueDomain', label: 'Value Domain', width: 126, sortable: true },
+    { id: 'sixDigitId', label: 'Six Hexadecimal ID', width: 140, sortable: true },
+    { id: 'revision', label: 'Revision', width: 80, sortable: true },
+    { id: 'owner', label: 'Owner', width: 140, sortable: true },
+    { id: 'module', label: 'Module', width: 400, sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true },
   ],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'den', placeholder: 'Search by DEN'},
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'den', placeholder: 'Search by DEN' },
   filters: [
-    {type: 'select', key: 'states', label: 'State'},
-    {type: 'text', key: 'definition', label: 'Definition'},
-    {type: 'text', key: 'module', label: 'CORE_COMPONENT_LIST.MODULE'},
-    {type: 'select', key: 'deprecated', label: 'Deprecated', options: TRUE_FALSE, onlyWhenOne: true},
-    {type: 'select', key: 'commonlyUsed', label: 'Commonly Used', options: TRUE_FALSE, onlyWhenOne: true},
-    {type: 'select', key: 'newComponent', label: 'New', options: TRUE_FALSE, onlyWhenOne: true},
-    {type: 'updater', key: 'ownerLoginIdList', label: 'Owner'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
-    {type: 'dateRange', key: 'updatedDate', label: 'Updated', httpStart: 'updateStart', httpEnd: 'updateEnd'},
+    { type: 'select', key: 'states', label: 'State' },
+    { type: 'text', key: 'definition', label: 'Definition' },
+    { type: 'text', key: 'module', label: 'CORE_COMPONENT_LIST.MODULE' },
+    { type: 'select', key: 'deprecated', label: 'Deprecated', options: TRUE_FALSE, onlyWhenOne: true },
+    { type: 'select', key: 'commonlyUsed', label: 'Commonly Used', options: TRUE_FALSE, onlyWhenOne: true },
+    { type: 'select', key: 'newComponent', label: 'New', options: TRUE_FALSE, onlyWhenOne: true },
+    { type: 'updater', key: 'ownerLoginIdList', label: 'Owner' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
+    { type: 'dateRange', key: 'updatedDate', label: 'Updated', httpStart: 'updateStart', httpEnd: 'updateEnd' },
     // The namespaces of the library: fetched, and many.
-    {type: 'select', key: 'namespaces', label: 'Namespace', searchable: true},
-    {type: 'select', key: 'tags', label: 'Tag'},
+    { type: 'select', key: 'namespaces', label: 'Namespace', searchable: true },
+    { type: 'select', key: 'tags', label: 'Tag' },
     // The branch is chosen beside the search box; it is part of the query.
-    {type: 'text', key: 'releaseId', label: 'Branch', hidden: true},
+    { type: 'text', key: 'releaseId', label: 'Branch', hidden: true },
   ],
 });
 
 @Component({
-    selector: 'score-dt-list',
-    templateUrl: './dt-list.component.html',
-    styleUrls: ['./dt-list.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        ListPageComponent,
-        TitleWithLibrarySelector,
-        MatIconButton,
-        MatTooltip,
-        MatIcon,
-        ScoreTableViewComponent_1,
-        BranchSelectorComponent,
-        MatDivider,
-        MatSlideToggle,
-        FormsModule,
-        MatColumnDef,
-        ScoreColumnDefDirective,
-        MatCellDef,
-        ScoreCellDefDirective,
-        MatCell,
-        ScoreCellDirective,
-        NgStyle,
-        RouterLink,
-        ScoreCompactDefDirective,
-        CcCompactRowComponent,
-        ScoreDetailDefDirective,
-        MatCard,
-        MatCardHeader,
-        MatCardSubtitle,
-        MatCardContent,
-        DatePipe,
-        HighlightSearch,
-        SeparatePipe,
-    ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ListPageComponent,
+    TitleWithLibrarySelector,
+    MatIconButton,
+    MatTooltip,
+    MatIcon,
+    ScoreTableViewComponent_1,
+    BranchSelectorComponent,
+    MatDivider,
+    MatSlideToggle,
+    FormsModule,
+    MatColumnDef,
+    ScoreColumnDefDirective,
+    MatCellDef,
+    ScoreCellDefDirective,
+    MatCell,
+    ScoreCellDirective,
+    NgStyle,
+    RouterLink,
+    ScoreCompactDefDirective,
+    CcCompactRowComponent,
+    ScoreDetailDefDirective,
+    MatCard,
+    MatCardHeader,
+    MatCardSubtitle,
+    MatCardContent,
+    DatePipe,
+    HighlightSearch,
+    SeparatePipe,
+  ],
+  selector: 'score-dt-list',
+  styleUrl: './dt-list.component.css',
+  templateUrl: './dt-list.component.html',
 })
 export class DtListComponent {
   private service = inject(CcListService);
@@ -160,7 +160,7 @@ export class DtListComponent {
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
   readonly ready = signal(false);
   readonly extraParams = signal<Record<string, string>>({});
-  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({states: [], namespaces: [], tags: []});
+  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({ states: [], namespaces: [], tags: [] });
   /** While an action is in progress. */
   readonly busy = signal(false);
 
@@ -228,8 +228,8 @@ export class DtListComponent {
         this.preferencesInfo = preferencesInfo;
         this.filterOptions.update(options => ({
           ...options,
-          namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri})),
-          tags: tags.map(e => ({value: e.name, label: e.name}))
+          namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })),
+          tags: tags.map(e => ({ value: e.name, label: e.name }))
         }));
         this.applyChoices();
         this.ready.set(true);
@@ -245,9 +245,9 @@ export class DtListComponent {
     // A state that the branch does not offer does not stay in the query, where no field would show it.
     const selected = (this.view().filterValue('states') || []) as string[];
     this.view().setFilter('states', selected.filter(e => offered.includes(e)));
-    this.filterOptions.update(options => ({...options, states}));
+    this.filterOptions.update(options => ({ ...options, states }));
 
-    const params: Record<string, string> = {libraryId: '' + this.libraryChoice.library?.libraryId};
+    const params: Record<string, string> = { libraryId: '' + this.libraryChoice.library?.libraryId };
     const types = this.filterTypes.filter(e => e.selected).map(e => e.name);
     if (types.length > 0) {
       params['types'] = types.map(e => e.toLowerCase()).join(',');
@@ -269,7 +269,7 @@ export class DtListComponent {
   /** The namespaces of the library go to the filter; a namespace chosen for another library does not stay in the query. */
   private applyNamespaces(namespaces: NamespaceSummary[]) {
     this.view().setFilter('namespaces', []);
-    this.filterOptions.update(options => ({...options, namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri}))}));
+    this.filterOptions.update(options => ({ ...options, namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })) }));
   }
 
   onLibraryChange(library: LibrarySummary) {
@@ -373,7 +373,7 @@ export class DtListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken())};
+    dialogConfig.data = { roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken()) };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {
@@ -395,7 +395,7 @@ export class DtListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken())};
+    dialogConfig.data = { roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken()) };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {
@@ -518,7 +518,7 @@ export class DtListComponent {
       // status posts for the user to edit); otherwise the generic confirm dialog runs unchanged (issue #1533).
       // Either way, the confirm still updates ALL selected data types.
       this.githubService.getStatus()
-        .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+        .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
         .subscribe(status => {
           const eligibleRows = this.selection.selected.filter(item => usesStateChangeDialog(item.state, toState));
           if (status.enabled && eligibleRows.length > 0) {

@@ -1,15 +1,15 @@
-import {HttpClient, HttpParams, HttpResponse} from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {CcChangeResponse, CcListEntry, CcListRequest, SummaryCcExtInfo, SummaryCcInfo} from './cc-list';
-import {CorrectedPageResponse, PageResponse} from '../../../basis/basis';
-import {BieEditAbieNode, BieEditNode} from '../../../bie-management/bie-edit/domain/bie-edit-node';
-import {CcDtNodeInfo, OagisComponentType, XbtSummary} from '../../domain/core-component-node';
-import {base64Encode} from '../../../common/utility';
-import {BieEditNodeDetail} from '../../../bie-management/domain/bie-flat-tree';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { CcChangeResponse, CcListEntry, CcListRequest, SummaryCcExtInfo, SummaryCcInfo } from './cc-list';
+import { CorrectedPageResponse, PageResponse } from '../../../basis/basis';
+import { BieEditAbieNode, BieEditNode } from '../../../bie-management/bie-edit/domain/bie-edit-node';
+import { CcDtNodeInfo, OagisComponentType, XbtSummary } from '../../domain/core-component-node';
+import { base64Encode } from '../../../common/utility';
+import { BieEditNodeDetail } from '../../../bie-management/domain/bie-flat-tree';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class CcListService {
   private http = inject(HttpClient);
 
@@ -148,21 +148,21 @@ export class CcListService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getCcListPage(params: HttpParams): Observable<CorrectedPageResponse<CcListEntry>> {
-    return this.http.get<CorrectedPageResponse<CcListEntry>>('/api/core-components', {params}).pipe(
-        map((res: CorrectedPageResponse<CcListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<CorrectedPageResponse<CcListEntry>>('/api/core-components', { params }).pipe(
+      map((res: CorrectedPageResponse<CcListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -176,7 +176,7 @@ export class CcListService {
     return this.http.patch<any>('/api/core-components/' +
       type.toLowerCase() + '/' + manifestId + '/transfer', {
       targetLoginId,
-      ...(sendNotification !== undefined ? {sendNotification} : {})
+      ...(sendNotification !== undefined ? { sendNotification } : {})
     });
   }
 
@@ -354,7 +354,7 @@ export class CcListService {
     const params = new HttpParams()
         .set('releaseId', releaseId.toString());
 
-    return this.http.get<XbtSummary[]>('/api/xbts/summaries', {params});
+    return this.http.get<XbtSummary[]>('/api/xbts/summaries', { params });
   }
 
   createPrimitiveRestriction(releaseId: number, dtManifestId: number, type: string, primitiveXbtMapList: any[]): Observable<CcDtNodeInfo> {
@@ -412,12 +412,12 @@ export class CcListService {
 
   getChildren(node: BieEditNode): Observable<BieEditNode[]> {
     const url = '/api/profile_bie/node/children/' + node.ccType.toLowerCase();
-    return this.http.get<BieEditNode[]>(url, {params: this.toHttpParams(node)});
+    return this.http.get<BieEditNode[]>(url, { params: this.toHttpParams(node) });
   }
 
   getDetail(node: BieEditNode): Observable<BieEditNodeDetail> {
     const url = '/api/profile_bie/node/detail/' + node.ccType.toLowerCase();
-    return this.http.get<BieEditNodeDetail>(url, {params: this.toHttpParams(node)});
+    return this.http.get<BieEditNodeDetail>(url, { params: this.toHttpParams(node) });
   }
 
   toHttpParams(obj: Object): HttpParams {

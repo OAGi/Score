@@ -1,13 +1,13 @@
-import {vi} from 'vitest';
-import {of, Subject, throwError} from 'rxjs';
-import {OasDocChangeChecker} from './oas-doc-change-checker';
-import {OasDocChangeResult, OasDocChangeSet} from './oas-doc-change';
+import { vi } from 'vitest';
+import { of, Subject, throwError } from 'rxjs';
+import { OasDocChangeChecker } from './oas-doc-change-checker';
+import { OasDocChangeResult, OasDocChangeSet } from './oas-doc-change';
 
 describe('OasDocChangeChecker', () => {
-  const changeSet: OasDocChangeSet = {operations: [], headers: {upserts: [], removed: []}};
-  const valid: OasDocChangeResult = {valid: true, violations: [], httpHeaders: []};
+  const changeSet: OasDocChangeSet = { operations: [], headers: { upserts: [], removed: [] } };
+  const valid: OasDocChangeResult = { valid: true, violations: [], httpHeaders: [] };
   const invalid: OasDocChangeResult = {
-    valid: false, httpHeaders: [], violations: [{scope: 'OPERATION', oasOperationId: 7, field: 'operationId', message: 'used'}]
+    valid: false, httpHeaders: [], violations: [{ scope: 'OPERATION', oasOperationId: 7, field: 'operationId', message: 'used' }]
   };
 
   beforeEach(() => vi.useFakeTimers());
@@ -16,12 +16,12 @@ describe('OasDocChangeChecker', () => {
   function checker(overrides: Partial<ConstructorParameters<typeof OasDocChangeChecker>[0]> = {}) {
     const check = vi.fn(() => of(valid));
     const onResult = vi.fn(() => true);
-    const c = new OasDocChangeChecker({build: () => changeSet, check, onResult, debounceMs: 100, ...overrides});
-    return {c, check, onResult};
+    const c = new OasDocChangeChecker({ build: () => changeSet, check, onResult, debounceMs: 100, ...overrides });
+    return { c, check, onResult };
   }
 
   it('cannot be saved from the moment something is changed until the server says that it can', () => {
-    const {c} = checker();
+    const { c } = checker();
 
     expect(c.status()).toBe('idle');
     c.request();
@@ -31,7 +31,7 @@ describe('OasDocChangeChecker', () => {
   });
 
   it('asks once for a burst of changes, with what the page is then', () => {
-    const {c, check} = checker();
+    const { c, check } = checker();
 
     c.request();
     vi.advanceTimersByTime(50);
@@ -44,7 +44,7 @@ describe('OasDocChangeChecker', () => {
   });
 
   it('keeps what the server says is wrong, and where', () => {
-    const {c} = checker({check: () => of(invalid)});
+    const { c } = checker({ check: () => of(invalid) });
 
     c.request();
     vi.advanceTimersByTime(100);
@@ -54,7 +54,7 @@ describe('OasDocChangeChecker', () => {
   });
 
   it('is idle when there is nothing changed, and does not ask', () => {
-    const {c, check} = checker({build: () => null});
+    const { c, check } = checker({ build: () => null });
 
     c.request();
     vi.advanceTimersByTime(100);
@@ -64,7 +64,7 @@ describe('OasDocChangeChecker', () => {
   });
 
   it('does not take an answer that the page says is of what it was before', () => {
-    const {c} = checker({onResult: () => false});
+    const { c } = checker({ onResult: () => false });
 
     c.request();
     vi.advanceTimersByTime(100);
@@ -74,7 +74,7 @@ describe('OasDocChangeChecker', () => {
 
   it('does not take the answer to a question of before a reset', () => {
     const answer = new Subject<OasDocChangeResult>();
-    const {c} = checker({check: () => answer});
+    const { c } = checker({ check: () => answer });
     c.request();
     vi.advanceTimersByTime(100);
 
@@ -85,7 +85,7 @@ describe('OasDocChangeChecker', () => {
   });
 
   it('knows nothing when the server cannot be asked', () => {
-    const {c} = checker({check: () => throwError(() => new Error('down'))});
+    const { c } = checker({ check: () => throwError(() => new Error('down')) });
 
     c.request();
     vi.advanceTimersByTime(100);
@@ -94,7 +94,7 @@ describe('OasDocChangeChecker', () => {
   });
 
   it('forgets the violations when the page is saved or loaded', () => {
-    const {c} = checker({check: () => of(invalid)});
+    const { c } = checker({ check: () => of(invalid) });
     c.request();
     vi.advanceTimersByTime(100);
 

@@ -1,9 +1,9 @@
-import {AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, CcFlatNodeDatabase} from './cc-flat-tree';
-import {CcAccNodeInfo, CcAsccpNodeInfo, CcBccpNodeInfo, CcGraph, CcGraphNode} from './core-component-node';
-import {DagPathSearch} from '../../common/tree-search/dag-path-search';
-import {PathPattern} from '../../common/tree-search/path-pattern';
-import {CcServerMarks} from './cc-server-search';
-import {ServerPredicate} from '../../common/tree-search/server-predicate';
+import { AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, CcFlatNodeDatabase } from './cc-flat-tree';
+import { CcAccNodeInfo, CcAsccpNodeInfo, CcBccpNodeInfo, CcGraph, CcGraphNode } from './core-component-node';
+import { DagPathSearch } from '../../common/tree-search/dag-path-search';
+import { PathPattern } from '../../common/tree-search/path-pattern';
+import { CcServerMarks } from './cc-server-search';
+import { ServerPredicate } from '../../common/tree-search/server-predicate';
 
 function graphWithUserExtensionAssociationWithoutTargetAcc(): CcGraph {
   return {
@@ -20,8 +20,8 @@ function graphWithUserExtensionAssociationWithoutTargetAcc(): CcGraph {
         }
       },
       edges: {
-        'ACC-1': {targets: ['ASCC-2']},
-        'ASCC-2': {targets: ['ASCCP-3']}
+        'ACC-1': { targets: ['ASCC-2'] },
+        'ASCC-2': { targets: ['ASCCP-3'] }
       }
     }
   };
@@ -47,7 +47,7 @@ describe('CcFlatNodeDatabase', () => {
 
   it('ignores a dangling ACC target in the graph', () => {
     const graph = graphWithUserExtensionAssociationWithoutTargetAcc();
-    graph.graph.edges['ACC-1'] = {targets: ['ACC-404']};
+    graph.graph.edges['ACC-1'] = { targets: ['ACC-404'] };
     const database = new CcFlatNodeDatabase<CcFlatNode>(graph, 'ACC', 1);
 
     expect(() => database.rootNode).not.toThrow();
@@ -61,32 +61,32 @@ describe('CcFlatNodeDatabase.searchGraph', () => {
    * data type has the supplementary component Scheme Identifier).
    */
   function graph(): CcGraph {
-    const flags = {deprecated: false, state: 'Published'};
+    const flags = { deprecated: false, state: 'Published' };
     return {
       graph: {
         nodes: {
-          'ACC-1': {type: 'ACC', manifestId: 1, objectClassTerm: 'Root', ...flags},
-          'ASCC-2': {type: 'ASCC', manifestId: 2, cardinalityMin: 0, cardinalityMax: 1, ...flags},
-          'ASCCP-3': {type: 'ASCCP', manifestId: 3, propertyTerm: 'Release', ...flags},
-          'ACC-4': {type: 'ACC', manifestId: 4, objectClassTerm: 'Item', ...flags},
-          'BCC-5': {type: 'BCC', manifestId: 5, entityType: 'Element', cardinalityMin: 0, cardinalityMax: 1, ...flags},
-          'BCC-9': {type: 'BCC', manifestId: 9, entityType: 'Element', cardinalityMin: 0, cardinalityMax: 1, ...flags},
-          'BCCP-6': {type: 'BCCP', manifestId: 6, propertyTerm: 'Identifier', ...flags},
-          'DT-7': {type: 'DT', manifestId: 7, den: 'Identifier. Type', ...flags},
+          'ACC-1': { type: 'ACC', manifestId: 1, objectClassTerm: 'Root', ...flags },
+          'ASCC-2': { type: 'ASCC', manifestId: 2, cardinalityMin: 0, cardinalityMax: 1, ...flags },
+          'ASCCP-3': { type: 'ASCCP', manifestId: 3, propertyTerm: 'Release', ...flags },
+          'ACC-4': { type: 'ACC', manifestId: 4, objectClassTerm: 'Item', ...flags },
+          'BCC-5': { type: 'BCC', manifestId: 5, entityType: 'Element', cardinalityMin: 0, cardinalityMax: 1, ...flags },
+          'BCC-9': { type: 'BCC', manifestId: 9, entityType: 'Element', cardinalityMin: 0, cardinalityMax: 1, ...flags },
+          'BCCP-6': { type: 'BCCP', manifestId: 6, propertyTerm: 'Identifier', ...flags },
+          'DT-7': { type: 'DT', manifestId: 7, den: 'Identifier. Type', ...flags },
           'DT_SC-8': {
             type: 'DT_SC', manifestId: 8, propertyTerm: 'Scheme Identifier', representationTerm: 'Identifier',
             objectClassTerm: 'Identifier', cardinalityMin: 0, cardinalityMax: 1, ...flags
           }
         },
         edges: {
-          'ACC-1': {targets: ['ASCC-2', 'BCC-9']},
-          'ASCC-2': {targets: ['ASCCP-3']},
-          'ASCCP-3': {targets: ['ACC-4']},
-          'ACC-4': {targets: ['BCC-5']},
-          'BCC-5': {targets: ['BCCP-6']},
-          'BCC-9': {targets: ['BCCP-6']},
-          'BCCP-6': {targets: ['DT-7']},
-          'DT-7': {targets: ['DT_SC-8']}
+          'ACC-1': { targets: ['ASCC-2', 'BCC-9'] },
+          'ASCC-2': { targets: ['ASCCP-3'] },
+          'ASCCP-3': { targets: ['ACC-4'] },
+          'ACC-4': { targets: ['BCC-5'] },
+          'BCC-5': { targets: ['BCCP-6'] },
+          'BCC-9': { targets: ['BCCP-6'] },
+          'BCCP-6': { targets: ['DT-7'] },
+          'DT-7': { targets: ['DT_SC-8'] }
         }
       }
     } as unknown as CcGraph;
@@ -125,15 +125,15 @@ describe('CcFlatNodeDatabase.searchGraph', () => {
     const database = new CcFlatNodeDatabase<CcFlatNode>(graph(), 'ACC', 1);
     const root = database.rootNode;
     const predicate = (id: string, attribute: string): ServerPredicate =>
-      ({id, flag: 'srv_' + id, attribute, operator: 'CONTAINS', value: 'x'});
-    const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};
+      ({ id, flag: 'srv_' + id, attribute, operator: 'CONTAINS', value: 'x' });
+    const none = { accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: [] };
     const marks = new CcServerMarks([predicate('0', 'definition'), predicate('1', 'association_definition'),
       predicate('2', 'component_definition'), predicate('3', 'type_definition')], {
       matches: {
-        '0': {...none, asccs: [2], bccs: [9], accs: [4]},
-        '1': {...none, asccs: [2], bccs: [9]},
-        '2': {...none, asccps: [3], bccps: [6]},
-        '3': {...none, dts: [7]}
+        '0': { ...none, asccs: [2], bccs: [9], accs: [4] },
+        '1': { ...none, asccs: [2], bccs: [9] },
+        '2': { ...none, asccps: [3], bccps: [6] },
+        '3': { ...none, dts: [7] }
       }
     }, false);
     const count = (expr: string) => found(database, root, expr, marks);
@@ -176,7 +176,7 @@ describe('CcFlatNodeDatabase.searchGraph', () => {
     const database = new CcFlatNodeDatabase<CcFlatNode>(graph(), 'ACC', 1);
     const root = database.rootNode;
     const release = root.children[0] as any;
-    release.detail = {asccp: {propertyTerm: 'Shown'}};
+    release.detail = { asccp: { propertyTerm: 'Shown' } };
 
     expect(found(database, root, 'Shown')).toBe(1);
     expect(found(database, root, 'Release')).toBe(0);
@@ -187,12 +187,12 @@ describe('CcFlatNodeDatabase.searchGraph', () => {
     const database = new CcFlatNodeDatabase<CcFlatNode>(graph(), 'ACC', 1);
     const root = database.rootNode;
     const release = root.children[0] as any;
-    release.detail = {isChanged: true, asccp: {propertyTerm: 'Release', definition: 'Component'},
-      ascc: {definition: 'Brand new association text'}};
-    const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};
-    const predicate = (value: string): ServerPredicate => ({id: '0', flag: 'srv_0', attribute: 'definition', operator: 'CONTAINS', value});
+    release.detail = {isChanged: true, asccp: { propertyTerm: 'Release', definition: 'Component' },
+      ascc: { definition: 'Brand new association text' }};
+    const none = { accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: [] };
+    const predicate = (value: string): ServerPredicate => ({ id: '0', flag: 'srv_0', attribute: 'definition', operator: 'CONTAINS', value });
     const marks = (value: string, saved: number[]) =>
-      new CcServerMarks([predicate(value)], {matches: {'0': {...none, asccs: saved}}}, false);
+      new CcServerMarks([predicate(value)], { matches: { '0': { ...none, asccs: saved } } }, false);
 
     expect(found(database, root, 'Release[srv_0]', marks('brand new', []))).toBe(1);
     expect(found(database, root, 'Release[srv_0]', marks('old text', [2]))).toBe(0);
@@ -229,35 +229,35 @@ describe('CcFlatNodeDatabase.searchGraph and what the tree shows', () => {
    * its own ancestors is not expanded: Q below the second A is the cycle.
    */
   function graph(): CcGraph {
-    const flags = {deprecated: false, state: 'Published'};
+    const flags = { deprecated: false, state: 'Published' };
     return {
       graph: {
         nodes: {
-          'ACC-1': {type: 'ACC', manifestId: 1, objectClassTerm: 'Root', ...flags},
-          'ASCC-10': {type: 'ASCC', manifestId: 10, cardinalityMin: 0, cardinalityMax: 1, ...flags},
-          'ASCCP-11': {type: 'ASCCP', manifestId: 11, propertyTerm: 'P', ...flags},
-          'ACC-2': {type: 'ACC', manifestId: 2, objectClassTerm: 'A', ...flags},
-          'ASCC-12': {type: 'ASCC', manifestId: 12, cardinalityMin: 0, cardinalityMax: 1, ...flags},
-          'ASCCP-13': {type: 'ASCCP', manifestId: 13, propertyTerm: 'Q', ...flags},
-          'ACC-3': {type: 'ACC', manifestId: 3, objectClassTerm: 'B', ...flags},
-          'ASCC-14': {type: 'ASCC', manifestId: 14, cardinalityMin: 0, cardinalityMax: 1, ...flags},
-          'ASCCP-15': {type: 'ASCCP', manifestId: 15, propertyTerm: 'R', ...flags},
-          'BCC-16': {type: 'BCC', manifestId: 16, entityType: 'Element', cardinalityMin: 0, cardinalityMax: 1, deprecated: true, state: 'Published'},
-          'BCCP-17': {type: 'BCCP', manifestId: 17, propertyTerm: 'Leaf', ...flags},
-          'DT-18': {type: 'DT', manifestId: 18, den: 'Leaf. Type', ...flags}
+          'ACC-1': { type: 'ACC', manifestId: 1, objectClassTerm: 'Root', ...flags },
+          'ASCC-10': { type: 'ASCC', manifestId: 10, cardinalityMin: 0, cardinalityMax: 1, ...flags },
+          'ASCCP-11': { type: 'ASCCP', manifestId: 11, propertyTerm: 'P', ...flags },
+          'ACC-2': { type: 'ACC', manifestId: 2, objectClassTerm: 'A', ...flags },
+          'ASCC-12': { type: 'ASCC', manifestId: 12, cardinalityMin: 0, cardinalityMax: 1, ...flags },
+          'ASCCP-13': { type: 'ASCCP', manifestId: 13, propertyTerm: 'Q', ...flags },
+          'ACC-3': { type: 'ACC', manifestId: 3, objectClassTerm: 'B', ...flags },
+          'ASCC-14': { type: 'ASCC', manifestId: 14, cardinalityMin: 0, cardinalityMax: 1, ...flags },
+          'ASCCP-15': { type: 'ASCCP', manifestId: 15, propertyTerm: 'R', ...flags },
+          'BCC-16': { type: 'BCC', manifestId: 16, entityType: 'Element', cardinalityMin: 0, cardinalityMax: 1, deprecated: true, state: 'Published' },
+          'BCCP-17': { type: 'BCCP', manifestId: 17, propertyTerm: 'Leaf', ...flags },
+          'DT-18': { type: 'DT', manifestId: 18, den: 'Leaf. Type', ...flags }
         },
         edges: {
-          'ACC-1': {targets: ['ASCC-10']},
-          'ASCC-10': {targets: ['ASCCP-11']},
-          'ASCCP-11': {targets: ['ACC-2']},
-          'ACC-2': {targets: ['ASCC-12', 'BCC-16']},
-          'ASCC-12': {targets: ['ASCCP-13']},
-          'ASCCP-13': {targets: ['ACC-3']},
-          'ACC-3': {targets: ['ASCC-14']},
-          'ASCC-14': {targets: ['ASCCP-15']},
-          'ASCCP-15': {targets: ['ACC-2']},
-          'BCC-16': {targets: ['BCCP-17']},
-          'BCCP-17': {targets: ['DT-18']}
+          'ACC-1': { targets: ['ASCC-10'] },
+          'ASCC-10': { targets: ['ASCCP-11'] },
+          'ASCCP-11': { targets: ['ACC-2'] },
+          'ACC-2': { targets: ['ASCC-12', 'BCC-16'] },
+          'ASCC-12': { targets: ['ASCCP-13'] },
+          'ASCCP-13': { targets: ['ACC-3'] },
+          'ACC-3': { targets: ['ASCC-14'] },
+          'ASCC-14': { targets: ['ASCCP-15'] },
+          'ASCCP-15': { targets: ['ACC-2'] },
+          'BCC-16': { targets: ['BCCP-17'] },
+          'BCCP-17': { targets: ['DT-18'] }
         }
       }
     } as unknown as CcGraph;
@@ -300,11 +300,11 @@ describe('CcFlatNodeDatabase.searchGraph and what the tree shows', () => {
 });
 
 describe('CcFlatNode with a cleared Property Term', () => {
-  const graphNode = {deprecated: false} as unknown as CcGraphNode;
+  const graphNode = { deprecated: false } as unknown as CcGraphNode;
 
   it('has an empty name and query path for a BCCP whose Property Term is cleared', () => {
-    const node = new BccpFlatNode({...graphNode, propertyTerm: undefined} as CcGraphNode, undefined);
-    node.detail = {bccp: {propertyTerm: undefined}} as unknown as CcBccpNodeInfo;
+    const node = new BccpFlatNode({ ...graphNode, propertyTerm: undefined } as CcGraphNode, undefined);
+    node.detail = { bccp: { propertyTerm: undefined } } as unknown as CcBccpNodeInfo;
 
     expect(node.name).toBe('');
     expect(() => node.queryPath).not.toThrow();
@@ -312,8 +312,8 @@ describe('CcFlatNode with a cleared Property Term', () => {
   });
 
   it('has an empty name and query path for an ASCCP whose Property Term is cleared', () => {
-    const node = new AsccpFlatNode({...graphNode, propertyTerm: undefined} as CcGraphNode);
-    node.detail = {asccp: {propertyTerm: undefined}} as unknown as CcAsccpNodeInfo;
+    const node = new AsccpFlatNode({ ...graphNode, propertyTerm: undefined } as CcGraphNode);
+    node.detail = { asccp: { propertyTerm: undefined } } as unknown as CcAsccpNodeInfo;
 
     expect(node.name).toBe('');
     expect(() => node.queryPath).not.toThrow();

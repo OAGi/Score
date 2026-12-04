@@ -1,9 +1,9 @@
-import {afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, signal, viewChild} from '@angular/core';
-import {DatePipe, NgStyle, NgTemplateOutlet} from '@angular/common';
-import {RouterLink} from '@angular/router';
-import {MatChip} from '@angular/material/chips';
-import {MatTooltip} from '@angular/material/tooltip';
-import {WebPageInfoService} from '../../basis/basis.service';
+import { afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { DatePipe, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatChip } from '@angular/material/chips';
+import { MatTooltip } from '@angular/material/tooltip';
+import { WebPageInfoService } from '../../basis/basis.service';
 
 /** A badge in the column at the left of the row: a state (coloured by what the application says of it) or a chip. */
 export interface RecordBadge {
@@ -86,11 +86,11 @@ export interface CompactRecord {
  * `actions` (e.g. a button) is shown at the right end of the row, in the middle.
  */
 @Component({
-  selector: 'score-record-compact-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, NgStyle, NgTemplateOutlet, RouterLink, MatChip, MatTooltip],
-  templateUrl: './record-compact-row.component.html',
-  styleUrl: './record-compact-row.component.css'
+  selector: 'score-record-compact-row',
+  styleUrl: './record-compact-row.component.css',
+  templateUrl: './record-compact-row.component.html'
 })
 export class RecordCompactRowComponent {
   protected readonly webPageInfo = inject(WebPageInfoService);
@@ -100,7 +100,7 @@ export class RecordCompactRowComponent {
 
   readonly record = input.required<CompactRecord>();
   /** The link opens in a new tab (a dialog must not be left). */
-  readonly external = input(false, {transform: booleanAttribute});
+  readonly external = input(false, { transform: booleanAttribute });
 
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   /** The width of the block that holds the text: unknown (and so, all of the values shown) until it is measured. */
@@ -145,7 +145,7 @@ export class RecordCompactRowComponent {
 
   protected colorSet(badge: RecordBadge): { background?: string; font?: string } {
     if (badge.background) {
-      return {background: badge.background, font: badge.font};
+      return { background: badge.background, font: badge.font };
     }
     const state = badge.state ?? badge.text;
     return badge.colors === 'release' ? this.webPageInfo.getReleaseStateColorSet(state) : this.webPageInfo.getComponentStateColorSet(state);

@@ -1,21 +1,21 @@
-import {CcSearchService, ccServerSearchOf} from '../domain/cc-server-search';
+import { CcSearchService, ccServerSearchOf } from '../domain/cc-server-search';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatSidenav} from '@angular/material/sidenav';
-import {SidenavPageComponent} from '../../common/sidenav-page/sidenav-page.component';
-import {catchError, finalize, switchMap, take} from 'rxjs/operators';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {MatDialog} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {AsccpFlatNode, CcFlatNode, CcFlatNodeDatabase, CcFlatNodeDataSource, CcFlatNodeDataSourceSearcher} from '../domain/cc-flat-tree';
-import {CcTreeViewportComponent} from '../cc-tree-viewport/cc-tree-viewport.component';
-import {CcTreeValidation, CcTreeValidationHost} from '../domain/cc-tree-validation';
-import {ValidationService} from '../../validation/validation.service';
-import {TreeViewportNodeKey} from '../../common/tree-viewport/tree-viewport.component';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {GithubIntegrationService, GithubStatus} from '../domain/github-integration.service';
+import { MatSidenav } from '@angular/material/sidenav';
+import { SidenavPageComponent } from '../../common/sidenav-page/sidenav-page.component';
+import { catchError, finalize, switchMap, take } from 'rxjs/operators';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AsccpFlatNode, CcFlatNode, CcFlatNodeDatabase, CcFlatNodeDataSource, CcFlatNodeDataSourceSearcher } from '../domain/cc-flat-tree';
+import { CcTreeViewportComponent } from '../cc-tree-viewport/cc-tree-viewport.component';
+import { CcTreeValidation, CcTreeValidationHost } from '../domain/cc-tree-validation';
+import { ValidationService } from '../../validation/validation.service';
+import { TreeViewportNodeKey } from '../../common/tree-viewport/tree-viewport.component';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { GithubIntegrationService, GithubStatus } from '../domain/github-integration.service';
 import {
   StateChangeDialogComponent,
   StateChangeDialogResult,
@@ -38,59 +38,59 @@ import {
   OagisComponentType,
   OagisComponentTypes
 } from '../domain/core-component-node';
-import {CreateAsccpDialogComponent} from '../cc-list/create-asccp-dialog/create-asccp-dialog.component';
-import {AuthService} from '../../authentication/auth.service';
-import {CommentControl} from '../domain/comment-component';
-import {forkJoin, of, ReplaySubject, Subscription} from 'rxjs';
-import {Location} from '@angular/common';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {SearchOptionsService} from '../search-options-dialog/domain/search-options-service';
-import {SearchOptionsDialogComponent} from '../search-options-dialog/search-options-dialog.component';
-import {FindUsagesDialogComponent} from '../find-usages-dialog/find-usages-dialog.component';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {initFilter, trim} from '../../common/utility';
-import {RxStompService} from '../../common/score-rx-stomp';
-import {Message} from '@stomp/stompjs';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
-import {ShortTag, Tag} from '../../tag-management/domain/tag';
-import {TagService} from '../../tag-management/domain/tag.service';
-import {EditTagsDialogComponent} from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
+import { CreateAsccpDialogComponent } from '../cc-list/create-asccp-dialog/create-asccp-dialog.component';
+import { AuthService } from '../../authentication/auth.service';
+import { CommentControl } from '../domain/comment-component';
+import { forkJoin, of, ReplaySubject, Subscription } from 'rxjs';
+import { Location } from '@angular/common';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { SearchOptionsService } from '../search-options-dialog/domain/search-options-service';
+import { SearchOptionsDialogComponent } from '../search-options-dialog/search-options-dialog.component';
+import { FindUsagesDialogComponent } from '../find-usages-dialog/find-usages-dialog.component';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { initFilter, trim } from '../../common/utility';
+import { RxStompService } from '../../common/score-rx-stomp';
+import { Message } from '@stomp/stompjs';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { ShortTag, Tag } from '../../tag-management/domain/tag';
+import { TagService } from '../../tag-management/domain/tag.service';
+import { EditTagsDialogComponent } from '../../tag-management/edit-tags-dialog/edit-tags-dialog.component';
 import { FormControl, FormsModule } from '@angular/forms';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {ModelBrowserNode} from '../model-browser/domain/model-browser-node';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
-import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {ccNodeUrl} from '../domain/cc-node-url';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { ModelBrowserNode } from '../model-browser/domain/model-browser-node';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { CardinalityDecorator } from '../../common/tree-viewport/cardinality-decorator';
+import { TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { ccNodeUrl } from '../domain/cc-node-url';
 import { TreeDetailComponent } from '../../common/tree-detail/tree-detail.component';
 import { TreeSettingsButtonComponent } from '../../common/tree-settings-button/tree-settings-button.component';
-import {MatButton, MatIconButton} from '@angular/material/button';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatDivider} from '@angular/material/list';
-import {MatTooltip} from '@angular/material/tooltip';
-import {MatIcon} from '@angular/material/icon';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatDivider } from '@angular/material/list';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 import { AccPanelComponent } from '../detail-panels/acc-panel.component';
 import { AsccPanelComponent } from '../detail-panels/ascc-panel.component';
 import { AsccpPanelComponent } from '../detail-panels/asccp-panel.component';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {MatRadioButton} from '@angular/material/radio';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatRadioButton } from '@angular/material/radio';
 import { BccPanelComponent } from '../detail-panels/bcc-panel.component';
 import { BccpPanelComponent } from '../detail-panels/bccp-panel.component';
 import { DtPanelComponent } from '../detail-panels/dt-panel.component';
 import { DtScPanelComponent } from '../detail-panels/dt-sc-panel.component';
 import { ValidationPanelComponent } from '../../common/validation-panel/validation-panel.component';
-import {receiveCommentEvent} from '../domain/receive-comment-event';
-import {buildNodeLink} from '../../common/node-link';
+import { receiveCommentEvent } from '../domain/receive-comment-event';
+import { buildNodeLink } from '../../common/node-link';
 
 @Component({
-    selector: 'score-asccp-detail',
-    templateUrl: './asccp-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./asccp-detail.component.css'],
-    imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, MatMenuTrigger, MatIcon, AccPanelComponent, AsccPanelComponent, AsccpPanelComponent, MatIconButton, MatIconButtonSizesModule, MatProgressSpinner, MatRadioButton, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [SidenavPageComponent, TreeDetailComponent, TreeSettingsButtonComponent, MatButton, MatMenu, MatMenuItem, MatCheckbox, FormsModule, CcTreeViewportComponent, MatDivider, MatTooltip, MatMenuTrigger, MatIcon, AccPanelComponent, AsccPanelComponent, AsccpPanelComponent, MatIconButton, MatIconButtonSizesModule, MatProgressSpinner, MatRadioButton, BccPanelComponent, BccpPanelComponent, DtPanelComponent, DtScPanelComponent, ValidationPanelComponent],
+  selector: 'score-asccp-detail',
+  styleUrl: './asccp-detail.component.css',
+  templateUrl: './asccp-detail.component.html'
 })
 export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidationHost {
 
@@ -158,17 +158,17 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
     return this.host.nativeElement;
   }
 
-  @ViewChild(SidenavPageComponent, {static: true}) sidenavPage: SidenavPageComponent;
+  @ViewChild(SidenavPageComponent, { static: true }) sidenavPage: SidenavPageComponent;
 
   get sidenav(): MatSidenav {
     return this.sidenavPage.sidenav;
   }
-  @ViewChild(CcTreeViewportComponent, {static: true}) treeViewport: CcTreeViewportComponent;
+  @ViewChild(CcTreeViewportComponent, { static: true }) treeViewport: CcTreeViewportComponent;
 
   preferencesInfo: PreferencesInfo;
   /** Shows the cardinality of the nodes, unless the user hides it. */
   readonly cardinality = new CardinalityDecorator<CcFlatNode>(
-    {userToken: () => this.auth.getUserToken(), key: 'CC-Settings-Hide-Cardinality'});
+    { userToken: () => this.auth.getUserToken(), key: 'CC-Settings-Hide-Cardinality' });
 
   /** What the tree shows besides the names of the nodes, in this order. */
   readonly decorators: TreeNodeDecorator<CcFlatNode>[] = [...this.validation.decorators, this.cardinality];
@@ -429,7 +429,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
       this.cardinality.restore();
 
       if (snackMsg) {
-        this.snackBar.open(snackMsg, '', {duration: 3000});
+        this.snackBar.open(snackMsg, '', { duration: 3000 });
       }
       this.isUpdating = false;
     }, err => {
@@ -606,7 +606,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
     this.isUpdating = true;
     this.service.updateNodes(details)
       .pipe(finalize(() => {
-          this.isUpdating = false;
+        this.isUpdating = false;
         }))
       .subscribe(_ => {
         this.dataSource.resetChanged();
@@ -753,7 +753,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
     // the GitHub status post for the user to edit); otherwise the generic confirm dialog runs unchanged
     // (issue #1533).
     this.githubService.getStatus()
-      .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+      .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
       .subscribe(status => {
         if (status.enabled && usesStateChangeDialog(this.rootNode.state, state)) {
           const target = {
@@ -763,7 +763,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
             state: this.rootNode.state
           };
           this.dialog.open(StateChangeDialogComponent, {
-            data: {header, content, actionLabel: action, toState: state, targets: [target]},
+            data: { header, content, actionLabel: action, toState: state, targets: [target] },
             autoFocus: false
           }).afterClosed().subscribe((result: StateChangeDialogResult | undefined) => {
             if (!result || !result.confirmed) {
@@ -792,7 +792,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
   private _doUpdateState(state: string, comment?: string, projectFieldOptionOverride?: string) {
     this.service.updateState(this.rootNode.type, this.rootNode.manifestId, state, comment, projectFieldOptionOverride).subscribe({
       next: () => {
-        this.snackBar.open('Updated', '', {duration: 3000});
+        this.snackBar.open('Updated', '', { duration: 3000 });
 
         this.service.getAsccpDetails(this.manifestId).subscribe({
           next: asccpDetails => this.afterStateChanged(asccpDetails.state, asccpDetails.access),
@@ -899,7 +899,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
         this.isUpdating = true;
         this.service.updateState(this.rootNode.type, this.rootNode.manifestId, 'Deleted').subscribe({
           next: () => {
-            this.snackBar.open('Deleted', '', {duration: 3000});
+            this.snackBar.open('Deleted', '', { duration: 3000 });
             this.router.navigateByUrl('/core_component');
           },
           error: err => {
@@ -924,7 +924,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
         this.isUpdating = true;
         this.service.purge(this.type, this.manifestId).subscribe({
           next: () => {
-            this.snackBar.open('Purged', '', {duration: 3000});
+            this.snackBar.open('Purged', '', { duration: 3000 });
             this.router.navigateByUrl('/core_component');
           },
           error: err => {
@@ -949,7 +949,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
         this.isUpdating = true;
         this.service.updateState(this.rootNode.type, this.rootNode.manifestId, 'WIP').subscribe({
           next: () => {
-            this.snackBar.open('Restored', '', {duration: 3000});
+            this.snackBar.open('Restored', '', { duration: 3000 });
 
             this.service.getAsccpDetails(this.manifestId).subscribe({
               next: asccpDetails => this.afterStateChanged(asccpDetails.state, asccpDetails.access),
@@ -1069,7 +1069,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
     }
   }
 
-  onTreeKey({node, event}: TreeViewportNodeKey<CcFlatNode>) {
+  onTreeKey({ node, event }: TreeViewportNodeKey<CcFlatNode>) {
     if (event.key === 'c' || event.key === 'C') {
       this.contextMenuItem = node;
       this.openComments(node.type, node);
@@ -1088,7 +1088,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
     // the generic confirm dialog runs. The data-loss warning travels in `content` on BOTH paths, so it
     // is shown regardless of GitHub status.
     this.githubService.getStatus()
-      .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+      .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
       .subscribe(status => {
         if (status.enabled) {
           const target = {
@@ -1098,7 +1098,7 @@ export class AsccpDetailComponent implements OnInit, OnDestroy, CcTreeValidation
             state: this.rootNode.state
           };
           this.dialog.open(StateChangeDialogComponent, {
-            data: {header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target]},
+            data: { header, content, actionLabel: 'Okay', toState: CANCEL_REVISION_TO_STATE, targets: [target] },
             autoFocus: false
           }).afterClosed().subscribe((result: StateChangeDialogResult | undefined) => {
             if (!result || !result.confirmed) {

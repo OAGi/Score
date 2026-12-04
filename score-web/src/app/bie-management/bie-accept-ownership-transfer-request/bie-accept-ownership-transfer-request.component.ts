@@ -1,13 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {bieWorkItemCard} from '../../common/state-dashboard/bie-work-item-card';
-import {WorkItemCard} from '../../common/state-dashboard/work-item-card.component';
-import {BieListService} from '../bie-list/domain/bie-list.service';
-import {BieListEntry} from '../bie-list/domain/bie-list';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {OwnershipTransferRequestComponent, RequestWarning} from '../../common/ownership-transfer-request/ownership-transfer-request.component';
-import {AuthService} from '../../authentication/auth.service';
-import {MailService} from '../../common/score-mail.service';
+import { bieWorkItemCard } from '../../common/state-dashboard/bie-work-item-card';
+import { WorkItemCard } from '../../common/state-dashboard/work-item-card.component';
+import { BieListService } from '../bie-list/domain/bie-list.service';
+import { BieListEntry } from '../bie-list/domain/bie-list';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { OwnershipTransferRequestComponent, RequestWarning } from '../../common/ownership-transfer-request/ownership-transfer-request.component';
+import { AuthService } from '../../authentication/auth.service';
+import { MailService } from '../../common/score-mail.service';
 
 /**
  * The page that the link of an ownership transfer request opens. It names the BIE and the user who asked for it, and
@@ -15,10 +15,10 @@ import {MailService} from '../../common/score-mail.service';
  * the server stored when it sent the mail, so a link that is written or changed by hand names nothing.
  */
 @Component({
-    selector: 'score-bie-accept-ownership-transfer-request',
-    templateUrl: 'bie-accept-ownership-transfer-request.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [OwnershipTransferRequestComponent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [OwnershipTransferRequestComponent],
+  selector: 'score-bie-accept-ownership-transfer-request',
+  templateUrl: 'bie-accept-ownership-transfer-request.component.html'
 })
 export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
   private service = inject(BieListService);
@@ -80,7 +80,7 @@ export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
    * whom it refuses (403) is told so, and every other reason (a written, changed or expired link) is an invalid request.
    */
   private refuse(reason: 'denied' | 'invalid' | 'answered' | 'changed'): void {
-    this.router.navigate(['/request-unavailable'], {queryParams: {reason}, replaceUrl: true});
+    this.router.navigate(['/request-unavailable'], { queryParams: { reason }, replaceUrl: true });
   }
 
   private loadBie(): void {
@@ -93,9 +93,9 @@ export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
       this.bie = bie;
       this.item = bieWorkItemCard(bie);
       this.warnings = !this.canTransfer
-        ? [{id: 'not-owner', text: 'You are not the owner of this BIE, so you cannot transfer it.'}]
+        ? [{ id: 'not-owner', text: 'You are not the owner of this BIE, so you cannot transfer it.' }]
         : (!this.inTransferableState
-          ? [{id: 'not-wip', text: `Only a BIE in the 'WIP' state can be transferred, and this one is in the '${bie.state}' state.`}]
+          ? [{ id: 'not-wip', text: `Only a BIE in the 'WIP' state can be transferred, and this one is in the '${bie.state}' state.` }]
           : []);
     }, err => {
       this.loading = false;
@@ -133,7 +133,7 @@ export class BieAcceptOwnershipTransferRequestComponent implements OnInit {
         duration: warning ? 8000 : 3000,
       });
       // The request is done: its link cannot be used again. Nothing is lost if this fails, as the BIE has another owner now.
-      this.mail.endOwnershipTransferRequest(this.token).subscribe({error: () => {}});
+      this.mail.endOwnershipTransferRequest(this.token).subscribe({ error: () => {} });
       this.router.navigateByUrl('/profile_bie');
     }, _ => {
       this.busy = false;

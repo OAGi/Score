@@ -1,33 +1,33 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {finalize} from 'rxjs/operators';
-import {ConfirmDialogService} from '../../../../common/confirm-dialog/confirm-dialog.service';
-import {initFilter, sha256} from '../../../../common/utility';
-import {NamespaceSummary} from '../../../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../../../namespace-management/domain/namespace.service';
-import {ModuleElement, ModuleSet} from '../../../domain/module';
-import {moduleNameError} from '../../../domain/module-name';
-import {ModuleService} from '../../../domain/module.service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs/operators';
+import { ConfirmDialogService } from '../../../../common/confirm-dialog/confirm-dialog.service';
+import { initFilter, sha256 } from '../../../../common/utility';
+import { NamespaceSummary } from '../../../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../../../namespace-management/domain/namespace.service';
+import { ModuleElement, ModuleSet } from '../../../domain/module';
+import { moduleNameError } from '../../../domain/module-name';
+import { ModuleService } from '../../../domain/module.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {ReplaySubject} from 'rxjs';
-import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import { ReplaySubject } from 'rxjs';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
-import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatSelectSearchComponent} from 'ngx-mat-select-search';
-import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
+import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { AsyncPipe } from '@angular/common';
 
 @Component({
-    selector: 'score-module-edit-dialog',
-    templateUrl: './module-edit-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./module-edit-dialog.component.css'],
-    imports: [MatProgressSpinner, DialogPageComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, AsyncPipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [MatProgressSpinner, DialogPageComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, AsyncPipe],
+  selector: 'score-module-edit-dialog',
+  styleUrl: './module-edit-dialog.component.css',
+  templateUrl: './module-edit-dialog.component.html'
 })
 export class ModuleEditDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleEditDialogComponent>>(MatDialogRef);

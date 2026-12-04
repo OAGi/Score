@@ -1,10 +1,10 @@
-import {ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation} from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatSelectModule} from '@angular/material/select';
-import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
-import {BusinessContextSummary} from '../../context-management/business-context/domain/business-context';
+import { ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
+import { BusinessContextSummary } from '../../context-management/business-context/domain/business-context';
 
 /**
  * The business context selector that a list puts above its records, as the branch and library selectors are: several
@@ -12,12 +12,12 @@ import {BusinessContextSummary} from '../../context-management/business-context/
  * `selected` is the array of the chosen ones, and `selectedChange` brings the same type back.
  */
 @Component({
-  selector: 'score-business-context-selector',
-  templateUrl: './business-context-selector.component.html',
-  styleUrl: './business-context-selector.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [FormsModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, NgxMatSelectSearchModule],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'score-business-context-selector',
+  styleUrl: './business-context-selector.component.css',
+  templateUrl: './business-context-selector.component.html'
 })
 export class BusinessContextSelectorComponent {
 
@@ -32,8 +32,8 @@ export class BusinessContextSelectorComponent {
 
   readonly selectedChange = output<BusinessContextSummary[]>();
 
-  readonly filterCtrl = new FormControl<string>('', {nonNullable: true});
-  private readonly filterText = toSignal(this.filterCtrl.valueChanges, {initialValue: ''});
+  readonly filterCtrl = new FormControl<string>('', { nonNullable: true });
+  private readonly filterText = toSignal(this.filterCtrl.valueChanges, { initialValue: '' });
   readonly filtered = computed(() => {
     const text = (this.filterText() ?? '').toLowerCase();
     return text ? this.businessContexts().filter(e => e.name.toLowerCase().includes(text)) : this.businessContexts();

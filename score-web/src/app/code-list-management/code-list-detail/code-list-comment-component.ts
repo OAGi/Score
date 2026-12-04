@@ -1,7 +1,7 @@
-import {MatSidenav} from '@angular/material/sidenav';
-import {CodeListDetails} from '../domain/code-list';
-import {CodeListService} from '../domain/code-list.service';
-import {Comment} from '../../cc-management/domain/core-component-node';
+import { MatSidenav } from '@angular/material/sidenav';
+import { CodeListDetails } from '../domain/code-list';
+import { CodeListService } from '../domain/code-list.service';
+import { Comment } from '../../cc-management/domain/core-component-node';
 
 export class CodeListCommentControl {
   constructor(

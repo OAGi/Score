@@ -1,8 +1,8 @@
-import {ccFilterTypesOfUrl, defaultCcFilterTypes} from './cc-filter-types';
+import { ccFilterTypesOfUrl, defaultCcFilterTypes } from './cc-filter-types';
 
 describe('ccFilterTypesOfUrl', () => {
-  const chosen = defaultCcFilterTypes().map(e => ({...e, selected: e.name !== 'BCCP'}));
-  const selected = (types: {name: string, selected: boolean}[]) => types.filter(e => e.selected).map(e => e.name);
+  const chosen = defaultCcFilterTypes().map(e => ({ ...e, selected: e.name !== 'BCCP' }));
+  const selected = (types: { name: string, selected: boolean }[]) => types.filter(e => e.selected).map(e => e.name);
 
   it('shows the types that the URL names, whatever the user chose', () => {
     expect(selected(ccFilterTypesOfUrl(chosen, ['ACC', 'ASCCP', 'BCCP']))).toEqual(['ACC', 'ASCCP', 'BCCP']);

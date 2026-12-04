@@ -1,7 +1,7 @@
-import {MatSidenav} from '@angular/material/sidenav';
-import {AgencyIdListDetails} from '../domain/agency-id-list';
-import {AgencyIdListService} from '../domain/agency-id-list.service';
-import {Comment} from '../../cc-management/domain/core-component-node';
+import { MatSidenav } from '@angular/material/sidenav';
+import { AgencyIdListDetails } from '../domain/agency-id-list';
+import { AgencyIdListService } from '../domain/agency-id-list.service';
+import { Comment } from '../../cc-management/domain/core-component-node';
 
 export class AgencyIdListCommentControl {
   constructor(

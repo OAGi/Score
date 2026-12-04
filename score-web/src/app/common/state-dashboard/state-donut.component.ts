@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, Input, inject} from '@angular/core';
-import {Router} from '@angular/router';
-import {Destination, DestinationsDirective} from '../destinations/destinations';
-import {StateProgressBarItem, stateProgressBarQuery} from '../state-progress-bar/state-progress-bar';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Destination, DestinationsDirective } from '../destinations/destinations';
+import { StateProgressBarItem, stateProgressBarQuery } from '../state-progress-bar/state-progress-bar';
 
 /* As in Angular Material Blocks' donut charts: the ring is about 40% of the outer radius (58) thick. */
 const STROKE = 23;
@@ -19,12 +19,11 @@ export interface DonutSegment {
 
 /** A ring split by state, with the total in the middle. */
 @Component({
-  selector: 'score-state-donut',
-  standalone: true,
-  imports: [DestinationsDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './state-donut.component.html',
-  styleUrl: './state-donut.component.css'
+  imports: [DestinationsDirective],
+  selector: 'score-state-donut',
+  styleUrl: './state-donut.component.css',
+  templateUrl: './state-donut.component.html'
 })
 export class StateDonutComponent {
   private readonly router = inject(Router);
@@ -68,14 +67,14 @@ export class StateDonutComponent {
     if (item.disabled) {
       return [];
     }
-    return item.destinations ?? [{label: item.name, route: item.href[0], queryParams: {q: stateProgressBarQuery(item)}}];
+    return item.destinations ?? [{ label: item.name, route: item.href[0], queryParams: { q: stateProgressBarQuery(item) } }];
   }
 
   /** Enter on a segment of one page opens it; a segment of several asks in a menu, which `scoreDestinations` opens. */
   openOnly(item: StateProgressBarItem) {
     const destinations = this.destinationsOf(item);
     if (destinations.length === 1) {
-      this.router.navigate([destinations[0].route], {queryParams: destinations[0].queryParams});
+      this.router.navigate([destinations[0].route], { queryParams: destinations[0].queryParams });
     }
   }
 }

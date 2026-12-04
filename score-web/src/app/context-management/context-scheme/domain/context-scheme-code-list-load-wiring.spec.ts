@@ -1,8 +1,8 @@
-import {vi} from 'vitest';
-import {of} from 'rxjs';
-import {CodeListDetails, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
-import {ContextSchemeCreateComponent} from '../context-scheme-create/context-scheme-create.component';
-import {ContextSchemeDetailComponent} from '../context-scheme-detail/context-scheme-detail.component';
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { CodeListDetails, CodeListValueDetails } from '../../../code-list-management/domain/code-list';
+import { ContextSchemeCreateComponent } from '../context-scheme-create/context-scheme-create.component';
+import { ContextSchemeDetailComponent } from '../context-scheme-detail/context-scheme-detail.component';
 
 function details(over: { listId?: string; agency?: string; versionId?: string; values?: string[] } = {}): CodeListDetails {
   const d = new CodeListDetails();
@@ -10,7 +10,7 @@ function details(over: { listId?: string; agency?: string; versionId?: string; v
   d.listId = over.listId ?? 'L1';
   d.agencyIdListValue.value = over.agency ?? 'A1';
   d.versionId = over.versionId ?? '1';
-  d.valueList = (over.values ?? ['a', 'b']).map(v => ({value: v, meaning: v + '!'} as CodeListValueDetails));
+  d.valueList = (over.values ?? ['a', 'b']).map(v => ({ value: v, meaning: v + '!' } as CodeListValueDetails));
   return d;
 }
 
@@ -18,17 +18,17 @@ function details(over: { listId?: string; agency?: string; versionId?: string; v
 function ctxFor(component: { prototype: any }, requestKey: string, codeList: CodeListDetails, confirmResults: any[]): any {
   const opened: any[] = [];
   const ctx: any = {
-    [requestKey]: {schemeId: 'old', schemeAgencyId: 'old', schemeVersionId: 'old', contextSchemeValueList: []},
-    dialog: {open: () => ({afterClosed: () => of({codeListManifestId: 7})})},
-    codeListService: {getCodeListDetails: () => of(codeList)},
+    [requestKey]: { schemeId: 'old', schemeAgencyId: 'old', schemeVersionId: 'old', contextSchemeValueList: [] },
+    dialog: { open: () => ({ afterClosed: () => of({ codeListManifestId: 7 }) }) },
+    codeListService: { getCodeListDetails: () => of(codeList) },
     confirmDialogService: {
-      newConfig: () => ({data: {} as any}),
+      newConfig: () => ({ data: {} as any }),
       open: (config: any) => {
         opened.push(config.data);
-        return {afterClosed: () => of(confirmResults.shift())};
+        return { afterClosed: () => of(confirmResults.shift()) };
       },
     },
-    selection: {select: vi.fn()},
+    selection: { select: vi.fn() },
     _updateDataSource: vi.fn(),
     opened,
   };
@@ -56,14 +56,14 @@ describe.each(SCREENS)('loading a Code List on the %s screen', (_screen, compone
   });
 
   it('puts the trimmed identifiers in the form when the user agrees to trim them', () => {
-    const ctx = ctxFor(component, requestKey, details({versionId: 'v'.repeat(52)}), [true]);
+    const ctx = ctxFor(component, requestKey, details({ versionId: 'v'.repeat(52) }), [true]);
     ctx._loadFromCodeList();
     expect(ctx[requestKey].schemeVersionId).toBe('v'.repeat(45));
     expect(ctx[requestKey].schemeId).toBe('L1');
   });
 
   it('leaves the form as it was when the user cancels, without touching the values', () => {
-    const ctx = ctxFor(component, requestKey, details({versionId: 'v'.repeat(52)}), [undefined]);
+    const ctx = ctxFor(component, requestKey, details({ versionId: 'v'.repeat(52) }), [undefined]);
     ctx._loadFromCodeList();
     expect(ctx[requestKey].schemeId).toBe('old');
     expect(ctx[requestKey].schemeVersionId).toBe('old');
@@ -71,14 +71,14 @@ describe.each(SCREENS)('loading a Code List on the %s screen', (_screen, compone
   });
 
   it('loads the values with the long one trimmed and the repeated and empty ones left out', () => {
-    const ctx = ctxFor(component, requestKey, details({values: ['a', 'a', '', 'z'.repeat(60)]}), [true]);
+    const ctx = ctxFor(component, requestKey, details({ values: ['a', 'a', '', 'z'.repeat(60)] }), [true]);
     ctx._loadFromCodeList();
     expect(lastValues(ctx)).toEqual(['a', 'z'.repeat(45)]);
     expect(ctx[requestKey].schemeId).toBe('L1');
   });
 
   it('changes nothing, not even the identifiers, when the values dialog is cancelled', () => {
-    const ctx = ctxFor(component, requestKey, details({values: ['a', 'z'.repeat(60)]}), [undefined]);
+    const ctx = ctxFor(component, requestKey, details({ values: ['a', 'z'.repeat(60)] }), [undefined]);
     ctx._loadFromCodeList();
     expect(ctx[requestKey].schemeId).toBe('old');
     expect(ctx._updateDataSource).not.toHaveBeenCalled();

@@ -1,9 +1,9 @@
-import {Injectable} from '@angular/core';
-import {HttpClient, HttpContext} from '@angular/common/http';
-import {RxStomp, RxStompState} from '@stomp/rx-stomp';
-import {catchError, filter, map, of, Subscription, switchMap, take, timer} from 'rxjs';
-import {scoreRxStompConfig} from './score-rx-stomp-config';
-import {SUPPRESS_ERROR_ALERT} from '../authentication/auth.service';
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { RxStomp, RxStompState } from '@stomp/rx-stomp';
+import { catchError, filter, map, of, Subscription, switchMap, take, timer } from 'rxjs';
+import { scoreRxStompConfig } from './score-rx-stomp-config';
+import { SUPPRESS_ERROR_ALERT } from '../authentication/auth.service';
 
 interface GatewayHealthResponse {
   ready?: boolean;

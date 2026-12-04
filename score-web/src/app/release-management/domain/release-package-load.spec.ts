@@ -1,4 +1,4 @@
-import {formatBytes, LOAD_STEPS, loadProgress} from './release-package-load';
+import { formatBytes, LOAD_STEPS, loadProgress } from './release-package-load';
 
 describe('release package load', () => {
   it('goes through the steps in the order a load does, which ends at swapping', () => {

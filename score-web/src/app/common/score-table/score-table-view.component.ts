@@ -1,80 +1,80 @@
-import {animate, state, style, transition, trigger} from '@angular/animations';
-import {afterNextRender, AfterContentInit, booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, forwardRef, contentChild, contentChildren, inject, NgZone, Injector, input, output, isDevMode, OnInit, effect, signal, untracked, viewChild, viewChildren} from '@angular/core';
-import {AsyncPipe, Location, NgClass, NgTemplateOutlet} from '@angular/common';
-import {TranslatePipe} from '@ngx-translate/core';
-import {HttpParams} from '@angular/common/http';
-import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {DataSource, SelectionModel} from '@angular/cdk/collections';
-import {MatPaginator} from '@angular/material/paginator';
-import {ScorePaginator} from '../score-paginator/score-paginator.component';
-import {MatSort, SortDirection} from '@angular/material/sort';
-import {MatTable, MatTableDataSource} from '@angular/material/table';
-import {MatMultiSort, MatMultiSortTableDataSource, TableData, MatMultiSortHeaderComponent, MatMultiSortTableSettingsComponent} from 'ngx-mat-multi-sort';
-import {Observable, ReplaySubject} from 'rxjs';
-import {finalize} from 'rxjs/operators';
-import {CorrectedPageResponse, RelatedQuery} from '../../basis/basis';
-import {AccountListService} from '../../account-management/domain/account-list.service';
+import { animate, state, style, transition, trigger } from '@angular/animations';
+import { afterNextRender, AfterContentInit, booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, forwardRef, contentChild, contentChildren, inject, NgZone, Injector, input, output, isDevMode, OnInit, effect, signal, untracked, viewChild, viewChildren } from '@angular/core';
+import { AsyncPipe, Location, NgClass, NgTemplateOutlet } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
+import { HttpParams } from '@angular/common/http';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DataSource, SelectionModel } from '@angular/cdk/collections';
+import { MatPaginator } from '@angular/material/paginator';
+import { ScorePaginator } from '../score-paginator/score-paginator.component';
+import { MatSort, SortDirection } from '@angular/material/sort';
+import { MatTable, MatTableDataSource } from '@angular/material/table';
+import { MatMultiSort, MatMultiSortTableDataSource, TableData, MatMultiSortHeaderComponent, MatMultiSortTableSettingsComponent } from 'ngx-mat-multi-sort';
+import { Observable, ReplaySubject } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+import { CorrectedPageResponse, RelatedQuery } from '../../basis/basis';
+import { AccountListService } from '../../account-management/domain/account-list.service';
 
-import {SearchBarComponent} from '../search-bar/search-bar.component';
-import {CorrectedQueryComponent} from '../list-search/corrected-query.component';
-import {ScoreTableColumnResizeDirective} from '../score-table-column-resize/score-table-column-resize.directive';
-import {initFilter} from '../utility';
-import {ScoreTableViewRef} from './score-table-view.token';
-import {ScoreColumnDefDirective, ScoreDefaultHeaderDirective, ScoreHeaderCellDirective} from './score-column-def.directive';
-import {ScoreTableDirective} from './score-table.directive';
-import {ScoreCompactDefDirective} from './score-compact-def.directive';
-import {ScoreDetailDefDirective} from './score-detail-def.directive';
-import {DateRange, emptyQuery, QuerySort, queryFromUrl, queryToHttpParams, queryToUrl, TableFilterValue, TableQuery} from './table-query';
-import {TableColumnsState} from './table-columns-state';
-import {TableDef, TableFilterDef, TableFilterOption} from './table-def';
-import {ColumnSelectorComponent} from '../column-selector/column-selector.component';
-import {A11yModule} from '@angular/cdk/a11y';
-import {BidiModule} from '@angular/cdk/bidi';
-import {ObserversModule} from '@angular/cdk/observers';
-import {OverlayModule} from '@angular/cdk/overlay';
-import {PlatformModule} from '@angular/cdk/platform';
-import {PortalModule} from '@angular/cdk/portal';
-import {ScrollingModule} from '@angular/cdk/scrolling';
-import {CdkStepperModule} from '@angular/cdk/stepper';
-import {CdkTableModule} from '@angular/cdk/table';
-import {MatAutocompleteModule} from '@angular/material/autocomplete';
-import {MatBadgeModule} from '@angular/material/badge';
-import {MatButtonModule} from '@angular/material/button';
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
-import {MatCardModule} from '@angular/material/card';
-import {MatCheckboxModule} from '@angular/material/checkbox';
-import {MatChipsModule} from '@angular/material/chips';
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatDialogModule} from '@angular/material/dialog';
-import {MatExpansionModule} from '@angular/material/expansion';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatGridListModule} from '@angular/material/grid-list';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInputModule} from '@angular/material/input';
-import {MatListModule} from '@angular/material/list';
-import {MatMenuModule} from '@angular/material/menu';
-import {MatProgressBarModule} from '@angular/material/progress-bar';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {MatRadioModule} from '@angular/material/radio';
-import {MatRippleModule} from '@angular/material/core';
-import {MatSelectModule} from '@angular/material/select';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {MatSlideToggleModule} from '@angular/material/slide-toggle';
-import {MatSliderModule} from '@angular/material/slider';
-import {MatSortModule} from '@angular/material/sort';
-import {MatSnackBarModule} from '@angular/material/snack-bar';
-import {MatStepperModule} from '@angular/material/stepper';
-import {MatTableModule} from '@angular/material/table';
-import {MatMultiSortModule} from 'ngx-mat-multi-sort';
-import {MatTreeModule} from '@angular/material/tree';
-import {MatPaginatorModule} from '@angular/material/paginator';
-import {MatTabsModule} from '@angular/material/tabs';
-import {MatToolbarModule} from '@angular/material/toolbar';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {MatNativeDateModule} from '@angular/material/core';
-import {MatIconButtonSizesModule} from 'mat-icon-button-sizes';
-import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
+import { SearchBarComponent } from '../search-bar/search-bar.component';
+import { CorrectedQueryComponent } from '../list-search/corrected-query.component';
+import { ScoreTableColumnResizeDirective } from '../score-table-column-resize/score-table-column-resize.directive';
+import { initFilter } from '../utility';
+import { ScoreTableViewRef } from './score-table-view.token';
+import { ScoreColumnDefDirective, ScoreDefaultHeaderDirective, ScoreHeaderCellDirective } from './score-column-def.directive';
+import { ScoreTableDirective } from './score-table.directive';
+import { ScoreCompactDefDirective } from './score-compact-def.directive';
+import { ScoreDetailDefDirective } from './score-detail-def.directive';
+import { DateRange, emptyQuery, QuerySort, queryFromUrl, queryToHttpParams, queryToUrl, TableFilterValue, TableQuery } from './table-query';
+import { TableColumnsState } from './table-columns-state';
+import { TableDef, TableFilterDef, TableFilterOption } from './table-def';
+import { ColumnSelectorComponent } from '../column-selector/column-selector.component';
+import { A11yModule } from '@angular/cdk/a11y';
+import { BidiModule } from '@angular/cdk/bidi';
+import { ObserversModule } from '@angular/cdk/observers';
+import { OverlayModule } from '@angular/cdk/overlay';
+import { PlatformModule } from '@angular/cdk/platform';
+import { PortalModule } from '@angular/cdk/portal';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+import { CdkStepperModule } from '@angular/cdk/stepper';
+import { CdkTableModule } from '@angular/cdk/table';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatGridListModule } from '@angular/material/grid-list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatRippleModule } from '@angular/material/core';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSliderModule } from '@angular/material/slider';
+import { MatSortModule } from '@angular/material/sort';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatStepperModule } from '@angular/material/stepper';
+import { MatTableModule } from '@angular/material/table';
+import { MatMultiSortModule } from 'ngx-mat-multi-sort';
+import { MatTreeModule } from '@angular/material/tree';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 
 /**
  * A table with everything around it, as a self-contained component: search bar and advanced filters, column selector,
@@ -103,8 +103,13 @@ import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
  * It is read once, when the view is created.
  */
 @Component({
-  selector: 'score-table-view',
-  templateUrl: './score-table-view.component.html',
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({ height: '0px', minHeight: '0' })),
+      state('expanded', style({ height: '*' })),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CorrectedQueryComponent, A11yModule, BidiModule, ObserversModule, OverlayModule, PlatformModule, PortalModule, ScrollingModule, CdkStepperModule, CdkTableModule, MatAutocompleteModule, MatBadgeModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatDialogModule, MatExpansionModule, MatFormFieldModule, MatGridListModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, MatProgressSpinnerModule, MatRadioModule, MatRippleModule, MatSelectModule, MatSidenavModule, MatSlideToggleModule, MatSliderModule, MatSortModule, MatSnackBarModule, MatStepperModule, MatTableModule, MatMultiSortModule, MatTreeModule, MatPaginatorModule, MatTabsModule, MatToolbarModule, MatTooltipModule, MatNativeDateModule, MatIconButtonSizesModule, NgxMatSelectSearchModule,
     AsyncPipe, NgClass, NgTemplateOutlet, ScoreDefaultHeaderDirective, ScoreHeaderCellDirective, ScoreTableDirective, FormsModule, ReactiveFormsModule,
@@ -115,15 +120,10 @@ import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
     SearchBarComponent,
     ScoreTableColumnResizeDirective, TranslatePipe, ScorePaginator
 ],
-  providers: [{provide: ScoreTableViewRef, useExisting: forwardRef(() => ScoreTableViewComponent)}],
+  providers: [{ provide: ScoreTableViewRef, useExisting: forwardRef(() => ScoreTableViewComponent) }],
+  selector: 'score-table-view',
   styleUrl: './score-table-view.component.css',
-  animations: [
-    trigger('detailExpand', [
-      state('collapsed', style({height: '0px', minHeight: '0'})),
-      state('expanded', style({height: '*'})),
-      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
-    ]),
-  ]
+  templateUrl: './score-table-view.component.html'
 })
 export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentInit {
   private readonly injector = inject(Injector);
@@ -154,9 +154,9 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   /** The width of the table (px) up to which a row is drawn by the screen's `scoreCompactDef` instead of by the columns. */
   readonly compactBelow = input(1024);
   /** Highlights the row under the pointer. */
-  readonly rowHover = input(false, {transform: booleanAttribute});
+  readonly rowHover = input(false, { transform: booleanAttribute });
   /** A table wider than the screen (many columns) scrolls sideways instead of cutting its cells. */
-  readonly scrollable = input(false, {transform: booleanAttribute});
+  readonly scrollable = input(false, { transform: booleanAttribute });
   /** The choices of the `select` filters that have no `options` in the definition, by the filter's key. */
   readonly filterOptions = input<Record<string, readonly TableFilterOption[]>>({});
   /**
@@ -169,16 +169,16 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   /** A click on a row (a click also opens the detail row, and selects the row if the table has `selection`). */
   readonly rowClick = output<T>();
   /** Whether a click on a row selects it, when the table has `selection`. */
-  readonly selectOnRowClick = input(true, {transform: booleanAttribute});
+  readonly selectOnRowClick = input(true, { transform: booleanAttribute });
   /** Only one row can be selected. */
-  readonly singleSelect = input(false, {transform: booleanAttribute});
+  readonly singleSelect = input(false, { transform: booleanAttribute });
   /** `false` leaves the checkbox that selects all rows out of the header. */
-  readonly selectAll = input(true, {transform: booleanAttribute});
+  readonly selectAll = input(true, { transform: booleanAttribute });
   /**
    * Whether the query state lives in the URL (`q=`): read when the view is created, written with every search.
    * A view in a dialog has to leave it out.
    */
-  readonly syncUrl = input(true, {transform: booleanAttribute});
+  readonly syncUrl = input(true, { transform: booleanAttribute });
   /**
    * Parameters that the screen decides, e.g. the library and release a list belongs to. They go to the loader with the rest;
    * a change searches again (from the first page). A `null`/`undefined` value leaves the parameter out.
@@ -189,26 +189,26 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   /** `false` holds back the first load until the screen has what `extraParams` needs. */
   readonly ready = input(true);
   /** Take the page index from the response (an endpoint that corrects the page it is asked for). */
-  readonly pageFromResponse = input(false, {transform: booleanAttribute});
+  readonly pageFromResponse = input(false, { transform: booleanAttribute });
   /** Left space of the advanced search, as wide as what the screen puts before the search box (`[searchPrefix]`). */
   readonly advancedSearchOffset = input('3rem');
   /** The branch selector in front of the search box is wide (more than one): it goes to a line above on a tablet too. */
-  readonly searchPrefixWide = input(false, {transform: booleanAttribute});
+  readonly searchPrefixWide = input(false, { transform: booleanAttribute });
   /** `false` leaves out the column selector (and the `[toolbar]` content with it): the columns cannot be chosen. */
-  readonly columnSelector = input(true, {transform: booleanAttribute});
+  readonly columnSelector = input(true, { transform: booleanAttribute });
   /**
    * A search by text has no order of its own to keep: typing in the search box leaves the table unsorted, so that the
    * server lists the closest matches first, and erasing the text brings back the default sort.
    */
-  readonly searchClearsSort = input(false, {transform: booleanAttribute});
+  readonly searchClearsSort = input(false, { transform: booleanAttribute });
   /** The search box is read only: what it says is given by the screen (`setFilter`), and cannot be changed. */
-  readonly searchDisabled = input(false, {transform: booleanAttribute});
+  readonly searchDisabled = input(false, { transform: booleanAttribute });
   /** The advanced search is open at first, unless the URL says that it was left closed (it is open there when it was left open). */
-  readonly advancedSearchOpen = input(false, {transform: booleanAttribute});
+  readonly advancedSearchOpen = input(false, { transform: booleanAttribute });
   /** Sort by several columns instead of one. Not changeable after the view is created. */
-  readonly multiSort = input(false, {transform: booleanAttribute});
+  readonly multiSort = input(false, { transform: booleanAttribute });
   /** The chips of the sorts above the table of a `multiSort`. */
-  readonly multiSortSettings = input(true, {transform: booleanAttribute});
+  readonly multiSortSettings = input(true, { transform: booleanAttribute });
 
   private readonly columnDefs = contentChildren(ScoreColumnDefDirective);
   /** The detail row of every row; the rows have none without it. */
@@ -320,7 +320,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
         this.moreEnd.set(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
       };
       update();
-      scroller.addEventListener('scroll', update, {passive: true});
+      scroller.addEventListener('scroll', update, { passive: true });
       // The columns change the width of the table (a resize, a reset, a column shown), and so does the window the width of the frame.
       const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : undefined;
       observer?.observe(scroller);
@@ -386,7 +386,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
 
   /** Sorts the table by a column (none: `''`) from now on, without searching: the screen searches (`onSearch`). */
   setSort(active: string, direction: SortDirection) {
-    this.setSorts(active ? [{active, direction}] : []);
+    this.setSorts(active ? [{ active, direction }] : []);
   }
 
   /** Like `setSort`, with all the sorts of a `multiSort`; a table of one sort takes the first. */
@@ -435,7 +435,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
     const updaters = (this.def.filters ?? []).filter(f => f.type === 'updater');
     if (updaters.length > 0) {
       // Only a table with an updater filter needs the accounts.
-      updaters.forEach(f => this.updaterFilters[f.key] = {ctrl: new FormControl(), options: new ReplaySubject<string[]>(1)});
+      updaters.forEach(f => this.updaterFilters[f.key] = { ctrl: new FormControl(), options: new ReplaySubject<string[]>(1) });
       this.injector.get(AccountListService).getAccountNames().subscribe(loginIds => {
         updaters.forEach(f => initFilter(this.updaterFilters[f.key].ctrl, this.updaterFilters[f.key].options, [...loginIds]));
       });
@@ -455,7 +455,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
     };
 
     if (sort instanceof MatMultiSort) {
-      const tableData = new TableData<T>(this.def.columns.map(c => ({id: c.id, name: c.sortLabel ?? c.label})), {});
+      const tableData = new TableData<T>(this.def.columns.map(c => ({ id: c.id, name: c.sortLabel ?? c.label })), {});
       this.dataSource = new MatMultiSortTableDataSource<T>(sort, false);
       tableData.dataSource = this.dataSource as MatMultiSortTableDataSource<T>;
       const sorts = this.query.sorts;
@@ -524,9 +524,9 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
   private currentSorts(): QuerySort[] {
     const tableData = this.tableData();
     if (tableData) {
-      return tableData.sortParams.map((active, i) => ({active, direction: tableData.sortDirs[i]}));
+      return tableData.sortParams.map((active, i) => ({ active, direction: tableData.sortDirs[i] }));
     }
-    return this.sort.active ? [{active: this.sort.active, direction: this.sort.direction}] : [];
+    return this.sort.active ? [{ active: this.sort.active, direction: this.sort.direction }] : [];
   }
 
   /** The search term that the shown list is of: the one of the last search, or its correction. */
@@ -622,7 +622,7 @@ export class ScoreTableViewComponent<T = any> implements OnInit, AfterContentIni
           this.paginator().pageIndex = resp.page;
         }
         this.dataSource.data = resp.list;
-        this.correction.set(resp.correctedQuery ? {requested: requestedQuery, shown: resp.correctedQuery} : null);
+        this.correction.set(resp.correctedQuery ? { requested: requestedQuery, shown: resp.correctedQuery } : null);
         this.alsoSearched.set(resp.alsoSearchedAs ?? []);
         this.appliedValues = structuredClone(this.query.values);
         if (isInit || !this.syncUrl()) {

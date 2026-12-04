@@ -1,4 +1,4 @@
-import {CcRelease, OAcc, OAscc, OAsccp, OBcc, OBccp, ODt, ODtSc} from './cc-sql-oracle';
+import { CcRelease, OAcc, OAscc, OAsccp, OBcc, OBccp, ODt, ODtSc } from './cc-sql-oracle';
 
 /**
  * The component tree as the screens show it, unfolded from the database rows, so that what a search counts in it can be
@@ -42,9 +42,9 @@ export class RowTrail {
   readonly next = new Map<string, RowTrail>();
   row?: BieRow;
 
-  static of(rows: {path: string, row: BieRow}[]): RowTrail {
+  static of(rows: { path: string, row: BieRow }[]): RowTrail {
     const root = new RowTrail();
-    for (const {path, row} of rows) {
+    for (const { path, row } of rows) {
       let at = root;
       for (const token of path.split('>')) {
         let child = at.next.get(token);
@@ -79,17 +79,17 @@ export class CcTreeOracle {
   /** The root node of a tree. */
   root(type: 'ACC' | 'ASCCP' | 'BCCP' | 'DT', id: number): ONode {
     switch (type) {
-      case 'ACC': return {type, acc: this.data.accs.get(id)};
-      case 'ASCCP': return {type, asccp: this.data.asccps.get(id)};
-      case 'BCCP': return {type, bccp: this.data.bccps.get(id), dt: this.data.dts.get(this.data.bccps.get(id).bdt)};
-      default: return {type, dt: this.data.dts.get(id)};
+      case 'ACC': return { type, acc: this.data.accs.get(id) };
+      case 'ASCCP': return { type, asccp: this.data.asccps.get(id) };
+      case 'BCCP': return { type, bccp: this.data.bccps.get(id), dt: this.data.dts.get(this.data.bccps.get(id).bdt) };
+      default: return { type, dt: this.data.dts.get(id) };
     }
   }
 
   /** The root of a tree that knows the rows of a BIE. */
   rootWith(node: ONode, trail: RowTrail): ONode {
     const next = trail.next.get(this.tokens(node)[0]);
-    return next ? {...node, trail: next} : node;
+    return next ? { ...node, trail: next } : node;
   }
 
   /** The path tokens of what a place adds to the path of its parent. */
@@ -116,11 +116,11 @@ export class CcTreeOracle {
     if (!row && !below) {
       return child;
     }
-    const shown: ONode = {...child, trail: below, row};
+    const shown: ONode = { ...child, trail: below, row };
     if (row?.used) {
-      if (child.ascc) { shown.ascc = {...child.ascc, min: row.min, max: row.max}; }
-      if (child.bcc) { shown.bcc = {...child.bcc, min: row.min, max: row.max}; }
-      if (child.type === 'DT_SC') { shown.sc = {...child.sc, min: row.min, max: row.max}; }
+      if (child.ascc) { shown.ascc = { ...child.ascc, min: row.min, max: row.max }; }
+      if (child.bcc) { shown.bcc = { ...child.bcc, min: row.min, max: row.max }; }
+      if (child.type === 'DT_SC') { shown.sc = { ...child.sc, min: row.min, max: row.max }; }
     }
     return shown;
   }
@@ -139,12 +139,12 @@ export class CcTreeOracle {
     switch (node.type) {
       case 'ASCCP': {
         const acc = this.data.accs.get(node.asccp.roleOfAcc);
-        return acc ? [{type: 'ACC', acc}] : [];
+        return acc ? [{ type: 'ACC', acc }] : [];
       }
       case 'ACC': {
         const result: ONode[] = [];
         if (node.acc.basedId !== undefined && this.data.accs.has(node.acc.basedId)) {
-          result.push({type: 'ACC', acc: this.data.accs.get(node.acc.basedId)});
+          result.push({ type: 'ACC', acc: this.data.accs.get(node.acc.basedId) });
         }
         for (const ascc of this.data.asccsOfAcc.get(node.acc.id) ?? []) {
           const asccp = this.data.asccps.get(ascc.toAsccp);
@@ -154,16 +154,16 @@ export class CcTreeOracle {
           if (this.isUserExtensionGroup(asccp)) {
             const uegAcc = this.data.accs.get(asccp.roleOfAcc);
             if (uegAcc) {
-              result.push(...this.children({type: 'ACC', acc: uegAcc}, ancestors));
+              result.push(...this.children({ type: 'ACC', acc: uegAcc }, ancestors));
             }
           } else {
-            result.push({type: 'ASCCP', asccp, ascc});
+            result.push({ type: 'ASCCP', asccp, ascc });
           }
         }
         for (const bcc of this.data.bccsOfAcc.get(node.acc.id) ?? []) {
           const bccp = this.data.bccps.get(bcc.toBccp);
           if (bccp) {
-            result.push({type: 'BCCP', bccp, dt: this.data.dts.get(bccp.bdt), bcc});
+            result.push({ type: 'BCCP', bccp, dt: this.data.dts.get(bccp.bdt), bcc });
           }
         }
         return result;
@@ -173,9 +173,9 @@ export class CcTreeOracle {
           return [];
         }
         return (node.dt ? this.data.scsOfDt.get(node.dt.id) ?? [] : []).filter(sc => node.bcc ? sc.max > 0 : true)
-          .map(sc => ({type: 'DT_SC', sc, dt: node.dt} as ONode));
+          .map(sc => ({ type: 'DT_SC', sc, dt: node.dt } as ONode));
       case 'DT':
-        return (this.data.scsOfDt.get(node.dt.id) ?? []).map(sc => ({type: 'DT_SC', sc, dt: node.dt} as ONode));
+        return (this.data.scsOfDt.get(node.dt.id) ?? []).map(sc => ({ type: 'DT_SC', sc, dt: node.dt } as ONode));
       default:
         return [];
     }
@@ -298,11 +298,11 @@ export function viewOf(node: ONode): Rows {
     representation_term: node.sc?.representationTerm,
     qualifier: node.type === 'DT' ? node.dt.qualifier : undefined,
     component_type: node.acc ? COMPONENT_TYPES[node.acc.componentType] : undefined,
-    state: node.type === 'DT_SC' ? node.dt?.state : (component as {state?: string})?.state,
-    guid: (component as {guid?: string})?.guid,
-    deprecated: !!((component as {deprecated?: boolean})?.deprecated || (node.ascc ?? node.bcc)?.deprecated
+    state: node.type === 'DT_SC' ? node.dt?.state : (component as { state?: string })?.state,
+    guid: (component as { guid?: string })?.guid,
+    deprecated: !!((component as { deprecated?: boolean })?.deprecated || (node.ascc ?? node.bcc)?.deprecated
       || (node.type === 'BCCP' && node.dt?.deprecated)),
-    tag: (component as {tags?: string[]})?.tags,
+    tag: (component as { tags?: string[] })?.tags,
     object_class_qualifier: node.acc?.objectClassQualifier ? node.acc.objectClassQualifier : undefined,
     abstract: node.acc?.abstract,
     reusable: node.asccp?.reusable,

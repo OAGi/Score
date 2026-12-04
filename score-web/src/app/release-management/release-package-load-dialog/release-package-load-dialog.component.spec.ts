@@ -1,13 +1,13 @@
-import {TestBed} from '@angular/core/testing';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {HttpErrorResponse, HttpEventType, HttpHeaders} from '@angular/common/http';
-import {MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {of, Subject, throwError} from 'rxjs';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {PackageLoadJob, PackageLoadState, PackagePreflight, PackageUpload} from '../domain/release-package-load';
-import {ReleasePackageLoadService} from '../domain/release-package-load.service';
-import {errorMessage, ReleasePackageLoadDialogComponent} from './release-package-load-dialog.component';
+import { TestBed } from '@angular/core/testing';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http';
+import { MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { of, Subject, throwError } from 'rxjs';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { PackageLoadJob, PackageLoadState, PackagePreflight, PackageUpload } from '../domain/release-package-load';
+import { ReleasePackageLoadService } from '../domain/release-package-load.service';
+import { errorMessage, ReleasePackageLoadDialogComponent } from './release-package-load-dialog.component';
 
 function job(id: number, state: PackageLoadState, active = ['PENDING', 'PREFLIGHT', 'LOADING', 'MIGRATING', 'COPYING', 'VERIFYING', 'SWAPPING', 'ROLLING_BACK'].includes(state)): PackageLoadJob {
   return {id, state, active, message: null, packageFileName: '10_0.zip', releaseNum: '10.0', backupSchema: null, ownerUserId: 1,
@@ -21,7 +21,7 @@ function upload(state: PackageUpload['state'], bytes = 0, total = 100): PackageU
 
 const OK: PackagePreflight = {
   releaseNum: '10.0', version: '1.2', format: 'V1', ok: true, problems: [],
-  libraries: [{name: 'connectSpec', packageRelease: '10.13.3', currentRelease: '10.13.2', behind: false}]
+  libraries: [{ name: 'connectSpec', packageRelease: '10.13.3', currentRelease: '10.13.2', behind: false }]
 };
 
 describe('ReleasePackageLoadDialogComponent', () => {
@@ -30,25 +30,25 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   function create(recent: PackageLoadJob[] = []): ReleasePackageLoadDialogComponent {
     service = {
-      settings: vi.fn(() => of({maxPackageSize: 1000, available: true, problem: null, grantStatements: [], retentionSeconds: 604800})),
+      settings: vi.fn(() => of({ maxPackageSize: 1000, available: true, problem: null, grantStatements: [], retentionSeconds: 604800 })),
       upload: vi.fn(),
       discardUpload: vi.fn(() => of(undefined)),
       preflight: vi.fn(() => of(OK)),
       start: vi.fn(() => of(job(7, 'PENDING'))),
       recent: vi.fn(() => of(recent)),
       get: vi.fn(),
-      log: vi.fn(() => of({lines: [], next: 0})),
+      log: vi.fn(() => of({ lines: [], next: 0 })),
       rollback: vi.fn(() => of(job(7, 'ROLLING_BACK'))),
     };
     confirmed = true;
     TestBed.configureTestingModule({
       providers: [
-        {provide: ReleasePackageLoadService, useValue: service},
-        {provide: MatDialogRef, useValue: {close: vi.fn()}},
-        {provide: MatSnackBar, useValue: {open: vi.fn()}},
+        { provide: ReleasePackageLoadService, useValue: service },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
         {
           provide: ConfirmDialogService,
-          useValue: {newConfig: () => ({data: {}}), open: () => ({afterClosed: () => of(confirmed)})}
+          useValue: { newConfig: () => ({ data: {} }), open: () => ({ afterClosed: () => of(confirmed) }) }
         },
       ]
     });
@@ -62,18 +62,18 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   it('copies the GRANT statements without the clipboard API of a secure context, and says when it cannot', () => {
     const dialog = create();
-    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: null, grantStatements: ['GRANT 1;', 'GRANT 2;'], retentionSeconds: 604800}));
+    service['settings'].mockReturnValue(of({ maxPackageSize: 1000, available: false, problem: null, grantStatements: ['GRANT 1;', 'GRANT 2;'], retentionSeconds: 604800 }));
     dialog.ngOnInit();
     const copy = vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(true);
     const open = TestBed.inject(MatSnackBar).open as ReturnType<typeof vi.fn>;
 
     dialog.copyGrantStatements();
     expect(copy).toHaveBeenCalledWith(['GRANT 1;', 'GRANT 2;'].join('\n\n'));
-    expect(open).toHaveBeenLastCalledWith('Copied.', '', {duration: 2000});
+    expect(open).toHaveBeenLastCalledWith('Copied.', '', { duration: 2000 });
 
     copy.mockReturnValue(false);
     dialog.copyGrantStatements();
-    expect(open).toHaveBeenLastCalledWith('Could not copy. Please select the text and copy it.', '', {duration: 3000});
+    expect(open).toHaveBeenLastCalledWith('Could not copy. Please select the text and copy it.', '', { duration: 3000 });
   });
 
   it('starts at the choice of a package, with what the server tells of loads and of the size a package may be', () => {
@@ -86,7 +86,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   it('is told that loads are not available when the database user may not make the schemas they need', () => {
     const dialog = create();
-    service['settings'].mockReturnValue(of({maxPackageSize: 1000, available: false, problem: 'the database user cannot make a schema', grantStatements: ['GRANT ALL PRIVILEGES ON `oagi\\_load\\_%`.* TO \'oagi\'@\'%\';'], retentionSeconds: 604800}));
+    service['settings'].mockReturnValue(of({ maxPackageSize: 1000, available: false, problem: 'the database user cannot make a schema', grantStatements: ['GRANT ALL PRIVILEGES ON `oagi\\_load\\_%`.* TO \'oagi\'@\'%\';'], retentionSeconds: 604800 }));
     dialog.ngOnInit();
 
     expect(dialog.settings()?.available).toBe(false);
@@ -115,10 +115,10 @@ describe('ReleasePackageLoadDialogComponent', () => {
     const dialog = create();
     dialog.ngOnInit();
 
-    dialog.onFileChosen({target: {files: {item: () => new File(['x'], 'notes.txt')}, value: ''}} as unknown as Event);
+    dialog.onFileChosen({ target: { files: { item: () => new File(['x'], 'notes.txt') }, value: '' } } as unknown as Event);
     expect(dialog.error()).toContain('.zip');
 
-    dialog.onFileChosen({target: {files: {item: () => new File([new Uint8Array(2000)], 'big.zip')}, value: ''}} as unknown as Event);
+    dialog.onFileChosen({ target: { files: { item: () => new File([new Uint8Array(2000)], 'big.zip') }, value: '' } } as unknown as Event);
     expect(dialog.error()).toContain('larger');
     expect(service['upload']).not.toHaveBeenCalled();
   });
@@ -129,12 +129,12 @@ describe('ReleasePackageLoadDialogComponent', () => {
     const events = new Subject<unknown>();
     service['upload'].mockReturnValue(events);
 
-    dialog.onFileChosen({target: {files: {item: () => new File([new Uint8Array(100)], '10_0.zip')}, value: ''}} as unknown as Event);
+    dialog.onFileChosen({ target: { files: { item: () => new File([new Uint8Array(100)], '10_0.zip') }, value: '' } } as unknown as Event);
     expect(dialog.sending()).toBe(true);
-    events.next({type: HttpEventType.UploadProgress, loaded: 40, total: 100});
+    events.next({ type: HttpEventType.UploadProgress, loaded: 40, total: 100 });
     expect(dialog.receivingPercent).toBe(40);
 
-    events.next({type: HttpEventType.Response, body: upload('READY', 100)});
+    events.next({ type: HttpEventType.Response, body: upload('READY', 100) });
 
     expect(dialog.sending()).toBe(false);
     expect(dialog.step()).toBe('check');
@@ -146,7 +146,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
     const dialog = create();
     dialog.ngOnInit();
     dialog.upload.set(upload('READY', 100));
-    service['preflight'].mockReturnValue(of({...OK, ok: false, problems: ['another load goes on']}));
+    service['preflight'].mockReturnValue(of({ ...OK, ok: false, problems: ['another load goes on'] }));
     dialog.checkPackage();
 
     dialog.startLoad();
@@ -170,7 +170,7 @@ describe('ReleasePackageLoadDialogComponent', () => {
     dialog.upload.set(upload('READY', 100));
     dialog.preflight.set(OK);
     service['start'].mockReturnValue(throwError(() => new HttpErrorResponse({
-      status: 409, headers: new HttpHeaders({'X-Error-Message': 'Another load goes on.'})
+      status: 409, headers: new HttpHeaders({ 'X-Error-Message': 'Another load goes on.' })
     })));
 
     dialog.startLoad();
@@ -232,8 +232,8 @@ describe('ReleasePackageLoadDialogComponent', () => {
 
   describe('errorMessage', () => {
     it('prefers the header of the server, then its text, then the error', () => {
-      expect(errorMessage(new HttpErrorResponse({status: 409, headers: new HttpHeaders({'X-Error-Message': 'header'}), error: 'text'}))).toBe('header');
-      expect(errorMessage(new HttpErrorResponse({status: 409, error: 'text'}))).toBe('text');
+      expect(errorMessage(new HttpErrorResponse({ status: 409, headers: new HttpHeaders({ 'X-Error-Message': 'header' }), error: 'text' }))).toBe('header');
+      expect(errorMessage(new HttpErrorResponse({ status: 409, error: 'text' }))).toBe('text');
       expect(errorMessage(new Error('plain'))).toBe('plain');
     });
   });

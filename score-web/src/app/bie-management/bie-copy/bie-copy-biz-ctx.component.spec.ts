@@ -1,4 +1,4 @@
-import {BieCopyBizCtxComponent} from './bie-copy-biz-ctx.component';
+import { BieCopyBizCtxComponent } from './bie-copy-biz-ctx.component';
 
 describe('BieCopyBizCtxComponent', () => {
   it('should be defined', () => {

@@ -7,10 +7,10 @@ import {
   ModelBrowserNodeDatabase,
   ModelBrowserNodeDataSource
 } from './model-browser-node';
-import {BieViewOrderEntry} from './bie-view-order';
-import {CcServerMarks} from '../../domain/cc-server-search';
-import {DagPathSearch} from '../../../common/tree-search/dag-path-search';
-import {PathPattern} from '../../../common/tree-search/path-pattern';
+import { BieViewOrderEntry } from './bie-view-order';
+import { CcServerMarks } from '../../domain/cc-server-search';
+import { DagPathSearch } from '../../../common/tree-search/dag-path-search';
+import { PathPattern } from '../../../common/tree-search/path-pattern';
 
 /**
  * #1638 model-browser wiring tests. These exercise the REAL classes the Model Browser uses to apply
@@ -23,8 +23,8 @@ function accParent(accManifestId: number, children: ModelBrowserNode[] = []): Mo
   const n = new ModelBrowserAccNode();
   n.name = 'Parent-' + accManifestId;
   n.level = 0;
-  n.accNode = {manifestId: accManifestId, componentType: 'Embedded', deprecated: false} as any;
-  n.asccpNode = {manifestId: 90000 + accManifestId, deprecated: false} as any;
+  n.accNode = { manifestId: accManifestId, componentType: 'Embedded', deprecated: false } as any;
+  n.asccpNode = { manifestId: 90000 + accManifestId, deprecated: false } as any;
   n.expandable = true; // skip the graph-loading expandable getter
   n.children = children;
   children.forEach(c => c.parent = n); // so a child's path/hashPath can resolve
@@ -36,9 +36,9 @@ function asccChild(name: string, asccManifestId: number): ModelBrowserAsccpNode 
   const n = new ModelBrowserAsccpNode();
   n.name = name;
   n.level = 1;
-  n.accNode = {manifestId: 50000 + asccManifestId, componentType: 'Embedded', deprecated: false} as any;
-  n.asccNode = {manifestId: asccManifestId, deprecated: false} as any;
-  n.asccpNode = {manifestId: 70000 + asccManifestId, deprecated: false} as any;
+  n.accNode = { manifestId: 50000 + asccManifestId, componentType: 'Embedded', deprecated: false } as any;
+  n.asccNode = { manifestId: asccManifestId, deprecated: false } as any;
+  n.asccpNode = { manifestId: 70000 + asccManifestId, deprecated: false } as any;
   return n;
 }
 
@@ -47,9 +47,9 @@ function bccChild(name: string, bccManifestId: number): ModelBrowserBccpNode {
   const n = new ModelBrowserBccpNode();
   n.name = name;
   n.level = 1;
-  n.bccNode = {manifestId: bccManifestId, entityType: 'Element', deprecated: false} as any;
-  n.bccpNode = {manifestId: 80000 + bccManifestId, deprecated: false} as any;
-  n.bdtNode = {manifestId: 60000 + bccManifestId, deprecated: false} as any;
+  n.bccNode = { manifestId: bccManifestId, entityType: 'Element', deprecated: false } as any;
+  n.bccpNode = { manifestId: 80000 + bccManifestId, deprecated: false } as any;
+  n.bdtNode = { manifestId: 60000 + bccManifestId, deprecated: false } as any;
   return n;
 }
 
@@ -70,8 +70,8 @@ describe('ModelBrowserNodeDatabase view-order store (#1638)', () => {
     const ascc = asccChild('Beta', 2);
     const bcc = bccChild('Gamma', 3);
     const entries: BieViewOrderEntry[] = [
-      {fromAccManifestId: 1, asccManifestId: 2, weight: 100},
-      {fromAccManifestId: 1, bccManifestId: 3, weight: 200},
+      { fromAccManifestId: 1, asccManifestId: 2, weight: 100 },
+      { fromAccManifestId: 1, bccManifestId: 3, weight: 200 },
     ];
 
     db.setViewOrderForParent(1, entries);
@@ -85,7 +85,7 @@ describe('ModelBrowserNodeDatabase view-order store (#1638)', () => {
   it('re-setting a parent CLEARS its previous keys (a removed row drops back to undefined)', () => {
     const db = newDb();
     const ascc = asccChild('Beta', 2);
-    db.setViewOrderForParent(1, [{fromAccManifestId: 1, asccManifestId: 2, weight: 100}]);
+    db.setViewOrderForParent(1, [{ fromAccManifestId: 1, asccManifestId: 2, weight: 100 }]);
     expect(db.getViewOrderWeight(1, ascc)).toBe(100);
 
     // Server now returns nothing for parent 1 (the weight was reset) -> the old key must be gone.
@@ -96,8 +96,8 @@ describe('ModelBrowserNodeDatabase view-order store (#1638)', () => {
   it('re-setting one parent does NOT disturb another parent', () => {
     const db = newDb();
     const ascc = asccChild('Beta', 2);
-    db.setViewOrderForParent(1, [{fromAccManifestId: 1, asccManifestId: 2, weight: 11}]);
-    db.setViewOrderForParent(5, [{fromAccManifestId: 5, asccManifestId: 2, weight: 22}]);
+    db.setViewOrderForParent(1, [{ fromAccManifestId: 1, asccManifestId: 2, weight: 11 }]);
+    db.setViewOrderForParent(5, [{ fromAccManifestId: 5, asccManifestId: 2, weight: 22 }]);
 
     db.setViewOrderForParent(1, []); // clear parent 1 only
 
@@ -108,8 +108,8 @@ describe('ModelBrowserNodeDatabase view-order store (#1638)', () => {
   it('prefix clearing is delimiter-safe (738304 does not clobber 7383040)', () => {
     const db = newDb();
     const ascc = asccChild('Beta', 5);
-    db.setViewOrderForParent(738304, [{fromAccManifestId: 738304, asccManifestId: 5, weight: 1}]);
-    db.setViewOrderForParent(7383040, [{fromAccManifestId: 7383040, asccManifestId: 5, weight: 2}]);
+    db.setViewOrderForParent(738304, [{ fromAccManifestId: 738304, asccManifestId: 5, weight: 1 }]);
+    db.setViewOrderForParent(7383040, [{ fromAccManifestId: 7383040, asccManifestId: 5, weight: 2 }]);
 
     db.setViewOrderForParent(738304, []); // must clear ONLY 738304, not the longer-id sibling
 
@@ -154,7 +154,7 @@ describe('ModelBrowserNodeDatabase.children resort (#1638)', () => {
     const c3 = asccChild('Alpha', 3);
     const parent = accParent(1, [c1, c2, c3]);
 
-    db.setViewOrderForParent(1, [{fromAccManifestId: 1, asccManifestId: 2, weight: 100}]);
+    db.setViewOrderForParent(1, [{ fromAccManifestId: 1, asccManifestId: 2, weight: 100 }]);
 
     expect(db.children(parent)).toEqual([c2, c1, c3]);
   });
@@ -166,7 +166,7 @@ describe('ModelBrowserNodeDatabase.children resort (#1638)', () => {
     const c3 = asccChild('Alpha', 3);
     const parent = accParent(1, [c1, c2, c3]);
 
-    db.setViewOrderForParent(1, [{fromAccManifestId: 1, asccManifestId: 2, weight: 100}]);
+    db.setViewOrderForParent(1, [{ fromAccManifestId: 1, asccManifestId: 2, weight: 100 }]);
     expect(db.children(parent)).toEqual([c2, c1, c3]);
 
     db.setViewOrderForParent(1, []);
@@ -183,20 +183,20 @@ describe('ModelBrowserNodeDatabase.children — attribute/element partition (#16
     const elemB = asccChild('ElemB', 11);
     const attr2 = attrBccChild('Attr2', 21);
     // declared seq order: elemA, attr1, elemB, attr2
-    return {parent: accParent(1, [elemA, attr1, elemB, attr2]), elemA, attr1, elemB, attr2};
+    return { parent: accParent(1, [elemA, attr1, elemB, attr2]), elemA, attr1, elemB, attr2 };
   }
 
   it('flattens attributes first, then elements, preserving each partition\'s seq order', () => {
     const db = newDb();
-    const {parent, elemA, attr1, elemB, attr2} = mixedParent();
+    const { parent, elemA, attr1, elemB, attr2 } = mixedParent();
     expect(db.children(parent)).toEqual([attr1, attr2, elemA, elemB]);
   });
 
   it('weighting an attribute (BCC key) reorders ONLY the attribute partition', () => {
     const db = newDb();
-    const {parent, elemA, attr1, elemB, attr2} = mixedParent();
+    const { parent, elemA, attr1, elemB, attr2 } = mixedParent();
 
-    db.setViewOrderForParent(1, [{fromAccManifestId: 1, bccManifestId: 21, weight: 100}]); // lift Attr2
+    db.setViewOrderForParent(1, [{ fromAccManifestId: 1, bccManifestId: 21, weight: 100 }]); // lift Attr2
     expect(db.getViewOrderWeight(1, attr2)).toBe(100);
 
     // attributes resort (Attr2 above Attr1); elements untouched
@@ -205,36 +205,36 @@ describe('ModelBrowserNodeDatabase.children — attribute/element partition (#16
 
   it('weighting an element (ASCC key) reorders ONLY the element partition', () => {
     const db = newDb();
-    const {parent, elemA, attr1, elemB, attr2} = mixedParent();
+    const { parent, elemA, attr1, elemB, attr2 } = mixedParent();
 
-    db.setViewOrderForParent(1, [{fromAccManifestId: 1, asccManifestId: 11, weight: 100}]); // lift ElemB
+    db.setViewOrderForParent(1, [{ fromAccManifestId: 1, asccManifestId: 11, weight: 100 }]); // lift ElemB
     expect(db.children(parent)).toEqual([attr1, attr2, elemB, elemA]);
   });
 
   it('attribute and element weights coexist and resort their partitions independently', () => {
     const db = newDb();
-    const {parent, elemA, attr1, elemB, attr2} = mixedParent();
+    const { parent, elemA, attr1, elemB, attr2 } = mixedParent();
 
     db.setViewOrderForParent(1, [
-      {fromAccManifestId: 1, bccManifestId: 21, weight: 100},  // Attr2 first among attributes
-      {fromAccManifestId: 1, asccManifestId: 11, weight: 100}  // ElemB first among elements
+      { fromAccManifestId: 1, bccManifestId: 21, weight: 100 },  // Attr2 first among attributes
+      { fromAccManifestId: 1, asccManifestId: 11, weight: 100 }  // ElemB first among elements
     ]);
     expect(db.children(parent)).toEqual([attr2, attr1, elemB, elemA]);
   });
 });
 
 describe('ModelBrowserNodeDataSource.nodeExpanded$ (#1638 lazy-fetch trigger)', () => {
-  function wired(): {ds: ModelBrowserNodeDataSource<any>, parent: ModelBrowserAccNode} {
+  function wired(): { ds: ModelBrowserNodeDataSource<any>, parent: ModelBrowserAccNode } {
     const db = newDb();
     const ds = new ModelBrowserNodeDataSource<any>(db, null as any);
     const child = asccChild('Child', 2);
     const parent = accParent(1, [child]);
     ds.data = [parent];
-    return {ds, parent};
+    return { ds, parent };
   }
 
   it('emits the expanded node on expand', () => {
-    const {ds, parent} = wired();
+    const { ds, parent } = wired();
     const seen: any[] = [];
     ds.nodeExpanded$.subscribe(n => seen.push(n));
 
@@ -245,7 +245,7 @@ describe('ModelBrowserNodeDataSource.nodeExpanded$ (#1638 lazy-fetch trigger)', 
   });
 
   it('does NOT emit on collapse', () => {
-    const {ds, parent} = wired();
+    const { ds, parent } = wired();
     ds.toggleNode(parent, true);
 
     const seen: any[] = [];
@@ -265,12 +265,12 @@ describe('ModelBrowserAsccpNodeDetail.updateAscc (association definition)', () =
   }
 
   function ascc(definition: any): any {
-    return {asccManifestId: 1, guid: 'g', den: 'd', definition, cardinality: {min: 0, max: 1}, deprecated: false};
+    return { asccManifestId: 1, guid: 'g', den: 'd', definition, cardinality: { min: 0, max: 1 }, deprecated: false };
   }
 
   it('copies the ASCC definition into the detail', () => {
     const d = detail();
-    d.updateAscc(ascc({content: 'An association definition'}));
+    d.updateAscc(ascc({ content: 'An association definition' }));
     expect(d.ascc.definition).toBe('An association definition');
   });
 
@@ -298,9 +298,9 @@ describe('ModelBrowserNodeDatabase.searchGraph with the answer of the backend', 
     const beta = asccChild('Beta', 2);
     const gamma = bccChild('Gamma', 3);
     const root = accParent(1, [beta, gamma]);
-    const none = {accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: []};
-    const marks = new CcServerMarks([{id: '0', flag: 'srv_0', attribute: 'definition', operator: 'CONTAINS', value: 'x'}],
-      {matches: {'0': {...none, asccs: [2], bccps: [80003]}}}, false);
+    const none = { accs: [], asccs: [], asccps: [], bccs: [], bccps: [], dts: [], dtScs: [] };
+    const marks = new CcServerMarks([{ id: '0', flag: 'srv_0', attribute: 'definition', operator: 'CONTAINS', value: 'x' }],
+      { matches: { '0': { ...none, asccs: [2], bccps: [80003] } } }, false);
 
     const found = (expr: string) => {
       const graph = db.searchGraph(root, marks);
@@ -345,7 +345,7 @@ describe('ModelBrowserNodeDatabase.searchGraph with the answer of the backend', 
 
   it('says it cannot describe a tree that has a node of a kind it does not know, as the other trees do', () => {
     const db = new FixedDatabase();
-    const unknown = {name: 'Odd', self: {}, children: []} as any;
+    const unknown = { name: 'Odd', self: {}, children: [] } as any;
     const root = accParent(1, [asccChild('Beta', 2), unknown]);
 
     expect(db.searchGraph(root)).toBeUndefined();

@@ -1,7 +1,7 @@
-import {HttpParams} from '@angular/common/http';
-import {Observable, of} from 'rxjs';
-import {PageResponse} from '../../basis/basis';
-import {TableDef} from './table-def';
+import { HttpParams } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { PageResponse } from '../../basis/basis';
+import { TableDef } from './table-def';
 
 /** Ids of the sortable columns of a table. */
 type SortableColumnId<D extends TableDef> = Extract<D['columns'][number], { readonly sortable: true }>['id'];
@@ -38,7 +38,7 @@ function compareValues(a: unknown, b: unknown): number {
   if (a instanceof Date && b instanceof Date) {
     return a.getTime() - b.getTime();
   }
-  return ('' + a).localeCompare('' + b, undefined, {numeric: true, sensitivity: 'base'});
+  return ('' + a).localeCompare('' + b, undefined, { numeric: true, sensitivity: 'base' });
 }
 
 /**
@@ -58,18 +58,18 @@ export function inMemoryLoad<T, const D extends TableDef>(table: D, rows: () => 
     const orderBy = params.get('orderBy');
     if (orderBy) {
       for (const s of orderBy.split(',')) {
-        sorts.push({active: s.substring(1), desc: s.startsWith('-')});
+        sorts.push({ active: s.substring(1), desc: s.startsWith('-') });
       }
     } else if (params.get('sortActives')) {
       // a multi-sort table: comma separated, the first is the most significant
       const directions = (params.get('sortDirections') ?? '').split(',');
       params.get('sortActives').split(',').forEach((active, i) => {
         if (active) {
-          sorts.push({active, desc: directions[i] === 'desc'});
+          sorts.push({ active, desc: directions[i] === 'desc' });
         }
       });
     } else if (params.get('sortActive')) {
-      sorts.push({active: params.get('sortActive'), desc: params.get('sortDirection') === 'desc'});
+      sorts.push({ active: params.get('sortActive'), desc: params.get('sortDirection') === 'desc' });
     }
 
     const sorted = rows().filter(row => matches(row, params));

@@ -1,5 +1,5 @@
-import {AttrValue} from './search-expression';
-import {TEXT_ATTRIBUTE} from './search-eval';
+import { AttrValue } from './search-expression';
+import { TEXT_ATTRIBUTE } from './search-eval';
 
 /** How often a node may occur under its parent: the cardinality of the ASCC, BCC or DT_SC that ties it there (max -1: unbounded). */
 export interface NodeCardinality {
@@ -37,7 +37,7 @@ export interface ComponentTerms {
   state?: string;
   guid?: string;
   deprecated?: boolean;
-  tagList?: {name: string}[];
+  tagList?: { name: string }[];
   objectClassQualifier?: string;
   abstract?: boolean;
   nillable?: boolean;

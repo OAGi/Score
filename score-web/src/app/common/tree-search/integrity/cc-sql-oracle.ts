@@ -1,4 +1,4 @@
-import {sql} from './integrity-env';
+import { sql } from './integrity-env';
 
 /**
  * The core components of one release read straight from the database, by SQL that does not use the application's own
@@ -84,7 +84,7 @@ export class CcRelease {
     }
     for (const r of sql(`select m.ascc_manifest_id, m.from_acc_manifest_id, m.to_asccp_manifest_id, a.cardinality_min, a.cardinality_max, ` +
       `a.is_deprecated, a.state from ascc_manifest m join ascc a on a.ascc_id = m.ascc_id where m.release_id = ${release}`)) {
-      const ascc: OAscc = {id: Number(r[0]), fromAcc: Number(r[1]), toAsccp: Number(r[2]), min: Number(r[3]), max: Number(r[4]), deprecated: flag(r[5]), state: text(r[6])};
+      const ascc: OAscc = { id: Number(r[0]), fromAcc: Number(r[1]), toAsccp: Number(r[2]), min: Number(r[3]), max: Number(r[4]), deprecated: flag(r[5]), state: text(r[6]) };
       this.asccs.set(ascc.id, ascc);
       this.asccsOfAcc.set(ascc.fromAcc, [...(this.asccsOfAcc.get(ascc.fromAcc) ?? []), ascc]);
     }

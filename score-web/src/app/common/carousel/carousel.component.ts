@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faChevronLeft, faChevronRight} from '@fortawesome/free-solid-svg-icons';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 /**
  * What is put inside is a row of slides, `perView` of them at a time (`perViewMedium` on a tablet, `perViewNarrow` on a narrow screen), swiped sideways, dragged with
@@ -15,13 +15,12 @@ import {faChevronLeft, faChevronRight} from '@fortawesome/free-solid-svg-icons';
  * ```
  */
 @Component({
-  selector: 'score-carousel',
-  standalone: true,
-  imports: [MatButtonModule, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './carousel.component.html',
+  host: { '[style.--per-view]': 'pageSize' },
+  imports: [MatButtonModule, FaIconComponent],
+  selector: 'score-carousel',
   styleUrl: './carousel.component.css',
-  host: {'[style.--per-view]': 'pageSize'}
+  templateUrl: './carousel.component.html'
 })
 export class CarouselComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
@@ -35,7 +34,7 @@ export class CarouselComponent implements OnInit {
   /** The page that is in view changed. */
   @Output() indexChange = new EventEmitter<number>();
 
-  @ViewChild('track', {static: true}) trackRef: ElementRef<HTMLElement>;
+  @ViewChild('track', { static: true }) trackRef: ElementRef<HTMLElement>;
 
   readonly faChevronLeft = faChevronLeft;
   readonly faChevronRight = faChevronRight;
@@ -55,7 +54,7 @@ export class CarouselComponent implements OnInit {
   private swallowClick: ((e: Event) => void) | undefined;
   /** The page that a dot or an arrow is taking the track to: the scroll on the way does not choose a page. */
   private navigatingTo: number | undefined;
-  private drag: {startX: number, startLeft: number, from: number, moved: boolean} | undefined;
+  private drag: { startX: number, startLeft: number, from: number, moved: boolean } | undefined;
 
   constructor() {
     this.watch('(max-width: 767.98px)', matches => this.narrow = matches);
@@ -87,10 +86,10 @@ export class CarouselComponent implements OnInit {
     }
     const observer = new MutationObserver(() => {
       if (this.slideCount > 0 && !this.sliding && !this.dragging) {
-        this.track.scrollTo?.({left: this.leftOf(this.current), behavior: 'instant'});
+        this.track.scrollTo?.({ left: this.leftOf(this.current), behavior: 'instant' });
       }
     });
-    observer.observe(this.track, {childList: true});
+    observer.observe(this.track, { childList: true });
     this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
@@ -112,7 +111,7 @@ export class CarouselComponent implements OnInit {
   }
 
   get pageNumbers(): number[] {
-    return Array.from({length: this.pages}, (_, i) => i);
+    return Array.from({ length: this.pages }, (_, i) => i);
   }
 
   /** The page in view, which is never past the last one (the slides may have become fewer). */
@@ -179,7 +178,7 @@ export class CarouselComponent implements OnInit {
     if (this.navigatingTo !== undefined) {
       const left = this.leftOf(this.navigatingTo);
       if (Math.abs(this.track.scrollLeft - left) >= 2) {
-        this.track.scrollTo({left, behavior: 'instant'});
+        this.track.scrollTo({ left, behavior: 'instant' });
       }
     }
     this.finishSlide();
@@ -202,7 +201,7 @@ export class CarouselComponent implements OnInit {
     clearTimeout(this.navigatingTimer);
     // Only a safety: the slide ends when the page is reached, or when a hand or a wheel takes the track over.
     this.navigatingTimer = setTimeout(() => this.finishSlide(), 5000);
-    this.track.scrollTo({left, behavior: 'smooth'});
+    this.track.scrollTo({ left, behavior: 'smooth' });
   }
 
   /** A hand on the track (a finger, the mouse, a wheel) takes it over from a dot or an arrow that is taking it somewhere. */
@@ -222,7 +221,7 @@ export class CarouselComponent implements OnInit {
     if (event.pointerType !== 'mouse' || event.button !== 0) {
       return;
     }
-    this.drag = {startX: event.clientX, startLeft: this.track.scrollLeft, from: this.nearestPage(), moved: false};
+    this.drag = { startX: event.clientX, startLeft: this.track.scrollLeft, from: this.nearestPage(), moved: false };
   }
 
   /** The mouse drags the track as a finger does. */
@@ -246,7 +245,7 @@ export class CarouselComponent implements OnInit {
         e.stopPropagation();
         e.preventDefault();
       };
-      track.addEventListener('click', this.swallowClick, {capture: true});
+      track.addEventListener('click', this.swallowClick, { capture: true });
     }
     track.scrollLeft = drag.startLeft - dx;
   }
@@ -273,7 +272,7 @@ export class CarouselComponent implements OnInit {
     clearTimeout(this.swallowTimer);
     this.swallowTimer = undefined;
     if (this.swallowClick && this.trackRef?.nativeElement) {
-      this.trackRef.nativeElement.removeEventListener('click', this.swallowClick, {capture: true});
+      this.trackRef.nativeElement.removeEventListener('click', this.swallowClick, { capture: true });
     }
     this.swallowClick = undefined;
   }

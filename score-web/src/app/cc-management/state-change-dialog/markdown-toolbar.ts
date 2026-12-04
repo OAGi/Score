@@ -55,7 +55,7 @@ export function applyMarkdownAction(action: MarkdownAction, state: TextSelection
  *   becomes a bare marker pair with the caret in the middle.
  */
 export function toggleWrap(state: TextSelection, marker: string): TextSelection {
-  const {text, selectionStart: start, selectionEnd: end} = state;
+  const { text, selectionStart: start, selectionEnd: end } = state;
   const selected = text.slice(start, end);
 
   // Markers inside the selection, e.g. the user selected '**bold**'.
@@ -93,7 +93,7 @@ export function toggleWrap(state: TextSelection, marker: string): TextSelection 
  * lines by inserting newlines at unaligned edges, like GitHub does.
  */
 export function toggleCode(state: TextSelection): TextSelection {
-  const {text, selectionStart: start, selectionEnd: end} = state;
+  const { text, selectionStart: start, selectionEnd: end } = state;
   const selected = text.slice(start, end);
   if (!selected.includes('\n')) {
     return toggleWrap(state, '`');
@@ -133,7 +133,7 @@ export function toggleCode(state: TextSelection): TextSelection {
  * selection yields '[](url)' — the user fills the text after the url.
  */
 export function insertLink(state: TextSelection): TextSelection {
-  const {text, selectionStart: start, selectionEnd: end} = state;
+  const { text, selectionStart: start, selectionEnd: end } = state;
   const selected = text.slice(start, end);
   const placeholder = 'url';
   const urlStart = start + '['.length + selected.length + ']('.length;
@@ -169,7 +169,7 @@ export function toggleOrderedList(state: TextSelection): TextSelection {
 
 /** Expands the selection to whole lines, maps them, and selects the transformed block. */
 function transformLines(state: TextSelection, transform: (lines: string[]) => string[]): TextSelection {
-  const {text, selectionStart: start, selectionEnd: end} = state;
+  const { text, selectionStart: start, selectionEnd: end } = state;
   const blockStart = start === 0 ? 0 : text.lastIndexOf('\n', start - 1) + 1;
   // A selection ending right after a newline does not pull in the following line.
   const searchFrom = (end > start && text[end - 1] === '\n') ? end - 1 : end;

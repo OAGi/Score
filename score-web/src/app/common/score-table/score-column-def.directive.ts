@@ -1,13 +1,13 @@
-import {contentChild, Directive, effect, inject, Injector, input, OnInit, TemplateRef} from '@angular/core';
-import {MatCell, MatColumnDef, MatHeaderCell, MatCellDef, MatHeaderCellDef} from '@angular/material/table';
-import {MatSort} from '@angular/material/sort';
-import {MatMultiSort} from 'ngx-mat-multi-sort';
-import {CdkColumnDef, CdkHeaderCellDef} from '@angular/cdk/table';
-import {TableColumnRef} from './table-columns-state';
-import {ScoreTableViewRef} from './score-table-view.token';
-import {ScoreTableColumnResizeDirective} from '../score-table-column-resize/score-table-column-resize.directive';
+import { contentChild, Directive, effect, inject, Injector, input, OnInit, TemplateRef } from '@angular/core';
+import { MatCell, MatColumnDef, MatHeaderCell, MatCellDef, MatHeaderCellDef } from '@angular/material/table';
+import { MatSort } from '@angular/material/sort';
+import { MatMultiSort } from 'ngx-mat-multi-sort';
+import { CdkColumnDef, CdkHeaderCellDef } from '@angular/cdk/table';
+import { TableColumnRef } from './table-columns-state';
+import { ScoreTableViewRef } from './score-table-view.token';
+import { ScoreTableColumnResizeDirective } from '../score-table-column-resize/score-table-column-resize.directive';
 
-@Directive({selector: '[scoreHeaderCellDef]', hostDirectives: [MatHeaderCellDef]})
+@Directive({ selector: '[scoreHeaderCellDef]', hostDirectives: [MatHeaderCellDef] })
 export class ScoreHeaderCellDefDirective {
 }
 
@@ -30,7 +30,7 @@ export class ScoreHeaderCellDefDirective {
   hostDirectives: [MatColumnDef],
   // `mat-sort-header` in a header cell finds its sort by injection, but the cell is declared here, outside of the table.
   providers: [
-    {provide: MatSort, useFactory: () => inject(ScoreTableViewRef).matSort()},
+    { provide: MatSort, useFactory: () => inject(ScoreTableViewRef).matSort() },
     {
       provide: MatMultiSort, useFactory: () => {
         const sort = inject(ScoreTableViewRef).matSort();
@@ -41,7 +41,7 @@ export class ScoreHeaderCellDefDirective {
 })
 export class ScoreColumnDefDirective implements OnInit {
   readonly scoreColumnDef = input.required<string | TableColumnRef>();
-  readonly columnDef = inject(MatColumnDef, {self: true});
+  readonly columnDef = inject(MatColumnDef, { self: true });
   /** Where the column lives in the injector tree: what a header cell made by the table view needs to be injected with. */
   readonly injector = inject(Injector);
   readonly headerCellDef = contentChild(ScoreHeaderCellDefDirective);
@@ -70,12 +70,12 @@ export class ScoreColumnDefDirective implements OnInit {
   }
 }
 
-@Directive({selector: '[scoreCellDef]', hostDirectives: [MatCellDef]})
+@Directive({ selector: '[scoreCellDef]', hostDirectives: [MatCellDef] })
 export class ScoreCellDefDirective {
 }
 
 /** The `td` of a column. */
-@Directive({selector: 'td[score-cell]', hostDirectives: [MatCell]})
+@Directive({ selector: 'td[score-cell]', hostDirectives: [MatCell] })
 export class ScoreCellDirective {
 }
 
@@ -83,12 +83,12 @@ export class ScoreCellDirective {
  * The `th` of a column. The width comes from, and a resize goes to, the column state of the table;
  * add `mat-sort-header` for a sortable column.
  */
-@Directive({selector: 'th[score-header-cell]', hostDirectives: [MatHeaderCell, ScoreTableColumnResizeDirective]})
+@Directive({ selector: 'th[score-header-cell]', hostDirectives: [MatHeaderCell, ScoreTableColumnResizeDirective] })
 export class ScoreHeaderCellDirective {
   constructor() {
     const table = inject(ScoreTableViewRef).table;
     const columnDef = inject(CdkColumnDef);
-    const resizer = inject(ScoreTableColumnResizeDirective, {self: true});
+    const resizer = inject(ScoreTableColumnResizeDirective, { self: true });
 
     // The width follows the column state: a reset of the columns (or a resize) is drawn, not only the first width. What the user
     // dragged is in the state too (the drag emits `onResize`), so this puts the same width again.
@@ -107,12 +107,12 @@ export class ScoreHeaderCellDirective {
  * Gives a column that has no header cell of its own the default one, made by `score-table-view` from the table definition.
  * `<ng-template scoreDefaultHeader [column]="...">` holds the template of that header.
  */
-@Directive({selector: 'ng-template[scoreDefaultHeader]'})
+@Directive({ selector: 'ng-template[scoreDefaultHeader]' })
 export class ScoreDefaultHeaderDirective implements OnInit {
-  readonly column = input.required<ScoreColumnDefDirective>({alias: 'scoreDefaultHeader'});
+  readonly column = input.required<ScoreColumnDefDirective>({ alias: 'scoreDefaultHeader' });
   private readonly template = inject(TemplateRef);
 
   ngOnInit() {
-    this.column().defaultHeaderCell = {template: this.template};
+    this.column().defaultHeaderCell = { template: this.template };
   }
 }

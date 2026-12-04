@@ -1,6 +1,6 @@
-import {signal} from '@angular/core';
-import {catchError, debounceTime, EMPTY, map, Observable, Subject, Subscription, switchMap} from 'rxjs';
-import {OasDocChangeResult, OasDocChangeSet, OasDocViolation} from './oas-doc-change';
+import { signal } from '@angular/core';
+import { catchError, debounceTime, EMPTY, map, Observable, Subject, Subscription, switchMap } from 'rxjs';
+import { OasDocChangeResult, OasDocChangeSet, OasDocViolation } from './oas-doc-change';
 
 /**
  * - `idle`: nothing is changed, so there is nothing to check;

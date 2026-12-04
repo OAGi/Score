@@ -1,7 +1,7 @@
-import {matchesName, rankByName, searchedDen} from './name-search';
+import { matchesName, rankByName, searchedDen } from './name-search';
 
 const ranked = (query: string, names: string[]) =>
-  rankByName(query, names.filter(name => matchesName(query, name)), name => [{text: name, name}]);
+  rankByName(query, names.filter(name => matchesName(query, name)), name => [{ text: name, name }]);
 
 describe('name search of the rows that the browser has', () => {
   it('finds joined words, and Identifier written as ID', () => {
@@ -45,8 +45,8 @@ describe('name search of the rows that the browser has', () => {
   });
 
   it('scores a row by the closest of its names, and leaves a quoted search in the order of the rows', () => {
-    const rows = [{value: 'A', meaning: 'Australian Dollar'}, {value: 'Dollar', meaning: 'US'}];
-    const namesOf = (row: typeof rows[0]) => [row.value, row.meaning].map(name => ({text: name, name}));
+    const rows = [{ value: 'A', meaning: 'Australian Dollar' }, { value: 'Dollar', meaning: 'US' }];
+    const namesOf = (row: typeof rows[0]) => [row.value, row.meaning].map(name => ({ text: name, name }));
     expect(rankByName('Dollar', rows, namesOf).map(r => r.value)).toEqual(['Dollar', 'A']);
     expect(rankByName('"Dollar"', rows, namesOf).map(r => r.value)).toEqual(['A', 'Dollar']);
   });

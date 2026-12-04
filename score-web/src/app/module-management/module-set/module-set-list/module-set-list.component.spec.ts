@@ -1,4 +1,4 @@
-import {ModuleSetListComponent} from './module-set-list.component';
+import { ModuleSetListComponent } from './module-set-list.component';
 
 describe('ModuleSetListComponent', () => {
   it('should be defined', () => {

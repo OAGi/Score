@@ -14,10 +14,10 @@ const SAFARI_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Apple
 
 describe('describeFromUserAgent', () => {
   it('recognizes the browser, its version, and the system', () => {
-    expect(describeFromUserAgent(CHROME_MAC)).toEqual({browser: 'Chrome', version: '149.0.0.0', os: 'macOS'});
-    expect(describeFromUserAgent(EDGE_WINDOWS)).toEqual({browser: 'Edge', version: '149.0.3000.12', os: 'Windows'});
-    expect(describeFromUserAgent(FIREFOX_LINUX)).toEqual({browser: 'Firefox', version: '130.0', os: 'Linux'});
-    expect(describeFromUserAgent(SAFARI_IOS)).toEqual({browser: 'Safari', version: '18.0', os: 'iOS'});
+    expect(describeFromUserAgent(CHROME_MAC)).toEqual({ browser: 'Chrome', version: '149.0.0.0', os: 'macOS' });
+    expect(describeFromUserAgent(EDGE_WINDOWS)).toEqual({ browser: 'Edge', version: '149.0.3000.12', os: 'Windows' });
+    expect(describeFromUserAgent(FIREFOX_LINUX)).toEqual({ browser: 'Firefox', version: '130.0', os: 'Linux' });
+    expect(describeFromUserAgent(SAFARI_IOS)).toEqual({ browser: 'Safari', version: '18.0', os: 'iOS' });
   });
 
   it('knows Opera and Vivaldi, which also say Chrome', () => {
@@ -26,27 +26,27 @@ describe('describeFromUserAgent', () => {
   });
 
   it('copes with an empty or unknown user agent', () => {
-    expect(describeFromUserAgent('')).toEqual({browser: undefined, version: undefined, os: undefined});
+    expect(describeFromUserAgent('')).toEqual({ browser: undefined, version: undefined, os: undefined });
     expect(describeFromUserAgent(undefined as any).browser).toBeUndefined();
   });
 });
 
 describe('buildPasskeyLabel', () => {
   it('names the browser, its version, the system, and the suffix', () => {
-    expect(buildPasskeyLabel({browser: 'Chrome', version: '149.0.7840.123', os: 'macOS'}, '3f9a2c'))
+    expect(buildPasskeyLabel({ browser: 'Chrome', version: '149.0.7840.123', os: 'macOS' }, '3f9a2c'))
       .toBe('Chrome 149.0.7840.123 on macOS · 3f9a2c');
   });
 
   it('leaves out what is not known', () => {
-    expect(buildPasskeyLabel({browser: 'Chrome', os: 'macOS'}, 'ab12cd')).toBe('Chrome on macOS · ab12cd');
-    expect(buildPasskeyLabel({os: 'Linux'}, 'ab12cd')).toBe('Linux · ab12cd');
-    expect(buildPasskeyLabel({browser: 'Firefox', version: '130.0'}, 'ab12cd')).toBe('Firefox 130.0 · ab12cd');
+    expect(buildPasskeyLabel({ browser: 'Chrome', os: 'macOS' }, 'ab12cd')).toBe('Chrome on macOS · ab12cd');
+    expect(buildPasskeyLabel({ os: 'Linux' }, 'ab12cd')).toBe('Linux · ab12cd');
+    expect(buildPasskeyLabel({ browser: 'Firefox', version: '130.0' }, 'ab12cd')).toBe('Firefox 130.0 · ab12cd');
     expect(buildPasskeyLabel({}, 'ab12cd')).toBe('Passkey · ab12cd');
-    expect(buildPasskeyLabel({browser: 'Chrome', os: 'macOS'}, '')).toBe('Chrome on macOS');
+    expect(buildPasskeyLabel({ browser: 'Chrome', os: 'macOS' }, '')).toBe('Chrome on macOS');
   });
 
   it('stays well within the 100 characters a passkey name may have', () => {
-    const longest = buildPasskeyLabel({browser: 'Microsoft Edge Dev', version: '149.0.7840.123456', os: 'Chrome OS'}, 'abcdef');
+    const longest = buildPasskeyLabel({ browser: 'Microsoft Edge Dev', version: '149.0.7840.123456', os: 'Chrome OS' }, 'abcdef');
     expect(longest.length).toBeLessThan(100);
   });
 });

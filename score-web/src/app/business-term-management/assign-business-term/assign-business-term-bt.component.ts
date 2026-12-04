@@ -1,39 +1,39 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {forkJoin} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {BusinessTermService} from '../domain/business-term.service';
-import {BieToAssign, BusinessTermListEntry, PostAssignBusinessTerm} from '../domain/business-term';
-import {BUSINESS_TERM_TABLE} from '../domain/business-term.table';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { BusinessTermService } from '../domain/business-term.service';
+import { BieToAssign, BusinessTermListEntry, PostAssignBusinessTerm } from '../domain/business-term';
+import { BUSINESS_TERM_TABLE } from '../domain/business-term.table';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
 import { base64Decode, HighlightSearch } from '../../common/utility';
-import {createTableColumns, ScoreTableViewComponent} from '../../common/score-table';
-import {selectionClearedOnLoad} from '../../common/score-table/selection-cleared-on-load';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
-import {businessTermCompactRecord} from '../domain/business-term-compact';
+import { createTableColumns, ScoreTableViewComponent } from '../../common/score-table';
+import { selectionClearedOnLoad } from '../../common/score-table/selection-cleared-on-load';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
+import { businessTermCompactRecord } from '../domain/business-term-compact';
 import { ListPageComponent } from '../../common/list-page/list-page.component';
 import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
-import {MatColumnDef, MatCellDef, MatCell} from '@angular/material/table';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
 import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
 import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
 import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatButton} from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatButton } from '@angular/material/button';
 import { DatePipe } from '@angular/common';
 
 @Component({
-    selector: 'score-assign-business-term',
-    templateUrl: './assign-business-term-bt.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./assign-business-term-bt.component.css'],
-    imports: [ListPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatHint, MatCheckbox, MatButton, DatePipe, HighlightSearch]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, MatHint, MatCheckbox, MatButton, DatePipe, HighlightSearch],
+  selector: 'score-assign-business-term',
+  styleUrl: './assign-business-term-bt.component.css',
+  templateUrl: './assign-business-term-bt.component.html'
 })
 export class AssignBusinessTermBtComponent {
   private businessTermService = inject(BusinessTermService);
@@ -105,7 +105,7 @@ export class AssignBusinessTermBtComponent {
     let str = params.get(paramName);
     if (!str) {
       const q = (this.route.snapshot.queryParamMap) ? this.route.snapshot.queryParamMap.get('q') : undefined;
-      const httpParams = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+      const httpParams = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
       str = httpParams.get(paramName);
     }
     // #1752 - M7: guard against a missing param (null) — split() would throw a TypeError otherwise,
@@ -165,7 +165,7 @@ export class AssignBusinessTermBtComponent {
         const bies = this.postAssignBtObj.biesToAssign;
         if (bies && bies.length === 1) {
           this.router.navigate(['/business_term_management/assign_business_term'],
-            {queryParams: {bieId: bies[0].bieId, bieType: bies[0].bieType}});
+            { queryParams: { bieId: bies[0].bieId, bieType: bies[0].bieType } });
         } else {
           this.router.navigateByUrl('/business_term_management/assign_business_term');
         }
@@ -183,8 +183,8 @@ export class AssignBusinessTermBtComponent {
   checkUniqueness(_postAssignBusinessTerm: PostAssignBusinessTerm, callbackFn?) {
     forkJoin(_postAssignBusinessTerm.biesToAssign
         .map(bie => (
-            this.businessTermService.checkAssignmentUniqueness(bie.bieId, bie.bieType,
-                this.selection.selected[0], _postAssignBusinessTerm.typeCode, _postAssignBusinessTerm.primaryIndicator)
+          this.businessTermService.checkAssignmentUniqueness(bie.bieId, bie.bieType,
+              this.selection.selected[0], _postAssignBusinessTerm.typeCode, _postAssignBusinessTerm.primaryIndicator)
         )))
         .subscribe((ifUniques: boolean[]) => {
           if (ifUniques.filter(isUnique => !isUnique).length > 0) {

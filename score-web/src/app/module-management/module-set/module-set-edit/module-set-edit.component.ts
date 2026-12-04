@@ -1,40 +1,40 @@
 import { Location } from '@angular/common';
 import { Component, HostListener, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSort} from '@angular/material/sort';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {finalize, switchMap} from 'rxjs/operators';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {hashCode} from '../../../common/utility';
-import {ModuleElement, ModuleSet, ModuleSetMetadata, Tile} from '../../domain/module';
-import {moduleNameError} from '../../domain/module-name';
-import {ModuleService} from '../../domain/module.service';
-import {ModuleAddDialogComponent} from './module-add-dialog/module-add-dialog.component';
-import {ModuleEditDialogComponent} from './module-edit-dialog/module-edit-dialog.component';
-import {UserToken} from '../../../authentication/domain/auth';
-import {forkJoin} from 'rxjs';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort } from '@angular/material/sort';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { finalize, switchMap } from 'rxjs/operators';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { hashCode } from '../../../common/utility';
+import { ModuleElement, ModuleSet, ModuleSetMetadata, Tile } from '../../domain/module';
+import { moduleNameError } from '../../domain/module-name';
+import { ModuleService } from '../../domain/module.service';
+import { ModuleAddDialogComponent } from './module-add-dialog/module-add-dialog.component';
+import { ModuleEditDialogComponent } from './module-edit-dialog/module-edit-dialog.component';
+import { UserToken } from '../../../authentication/domain/auth';
+import { forkJoin } from 'rxjs';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../../common/app-title.strategy';
 import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
 import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
-import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
+import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import {MatButton} from '@angular/material/button';
-import {MatCard, MatCardContent} from '@angular/material/card';
-import {MatToolbar} from '@angular/material/toolbar';
-import {ModuleFinderComponent} from '../../module-finder/module-finder.component';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatToolbar } from '@angular/material/toolbar';
+import { ModuleFinderComponent } from '../../module-finder/module-finder.component';
 import { ModuleSetListComponent } from '../module-set-list/module-set-list.component';
 
 @Component({
-    selector: 'score-module-set-edit',
-    templateUrl: './module-set-edit.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./module-set-edit.component.css'],
-    imports: [DetailPageComponent, DetailCardComponent, ModuleFinderComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, ModuleFinderComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatButton, MatCard, MatToolbar, MatCardContent],
+  selector: 'score-module-set-edit',
+  styleUrl: './module-set-edit.component.css',
+  templateUrl: './module-set-edit.component.html'
 })
 export class ModuleSetEditComponent implements OnInit {
   private service = inject(ModuleService);
@@ -53,8 +53,8 @@ export class ModuleSetEditComponent implements OnInit {
   moduleSetMetadata: ModuleSetMetadata = new ModuleSetMetadata();
   tiles: Tile[] = [];
   rootElement: ModuleElement;
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild(MatSort, { static: true }) sort: MatSort;
+  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
   private $hashCode: string;
 
   constructor() {
@@ -91,7 +91,7 @@ export class ModuleSetEditComponent implements OnInit {
         this.init(moduleSet);
         this.service.getModules(this.moduleSet.moduleSetId).subscribe(resp => {
           this.rootElement = resp as ModuleElement;
-          this.tiles.push({elements: this.rootElement.children, current: undefined});
+          this.tiles.push({ elements: this.rootElement.children, current: undefined });
           if (this.rootElement.children && this.rootElement.children.length > 0) {
             this.onClickElement(this.tiles[0], this.tiles[0].elements[0]);
           }
@@ -179,7 +179,7 @@ export class ModuleSetEditComponent implements OnInit {
       this.tiles.splice(tileIndex, this.tiles.length - tileIndex);
     }
     if (element.directory) {
-      this.tiles.push({elements: element.children.sort(this._sort), current: undefined});
+      this.tiles.push({ elements: element.children.sort(this._sort), current: undefined });
     }
   }
 
@@ -213,7 +213,7 @@ export class ModuleSetEditComponent implements OnInit {
         this.service.getModules(this.moduleSet.moduleSetId).subscribe(modules => {
           this.rootElement = modules as ModuleElement;
           this.tiles = [];
-          this.tiles.push({elements: this.rootElement.children, current: undefined});
+          this.tiles.push({ elements: this.rootElement.children, current: undefined });
         });
       } else {
         tile.elements.push(resp);
@@ -258,7 +258,7 @@ export class ModuleSetEditComponent implements OnInit {
             child.splice(elementIndex, 1);
             this.tiles[0].current = undefined;
             if (element.directory) {
-              this.tiles = [{elements: this.rootElement.children, current: undefined}];
+              this.tiles = [{ elements: this.rootElement.children, current: undefined }];
             }
           }
 
