@@ -1,9 +1,15 @@
 package org.oagi.score.gateway.http.api.integration_management.github.config;
 
 import org.oagi.score.gateway.http.configuration.WebBaseUrl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -75,6 +81,32 @@ public class GitHubIntegrationProperties {
     /** The name of the board's single-select fieldOption field (the "Status" field), e.g. {@code Status}. */
     @Value("${score.integration.github.project-status-field-name:Status}")
     private String projectStatusFieldName;
+
+    private static final Logger logger = LoggerFactory.getLogger(GitHubIntegrationProperties.class);
+
+    /**
+     * Tells the administrator at startup what is missing when the integration is switched on but not usable, because
+     * the status endpoint then simply reports it as off and nothing else explains why.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    void warnWhenEnabledButNotConfigured() {
+        if (!enabled || isConfigured()) {
+            return;
+        }
+        List<String> todo = new ArrayList<>();
+        if (!hasText(clientId)) {
+            todo.add("GITHUB_CLIENT_ID (score.integration.github.client-id): set the Client ID of your GitHub OAuth App");
+        }
+        if (!hasText(clientSecret)) {
+            todo.add("GITHUB_CLIENT_SECRET (score.integration.github.client-secret): set the Client Secret of your GitHub OAuth App");
+        }
+        if (!hasText(getWebBaseUrl())) {
+            todo.add("SCORE_WEB_BASE_URL (score.web-base-url, or score.integration.github.web-base-url): set the address users "
+                    + "open the web application at, e.g. https://connectcenter.example.org");
+        }
+        logger.warn("SCORE_GITHUB_ENABLED is true, but the GitHub integration is NOT available because the following "
+                + "settings are missing. Set them and restart the server:\n  - {}", String.join("\n  - ", todo));
+    }
 
     /** Whether the administrator turned the integration on. */
     public boolean isEnabled() {
