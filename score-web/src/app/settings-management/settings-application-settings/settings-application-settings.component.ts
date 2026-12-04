@@ -1,5 +1,5 @@
 import { Component, HostListener, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService} from '../../authentication/auth.service';
 import {SettingsApplicationSettingsService} from './domain/settings-application-settings.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -7,9 +7,27 @@ import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.s
 import {WebPageInfo} from '../../basis/about/domain/about';
 import {DomSanitizer, SafeHtml, SafeResourceUrl} from '@angular/platform-browser';
 import {WebPageInfoService} from '../../basis/basis.service';
-import {EMPTY, forkJoin, of, Subject} from 'rxjs';
-import {catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil} from 'rxjs/operators';
-import {ApplicationSettingsInfo} from './domain/application-settings';
+import {EMPTY, forkJoin, Observable, of, Subject} from 'rxjs';
+import {catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {ApplicationSettingsInfo, SMTP_SECRETS, SmtpSecret} from './domain/application-settings';
+import {
+  detectOAuth2Preset,
+  isMicrosoftPreset,
+  microsoftAuthorizationUrl,
+  microsoftTenant,
+  microsoftTokenUrl,
+  oauth2Preset,
+  presetValues,
+  SMTP_OAUTH2_PRESETS,
+  SmtpOAuth2PresetId
+} from './domain/smtp-oauth2-presets';
+import {
+  isTlsProtocolSelected,
+  SmtpErrors,
+  TLS_PROTOCOLS,
+  toggleTlsProtocol,
+  validateSmtpSettings
+} from './domain/smtp-settings-validation';
 import {MailService} from '../../common/score-mail.service';
 import {HttpErrorResponse} from '@angular/common/http';
 import { BasePageComponent } from '../../common/base-page/base-page.component';
@@ -48,6 +66,7 @@ const APPLICATION_SETTINGS_SECTIONS: Record<ApplicationSettingsSection, string> 
 })
 export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private auth = inject(AuthService);
   private sanitizer = inject(DomSanitizer);
   private settingsService = inject(SettingsApplicationSettingsService);
@@ -101,11 +120,13 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
       this.webPageInfoService.load()
     ]).subscribe(([applicationSettingsInfoResp, webPageInfoResp]) => {
       this.applicationSettingsInfo = applicationSettingsInfoResp;
+      this.showDefaultTimeoutsAsEmpty();
       this.webPageInfo = new WebPageInfo(webPageInfoResp);
       this.queueBieSchemaFilenamePreview();
       this.queueBiePackageSchemaFilenamePreview();
 
       this.loading = false;
+      this.handleOAuth2Callback();
     }, error => {
       this.loading = false;
     });
@@ -345,43 +366,202 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** The stored SMTP password is never sent to the browser; this tells that an empty box is not an empty password. */
-  authPasswordCleared = false;
+  /** A stored SMTP secret is never sent to the browser; this tells that an empty box is not an empty secret. */
+  clearedSecrets = new Set<SmtpSecret>();
 
-  get authPasswordPlaceholder(): string {
-    if (this.authPasswordCleared) {
-      return 'The password will be cleared';
+  secretPlaceholder(secret: SmtpSecret): string {
+    if (this.clearedSecrets.has(secret)) {
+      return 'It will be cleared';
     }
-    return this.applicationSettingsInfo?.smtpSettingsInfo?.authPasswordSet ? 'Unchanged' : '';
+    return this.applicationSettingsInfo?.smtpSettingsInfo?.[`${secret}Set`] ? 'Unchanged' : '';
   }
 
-  clearAuthPassword() {
-    this.applicationSettingsInfo.smtpSettingsInfo.authPassword = '';
-    this.authPasswordCleared = true;
+  isSecretStored(secret: SmtpSecret): boolean {
+    return !!this.applicationSettingsInfo?.smtpSettingsInfo?.[`${secret}Set`] && !this.clearedSecrets.has(secret);
+  }
+
+  clearSecret(secret: SmtpSecret) {
+    this.applicationSettingsInfo.smtpSettingsInfo[secret] = '';
+    this.clearedSecrets.add(secret);
+  }
+
+  readonly tlsProtocols = TLS_PROTOCOLS;
+  readonly oauth2Presets = SMTP_OAUTH2_PRESETS;
+
+  /** What the administrator picked; until then, the preset that the saved token URL and scope are. */
+  private oauth2PresetChoice: SmtpOAuth2PresetId | null = null;
+  private oauth2TenantText: string | null = null;
+
+  get oauth2PresetId(): SmtpOAuth2PresetId {
+    const smtp = this.applicationSettingsInfo?.smtpSettingsInfo;
+    return this.oauth2PresetChoice ?? detectOAuth2Preset(smtp?.oauth2TokenUrl, smtp?.oauth2Scope);
+  }
+
+  get oauth2PresetHint(): string {
+    return oauth2Preset(this.oauth2PresetId).hint;
+  }
+
+  get oauth2UsesTenant(): boolean {
+    return isMicrosoftPreset(this.oauth2PresetId);
+  }
+
+  get oauth2Tenant(): string {
+    return this.oauth2TenantText ?? microsoftTenant(this.applicationSettingsInfo?.smtpSettingsInfo?.oauth2TokenUrl);
+  }
+
+  set oauth2Tenant(tenant: string) {
+    this.oauth2TenantText = tenant;
+    this.applicationSettingsInfo.smtpSettingsInfo.oauth2TokenUrl = microsoftTokenUrl(tenant);
+    this.applicationSettingsInfo.smtpSettingsInfo.oauth2AuthorizationUrl = microsoftAuthorizationUrl(tenant);
+  }
+
+  selectOAuth2Preset(id: SmtpOAuth2PresetId) {
+    this.oauth2PresetChoice = id;
+    const smtp = this.applicationSettingsInfo.smtpSettingsInfo;
+    const values = presetValues(id, this.oauth2Tenant);
+    if (values.authorizationUrl !== undefined) {
+      smtp.oauth2AuthorizationUrl = values.authorizationUrl;
+    }
+    if (values.tokenUrl !== undefined) {
+      smtp.oauth2TokenUrl = values.tokenUrl;
+    }
+    if (values.scope !== undefined) {
+      smtp.oauth2Scope = values.scope;
+    }
+  }
+
+  get smtpErrors(): SmtpErrors {
+    return validateSmtpSettings(this.applicationSettingsInfo?.smtpSettingsInfo);
+  }
+
+  /** With OAuth2 the auth username is the mailbox the mail is sent through, which the page names so. */
+  get authMethodIsOAuth2(): boolean {
+    return this.applicationSettingsInfo?.smtpSettingsInfo?.authMethod === 'OAuth2';
+  }
+
+  get hasSmtpErrors(): boolean {
+    return Object.keys(this.smtpErrors).length > 0;
+  }
+
+  isTlsProtocolSelected(protocol: string): boolean {
+    return isTlsProtocolSelected(this.applicationSettingsInfo?.smtpSettingsInfo?.sslProtocols, protocol);
+  }
+
+  setTlsProtocol(protocol: string, selected: boolean) {
+    const smtp = this.applicationSettingsInfo.smtpSettingsInfo;
+    smtp.sslProtocols = toggleTlsProtocol(smtp.sslProtocols, protocol, selected);
+  }
+
+  /** A timeout of 0 means the default one, which the box shows with its placeholder instead of a 0. */
+  private showDefaultTimeoutsAsEmpty() {
+    const smtp = this.applicationSettingsInfo?.smtpSettingsInfo;
+    if (smtp) {
+      smtp.connectionTimeout = smtp.connectionTimeout || null;
+      smtp.readTimeout = smtp.readTimeout || null;
+      smtp.writeTimeout = smtp.writeTimeout || null;
+    }
+  }
+
+  /** Saves the SMTP settings; a secret that was not typed is left as it is stored. */
+  private saveSmtpSettings(): Observable<any> {
+    const smtpSettingsInfo = {...this.applicationSettingsInfo.smtpSettingsInfo};
+    // Omitted keeps a stored secret; only a typed one replaces it and an empty one (Clear) removes it.
+    for (const secret of SMTP_SECRETS) {
+      if (!smtpSettingsInfo[secret]) {
+        if (this.clearedSecrets.has(secret)) {
+          smtpSettingsInfo[secret] = '';
+        } else {
+          delete smtpSettingsInfo[secret];
+        }
+      }
+      delete smtpSettingsInfo[`${secret}Set`];
+    }
+    smtpSettingsInfo.connectionTimeout = Number(smtpSettingsInfo.connectionTimeout) || 0;
+    smtpSettingsInfo.readTimeout = Number(smtpSettingsInfo.readTimeout) || 0;
+    smtpSettingsInfo.writeTimeout = Number(smtpSettingsInfo.writeTimeout) || 0;
+
+    return this.settingsService.update({smtpSettingsInfo} as ApplicationSettingsInfo).pipe(tap(_ => {
+      const stored = this.applicationSettingsInfo.smtpSettingsInfo;
+      for (const secret of SMTP_SECRETS) {
+        if (smtpSettingsInfo[secret] !== undefined) {
+          stored[`${secret}Set`] = smtpSettingsInfo[secret] !== '';
+        }
+        stored[secret] = undefined;
+      }
+      this.clearedSecrets.clear();
+    }));
   }
 
   updateApplicationSettingsInfo() {
-    const smtpSettingsInfo = {...this.applicationSettingsInfo.smtpSettingsInfo};
-    // Omitted keeps the stored password; only a typed one replaces it and an empty one (Clear) removes it.
-    if (!smtpSettingsInfo.authPassword) {
-      if (this.authPasswordCleared) {
-        smtpSettingsInfo.authPassword = '';
-      } else {
-        delete smtpSettingsInfo.authPassword;
-      }
+    if (this.hasSmtpErrors) {
+      return;
     }
-    delete smtpSettingsInfo.authPasswordSet;
-
-    this.settingsService.update({smtpSettingsInfo} as ApplicationSettingsInfo).subscribe(_ => {
-      const stored = this.applicationSettingsInfo.smtpSettingsInfo;
-      if (smtpSettingsInfo.authPassword !== undefined) {
-        stored.authPasswordSet = smtpSettingsInfo.authPassword !== '';
-      }
-      stored.authPassword = undefined;
-      this.authPasswordCleared = false;
+    this.saveSmtpSettings().subscribe(_ => {
       this.snackBar.open('Updated', '', {
         duration: 3000,
       });
+    });
+  }
+
+  /** Where the provider sends the administrator back to after the sign-in: this page. */
+  get oauth2RedirectUri(): string {
+    return window.location.origin + window.location.pathname;
+  }
+
+  /** The sign-in needs the addresses and the client ID, which the server reads from what is saved. */
+  get canAuthorizeSmtpOAuth2(): boolean {
+    const smtp = this.applicationSettingsInfo?.smtpSettingsInfo;
+    return !!smtp && !this.hasSmtpErrors && !this.loading
+      && !!smtp.oauth2AuthorizationUrl?.trim() && !!smtp.oauth2TokenUrl?.trim() && !!smtp.oauth2ClientId?.trim();
+  }
+
+  /** Saves the settings, then sends the administrator to the sign-in page of the mail provider. */
+  authorizeSmtpOAuth2() {
+    if (!this.canAuthorizeSmtpOAuth2) {
+      return;
+    }
+    this.loading = true;
+    this.saveSmtpSettings().pipe(
+      switchMap(() => this.settingsService.authorizeSmtpOAuth2(this.oauth2RedirectUri))
+    ).subscribe({
+      next: response => window.location.assign(response.authorizationUrl),
+      error: () => {
+        this.loading = false;
+      }
+    });
+  }
+
+  /** The provider sends the administrator back to this page with a code (or an error) in the address. */
+  private handleOAuth2Callback() {
+    const params = this.route.snapshot.queryParamMap;
+    const code = params.get('code');
+    const state = params.get('state');
+    const error = params.get('error');
+    if (!code && !error) {
+      return;
+    }
+    this.router.navigate([], {queryParams: {}, replaceUrl: true});
+    if (error || !code || !state) {
+      this.snackBar.open('The sign-in at the mail provider was not completed' + (error ? ' (' + error + ').' : '.'), 'Close', {
+        duration: 8000,
+      });
+      return;
+    }
+    this.loading = true;
+    this.settingsService.completeSmtpOAuth2(code, state).pipe(
+      switchMap(() => this.settingsService.load())
+    ).subscribe({
+      next: info => {
+        this.applicationSettingsInfo = info;
+        this.showDefaultTimeoutsAsEmpty();
+        this.loading = false;
+        this.snackBar.open('The refresh token has been stored.', '', {
+          duration: 5000,
+        });
+      },
+      error: () => {
+        this.loading = false;
+      }
     });
   }
 

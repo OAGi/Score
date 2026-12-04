@@ -181,6 +181,22 @@ public class ApplicationConfigurationQueryService {
         smtpSettingsInfo.setAuthMethod(getProperty(requester, "score.mail.smtp.auth.method"));
         smtpSettingsInfo.setAuthUsername(getProperty(requester, "score.mail.smtp.auth.username"));
         smtpSettingsInfo.setAuthPasswordSet(StringUtils.hasLength(getProperty(requester, "score.mail.smtp.auth.password")));
+        smtpSettingsInfo.setFromAddress(getProperty(requester, "score.mail.smtp.from"));
+        smtpSettingsInfo.setConnectionTimeout(getIntProperty(requester, "score.mail.smtp.connection-timeout"));
+        smtpSettingsInfo.setReadTimeout(getIntProperty(requester, "score.mail.smtp.read-timeout"));
+        smtpSettingsInfo.setWriteTimeout(getIntProperty(requester, "score.mail.smtp.write-timeout"));
+        smtpSettingsInfo.setSslProtocols(getProperty(requester, "score.mail.smtp.ssl.protocols"));
+        smtpSettingsInfo.setSslTrust(getProperty(requester, "score.mail.smtp.ssl.trust"));
+        smtpSettingsInfo.setCheckServerIdentity(
+                getBooleanProperty(requester, "score.mail.smtp.ssl.check-server-identity", true));
+        smtpSettingsInfo.setOauth2AuthorizationUrl(getProperty(requester, "score.mail.smtp.oauth2.authorization-url"));
+        smtpSettingsInfo.setOauth2TokenUrl(getProperty(requester, "score.mail.smtp.oauth2.token-url"));
+        smtpSettingsInfo.setOauth2ClientId(getProperty(requester, "score.mail.smtp.oauth2.client-id"));
+        smtpSettingsInfo.setOauth2Scope(getProperty(requester, "score.mail.smtp.oauth2.scope"));
+        smtpSettingsInfo.setOauth2ClientSecretSet(
+                StringUtils.hasLength(getProperty(requester, "score.mail.smtp.oauth2.client-secret")));
+        smtpSettingsInfo.setOauth2RefreshTokenSet(
+                StringUtils.hasLength(getProperty(requester, "score.mail.smtp.oauth2.refresh-token")));
         applicationSettingsInfo.setSmtpSettingsInfo(smtpSettingsInfo);
         applicationSettingsInfo.setBieSchemaFilenameExpression(getPropertyOrDefault(
                 requester,

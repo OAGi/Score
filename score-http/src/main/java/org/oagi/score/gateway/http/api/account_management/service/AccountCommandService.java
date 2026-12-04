@@ -161,7 +161,7 @@ public class AccountCommandService {
 
     public void sendEmailValidationRequest(ScoreUser requester, UpdateEmailRequest request) {
         if (!configService.isFunctionsRequiringEmailTransmissionEnabled(requester)) {
-            throw new IllegalStateException("The 'Functions requiring email transmission' feature is disabled. Please check the 'Application Settings'.");
+            throw new IllegalStateException("The 'Email-Based Workflows' feature is disabled. Please enable it in the 'Application Settings'.");
         }
 
         var query = repositoryFactory.accountQueryRepository(requester);

@@ -54,6 +54,7 @@ class ApplicationConfigurationSmtpPasswordTest {
     private ApplicationSettingsInfo settingsWithPassword(String password) {
         SMTPSettingsInfo smtp = new SMTPSettingsInfo();
         smtp.setHost("smtp.example.com");
+        smtp.setPort(587);
         smtp.setAuthPassword(password);
         ApplicationSettingsInfo info = new ApplicationSettingsInfo();
         info.setSmtpSettingsInfo(smtp);
@@ -124,5 +125,51 @@ class ApplicationConfigurationSmtpPasswordTest {
         assertThrows(AccessControlException.class,
                 () -> commandService.updateApplicationSettingsInfo(endUser, settingsWithPassword("new")));
         verifyNoInteractions(command);
+    }
+
+    @Test
+    void theOtherSecretsAreKeptClearedOrReplacedLikeThePassword() {
+        ApplicationSettingsInfo info = settingsWithPassword(null);
+        info.getSmtpSettingsInfo().setOauth2ClientSecret("");
+        info.getSmtpSettingsInfo().setOauth2RefreshToken("rt");
+
+        commandService.updateApplicationSettingsInfo(admin, info);
+
+        verify(command).upsertConfiguration("score.mail.smtp.oauth2.client-secret", "");
+        verify(command).upsertConfiguration("score.mail.smtp.oauth2.refresh-token", "rt");
+        verify(command, never()).upsertConfiguration(eq(PASSWORD_KEY), any());
+    }
+
+    @Test
+    void anInvalidFromAddressOrTokenUrlOrTimeoutIsRefusedBeforeAnythingIsStored() {
+        ApplicationSettingsInfo badFrom = settingsWithPassword(null);
+        badFrom.getSmtpSettingsInfo().setFromAddress("not an address");
+        ApplicationSettingsInfo badUrl = settingsWithPassword(null);
+        badUrl.getSmtpSettingsInfo().setAuth(true);
+        badUrl.getSmtpSettingsInfo().setAuthMethod("OAuth2");
+        badUrl.getSmtpSettingsInfo().setOauth2TokenUrl("http://login.example.com/token");
+        ApplicationSettingsInfo badTimeout = settingsWithPassword(null);
+        badTimeout.getSmtpSettingsInfo().setReadTimeout(-1);
+
+        ApplicationSettingsInfo badPort = settingsWithPassword(null);
+        badPort.getSmtpSettingsInfo().setPort(70000);
+        ApplicationSettingsInfo badProtocol = settingsWithPassword(null);
+        badProtocol.getSmtpSettingsInfo().setSslProtocols("TLSv1.2 TLSv1.5");
+
+        for (ApplicationSettingsInfo info : List.of(badFrom, badUrl, badTimeout, badPort, badProtocol)) {
+            assertThrows(IllegalArgumentException.class, () -> commandService.updateApplicationSettingsInfo(admin, info));
+        }
+        verify(command, never()).upsertConfiguration(any(), any());
+    }
+
+    @Test
+    void theOtherSecretsNeverLeaveTheServer() throws Exception {
+        when(query.getConfigurationValueByName("score.mail.smtp.oauth2.client-secret")).thenReturn("cs3cret");
+        when(query.getConfigurationValueByName("score.mail.smtp.oauth2.refresh-token")).thenReturn("rt3cret");
+
+        String json = new ObjectMapper().writeValueAsString(queryService.getApplicationSettingsInfo(admin));
+
+        assertFalse(json.contains("cs3cret") || json.contains("rt3cret"), json);
+        assertTrue(json.contains("\"oauth2ClientSecretSet\":true") && json.contains("\"oauth2RefreshTokenSet\":true"), json);
     }
 }

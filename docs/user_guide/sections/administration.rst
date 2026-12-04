@@ -393,8 +393,40 @@ To disable Browse Standard mode:
 SMTP settings
 ~~~~~~~~~~~~~
 
-Administrators can configure SMTP host, port, authentication, STARTTLS, SSL, auth method, auth username, and auth password on the "SMTP" page under "Application settings".
+Administrators can configure the SMTP connection and authentication on the "SMTP" page under "Application settings".
 The page also provides a "Test" button to validate the email settings.
+
+- **Host, Port, Enable STARTTLS, Enable SSL**: the connection. Use STARTTLS with port 587, or SSL with port 465.
+- **Auth method**: "Password" (the auth username and password) or "OAuth2 (XOAUTH2)", which providers such as Gmail and
+  Microsoft 365 require instead of a password. Without "Enable Auth", no authentication is used.
+- **OAuth2**: the page shows "Mailbox (E-mail Address)" instead of "Auth Username", and the password is replaced by the OAuth2 fields. Enter the mailbox the mail is sent through, the token URL (it must be https), the client ID and secret, and the scope.
+  With a refresh token, the refresh token grant is used; without one, the client credentials grant.
+  The "Provider" list fills the token URL and the scope for the common providers, and shows what has to be done at the
+  provider first. "Google" is for Gmail and Google Workspace and needs a refresh token. For Microsoft 365, choose
+  "the application itself" (client credentials, no refresh token; the app needs the SMTP.SendAsApp permission and its
+  service principal has to be registered in Exchange) or "a user" (a refresh token); enter the tenant ID or domain of
+  your Microsoft 365. Choose "Other" for any other provider and enter the values it documents.
+  The client ID and the client secret are issued by the provider when the application is registered there; the page
+  cannot get them.
+  To get the refresh token, register the redirect URI that the page shows (the address of the SMTP page) at the
+  provider, enter the client ID and the client secret, and click "Authorize with the provider". The page saves the
+  settings and opens the sign-in page of the provider. Sign in with the account whose mailbox sends the mail and agree.
+  The provider sends you back to the SMTP page, which stores the refresh token (the box stays empty, as a stored secret
+  is never shown). Only an administrator can do this, and the sign-in has to be finished within 10 minutes and on the
+  same server it was started on. If the provider does not return a refresh token, remove the access that the application
+  was given in the account of the provider, and authorize again.
+  The server gets an access token from the token URL when it sends a mail, and reuses it until it expires.
+- **From address**: the address the mail is sent from. When it is blank, the mail is sent from the address of the user who
+  sends it. When it is set (for example ``noreply@example.com``, which a mail server that only accepts mail from a verified
+  address needs), that user gets the replies.
+- **Timeouts**: connection, read, and write timeouts in seconds. When they are 0 or blank, 10, 30, and 30 seconds are used.
+  The connection and read timeouts also apply to the requests to the token URL of the OAuth2 provider.
+- **TLS protocols, Trusted hosts, Verify server identity**: for a mail server that does not meet the defaults, for example a
+  server with a self-signed certificate (add its host to "Trusted hosts"). Leave them as they are when the server has a
+  certificate from a public authority.
+
+The client secret, the refresh token, and the password are never shown again after they are saved.
+To keep one, leave its box empty; to remove it, click "Clear".
 
 To update SMTP settings:
 

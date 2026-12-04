@@ -106,63 +106,243 @@
               @if (section === 'smtp' && !!applicationSettingsInfo) {
                 <div>
                   <div class="webpage-setting">
-                    <div class="row">
-                      <div class="col-3">
+                    <div class="smtp-grid">
+                      <div>
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">Host</h5>
                         </div>
                         <input class="width-max"
                           [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.host" />
                       </div>
-                      <div class="col-3">
+                      <div>
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">Port</h5>
                         </div>
-                        <input class="width-max"
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.port"
                           [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.port" />
+                        @if (smtpErrors.port; as error) {
+                          <div class="smtp-error">{{ error }}</div>
+                        }
                       </div>
                     </div>
-                    <div class="row mt-2">
-                      <div class="col-3">
+                    <div class="smtp-grid mt-2">
+                      <div>
                         <mat-checkbox [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.auth">Enable Auth</mat-checkbox>
                       </div>
-                      <div class="col-3">
+                      <div>
                         <mat-checkbox [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.startTlsEnable">Enable STARTTLS</mat-checkbox>
                       </div>
-                      <div class="col-3">
+                      <div>
                         <mat-checkbox [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.sslEnable">Enable SSL</mat-checkbox>
                       </div>
                     </div>
-                    <div class="row">
-                      <div class="col-3">
+                    <div class="smtp-grid">
+                      <div>
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">Auth Method</h5>
                         </div>
-                        <input class="width-max"
-                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.authMethod" />
+                        <select class="width-max smtp-select" [disabled]="!applicationSettingsInfo.smtpSettingsInfo.auth"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.authMethod">
+                          <option value="Password">Password</option>
+                          <option value="OAuth2">OAuth2 (XOAUTH2)</option>
+                        </select>
                       </div>
-                      <div class="col-3">
+                      <div>
                         <div class="subsubhead">
-                          <h5 class="subsubhead-heading">Auth Username</h5>
+                          <h5 class="subsubhead-heading">{{ authMethodIsOAuth2 ? 'Mailbox (E-mail Address)' : 'Auth Username' }}</h5>
                         </div>
                         <input class="width-max"
                           [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.authUsername" />
                       </div>
-                      <div class="col-3">
+                      @if (!authMethodIsOAuth2) {
+                      <div>
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">Auth Password</h5>
                         </div>
                         <input type="password" class="width-max" autocomplete="new-password"
-                          [placeholder]="authPasswordPlaceholder"
+                          [placeholder]="secretPlaceholder('authPassword')"
                           [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.authPassword" />
-                        @if (applicationSettingsInfo.smtpSettingsInfo.authPasswordSet && !authPasswordCleared) {
-                          <button mat-button type="button" (click)="clearAuthPassword()">Clear password</button>
+                        @if (isSecretStored('authPassword')) {
+                          <button mat-button type="button" (click)="clearSecret('authPassword')">Clear</button>
                         }
+                      </div>
+                      }
+                    </div>
+                    @if (authMethodIsOAuth2) {
+                      <div class="smtp-grid">
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">Provider</h5>
+                        </div>
+                        <select class="width-max smtp-select" [ngModel]="oauth2PresetId"
+                          (ngModelChange)="selectOAuth2Preset($event)">
+                          @for (preset of oauth2Presets; track preset.id) {
+                            <option [value]="preset.id">{{ preset.label }}</option>
+                          }
+                        </select>
+                      </div>
+                      @if (oauth2UsesTenant) {
+                        <div>
+                          <div class="subsubhead">
+                            <h5 class="subsubhead-heading">Tenant (ID or domain)</h5>
+                          </div>
+                          <input class="width-max" [class.smtp-invalid]="!oauth2Tenant.trim()"
+                            placeholder="contoso.onmicrosoft.com"
+                            [(ngModel)]="oauth2Tenant" />
+                          @if (!oauth2Tenant.trim()) {
+                            <div class="smtp-error">Enter the tenant ID or domain of your Microsoft 365.</div>
+                          }
+                        </div>
+                      }
+                      <div class="smtp-hint smtp-wide">{{ oauth2PresetHint }}</div>
+                      </div>
+                      <div class="smtp-grid">
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">OAuth2 Authorization URL (https)</h5>
+                        </div>
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.oauth2AuthorizationUrl"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2AuthorizationUrl" />
+                        @if (smtpErrors.oauth2AuthorizationUrl; as error) {
+                          <div class="smtp-error">{{ error }}</div>
+                        }
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">OAuth2 Token URL (https)</h5>
+                        </div>
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.oauth2TokenUrl"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2TokenUrl" />
+                        @if (smtpErrors.oauth2TokenUrl; as error) {
+                          @if (!(oauth2UsesTenant && !oauth2Tenant.trim())) {
+                          <div class="smtp-error">{{ error }}</div>
+                          }
+                        }
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">OAuth2 Scope</h5>
+                        </div>
+                        <input class="width-max"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2Scope" />
+                      </div>
+                      </div>
+                      <div class="smtp-grid">
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">OAuth2 Client ID</h5>
+                        </div>
+                        <input class="width-max"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2ClientId" />
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">OAuth2 Client Secret</h5>
+                        </div>
+                        <input type="password" class="width-max" autocomplete="new-password"
+                          [placeholder]="secretPlaceholder('oauth2ClientSecret')"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2ClientSecret" />
+                        @if (isSecretStored('oauth2ClientSecret')) {
+                          <button mat-button type="button" (click)="clearSecret('oauth2ClientSecret')">Clear</button>
+                        }
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">OAuth2 Refresh Token</h5>
+                        </div>
+                        <input type="password" class="width-max" autocomplete="new-password"
+                          [placeholder]="secretPlaceholder('oauth2RefreshToken')"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2RefreshToken" />
+                        @if (isSecretStored('oauth2RefreshToken')) {
+                          <button mat-button type="button" (click)="clearSecret('oauth2RefreshToken')">Clear</button>
+                        }
+                      </div>
+                      </div>
+                      <div class="smtp-grid">
+                      <div class="smtp-wide">
+                        <button mat-stroked-button type="button" [disabled]="!canAuthorizeSmtpOAuth2"
+                          (click)="authorizeSmtpOAuth2()">Authorize with the provider</button>
+                        <div class="smtp-hint">Saves these settings and opens the sign-in page of the provider. After you sign in and agree, the refresh token is stored here. Register this address as the redirect URI of the OAuth client at the provider: <code>{{ oauth2RedirectUri }}</code></div>
+                        <div class="smtp-hint">Leave the refresh token empty to use the client credentials grant, where the application signs in as itself.</div>
+                      </div>
+                      </div>
+                    }
+                    <div class="smtp-grid">
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">From Address (optional)</h5>
+                        </div>
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.fromAddress"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.fromAddress" />
+                        @if (smtpErrors.fromAddress; as error) {
+                          <div class="smtp-error">{{ error }}</div>
+                        }
+                      </div>
+                      <div class="smtp-hint smtp-wide">Blank: the mail is sent from the address of the user who sends it. When set, that user gets the replies.</div>
+                    </div>
+                    <div class="smtp-grid">
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">Connection Timeout (sec)</h5>
+                        </div>
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.connectionTimeout" type="number" min="0" placeholder="Default: 10"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.connectionTimeout" />
+                        @if (smtpErrors.connectionTimeout; as error) {
+                          <div class="smtp-error">{{ error }}</div>
+                        }
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">Read Timeout (sec)</h5>
+                        </div>
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.readTimeout" type="number" min="0" placeholder="Default: 30"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.readTimeout" />
+                        @if (smtpErrors.readTimeout; as error) {
+                          <div class="smtp-error">{{ error }}</div>
+                        }
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">Write Timeout (sec)</h5>
+                        </div>
+                        <input class="width-max" [class.smtp-invalid]="!!smtpErrors.writeTimeout" type="number" min="0" placeholder="Default: 30"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.writeTimeout" />
+                        @if (smtpErrors.writeTimeout; as error) {
+                          <div class="smtp-error">{{ error }}</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="smtp-grid">
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">TLS Protocols</h5>
+                        </div>
+                        <div class="smtp-checks">
+                          @for (protocol of tlsProtocols; track protocol) {
+                            <mat-checkbox [checked]="isTlsProtocolSelected(protocol)"
+                              (change)="setTlsProtocol(protocol, $event.checked)">{{ protocol }}</mat-checkbox>
+                          }
+                        </div>
+                        <div class="smtp-hint">None selected: the Java default.</div>
+                      </div>
+                      <div>
+                        <div class="subsubhead">
+                          <h5 class="subsubhead-heading">Trusted Hosts</h5>
+                        </div>
+                        <input class="width-max" placeholder="* or smtp.example.com"
+                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.sslTrust" />
+                        <div class="smtp-hint">Hosts whose certificate is trusted without a check. * trusts every host.</div>
+                      </div>
+                    </div>
+                    <div class="smtp-grid mt-2">
+                      <div class="smtp-wide">
+                        <mat-checkbox [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.checkServerIdentity">Verify server certificate host name</mat-checkbox>
+                        <div class="smtp-hint smtp-hint-indent">Checks that the certificate of the mail server is issued for the Host above, so that no one else can pose as the server. Turn it off only for a server whose certificate does not match its host name.</div>
                       </div>
                     </div>
                     <div class="actions pt-4">
                       <div>
-                        <button mat-raised-button color="primary" (click)="updateApplicationSettingsInfo()">
+                        <button mat-raised-button color="primary" [disabled]="hasSmtpErrors" (click)="updateApplicationSettingsInfo()">
                           Update
                         </button>
                         <button mat-raised-button color="warn" (click)="testEmailSettings()">

@@ -68,41 +68,41 @@ public class MailService {
         }
     }
 
-    private Session createSession(ScoreUser requester) {
-        Properties props = new Properties();
+    @Autowired
+    private SmtpOAuth2TokenClient oauth2TokenClient;
 
-        boolean smtpAuth = applicationConfigurationService.getBooleanProperty(
-                requester, "score.mail.smtp.auth", true);
-        boolean smtpSslEnable = applicationConfigurationService.getBooleanProperty(
-                requester, "score.mail.smtp.ssl.enable", false);
-        boolean smtpStartTlsEnable = applicationConfigurationService.getBooleanProperty(
-                requester, "score.mail.smtp.starttls.enable", true);
-        String smtpHost = applicationConfigurationService.getProperty(requester, "score.mail.smtp.host");
-        int smtpPort = applicationConfigurationService.getIntProperty(
-                requester, "score.mail.smtp.port", (smtpStartTlsEnable) ? 587 : ((smtpSslEnable) ? 465 : 25));
+    Session createSession(ScoreUser requester) {
+        return createSession(SmtpConfiguration.of(applicationConfigurationService, requester));
+    }
 
-        props.put("mail.smtp.host", smtpHost);
-        props.put("mail.smtp.port", smtpPort);
-        props.put("mail.smtp.auth", smtpAuth);
-        props.put("mail.smtp.ssl.enable", smtpSslEnable);
-        props.put("mail.smtp.starttls.enable", smtpStartTlsEnable);
-
-        String authenticationMethod = applicationConfigurationService.getProperty(
-                requester, "score.mail.smtp.auth.method");
-        if ("Password".equals(authenticationMethod)) {
-            String smtpUserName = applicationConfigurationService.getProperty(
-                    requester, "score.mail.smtp.auth.username");
-            String smtpUserPassword = applicationConfigurationService.getProperty(
-                    requester, "score.mail.smtp.auth.password");
-
-            return Session.getInstance(props, new Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(smtpUserName, smtpUserPassword);
-                }
-            });
-        } else {
-            throw new IllegalStateException("Unsupported Mail Authentication Method: " + authenticationMethod);
+    private Session createSession(SmtpConfiguration smtp) {
+        if (!smtp.hasHost()) {
+            throw new IllegalStateException("The SMTP host is not configured.");
         }
+        Properties props = smtp.toProperties();
+        if (!smtp.auth()) {
+            return Session.getInstance(props);
+        }
+
+        String secret;
+        if (smtp.isPassword()) {
+            secret = smtp.authPassword();
+        } else if (smtp.isOAuth2()) {
+            if (smtp.authUsername().isBlank()) {
+                throw new IllegalStateException("The auth username (the mailbox) is required for OAuth2 authentication.");
+            }
+            secret = oauth2TokenClient.getAccessToken(smtp.oauth2TokenUrl(), smtp.oauth2ClientId(),
+                    smtp.oauth2ClientSecret(), smtp.oauth2RefreshToken(), smtp.oauth2Scope(), smtp.timeouts());
+        } else {
+            throw new IllegalStateException("Unsupported Mail Authentication Method: " + smtp.authMethod());
+        }
+
+        String username = smtp.authUsername();
+        return Session.getInstance(props, new Authenticator() {
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(username, secret);
+            }
+        });
     }
 
     /**
@@ -114,8 +114,7 @@ public class MailService {
      * @return the reason why the notification was not sent, or empty when it was sent or when no SMTP host is configured
      */
     public Optional<String> sendNotification(ScoreUser requester, Supplier<SendMailRequest> request) {
-        String smtpHost = applicationConfigurationService.getProperty(requester, "score.mail.smtp.host");
-        if (smtpHost == null || smtpHost.isBlank()) {
+        if (!SmtpConfiguration.isHostConfigured(applicationConfigurationService, requester)) {
             logger.debug("The notification e-mail was skipped: no SMTP host is configured.");
             return Optional.empty();
         }
@@ -129,15 +128,21 @@ public class MailService {
     }
 
     void sendMail(ScoreUser requester, SendMailRequest request) {
-        Session session = createSession(requester);
+        SmtpConfiguration smtp = SmtpConfiguration.of(applicationConfigurationService, requester);
+        Session session = createSession(smtp);
 
-        String senderAddress = requester.emailAddress();
+        // The mail comes from the address the administrator set, when there is one; the requester then gets the replies.
+        boolean fixedFrom = !smtp.fromAddress().isBlank();
+        String senderAddress = fixedFrom ? smtp.fromAddress() : requester.emailAddress();
         if (senderAddress == null) {
             throw new IllegalStateException("The user '" + requester.username() + "' does not have a registered email address.");
         }
         MimeMessage msg = new MimeMessage(session);
         try {
             msg.setFrom(new InternetAddress(senderAddress, requester.name(), "UTF-8"));
+            if (fixedFrom && requester.emailAddress() != null && !requester.emailAddress().isBlank()) {
+                msg.setReplyTo(new Address[]{new InternetAddress(requester.emailAddress(), requester.name(), "UTF-8")});
+            }
         } catch (MessagingException | UnsupportedEncodingException e) {
             throw new IllegalStateException("Invalid sender address: " + senderAddress, e);
         }

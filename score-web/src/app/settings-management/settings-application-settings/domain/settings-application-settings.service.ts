@@ -30,6 +30,16 @@ export class SettingsApplicationSettingsService {
     });
   }
 
+  /** Starts the sign-in at the mail provider, with the saved SMTP settings; the answer is the page to go to. */
+  authorizeSmtpOAuth2(redirectUri: string): Observable<{ authorizationUrl: string }> {
+    return this.http.post<{ authorizationUrl: string }>('/api/application/settings/smtp/oauth2/authorize', {redirectUri});
+  }
+
+  /** What the provider sent back to the page; the server trades the code for the refresh token and stores it. */
+  completeSmtpOAuth2(code: string, state: string): Observable<any> {
+    return this.http.post('/api/application/settings/smtp/oauth2/callback', {code, state});
+  }
+
   validateEmail(q: string): Observable<any> {
     return this.http.put('/api/accounts/email-validation', {
       q

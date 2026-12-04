@@ -3,8 +3,12 @@ package org.oagi.score.gateway.http.api.application_management.controller;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.application_management.controller.payload.ApplicationConfigurationChangeRequest;
 import org.oagi.score.gateway.http.api.application_management.controller.payload.FilenameExpressionValidationRequest;
+import org.oagi.score.gateway.http.api.application_management.controller.payload.SmtpOAuth2AuthorizeRequest;
+import org.oagi.score.gateway.http.api.application_management.controller.payload.SmtpOAuth2AuthorizeResponse;
+import org.oagi.score.gateway.http.api.application_management.controller.payload.SmtpOAuth2CallbackRequest;
 import org.oagi.score.gateway.http.api.application_management.model.ApplicationSettingsInfo;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationCommandService;
+import org.oagi.score.gateway.http.api.mail.service.SmtpOAuth2AuthorizationService;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +37,9 @@ public class ApplicationConfigurationCommandController {
     private ApplicationConfigurationCommandService service;
 
     @Autowired
+    private SmtpOAuth2AuthorizationService smtpOAuth2AuthorizationService;
+
+    @Autowired
     private SessionService sessionService;
 
     /**
@@ -48,6 +55,30 @@ public class ApplicationConfigurationCommandController {
             @RequestBody ApplicationSettingsInfo applicationSettingsInfo) {
 
         service.updateApplicationSettingsInfo(sessionService.asScoreUser(user), applicationSettingsInfo);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Starts the sign-in at the mail provider that gives the SMTP OAuth2 refresh token. It uses the saved SMTP settings.
+     *
+     * @return the sign-in page of the provider, which the administrator is sent to
+     */
+    @PostMapping(value = "/settings/smtp/oauth2/authorize")
+    public SmtpOAuth2AuthorizeResponse authorizeSmtpOAuth2(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestBody SmtpOAuth2AuthorizeRequest request) {
+
+        return new SmtpOAuth2AuthorizeResponse(
+                smtpOAuth2AuthorizationService.start(sessionService.asScoreUser(user), request.redirectUri()));
+    }
+
+    /** Finishes that sign-in: the code the provider sent back is traded for the refresh token, which is stored. */
+    @PostMapping(value = "/settings/smtp/oauth2/callback")
+    public ResponseEntity<Void> completeSmtpOAuth2(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestBody SmtpOAuth2CallbackRequest request) {
+
+        smtpOAuth2AuthorizationService.complete(sessionService.asScoreUser(user), request.code(), request.state());
         return ResponseEntity.noContent().build();
     }
 
