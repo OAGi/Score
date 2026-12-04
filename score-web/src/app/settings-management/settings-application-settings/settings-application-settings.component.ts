@@ -94,6 +94,8 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initializeFilenamePreviewStreams();
     this.loading = true;
+    // The cached user info may predate server-side flags such as webBaseUrlConfigured.
+    this.auth.reloadUserToken().subscribe();
     forkJoin([
       this.settingsService.load(),
       this.webPageInfoService.load()
@@ -235,6 +237,11 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
           });
         }
       });
+  }
+
+  get isWebBaseUrlMissingForEmailWorkflows(): boolean {
+    const props = this.auth.getUserToken()?.functionsRequiringEmailTransmission;
+    return !!props?.enabled && props.webBaseUrlConfigured === false;
   }
 
   updateFunctionsRequiringEmailTransmissionConfiguration(value: boolean) {

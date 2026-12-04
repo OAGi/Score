@@ -8,6 +8,12 @@
             <span class="title">{{ sectionTitle }}</span>
             <span class="flex-11-auto"></span>
           </mat-toolbar>
+          @if (section === 'features' && isWebBaseUrlMissingForEmailWorkflows) {
+            <div class="notice warning mt-0" role="alert">
+              <mat-icon>warning</mat-icon>
+              <span>Email-Based Workflows is enabled, but SCORE_WEB_BASE_URL is not set, so emails that contain links are not sent. Please contact your administrator to set it.</span>
+            </div>
+          }
           <mat-card class="mb-2">
             <mat-card-content class="mat-card-container">
               @if (section === 'features') {

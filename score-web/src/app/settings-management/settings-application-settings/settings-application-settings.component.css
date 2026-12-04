@@ -100,3 +100,29 @@
     margin-top: 6px;
   }
 }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--mat-sys-secondary-container, #e8f0fe);
+  color: var(--mat-sys-on-secondary-container, #1f3a5f);
+}
+
+.notice mat-icon {
+  flex-shrink: 0;
+}
+
+.notice.warning {
+  background: var(--mat-sys-error-container, #fdecea);
+  color: var(--mat-sys-on-error-container, #8c1d18);
+  font-weight: 500;
+}
+
+/* The global toolbar divider would cut between the title and the notice below it. */
+.layout-main .mat-toolbar-single-row {
+  box-shadow: none;
+}
