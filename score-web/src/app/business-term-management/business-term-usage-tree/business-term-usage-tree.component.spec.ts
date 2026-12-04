@@ -14,9 +14,10 @@ const DIR = 'src/app/business-term-management/business-term-usage-tree/business-
 
 function usage(id: number): BusinessTermUsage {
   return {
-    topLevelAsbiepId: id, propertyTerm: 'Purchase Order', version: '1.0', state: 'WIP', releaseNum: '10.12',
+    topLevelAsbiepId: id, propertyTerm: 'Purchase Order', version: '1.0', state: 'WIP', releaseId: 12, releaseNum: '10.12',
     owner: { userId: 1, loginId: 'owner', username: 'Owner' } as any,
     lastUpdated: { who: { userId: 2, loginId: 'updater', username: 'Updater' } as any, when: new Date('2026-01-01T00:00:00') },
+    businessContexts: [],
     nodes: [
       {bieType: 'BBIE', bieId: 11, path: 'ASBIEP-1>ABIE-1>BBIE-11', hashPath: 'bbie-hash', name: 'Tax Identifier',
         assignments: [{ assignedBizTermId: 101, typeCode: 'Synonym', primaryIndicator: true }]},

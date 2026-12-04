@@ -16,6 +16,7 @@ import { AccountListService } from '../../account-management/domain/account-list
 import { ListPageComponent } from '../list-page/list-page.component';
 import { ScoreTableViewComponent } from './score-table-view.component';
 import { SCORE_TABLE } from './score-table';
+import { MatPaginator } from '@angular/material/paginator';
 import { TableColumnsState } from './table-columns-state';
 import { defineTable } from './table-def';
 import { UserToken } from '../../authentication/domain/auth';
@@ -292,6 +293,11 @@ class CorrectingHostComponent extends Base {
   };
 }
 
+/** The paginator is private to the view, which the tests read to see what the view sets on it. */
+function paginatorOf(view: ScoreTableViewComponent): MatPaginator {
+  return (view as unknown as { paginator(): MatPaginator }).paginator();
+}
+
 describe('ScoreTableViewComponent', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -324,7 +330,7 @@ describe('ScoreTableViewComponent', () => {
     };
     fixture.detectChanges();
     const view = fixture.debugElement.query(By.directive(ScoreTableViewComponent)).componentInstance as ScoreTableViewComponent;
-    view.paginator().pageIndex = 1;
+    paginatorOf(view).pageIndex = 1;
     view.reload();
     fixture.componentInstance.requests.length = 0;
 
@@ -332,15 +338,15 @@ describe('ScoreTableViewComponent', () => {
     view.reload();
 
     expect(fixture.componentInstance.requests.map(r => new HttpParams({ fromString: r }).get('pageIndex'))).toEqual(['1', '0']);
-    expect(view.paginator().pageIndex).toBe(0);
-    expect(view.paginator().length).toBe(10);
+    expect(paginatorOf(view).pageIndex).toBe(0);
+    expect(paginatorOf(view).length).toBe(10);
     expect(view.dataSource.data.length).toBe(1);
 
-    view.paginator().pageIndex = 1;
+    paginatorOf(view).pageIndex = 1;
     length = 0;
     view.reload();
 
-    expect(view.paginator().pageIndex).toBe(0);
+    expect(paginatorOf(view).pageIndex).toBe(0);
     expect(view.dataSource.data).toEqual([]);
   });
 

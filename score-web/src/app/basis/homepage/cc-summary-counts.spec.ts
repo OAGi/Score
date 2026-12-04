@@ -1,3 +1,4 @@
+import { Destination } from '../../common/destinations/destinations';
 import { CC_KINDS, ccCountOfState, ccCountsByKinds, ccCountsByUsersAndStates, ccDestinations } from './cc-summary-counts';
 
 describe('ccCountsByUsersAndStates', () => {
@@ -61,7 +62,7 @@ describe('ccDestinations', () => {
     BDT: { oagis: { WIP: 1 } },
     CODE_LIST: { oagis: { WIP: 3 }, other: { WIP: 1 } },
   });
-  const q = (d: { queryParams: { q: string } }) => atob(d.queryParams.q);
+  const q = (d: Destination) => atob(d.queryParams['q']);
 
   it('names each kind that has some, with how many, and opens its list with the filter of the number', () => {
     const destinations = ccDestinations(byKinds, [{ key: 'releaseId', value: 7 }], 'WIP', 'oagis');

@@ -1,3 +1,4 @@
+import { Destination } from '../../common/destinations/destinations';
 import { extDestinations } from './ext-destinations';
 
 describe('extDestinations', () => {
@@ -8,7 +9,7 @@ describe('extDestinations', () => {
     { releaseId: 3, releaseNum: '10.9', ownerUsername: 'bob', state: 'WIP', count: 4 },
     { releaseId: 5, releaseNum: '10.13.3', ownerUsername: 'carol', state: 'WIP', count: 5 },
   ];
-  const q = (d: { queryParams: { q: string } }) => atob(d.queryParams.q);
+  const q = (d: Destination) => atob(d.queryParams['q']);
 
   it('names each release that has some, with how many, the newest first', () => {
     const destinations = extDestinations(counts, 'UEG', 'WIP', 'bob');

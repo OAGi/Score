@@ -14,6 +14,7 @@ function usage(id: number, when: string, state = 'WIP'): BusinessTermUsage {
     topLevelAsbiepId: id, propertyTerm: 'Purchase Order', version: '1.0', state, releaseId: 12, releaseNum: '10.12',
     owner: { userId: 1, loginId: 'owner', username: 'Owner' } as any,
     lastUpdated: { who: { userId: 2, loginId: 'updater', username: 'Updater' } as any, when: new Date(when) },
+    businessContexts: [],
     nodes: []
   };
 }

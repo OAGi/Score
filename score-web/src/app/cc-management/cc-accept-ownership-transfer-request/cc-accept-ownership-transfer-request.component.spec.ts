@@ -1,4 +1,4 @@
-import { NEVER, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { convertToParamMap } from '@angular/router';
 import { CcAcceptOwnershipTransferRequestComponent } from './cc-accept-ownership-transfer-request.component';
 
@@ -11,7 +11,7 @@ describe('CcAcceptOwnershipTransferRequestComponent', () => {
   } = {}) {
     const service = {
       getCoreComponent: vi.fn(() => of({ den: 'Party. Details', state: options.state ?? 'WIP', owner: { loginId: 'Owner' } })),
-      transferOwnership: vi.fn(() => of(null)),
+      transferOwnership: vi.fn((): Observable<{ notificationWarning?: string } | null> => of(null)),
     };
     const request = options.request ??
       { status: 'PENDING', subjectType: options.typeOfRoute ?? 'ACC', subjectId: 9, requesterLoginId: 'asker', ownerLoginId: 'owner' };
