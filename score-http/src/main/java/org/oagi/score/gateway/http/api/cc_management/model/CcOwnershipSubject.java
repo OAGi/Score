@@ -13,4 +13,9 @@ import java.math.BigInteger;
  */
 public record CcOwnershipSubject(String type, BigInteger manifestId, String den, LibrarySummaryRecord library,
                                  ReleaseSummaryRecord release, UserSummaryRecord owner, CcState state) {
+
+    /** The path of the page of the core component in the web application. */
+    public String webPath() {
+        return "DT".equals(type) ? "/data_type/" + manifestId : "/core_component/" + type.toLowerCase() + "/" + manifestId;
+    }
 }

@@ -16,9 +16,11 @@ import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePacka
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcOwnershipSubject;
 import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
+import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestSubject;
 import org.oagi.score.gateway.http.api.mail.model.MailTemplateInfo;
 import org.oagi.score.gateway.http.api.mail.model.TextTemplate;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
+import org.oagi.score.gateway.http.common.util.ValidityText;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.configuration.WebBaseUrl;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -34,10 +36,6 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
@@ -76,8 +74,6 @@ public class MailService {
      * zone of the user who gets the mail, so the time says its zone ({@code Dec 4, 2026, 12:10 PM EST}).
      */
     private Clock clock = Clock.systemDefaultZone();
-
-    private static final DateTimeFormatter UNTIL_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a z", Locale.ENGLISH);
 
     private static final String MISSING_WEB_BASE_URL_WARNING = "SCORE_WEB_BASE_URL (score.web-base-url) is not set, "
             + "so the e-mails that hold a link to this installation (e-mail verification, BIE and BIE Package ownership "
@@ -254,32 +250,8 @@ public class MailService {
                 ? user.username() : user.username() + " (" + firstName + ")";
     }
 
-    /** A time in the unit that fits it, for a mail: {@code 10 minutes}, {@code 1 hour}, {@code 2 days}. */
-    static String describe(Duration duration) {
-        long minutes = Math.max(1, duration.toMinutes());
-        if (minutes % (24 * 60) == 0) {
-            return plural(minutes / (24 * 60), "day");
-        }
-        if (minutes % 60 == 0) {
-            return plural(minutes / 60, "hour");
-        }
-        return plural(minutes, "minute");
-    }
-
-    /**
-     * The time at which something that is valid for the time given from now is not valid any more, for a mail: the date, the time and the
-     * time zone, as {@code Dec 4, 2026, 12:10 PM EST}.
-     */
-    static String until(Instant now, Duration validFor, ZoneId zone) {
-        return UNTIL_FORMAT.format(now.plus(validFor).atZone(zone));
-    }
-
     private String validUntil(Duration validFor) {
-        return until(clock.instant(), validFor, clock.getZone());
-    }
-
-    private static String plural(long count, String unit) {
-        return count + " " + unit + (count == 1 ? "" : "s");
+        return ValidityText.until(clock.instant(), validFor, clock.getZone());
     }
 
     private static String urlEncode(String value) {
@@ -292,16 +264,35 @@ public class MailService {
     }
 
     /**
-     * Asks the owner of a BIE to transfer it to the requester. The recipient and the links are the server's, not the caller's.
-     * The link carries only the token of the request, which the server issued and keeps; the mail tells how long it is valid.
+     * Asks the owner of what the subject is (a BIE, a BIE Package or a core component) to transfer it to the requester. The
+     * recipient and the links are the server's, not the caller's. The link carries only the token of the request, which the
+     * server issued and keeps; the mail tells how long it is valid.
      */
-    public void sendBieOwnershipTransferRequest(ScoreUser requester, ScoreUser owner, TopLevelAsbiepSummaryRecord bie,
-                                                String requestToken, Duration validFor) {
-        Map<String, Object> parameters = bieParameters(bie);
+    public void sendOwnershipTransferRequest(ScoreUser requester, ScoreUser owner, OwnershipTransferRequestSubject subject,
+                                             String requestToken, Duration validFor) {
+        Map<String, Object> parameters;
+        String templateName;
+        switch (subject.type()) {
+            case BIE -> {
+                parameters = bieParameters(subject.path(), subject.name(), subject.propertyTerm(), subject.library(),
+                        subject.release());
+                templateName = MailTemplateCatalog.BIE_OWNERSHIP_TRANSFER_REQUEST;
+            }
+            case BIE_PACKAGE -> {
+                parameters = biePackageParameters(subject.path(), subject.name(), subject.versionName(), subject.versionId());
+                templateName = MailTemplateCatalog.BIE_PACKAGE_OWNERSHIP_TRANSFER_REQUEST;
+            }
+            case CORE_COMPONENT -> {
+                parameters = ccParameters(subject.path(), subject.name(), subject.coreComponentType(), subject.library(),
+                        subject.release());
+                templateName = MailTemplateCatalog.CC_OWNERSHIP_TRANSFER_REQUEST;
+            }
+            default -> throw new IllegalArgumentException("Unknown subject of the request: " + subject.type());
+        }
         parameters.put("requestToken", requestToken);
-        parameters.put("requestValidity", describe(validFor));
+        parameters.put("requestValidity", ValidityText.describe(validFor));
         parameters.put("requestValidUntil", validUntil(validFor));
-        send(requester, owner, MailTemplateCatalog.BIE_OWNERSHIP_TRANSFER_REQUEST, parameters);
+        send(requester, owner, templateName, parameters);
     }
 
     /**
@@ -313,67 +304,55 @@ public class MailService {
     }
 
     /** What the mails about a BIE say of it: the link, the names, the library and the release. */
-    private Map<String, Object> bieParameters(TopLevelAsbiepSummaryRecord bie) {
+    private Map<String, Object> bieParameters(String path, String den, String propertyTerm, String library, String release) {
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put("bieLink", webLink("/profile_bie/" + bie.topLevelAsbiepId().value()));
-        parameters.put("bieDen", bie.den());
-        parameters.put("biePropertyTerm", bie.propertyTerm());
-        parameters.put("bieLibraryName", bie.library() == null ? "" : bie.library().name());
-        parameters.put("bieReleaseNum", bie.release() == null ? "" : bie.release().releaseNum());
+        parameters.put("bieLink", webLink(path));
+        parameters.put("bieDen", den);
+        parameters.put("biePropertyTerm", propertyTerm);
+        parameters.put("bieLibraryName", orEmpty(library));
+        parameters.put("bieReleaseNum", orEmpty(release));
         return parameters;
+    }
+
+    private Map<String, Object> bieParameters(TopLevelAsbiepSummaryRecord bie) {
+        return bieParameters("/profile_bie/" + bie.topLevelAsbiepId().value(), bie.den(), bie.propertyTerm(),
+                bie.library() == null ? null : bie.library().name(), bie.release() == null ? null : bie.release().releaseNum());
+    }
+
+    private static String orEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     /** Like {@link #bieOwnershipTransferAcceptance}, for a BIE Package. */
     public SendMailRequest biePackageOwnershipTransferAcceptance(ScoreUser newOwner, BiePackageId biePackageId,
                                                                  String name, String versionName, String versionId) {
         return mail(newOwner, MailTemplateCatalog.BIE_PACKAGE_OWNERSHIP_TRANSFER_ACCEPTANCE,
-                biePackageParameters(biePackageId, name, versionName, versionId));
+                biePackageParameters("/bie_package/" + biePackageId.value(), name, versionName, versionId));
     }
 
-    private Map<String, Object> biePackageParameters(BiePackageId biePackageId, String name, String versionName,
-                                                     String versionId) {
+    private Map<String, Object> biePackageParameters(String path, String name, String versionName, String versionId) {
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put("biePackageLink", webLink("/bie_package/" + biePackageId.value()));
+        parameters.put("biePackageLink", webLink(path));
         parameters.put("biePackageName", name);
         parameters.put("biePackageVersionName", versionName);
         parameters.put("biePackageVersionId", versionId);
         return parameters;
     }
 
-    /** Asks the owner of a BIE Package to transfer it to the requester. The recipient and the links are the server's. */
-    public void sendBiePackageOwnershipTransferRequest(ScoreUser requester, ScoreUser owner,
-                                                       BiePackageSummaryRecord biePackage, String requestToken,
-                                                       Duration validFor) {
-        Map<String, Object> parameters = biePackageParameters(biePackage.biePackageId(), biePackage.name(),
-                biePackage.versionName(), biePackage.versionId());
-        parameters.put("requestToken", requestToken);
-        parameters.put("requestValidity", describe(validFor));
-        parameters.put("requestValidUntil", validUntil(validFor));
-        send(requester, owner, MailTemplateCatalog.BIE_PACKAGE_OWNERSHIP_TRANSFER_REQUEST, parameters);
-    }
-
     /** What the mails about a core component say of it: the link, the names, the type, the library and the release. */
-    private Map<String, Object> ccParameters(CcOwnershipSubject cc) {
-        String path = "DT".equals(cc.type())
-                ? "/data_type/" + cc.manifestId()
-                : "/core_component/" + cc.type().toLowerCase() + "/" + cc.manifestId();
+    private Map<String, Object> ccParameters(String path, String den, String type, String library, String release) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("ccLink", webLink(path));
-        parameters.put("ccDen", cc.den());
-        parameters.put("ccLibraryName", cc.library() == null ? "" : cc.library().name());
-        parameters.put("ccReleaseNum", cc.release() == null ? "" : cc.release().releaseNum());
-        parameters.put("ccType", cc.type());
+        parameters.put("ccDen", den);
+        parameters.put("ccLibraryName", orEmpty(library));
+        parameters.put("ccReleaseNum", orEmpty(release));
+        parameters.put("ccType", type);
         return parameters;
     }
 
-    /** Asks the owner of a core component to transfer it to the requester. The recipient and the links are the server's. */
-    public void sendCcOwnershipTransferRequest(ScoreUser requester, ScoreUser owner, CcOwnershipSubject cc,
-                                               String requestToken, Duration validFor) {
-        Map<String, Object> parameters = ccParameters(cc);
-        parameters.put("requestToken", requestToken);
-        parameters.put("requestValidity", describe(validFor));
-        parameters.put("requestValidUntil", validUntil(validFor));
-        send(requester, owner, MailTemplateCatalog.CC_OWNERSHIP_TRANSFER_REQUEST, parameters);
+    private Map<String, Object> ccParameters(CcOwnershipSubject cc) {
+        return ccParameters(cc.webPath(), cc.den(), cc.type(), cc.library() == null ? null : cc.library().name(),
+                cc.release() == null ? null : cc.release().releaseNum());
     }
 
     /** Like {@link #bieOwnershipTransferAcceptance}, for a core component. */
@@ -393,7 +372,7 @@ public class MailService {
     public SendMailRequest emailValidation(ScoreUser requester, String token, Duration validFor) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("emailValidationLink", webLink("/settings/email_validation?q=" + urlEncode(token)));
-        parameters.put("emailValidationValidity", describe(validFor));
+        parameters.put("emailValidationValidity", ValidityText.describe(validFor));
         parameters.put("emailValidationValidUntil", validUntil(validFor));
         return mail(requester, MailTemplateCatalog.EMAIL_VALIDATION, parameters);
     }

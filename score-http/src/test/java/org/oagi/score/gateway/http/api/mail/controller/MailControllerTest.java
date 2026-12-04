@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.mail.controller;
 
+import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestSubject;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
@@ -58,6 +59,7 @@ class MailControllerTest {
     private static final TopLevelAsbiepId BIE_ID = new TopLevelAsbiepId(BigInteger.valueOf(7));
 
     private final MailService mailService = mock(MailService.class);
+    private final org.oagi.score.gateway.http.api.message_management.service.MessageCommandService messageCommandService = mock(org.oagi.score.gateway.http.api.message_management.service.MessageCommandService.class);
     private final BieService bieService = mock(BieService.class);
     private final BiePackageQueryService biePackageQueryService = mock(BiePackageQueryService.class);
     private final CcQueryService ccQueryService = mock(CcQueryService.class);
@@ -73,6 +75,7 @@ class MailControllerTest {
 
     MailControllerTest() {
         ReflectionTestUtils.setField(controller, "mailService", mailService);
+        ReflectionTestUtils.setField(controller, "messageCommandService", messageCommandService);
         ReflectionTestUtils.setField(controller, "bieService", bieService);
         ReflectionTestUtils.setField(controller, "biePackageQueryService", biePackageQueryService);
         ReflectionTestUtils.setField(controller, "ccQueryService", ccQueryService);
@@ -110,7 +113,8 @@ class MailControllerTest {
                 principal, new BieOwnershipTransferRequestMail(BIE_ID));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        verify(mailService).sendBieOwnershipTransferRequest(asker, owner, bie, "tok", Duration.ofDays(3));
+        verify(mailService).sendOwnershipTransferRequest(asker, owner, OwnershipTransferRequestSubject.ofBie(bie), "tok", Duration.ofDays(3));
+        verify(messageCommandService).sendOwnershipTransferRequest(asker, owner, OwnershipTransferRequestSubject.ofBie(bie), "tok", Duration.ofDays(3));
         verify(transferRequests).issue(new Request("BIE", BIE_ID.value(), ASKER_ID, OWNER_ID));
     }
 
@@ -146,7 +150,7 @@ class MailControllerTest {
                 principal, new BieOwnershipTransferRequestMail(BIE_ID)))
                 .isInstanceOf(IllegalArgumentException.class);
 
-        verify(mailService, never()).sendBieOwnershipTransferRequest(any(), any(), any(), any(), any());
+        verify(mailService, never()).sendOwnershipTransferRequest(any(), any(), any(), any(), any());
     }
 
     @Test
@@ -162,7 +166,8 @@ class MailControllerTest {
                 principal, new BiePackageOwnershipTransferRequestMail(id));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        verify(mailService).sendBiePackageOwnershipTransferRequest(asker, owner, biePackage, "tok", Duration.ofDays(3));
+        verify(mailService).sendOwnershipTransferRequest(asker, owner, OwnershipTransferRequestSubject.ofBiePackage(biePackage), "tok", Duration.ofDays(3));
+        verify(messageCommandService).sendOwnershipTransferRequest(asker, owner, OwnershipTransferRequestSubject.ofBiePackage(biePackage), "tok", Duration.ofDays(3));
     }
 
     @Test
@@ -202,7 +207,8 @@ class MailControllerTest {
                 principal, new CcOwnershipTransferRequestMail("ACC", BigInteger.valueOf(9)));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        verify(mailService).sendCcOwnershipTransferRequest(asker, owner, cc, "tok", Duration.ofDays(3));
+        verify(mailService).sendOwnershipTransferRequest(asker, owner, OwnershipTransferRequestSubject.ofCoreComponent(cc), "tok", Duration.ofDays(3));
+        verify(messageCommandService).sendOwnershipTransferRequest(asker, owner, OwnershipTransferRequestSubject.ofCoreComponent(cc), "tok", Duration.ofDays(3));
         verify(transferRequests).issue(new Request("ACC", BigInteger.valueOf(9), ASKER_ID, OWNER_ID));
     }
 

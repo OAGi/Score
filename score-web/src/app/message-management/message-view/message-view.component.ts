@@ -8,12 +8,12 @@ import {finalize} from 'rxjs/operators';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Title} from '@angular/platform-browser';
 import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import { BasePageComponent } from '../../common/base-page/base-page.component';
+import {DatePipe} from '@angular/common';
+import {DetailPageComponent} from '../../common/detail-page/detail-page.component';
+import {DetailCardComponent} from '../../common/detail-card/detail-card.component';
 import {MatButton} from '@angular/material/button';
-import {MatDivider} from '@angular/material/list';
-import {MatLabel} from '@angular/material/form-field';
-import {MatCard, MatCardContent} from '@angular/material/card';
 import { MarkdownComponent } from 'ngx-markdown';
+import {messageTime} from './message-time';
 import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
 
 @Component({
@@ -21,7 +21,7 @@ import {MARKDOWN_PROVIDERS} from '../../common/markdown-providers';
     templateUrl: './message-view.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./message-view.component.css'],
-    imports: [BasePageComponent, MatButton, MatDivider, MatLabel, MatCard, MatCardContent, MarkdownComponent],
+    imports: [DetailPageComponent, DetailCardComponent, MatButton, MarkdownComponent, DatePipe],
     providers: [MARKDOWN_PROVIDERS]
 })
 export class MessageViewComponent implements OnInit {
@@ -54,6 +54,14 @@ export class MessageViewComponent implements OnInit {
         this.router.navigateByUrl('/message');
       });
     });
+  }
+
+  get initial(): string {
+    return (this.message.created?.who?.loginId ?? '?').trim().charAt(0).toUpperCase() || '?';
+  }
+
+  get time(): string {
+    return messageTime(this.message.created?.when);
   }
 
   backToMessages() {

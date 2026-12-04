@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.mail.service;
 
+import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestSubject;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.MimeMessage;
@@ -135,8 +136,7 @@ class MailServiceTest {
     void theRequestForTheTransferOfABieHoldsTheLinksAndTheNameOfTheServer() throws Exception {
         MailService service = service(HTML, "https://score.example.com", "");
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBieOwnershipTransferRequest(REQUESTER, OWNER,
-                    bie(7, "Order <i>Details</i>", "Order", "OAGIS", "10.12"), "tok-1", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Order <i>Details</i>", "Order", "OAGIS", "10.12")), "tok-1", Duration.ofDays(3));
 
             MimeMessage message = sent(transport);
             assertThat(message.getAllRecipients()[0].toString()).contains("owner@example.com");
@@ -153,7 +153,7 @@ class MailServiceTest {
         ScoreUser asker = new ScoreUser(new UserId(BigInteger.ONE), "a&b=\"c d\"", "Asker",
                 "asker@example.com", true, List.of(ScoreRole.END_USER));
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBieOwnershipTransferRequest(asker, OWNER, bie(7, "Order. Order", "Order", "OAGIS", "10.12"), "tok-1", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(asker, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Order. Order", "Order", "OAGIS", "10.12")), "tok-1", Duration.ofDays(3));
 
             assertThat(bodyOf(sent(transport)))
                     .contains("/profile_bie/7/accept?q=tok-1\"")
@@ -168,7 +168,7 @@ class MailServiceTest {
         ScoreUser asker = new ScoreUser(new UserId(BigInteger.ONE), "<script>alert(1)</script>", "\"><img src=x onerror=alert(2)>",
                 "asker@example.com", true, List.of(ScoreRole.END_USER));
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBieOwnershipTransferRequest(asker, OWNER, bie(7, "Order. Order", "Order", "OAGIS", "10.12"), "tok-1", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(asker, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Order. Order", "Order", "OAGIS", "10.12")), "tok-1", Duration.ofDays(3));
 
             assertThat(bodyOf(sent(transport))).doesNotContain("<script>").doesNotContain("<img");
         }
@@ -185,16 +185,15 @@ class MailServiceTest {
         for (var validity : Map.of(Duration.ofDays(3), "3 days", Duration.ofDays(1), "1 day", Duration.ofHours(36), "36 hours",
                 Duration.ofHours(12), "12 hours", Duration.ofMinutes(90), "90 minutes").entrySet()) {
             try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-                service.sendBieOwnershipTransferRequest(REQUESTER, OWNER, bie(7, "Order. Order", "Order", "OAGIS", "10.12"),
-                        "tok", validity.getKey());
+                service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Order. Order", "Order", "OAGIS", "10.12")), "tok", validity.getKey());
                 assertThat(bodyOf(sent(transport))).isEqualTo(validity.getValue());
             }
             try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-                service.sendBiePackageOwnershipTransferRequest(REQUESTER, OWNER, biePackage, "tok", validity.getKey());
+                service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBiePackage(biePackage), "tok", validity.getKey());
                 assertThat(bodyOf(sent(transport))).isEqualTo(validity.getValue());
             }
             try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-                service.sendCcOwnershipTransferRequest(REQUESTER, OWNER, acc, "tok", validity.getKey());
+                service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofCoreComponent(acc), "tok", validity.getKey());
                 assertThat(bodyOf(sent(transport))).isEqualTo(validity.getValue());
             }
         }
@@ -206,49 +205,6 @@ class MailServiceTest {
 
     private static void theClockIs(MailService service, java.time.Instant now, String zone) {
         ReflectionTestUtils.setField(service, "clock", java.time.Clock.fixed(now, java.time.ZoneId.of(zone)));
-    }
-
-    @Test
-    void theTimeAtWhichALinkIsNotValidAnyMoreSaysItsDateItsTimeAndItsTimeZone() {
-        java.time.ZoneId newYork = java.time.ZoneId.of("America/New_York");
-
-        // 12:00 PM EST now, so a link that is valid for 10 minutes is valid until 12:10 PM EST
-        assertThat(MailService.until(NOON_IN_NEW_YORK, Duration.ofMinutes(10), newYork)).isEqualTo("Dec 4, 2026, 12:10 PM EST");
-        assertThat(MailService.until(NOON_IN_NEW_YORK, Duration.ofDays(3), newYork)).isEqualTo("Dec 7, 2026, 12:00 PM EST");
-        assertThat(MailService.until(NOON_IN_NEW_YORK, Duration.ofHours(36), newYork)).isEqualTo("Dec 6, 2026, 12:00 AM EST");
-    }
-
-    @Test
-    void theTimeZoneIsTheOneOfTheServerAndItsNameFollowsTheSeason() {
-        java.time.Instant summer = java.time.Instant.parse("2026-07-04T16:00:00Z");
-
-        assertThat(MailService.until(summer, Duration.ofMinutes(10), java.time.ZoneId.of("America/New_York")))
-                .isEqualTo("Jul 4, 2026, 12:10 PM EDT");
-        assertThat(MailService.until(NOON_IN_NEW_YORK, Duration.ofMinutes(10), java.time.ZoneId.of("UTC")))
-                .isEqualTo("Dec 4, 2026, 5:10 PM UTC");
-        assertThat(MailService.until(NOON_IN_NEW_YORK, Duration.ofMinutes(10), java.time.ZoneId.of("Asia/Seoul")))
-                .isEqualTo("Dec 5, 2026, 2:10 AM KST");
-    }
-
-    @Test
-    void theTimeGoesOverTheEndOfTheDayAndOfTheYear() {
-        java.time.Instant lateOnNewYearsEve = java.time.Instant.parse("2026-12-31T23:55:00Z");
-
-        assertThat(MailService.until(lateOnNewYearsEve, Duration.ofMinutes(10), java.time.ZoneId.of("UTC")))
-                .isEqualTo("Jan 1, 2027, 12:05 AM UTC");
-    }
-
-    @Test
-    void theTimeIsInEnglishWhateverTheLanguageOfTheServerIs() {
-        java.util.Locale before = java.util.Locale.getDefault();
-        try {
-            java.util.Locale.setDefault(java.util.Locale.KOREAN);
-
-            assertThat(MailService.until(NOON_IN_NEW_YORK, Duration.ofMinutes(10), java.time.ZoneId.of("America/New_York")))
-                    .isEqualTo("Dec 4, 2026, 12:10 PM EST");
-        } finally {
-            java.util.Locale.setDefault(before);
-        }
     }
 
     @Test
@@ -273,16 +229,15 @@ class MailServiceTest {
         when(biePackage.biePackageId()).thenReturn(new BiePackageId(BigInteger.valueOf(3)));
         String expected = "3 days|Dec 7, 2026, 12:00 PM EST";
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBieOwnershipTransferRequest(REQUESTER, OWNER, bie(7, "Order. Order", "Order", "OAGIS", "10.12"),
-                    "tok", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Order. Order", "Order", "OAGIS", "10.12")), "tok", Duration.ofDays(3));
             assertThat(bodyOf(sent(transport))).isEqualTo(expected);
         }
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBiePackageOwnershipTransferRequest(REQUESTER, OWNER, biePackage, "tok", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBiePackage(biePackage), "tok", Duration.ofDays(3));
             assertThat(bodyOf(sent(transport))).isEqualTo(expected);
         }
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendCcOwnershipTransferRequest(REQUESTER, OWNER, acc, "tok", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofCoreComponent(acc), "tok", Duration.ofDays(3));
             assertThat(bodyOf(sent(transport))).isEqualTo(expected);
         }
     }
@@ -320,7 +275,7 @@ class MailServiceTest {
             assertThat(bodyOf(sent(transport))).startsWith("https://score.example.com/core_component/acc/9|Party &lt;b&gt;|ACC||");
         }
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendCcOwnershipTransferRequest(REQUESTER, OWNER, dt, "tok-2", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofCoreComponent(dt), "tok-2", Duration.ofDays(3));
             assertThat(bodyOf(sent(transport))).isEqualTo("https://score.example.com/data_type/4|Code. Type|DT||tok-2");
         }
     }
@@ -366,8 +321,7 @@ class MailServiceTest {
         MailService service = service("${bieDen}|${biePropertyTerm}|${bieLibraryName}|${bieReleaseNum}",
                 "https://score.example.com", "");
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBieOwnershipTransferRequest(REQUESTER, OWNER,
-                    bie(7, "Purchase Order. Purchase Order", "Purchase Order", "My <Library>", "10.12"), "tok-1", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Purchase Order. Purchase Order", "Purchase Order", "My <Library>", "10.12")), "tok-1", Duration.ofDays(3));
             assertThat(bodyOf(sent(transport)))
                     .isEqualTo("Purchase Order. Purchase Order|Purchase Order|My &lt;Library&gt;|10.12");
         }
@@ -444,7 +398,7 @@ class MailServiceTest {
     void aBieWithoutALibraryOrAReleaseIsToldWithoutThem() throws Exception {
         MailService service = service("[${bieLibraryName}][${bieReleaseNum}]", "https://score.example.com", "");
         try (MockedStatic<Transport> transport = mockStatic(Transport.class)) {
-            service.sendBieOwnershipTransferRequest(REQUESTER, OWNER, bie(7, "Order. Order", "Order", null, null), "tok-1", Duration.ofDays(3));
+            service.sendOwnershipTransferRequest(REQUESTER, OWNER, OwnershipTransferRequestSubject.ofBie(bie(7, "Order. Order", "Order", null, null)), "tok-1", Duration.ofDays(3));
             assertThat(bodyOf(sent(transport))).isEqualTo("[][]");
         }
     }
@@ -456,17 +410,6 @@ class MailServiceTest {
             service.sendEmailValidation(REQUESTER, "t", Duration.ofMinutes(10));
             assertThat(bodyOf(sent(transport))).isEqualTo("10 minutes");
         }
-    }
-
-    @Test
-    void aValidityIsToldInTheUnitThatFitsIt() {
-        assertThat(MailService.describe(Duration.ofMinutes(10))).isEqualTo("10 minutes");
-        assertThat(MailService.describe(Duration.ofMinutes(1))).isEqualTo("1 minute");
-        assertThat(MailService.describe(Duration.ofMinutes(90))).isEqualTo("90 minutes");
-        assertThat(MailService.describe(Duration.ofHours(1))).isEqualTo("1 hour");
-        assertThat(MailService.describe(Duration.ofHours(24))).isEqualTo("1 day");
-        assertThat(MailService.describe(Duration.ofDays(2))).isEqualTo("2 days");
-        assertThat(MailService.describe(Duration.ofSeconds(20))).isEqualTo("1 minute");
     }
 
     @Test

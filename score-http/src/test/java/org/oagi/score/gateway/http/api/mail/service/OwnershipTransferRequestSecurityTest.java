@@ -25,16 +25,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigInteger;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -92,6 +85,8 @@ class OwnershipTransferRequestSecurityTest {
         store = new OwnershipTransferRequestStore(template, Duration.ofDays(3));
 
         ReflectionTestUtils.setField(controller, "mailService", mailService);
+        ReflectionTestUtils.setField(controller, "messageCommandService",
+                mock(org.oagi.score.gateway.http.api.message_management.service.MessageCommandService.class));
         ReflectionTestUtils.setField(controller, "bieService", bieService);
         ReflectionTestUtils.setField(controller, "biePackageQueryService", biePackageQueryService);
         ReflectionTestUtils.setField(controller, "ccQueryService", ccQueryService);
@@ -121,7 +116,7 @@ class OwnershipTransferRequestSecurityTest {
         controller.requestBieOwnershipTransfer(principal, new BieOwnershipTransferRequestMail(BIE_ID));
         current = signedIn;
         ArgumentCaptor<String> token = ArgumentCaptor.forClass(String.class);
-        verify(mailService, atLeastOnce()).sendBieOwnershipTransferRequest(any(), any(), any(), token.capture(), any());
+        verify(mailService, atLeastOnce()).sendOwnershipTransferRequest(any(), any(), any(), token.capture(), any());
         return token.getValue();
     }
 
@@ -161,7 +156,7 @@ class OwnershipTransferRequestSecurityTest {
                 principal, new BieOwnershipTransferRequestMail(BIE_ID))).isInstanceOf(IllegalArgumentException.class);
 
         assertThat(redis).isEmpty();
-        verify(mailService, never()).sendBieOwnershipTransferRequest(any(), any(), any(), any(), any());
+        verify(mailService, never()).sendOwnershipTransferRequest(any(), any(), any(), any(), any());
     }
 
     // ---- a token that was written, guessed or changed

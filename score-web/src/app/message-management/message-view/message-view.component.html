@@ -1,31 +1,20 @@
-<score-base-page [loading]="loading" [showToolbar]="false">
-  <div class="row p-3">
-    <div class="col-auto">
-      <button mat-raised-button color="primary" (click)="backToMessages()">
-        <span class="pe-2">&larr;</span>
-        <span>Back to messages</span>
-      </button>
+<score-detail-page [title]="message.subject || 'Message'" [loading]="loading" [actionsWrapper]="false">
+  <score-detail-card>
+    @if (message.created) {
+      <div class="message-header">
+        <div class="message-sender">
+          <span class="avatar" aria-hidden="true">{{ initial }}</span>
+          <b class="score-break-word">{{ message.created.who?.loginId }}</b>
+        </div>
+        <div class="message-time" [title]="message.created.when | date: 'yyyy-MM-dd HH:mm:ss'">{{ time }}</div>
+      </div>
+    }
+    <markdown [data]="message.body" (ready)="loading"></markdown>
+  </score-detail-card>
+  <ng-container ngProjectAs="[detailActions]">
+    <div class="message-actions">
+      <button mat-stroked-button (click)="backToMessages()">Back</button>
+      <button mat-raised-button color="warn" (click)="discard()">Discard</button>
     </div>
-    <div class="col d-flex place-content-flex-end">
-      <button mat-raised-button color="warn" (click)="discard()">
-        Discard
-      </button>
-    </div>
-  </div>
-
-  <mat-divider></mat-divider>
-
-  <div class="row action-group m-0">
-    <div class="col-12 title-wrap">
-      <mat-label class="title">{{ message.subject }}</mat-label>
-    </div>
-  </div>
-
-  <mat-card class="pt-2 pb-0">
-    <mat-card class="mb-2">
-      <mat-card-content class="mat-card-container">
-        <markdown [data]="message.body" (ready)="loading"></markdown>
-      </mat-card-content>
-    </mat-card>
-  </mat-card>
-</score-base-page>
+  </ng-container>
+</score-detail-page>

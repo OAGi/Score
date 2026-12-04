@@ -16,7 +16,9 @@ import org.oagi.score.gateway.http.api.mail.controller.payload.BieOwnershipTrans
 import org.oagi.score.gateway.http.api.mail.controller.payload.BiePackageOwnershipTransferRequestMail;
 import org.oagi.score.gateway.http.api.mail.controller.payload.CcOwnershipTransferRequestMail;
 import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestDetail;
+import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestSubject;
 import org.oagi.score.gateway.http.api.mail.service.MailService;
+import org.oagi.score.gateway.http.api.message_management.service.MessageCommandService;
 import org.oagi.score.gateway.http.api.mail.service.OwnershipTransferRequestStore;
 import org.oagi.score.gateway.http.api.mail.service.OwnershipTransferRequestStore.Request;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
@@ -63,6 +65,9 @@ public class MailController {
     @Autowired
     private OwnershipTransferRequestStore transferRequests;
 
+    @Autowired
+    private MessageCommandService messageCommandService;
+
     /** Asks the current owner of a BIE to transfer it to the requester. */
     @PostMapping(value = "/bie-ownership-transfer-request")
     public ResponseEntity<Void> requestBieOwnershipTransfer(
@@ -76,7 +81,7 @@ public class MailController {
 
         String token = transferRequests.issue(new Request("BIE", bie.topLevelAsbiepId().value(),
                 requesterUser.userId(), owner.userId()));
-        mailService.sendBieOwnershipTransferRequest(requesterUser, owner, bie, token, transferRequests.validity());
+        notifyOwner(requesterUser, owner, OwnershipTransferRequestSubject.ofBie(bie), token);
         return ResponseEntity.accepted().build();
     }
 
@@ -95,8 +100,7 @@ public class MailController {
 
         String token = transferRequests.issue(new Request("BIE_PACKAGE", biePackage.biePackageId().value(),
                 requesterUser.userId(), owner.userId()));
-        mailService.sendBiePackageOwnershipTransferRequest(requesterUser, owner, biePackage, token,
-                transferRequests.validity());
+        notifyOwner(requesterUser, owner, OwnershipTransferRequestSubject.ofBiePackage(biePackage), token);
         return ResponseEntity.accepted().build();
     }
 
@@ -112,7 +116,7 @@ public class MailController {
 
         String token = transferRequests.issue(new Request(cc.type(), cc.manifestId(),
                 requesterUser.userId(), owner.userId()));
-        mailService.sendCcOwnershipTransferRequest(requesterUser, owner, cc, token, transferRequests.validity());
+        notifyOwner(requesterUser, owner, OwnershipTransferRequestSubject.ofCoreComponent(cc), token);
         return ResponseEntity.accepted().build();
     }
 
@@ -174,6 +178,12 @@ public class MailController {
                             .owner().userId();
             default -> throw new IllegalArgumentException("The link of this request is not valid or has expired.");
         };
+    }
+
+    /** Tells the owner of the request by mail and by message: the two are independent of each other, each is a call of its own. */
+    private void notifyOwner(ScoreUser requester, ScoreUser owner, OwnershipTransferRequestSubject subject, String token) {
+        mailService.sendOwnershipTransferRequest(requester, owner, subject, token, transferRequests.validity());
+        messageCommandService.sendOwnershipTransferRequest(requester, owner, subject, token, transferRequests.validity());
     }
 
     /** The owner who gets the request; the requester cannot ask for what they own already. */
