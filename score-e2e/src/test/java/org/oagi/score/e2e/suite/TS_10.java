@@ -7,7 +7,8 @@ import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsFor
 import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsForDeveloper.acc.*;
 import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsForDeveloper.asccp.*;
 import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsForDeveloper.bccp.*;
-import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsForDeveloper.cancel.*;
+import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsForDeveloper.cancel.TC_10_25_CancelRevisionRestoresWhatWasChanged;
+import org.oagi.score.e2e.TS_10_WorkingBranchCoreComponentManagementBehaviorsForDeveloper.cancel.TC_10_26_CancelWhenTheLogIsGone;
 
 @Suite
 @SuiteDisplayName("Test Suite 10")

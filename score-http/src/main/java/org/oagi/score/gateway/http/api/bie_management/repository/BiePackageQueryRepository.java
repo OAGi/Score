@@ -2,11 +2,7 @@ package org.oagi.score.gateway.http.api.bie_management.repository;
 
 import org.oagi.score.gateway.http.api.bie_management.model.BieListEntryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageDetailsRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageListEntryRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageSummaryRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BieReplacementRecord;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_package.*;
 import org.oagi.score.gateway.http.api.bie_management.repository.criteria.BieListInBiePackageFilterCriteria;
 import org.oagi.score.gateway.http.api.bie_management.repository.criteria.BiePackageListFilterCriteria;
 import org.oagi.score.gateway.http.common.model.PageRequest;

@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.xsd;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
 import jakarta.annotation.Nullable;
 import org.jdom2.*;
 import org.jdom2.filter.Filters;
@@ -50,6 +49,7 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSumma
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Utility;
 import org.oagi.score.gateway.http.common.util.XmlNameSanitizer;
 import org.slf4j.Logger;
@@ -63,10 +63,8 @@ import org.springframework.util.StringUtils;
 
 import java.io.*;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
 
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.hasAnyValuesInFacets;
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.toName;

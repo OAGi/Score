@@ -2,21 +2,10 @@ package org.oagi.score.e2e.impl.page.bie;
 
 import org.oagi.score.e2e.impl.page.BasePageImpl;
 import org.oagi.score.e2e.page.bie.BieOpenAPIDocumentAddDialog;
-import org.openqa.selenium.By;
-import org.openqa.selenium.NoSuchElementException;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 
 import static java.time.Duration.ofMillis;
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
-import static org.oagi.score.e2e.impl.PageHelper.escape;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.isChecked;
-import static org.oagi.score.e2e.impl.PageHelper.sendKeys;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.waitFor;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * Implementation of the BIE-root 'Add to OpenAPI Document' dialog (Issue #1519).

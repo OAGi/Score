@@ -6,8 +6,6 @@ import org.oagi.score.gateway.http.api.oas_management.model.OasDocId;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.PaginationRequest;
 
-import java.math.BigInteger;
-
 public class GetBieForOasDocRequest extends PaginationRequest<BieForOasDoc> {
     private OasDocId oasDocId;
     private String businessContext;

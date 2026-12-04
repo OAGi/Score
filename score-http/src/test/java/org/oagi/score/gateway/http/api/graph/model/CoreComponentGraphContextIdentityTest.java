@@ -1,12 +1,19 @@
 package org.oagi.score.gateway.http.api.graph.model;
 
 import org.junit.jupiter.api.Test;
+import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
-import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
-import org.oagi.score.gateway.http.api.cc_management.model.acc.*;
-import org.oagi.score.gateway.http.api.cc_management.model.asccp.*;
-import org.oagi.score.gateway.http.api.cc_management.model.bccp.*;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.AccId;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
+import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpId;
+import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpId;
+import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;

@@ -1,7 +1,5 @@
 package org.oagi.score.gateway.http.api.context_management.business_context.repository.jooq;
 
-import org.oagi.score.gateway.http.common.filter.NameMatchScore;
-import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.impl.DSL;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
@@ -13,6 +11,8 @@ import org.oagi.score.gateway.http.api.context_management.context_category.model
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.ContextSchemeId;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.ContextSchemeValueId;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;

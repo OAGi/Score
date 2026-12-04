@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.repository;
 
-import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadProgress;
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadProgress;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.script.ScriptSource;
 
 import java.math.BigInteger;

@@ -1,10 +1,10 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
-import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.jooq.*;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.BieTransferOwnershipListRequest;
 import org.oagi.score.gateway.http.api.bie_management.model.BieEvent;
+import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId;

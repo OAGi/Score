@@ -1,9 +1,8 @@
 package org.oagi.score.gateway.http.change;
 
-import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
-
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,12 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 
 /**
  * Reads {@code record_change_log} and publishes what it reads as a {@link RecordsChangedEvent}, then a {@link ChangeLogReadEvent}

@@ -5,13 +5,7 @@ import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolation;
 import org.oagi.score.gateway.http.api.oas_management.model.OasOperationId;
 import org.oagi.score.gateway.http.api.oas_management.model.OasOperationProperties;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 

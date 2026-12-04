@@ -1,17 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Executable;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Metadata;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Migration;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Release;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Table;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import com.google.gson.*;
+import org.oagi.score.gateway.http.api.release_management.model.package_info.*;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;

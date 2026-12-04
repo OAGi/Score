@@ -1,7 +1,5 @@
 package org.oagi.score.gateway.http.api.context_management.context_category.repository.jooq;
 
-import org.oagi.score.gateway.http.common.filter.NameMatchScore;
-import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.oagi.score.gateway.http.api.context_management.context_category.model.ContextCategoryDetailsRecord;
@@ -10,6 +8,8 @@ import org.oagi.score.gateway.http.api.context_management.context_category.model
 import org.oagi.score.gateway.http.api.context_management.context_category.model.ContextCategorySummaryRecord;
 import org.oagi.score.gateway.http.api.context_management.context_category.repository.ContextCategoryQueryRepository;
 import org.oagi.score.gateway.http.api.context_management.context_category.repository.criteria.ContextCategoryListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;

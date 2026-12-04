@@ -3,10 +3,7 @@ package org.oagi.score.e2e.impl.api;
 import org.jooq.DSLContext;
 import org.oagi.score.e2e.api.ApplicationSettingsAPI;
 
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.APP_USER;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.APP_WEBAUTHN_USER;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.CONFIGURATION;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.WEBAUTHN_CREDENTIAL;
+import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.*;
 
 public class DSLContextApplicationSettingsAPIImpl implements ApplicationSettingsAPI {
 

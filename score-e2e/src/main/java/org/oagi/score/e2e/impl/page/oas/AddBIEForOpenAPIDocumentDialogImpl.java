@@ -12,15 +12,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import static java.time.Duration.ofMillis;
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
-import static org.oagi.score.e2e.impl.PageHelper.escape;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfLoadingContainerElement;
-import static org.oagi.score.e2e.impl.PageHelper.shortWait;
-import static org.oagi.score.e2e.impl.PageHelper.sendKeys;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.waitFor;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 public class AddBIEForOpenAPIDocumentDialogImpl implements AddBIEForOpenAPIDocumentDialog {
 

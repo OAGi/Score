@@ -21,16 +21,9 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.OasResourceTagRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.OasTagRecord;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import static org.jooq.impl.DSL.castNull;
-import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.oas_management.controller.payload.GetAssignedOasTagResponse.EMPTY_INSTANCE;
 import static org.oagi.score.gateway.http.common.model.SortDirection.ASC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;

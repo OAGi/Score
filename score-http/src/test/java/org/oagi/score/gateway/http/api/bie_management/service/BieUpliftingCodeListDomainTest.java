@@ -8,8 +8,6 @@ import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieSc;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.ValueListCandidate;
-import org.oagi.score.gateway.http.common.model.ScoreRole;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
@@ -17,13 +15,11 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSumma
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.service.CcMatchingService;
-import org.oagi.score.gateway.http.api.code_list_management.model.CodeListId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
-import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
-import org.oagi.score.gateway.http.api.code_list_management.service.CodeListQueryService;
-import org.oagi.score.gateway.http.api.agency_id_management.service.AgencyIdListQueryService;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.common.model.Guid;
+import org.oagi.score.gateway.http.common.model.ScoreRole;
+import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigInteger;

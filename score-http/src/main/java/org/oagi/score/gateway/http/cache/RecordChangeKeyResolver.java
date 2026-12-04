@@ -1,20 +1,13 @@
 package org.oagi.score.gateway.http.cache;
 
-import org.oagi.score.gateway.http.change.RecordRef;
-
 import org.oagi.score.gateway.http.change.ChangeEvent;
 import org.oagi.score.gateway.http.change.ChangeLogEntry;
+import org.oagi.score.gateway.http.change.RecordRef;
 import org.oagi.score.gateway.http.change.RecordType;
 import org.springframework.stereotype.Component;
 
 import java.math.BigInteger;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Tells the cache which keys a change makes stale, from what every {@link RecordKeyProvider} says about the records it owns.

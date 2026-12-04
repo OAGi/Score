@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -39,6 +38,7 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Tables;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccManifest;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.*;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 
 import java.math.BigInteger;

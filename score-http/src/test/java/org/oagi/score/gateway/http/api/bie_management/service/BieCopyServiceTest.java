@@ -13,11 +13,9 @@ import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
-import org.oagi.score.gateway.http.api.bie_management.model.bbiep.BbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.event.BieCopyRequestEvent;
 import org.oagi.score.gateway.http.api.bie_management.repository.AsbiepCommandRepository;
 import org.oagi.score.gateway.http.api.bie_management.repository.BieCommandRepository;
@@ -30,11 +28,11 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRe
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.event.AfterCommitEventPublisher;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.oagi.score.gateway.http.common.model.event.AfterCommitEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -48,22 +46,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ABIE;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ASBIE;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ASBIEP;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.BBIE;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.BBIEP;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.BBIE_SC;
+import static org.mockito.Mockito.*;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 /**
  * The copy request is published after the new BIE row is committed, an unknown source is a 404,

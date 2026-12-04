@@ -5,10 +5,7 @@ import org.oagi.score.gateway.http.api.application_management.model.PasskeySetti
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Passkey sign-in has no on/off flag: it is enabled exactly when an RP ID and an allowed origin are saved.

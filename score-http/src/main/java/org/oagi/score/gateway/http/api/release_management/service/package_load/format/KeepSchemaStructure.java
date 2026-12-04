@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load.format;
 
-import java.util.regex.Pattern;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 /**
  * What makes a script of a package leave the structure of the tables as the schema has it. The script of a package of the version 1 writes,

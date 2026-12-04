@@ -7,11 +7,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.bie_package.Backward
 import org.oagi.score.gateway.http.api.bie_management.service.BieBackwardCompatibilityRules.Accumulator;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 

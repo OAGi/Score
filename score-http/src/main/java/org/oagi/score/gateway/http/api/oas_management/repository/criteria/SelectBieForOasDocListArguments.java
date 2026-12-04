@@ -1,7 +1,5 @@
 package org.oagi.score.gateway.http.api.oas_management.repository.criteria;
 
-import org.oagi.score.gateway.http.common.filter.NameMatchScore;
-import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.SortField;
@@ -13,6 +11,8 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.oas_management.model.BieForOasDoc;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.springframework.util.StringUtils;

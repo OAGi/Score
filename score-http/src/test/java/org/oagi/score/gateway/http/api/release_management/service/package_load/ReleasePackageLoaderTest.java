@@ -1,12 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
 import org.junit.jupiter.api.Test;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Executable;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Metadata;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Migration;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Release;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Table;
+import org.oagi.score.gateway.http.api.release_management.model.package_info.*;
 
 import java.lang.reflect.Method;
 import java.sql.Connection;

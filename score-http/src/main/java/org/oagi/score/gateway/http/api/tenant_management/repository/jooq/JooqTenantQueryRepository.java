@@ -1,7 +1,5 @@
 package org.oagi.score.gateway.http.api.tenant_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.filter.NameMatchScore;
-import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
@@ -12,6 +10,8 @@ import org.oagi.score.gateway.http.api.tenant_management.model.Tenant;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantInfo;
 import org.oagi.score.gateway.http.api.tenant_management.repository.TenantQueryRepository;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.Sort;

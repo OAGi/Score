@@ -5,7 +5,6 @@ import org.oagi.score.gateway.http.api.application_management.controller.payload
 import org.oagi.score.gateway.http.api.application_management.controller.payload.FilenameExpressionPreviewResponse;
 import org.oagi.score.gateway.http.api.application_management.controller.payload.FilenameExpressionSuggestRequest;
 import org.oagi.score.gateway.http.api.application_management.controller.payload.FilenameExpressionSuggestResponse;
-import org.oagi.score.gateway.http.api.application_management.controller.payload.FilenameExpressionValidationRequest;
 import org.oagi.score.gateway.http.api.application_management.model.ApplicationSettingsInfo;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.configuration.security.SessionService;

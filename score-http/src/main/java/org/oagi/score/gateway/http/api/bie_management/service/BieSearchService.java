@@ -1,11 +1,7 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchAttribute;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchNodeKey;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchPredicate;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchRequest;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchResponse;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_search.*;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.TextSearchPredicates;

@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.export.impl;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.jdom2.CDATA;
@@ -35,6 +34,7 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.common.ScoreConstants;
 import org.oagi.score.gateway.http.common.helper.Context;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.Utility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,11 +46,7 @@ import javax.xml.parsers.DocumentBuilder;
 import java.io.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;

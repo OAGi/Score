@@ -1,15 +1,7 @@
 package org.oagi.score.gateway.http.api.integration_management.github.repository.jooq;
 
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.jooq.JSON;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.Record2;
-import org.jooq.Record3;
-import org.jooq.Select;
-import org.jooq.SortField;
-import org.jooq.Table;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
@@ -20,26 +12,10 @@ import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.ComponentOwnerState;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueComponentRecord;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAccManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAsccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueBccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueCodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueDtManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueLinkRecord;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueMilestoneRecord;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubLibraryIssueCriteria;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.ResultAndCount;
-import org.oagi.score.gateway.http.common.model.Sort;
-import org.oagi.score.gateway.http.common.model.SortDirection;
+import org.oagi.score.gateway.http.api.integration_management.github.model.*;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.GitHubIssueLinkQueryRepository;
-import org.oagi.score.gateway.http.common.model.Id;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 

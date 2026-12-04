@@ -7,13 +7,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAccManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAsccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueBccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueCodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueDtManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueId;
+import org.oagi.score.gateway.http.api.integration_management.github.model.*;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 
 /**

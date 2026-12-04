@@ -9,7 +9,6 @@ import org.openqa.selenium.WebElement;
 
 import static java.time.Duration.ofMillis;
 import static org.oagi.score.e2e.impl.PageHelper.*;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
 
 public class CreateModuleFileDialogImpl implements CreateModuleFileDialog {
     private static final By MODULE_FILE_NAME_FIELD_LOCATOR =

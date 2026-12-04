@@ -1,39 +1,27 @@
 package org.oagi.score.gateway.http.api.bie_management.repository.jooq;
 
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.jooq.Record3;
-import org.jooq.Select;
-import org.jooq.Table;
+import org.jooq.*;
 import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchAttribute;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchNodeKey;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchPredicate;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchTable;
+import org.oagi.score.gateway.http.api.bie_management.repository.BieSearchQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.ValueDomainType;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.common.model.TextSearchOperator;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchPredicate;
-import org.oagi.score.gateway.http.api.bie_management.repository.BieSearchQueryRepository;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.TextSearchOperator;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.TextSearchConditions;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 

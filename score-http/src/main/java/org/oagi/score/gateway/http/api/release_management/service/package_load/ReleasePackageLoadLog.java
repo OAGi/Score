@@ -1,8 +1,8 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
 import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.core.AppenderBase;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -12,12 +12,7 @@ import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * The log of what the server does for a load, as the user who loads reads it: every message of INFO or above that the thread of a load writes

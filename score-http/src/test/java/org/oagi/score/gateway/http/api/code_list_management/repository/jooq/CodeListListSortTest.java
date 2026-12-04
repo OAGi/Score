@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.code_list_management.repository.jooq;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.tools.jdbc.MockConnection;
@@ -13,6 +12,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.agency_id_management.repository.AgencyIdListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;

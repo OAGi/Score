@@ -1,10 +1,7 @@
 package org.oagi.score.gateway.http.api.oas_management.service;
 
+import com.networknt.schema.*;
 import com.networknt.schema.Error;
-import com.networknt.schema.InputFormat;
-import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SpecificationVersion;
 import com.networknt.schema.dialect.Dialects;
 import org.oagi.score.gateway.http.api.oas_management.model.OasJson;
 

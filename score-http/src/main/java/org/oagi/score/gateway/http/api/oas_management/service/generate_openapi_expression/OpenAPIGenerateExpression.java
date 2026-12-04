@@ -1,31 +1,15 @@
 package org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_expression;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 import com.google.common.collect.ImmutableMap;
-import org.oagi.score.gateway.http.api.bie_management.model.BIE;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-
-import java.math.BigInteger;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.openapi.BieOpenApiDialect;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.openapi.BieOpenApiSchemaBuilder;
-import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOAuthFlow;
-import org.oagi.score.gateway.http.api.oas_management.model.OasResourcePaths;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOAuthScope;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirement;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirementScheme;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityScheme;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIExpressionFormat;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIGenerateExpressionOption;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPITemplateForVerbOption;
-import org.oagi.score.gateway.http.api.oas_management.model.Operation;
+import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseDetailsRecord;
 import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.slf4j.Logger;
@@ -34,13 +18,19 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Function;
 
-import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.*;
+import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.camelCase;
+import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.convertIdentifierToId;
 import static org.oagi.score.gateway.http.api.oas_management.model.Operation.*;
 import static org.springframework.beans.factory.config.ConfigurableBeanFactory.SCOPE_PROTOTYPE;
 

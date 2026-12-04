@@ -1,8 +1,8 @@
 package org.oagi.score.gateway.http.api.library_management.model;
 
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseDepId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseDepId;
 
 /**
  * Record representing a release dependency as presented within library management views.

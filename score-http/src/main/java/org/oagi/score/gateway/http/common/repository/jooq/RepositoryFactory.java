@@ -1,19 +1,9 @@
 package org.oagi.score.gateway.http.common.repository.jooq;
 
-import org.oagi.score.gateway.http.cache.RecordCacheProperties;
-import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
-import org.oagi.score.gateway.http.api.cc_management.repository.jooq.JooqAffectedRecordsRepository;
-
-import org.oagi.score.gateway.http.cache.RecordCache;
-import org.oagi.score.gateway.http.change.repository.JooqRecordChangeLogRepository;
-import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
-
 import org.jooq.DSLContext;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationProvider;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountCommandRepository;
-import org.oagi.score.gateway.http.api.passkey_management.repository.PasskeyCommandRepository;
-import org.oagi.score.gateway.http.api.passkey_management.repository.PasskeyQueryRepository;
-import org.oagi.score.gateway.http.api.passkey_management.repository.jooq.JooqPasskeyCommandRepository;
-import org.oagi.score.gateway.http.api.passkey_management.repository.jooq.JooqPasskeyQueryRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountQueryRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.ScoreUserQueryRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.jooq.JooqAccountCommandRepository;
@@ -27,10 +17,6 @@ import org.oagi.score.gateway.http.api.application_management.repository.Configu
 import org.oagi.score.gateway.http.api.application_management.repository.ConfigurationQueryRepository;
 import org.oagi.score.gateway.http.api.application_management.repository.jooq.JooqConfigurationCommandRepository;
 import org.oagi.score.gateway.http.api.application_management.repository.jooq.JooqConfigurationQueryRepository;
-import org.oagi.score.gateway.http.api.mail.repository.TextTemplateCommandRepository;
-import org.oagi.score.gateway.http.api.mail.repository.TextTemplateQueryRepository;
-import org.oagi.score.gateway.http.api.mail.repository.jooq.JooqTextTemplateCommandRepository;
-import org.oagi.score.gateway.http.api.mail.repository.jooq.JooqTextTemplateQueryRepository;
 import org.oagi.score.gateway.http.api.bie_management.repository.*;
 import org.oagi.score.gateway.http.api.bie_management.repository.jooq.*;
 import org.oagi.score.gateway.http.api.business_term_management.repository.BusinessTermCommandRepository;
@@ -60,10 +46,14 @@ import org.oagi.score.gateway.http.api.context_management.context_scheme.reposit
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.ContextSchemeQueryRepository;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.jooq.JooqContextSchemeCommandRepository;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.jooq.JooqContextSchemeQueryRepository;
+import org.oagi.score.gateway.http.api.exception_management.repository.ExceptionCommandRepository;
+import org.oagi.score.gateway.http.api.exception_management.repository.jooq.JooqExceptionCommandRepository;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.GitHubIssueLinkCommandRepository;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.GitHubIssueLinkQueryRepository;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.jooq.JooqGitHubIssueLinkCommandRepository;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.jooq.JooqGitHubIssueLinkQueryRepository;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.library_management.repository.LibraryCommandRepository;
 import org.oagi.score.gateway.http.api.library_management.repository.LibraryQueryRepository;
 import org.oagi.score.gateway.http.api.library_management.repository.jooq.JooqLibraryCommandRepository;
@@ -72,8 +62,10 @@ import org.oagi.score.gateway.http.api.log_management.repository.LogCommandRepos
 import org.oagi.score.gateway.http.api.log_management.repository.jooq.JooqLogCommandRepository;
 import org.oagi.score.gateway.http.api.log_management.service.LogSerializer;
 import org.oagi.score.gateway.http.api.log_management.service.LogSnapshotResolver;
-import org.oagi.score.gateway.http.api.exception_management.repository.ExceptionCommandRepository;
-import org.oagi.score.gateway.http.api.exception_management.repository.jooq.JooqExceptionCommandRepository;
+import org.oagi.score.gateway.http.api.mail.repository.TextTemplateCommandRepository;
+import org.oagi.score.gateway.http.api.mail.repository.TextTemplateQueryRepository;
+import org.oagi.score.gateway.http.api.mail.repository.jooq.JooqTextTemplateCommandRepository;
+import org.oagi.score.gateway.http.api.mail.repository.jooq.JooqTextTemplateQueryRepository;
 import org.oagi.score.gateway.http.api.message_management.repository.MessageCommandRepository;
 import org.oagi.score.gateway.http.api.message_management.repository.MessageQueryRepository;
 import org.oagi.score.gateway.http.api.message_management.repository.jooq.JooqMessageCommandRepository;
@@ -86,6 +78,12 @@ import org.oagi.score.gateway.http.api.namespace_management.repository.jooq.Jooq
 import org.oagi.score.gateway.http.api.namespace_management.repository.jooq.JooqNamespaceQueryRepository;
 import org.oagi.score.gateway.http.api.oas_management.repository.*;
 import org.oagi.score.gateway.http.api.oas_management.repository.jooq.*;
+import org.oagi.score.gateway.http.api.passkey_management.repository.PasskeyCommandRepository;
+import org.oagi.score.gateway.http.api.passkey_management.repository.PasskeyQueryRepository;
+import org.oagi.score.gateway.http.api.passkey_management.repository.jooq.JooqPasskeyCommandRepository;
+import org.oagi.score.gateway.http.api.passkey_management.repository.jooq.JooqPasskeyQueryRepository;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseCommandRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseProgressRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
@@ -102,15 +100,13 @@ import org.oagi.score.gateway.http.api.tenant_management.repository.jooq.JooqTen
 import org.oagi.score.gateway.http.api.tenant_management.repository.jooq.JooqTenantQueryRepository;
 import org.oagi.score.gateway.http.api.xbt_management.repository.XbtQueryRepository;
 import org.oagi.score.gateway.http.api.xbt_management.repository.jooq.JooqXbtQueryRepository;
+import org.oagi.score.gateway.http.cache.RecordCache;
+import org.oagi.score.gateway.http.cache.RecordCacheProperties;
+import org.oagi.score.gateway.http.change.repository.JooqRecordChangeLogRepository;
+import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationProvider;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.springframework.stereotype.Component;
 
 @Component

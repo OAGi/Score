@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.jooq.impl.DSL.and;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.LIBRARY;
 import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.RELEASE;
 
 public class DSLContextReleaseAPIImpl implements ReleaseAPI {

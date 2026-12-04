@@ -2,10 +2,10 @@ package org.oagi.score.gateway.http.api.abbreviation_management.service;
 
 import org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry;
 
-import static org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry.related;
-
 import java.util.List;
 import java.util.stream.Stream;
+
+import static org.oagi.score.gateway.http.api.abbreviation_management.model.AbbreviationEntry.related;
 
 /**
  * The abbreviations of the connectSpec library, read from the definitions of the components of its releases 10.6

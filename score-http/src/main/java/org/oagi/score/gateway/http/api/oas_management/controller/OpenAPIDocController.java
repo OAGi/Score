@@ -11,7 +11,6 @@ import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.service.OasDocChangeService;
 import org.oagi.score.gateway.http.api.oas_management.service.OasOperationNaming;
 import org.oagi.score.gateway.http.api.oas_management.service.OasOperationProposer;
-import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolationException;
 import org.oagi.score.gateway.http.api.oas_management.service.OpenAPIDocService;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.*;
@@ -28,7 +27,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.stream.Collectors;

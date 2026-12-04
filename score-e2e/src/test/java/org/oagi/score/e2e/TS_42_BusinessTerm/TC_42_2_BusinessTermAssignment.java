@@ -1,5 +1,8 @@
 package org.oagi.score.e2e.TS_42_BusinessTerm;
 
+import org.jooq.*;
+import org.jooq.impl.DSL;
+import org.jooq.types.ULong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,13 +20,6 @@ import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.bie.EditBIEPage;
 import org.oagi.score.e2e.page.business_term.AssignBusinessTermBTPage;
 import org.oagi.score.e2e.page.business_term.BusinessTermAssignmentPage;
-import org.jooq.Condition;
-import org.jooq.CloseableDSLContext;
-import org.jooq.DSLContext;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.impl.DSL;
-import org.jooq.types.ULong;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
@@ -35,12 +31,9 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
-import static org.oagi.score.e2e.impl.PageHelper.getSnackBarMessage;
-import static org.oagi.score.e2e.impl.PageHelper.getText;
+import static org.oagi.score.e2e.impl.PageHelper.*;
+import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.*;
 
 /**
  * Superseded by Issue #1754.

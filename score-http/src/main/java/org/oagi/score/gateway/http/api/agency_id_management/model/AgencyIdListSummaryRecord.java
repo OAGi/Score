@@ -3,8 +3,8 @@ package org.oagi.score.gateway.http.api.agency_id_management.model;
 import jakarta.annotation.Nullable;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
-import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.CoreComponent;
+import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.common.model.Guid;
 

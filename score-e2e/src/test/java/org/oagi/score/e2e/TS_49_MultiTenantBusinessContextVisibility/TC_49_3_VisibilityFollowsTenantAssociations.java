@@ -8,9 +8,7 @@ import org.oagi.score.e2e.obj.TenantObject;
 
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * What a user is offered when creating a BIE follows what an Admin associates with the tenants in Admin &gt; Tenant:

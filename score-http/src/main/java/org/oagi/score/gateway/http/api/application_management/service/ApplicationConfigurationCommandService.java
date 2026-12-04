@@ -1,13 +1,13 @@
 package org.oagi.score.gateway.http.api.application_management.service;
 
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import org.oagi.score.gateway.http.api.application_management.controller.payload.ApplicationConfigurationChangeRequest;
 import org.oagi.score.gateway.http.api.application_management.model.ApplicationSettingsInfo;
 import org.oagi.score.gateway.http.api.application_management.model.SMTPSettingsInfo;
-import jakarta.mail.internet.AddressException;
-import jakarta.mail.internet.InternetAddress;
 import org.oagi.score.gateway.http.api.application_management.repository.ConfigurationCommandRepository;
-import org.oagi.score.gateway.http.api.mail.service.SmtpOAuth2TokenClient;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.filename.FilenameExpressionValidationService;
+import org.oagi.score.gateway.http.api.mail.service.SmtpOAuth2TokenClient;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;

@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.business_term_management.repository.criteria;
 
-import lombok.With;
 import jakarta.annotation.Nullable;
+import lombok.With;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;

@@ -19,11 +19,7 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

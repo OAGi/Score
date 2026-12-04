@@ -1,14 +1,9 @@
 package org.oagi.score.e2e.impl.page.business_term;
 
-import org.oagi.score.e2e.impl.page.BasePageImpl;
 import org.oagi.score.e2e.impl.page.BaseSearchBarPageImpl;
 import org.oagi.score.e2e.obj.BusinessTermObject;
 import org.oagi.score.e2e.page.BasePage;
-import org.oagi.score.e2e.page.business_term.CreateBusinessTermPage;
-import org.oagi.score.e2e.page.business_term.EditBusinessTermPage;
-import org.oagi.score.e2e.page.business_term.BusinessTermWhereUsedDialog;
-import org.oagi.score.e2e.page.business_term.UploadBusinessTermsPage;
-import org.oagi.score.e2e.page.business_term.ViewEditBusinessTermPage;
+import org.oagi.score.e2e.page.business_term.*;
 import org.openqa.selenium.*;
 
 import java.time.Duration;

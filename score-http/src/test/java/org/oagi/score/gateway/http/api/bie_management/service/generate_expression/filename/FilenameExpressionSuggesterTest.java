@@ -6,7 +6,8 @@ import org.oagi.score.gateway.http.api.bie_management.service.generate_expressio
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class FilenameExpressionSuggesterTest {
 

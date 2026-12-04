@@ -1,13 +1,8 @@
 package org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_expression;
 
 import org.junit.jupiter.api.Test;
-import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader;
+import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader.Direction;
-import org.oagi.score.gateway.http.api.oas_management.model.OasJson;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOperationId;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSchema;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPITemplateForVerbOption;
-import org.oagi.score.gateway.http.api.oas_management.model.Operation;
 import org.oagi.score.gateway.http.api.oas_management.service.OasSpecValidator;
 import org.oagi.score.gateway.http.api.oas_management.service.OasSpecValidator.Version;
 

@@ -8,17 +8,12 @@ import java.lang.reflect.Proxy;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes.*;
 
 /** The columns the rules listen to are names the triggers of {@code record_change_log} write; a misspelt one would never fire. */
 class CcRuleColumnsTest {

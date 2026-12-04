@@ -9,10 +9,7 @@ import org.openqa.selenium.WebElement;
 import java.util.List;
 
 import static java.time.Duration.ofMillis;
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.escape;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.waitFor;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * What the Value Domain drop-down of a BBIE offers for one list: it is not in the drop-down, it is there but cannot be

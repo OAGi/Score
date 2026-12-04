@@ -6,7 +6,8 @@ import org.oagi.score.e2e.page.library.ViewLibraryPage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
-import static org.oagi.score.e2e.impl.PageHelper.*;
+import static org.oagi.score.e2e.impl.PageHelper.getText;
+import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
 
 public class ViewLibraryPageImpl extends BasePageImpl implements ViewLibraryPage {
 

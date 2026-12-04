@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.business_term_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
@@ -15,20 +14,21 @@ import org.oagi.score.gateway.http.api.business_term_management.repository.crite
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AssignedBusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.BusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextSummaryRecord;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 
-import java.util.stream.Stream;
 import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.bie_management.model.BieState.*;

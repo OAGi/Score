@@ -1,11 +1,7 @@
 package org.oagi.score.gateway.http.api.application_management.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.oagi.score.gateway.http.api.application_management.controller.payload.ApplicationConfigurationChangeRequest;
-import org.oagi.score.gateway.http.api.application_management.controller.payload.FilenameExpressionValidationRequest;
-import org.oagi.score.gateway.http.api.application_management.controller.payload.SmtpOAuth2AuthorizeRequest;
-import org.oagi.score.gateway.http.api.application_management.controller.payload.SmtpOAuth2AuthorizeResponse;
-import org.oagi.score.gateway.http.api.application_management.controller.payload.SmtpOAuth2CallbackRequest;
+import org.oagi.score.gateway.http.api.application_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.application_management.model.ApplicationSettingsInfo;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationCommandService;
 import org.oagi.score.gateway.http.api.mail.service.SmtpOAuth2AuthorizationService;
@@ -14,11 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * Handles mutating application-configuration requests.

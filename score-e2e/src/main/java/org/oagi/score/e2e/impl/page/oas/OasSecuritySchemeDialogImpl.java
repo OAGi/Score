@@ -11,17 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static java.time.Duration.ofMillis;
-import static org.oagi.score.e2e.impl.PageHelper.clear;
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
-import static org.oagi.score.e2e.impl.PageHelper.escape;
-import static org.oagi.score.e2e.impl.PageHelper.getText;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.isElementPresent;
-import static org.oagi.score.e2e.impl.PageHelper.sendKeys;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfAllElementsLocatedBy;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.waitFor;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * Implementation of {@link OasSecuritySchemeDialog} (Issue #1729).

@@ -2,15 +2,9 @@ package org.oagi.score.gateway.http.api.oas_management.service;
 
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolation;
-
 import org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_expression.HttpHeaderObjects;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**

@@ -1,8 +1,8 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
-import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.filter.CachedNameWordDictionary;
 import org.oagi.score.gateway.http.common.filter.NameWordDictionary;
+import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

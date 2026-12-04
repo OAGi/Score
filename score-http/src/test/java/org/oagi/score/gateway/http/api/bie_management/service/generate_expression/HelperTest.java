@@ -7,9 +7,7 @@ import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummar
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class HelperTest {
 

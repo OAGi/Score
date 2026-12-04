@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.graph.service;
 
-import tools.jackson.databind.ObjectMapper;
 import org.jooq.DSLContext;
 import org.jooq.types.ULong;
 import org.junit.jupiter.api.Test;
@@ -17,12 +16,16 @@ import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

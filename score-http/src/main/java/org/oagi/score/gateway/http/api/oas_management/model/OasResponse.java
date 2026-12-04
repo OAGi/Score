@@ -4,7 +4,6 @@ import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecor
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.common.model.base.Auditable;
 
-import java.math.BigInteger;
 import java.util.Date;
 
 public class OasResponse extends Auditable {

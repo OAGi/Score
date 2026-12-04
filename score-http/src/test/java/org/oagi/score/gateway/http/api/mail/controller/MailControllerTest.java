@@ -1,30 +1,26 @@
 package org.oagi.score.gateway.http.api.mail.controller;
 
-import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestSubject;
-import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
-import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageSummaryRecord;
-import org.oagi.score.gateway.http.api.bie_management.service.BieService;
 import org.oagi.score.gateway.http.api.bie_management.service.BiePackageCommandService;
 import org.oagi.score.gateway.http.api.bie_management.service.BiePackageQueryService;
+import org.oagi.score.gateway.http.api.bie_management.service.BieService;
 import org.oagi.score.gateway.http.api.cc_management.model.CcOwnershipSubject;
+import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.service.CcCommandService;
 import org.oagi.score.gateway.http.api.cc_management.service.CcQueryService;
-import org.oagi.score.gateway.http.api.mail.controller.payload.BiePackageOwnershipTransferRequestMail;
-import org.oagi.score.gateway.http.api.mail.controller.payload.CcOwnershipTransferRequestMail;
-import org.oagi.score.gateway.http.api.mail.controller.payload.BieOwnershipTransferRequestMail;
-import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestDetail;
+import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
+import org.oagi.score.gateway.http.api.mail.controller.payload.*;
 import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.api.mail.service.OwnershipTransferRequestStore;
 import org.oagi.score.gateway.http.api.mail.service.OwnershipTransferRequestStore.Request;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -45,12 +41,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class MailControllerTest {
 

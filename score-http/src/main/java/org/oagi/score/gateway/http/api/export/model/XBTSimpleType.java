@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.export.model;
 
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
+import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
 public class XBTSimpleType {
 

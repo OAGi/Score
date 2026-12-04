@@ -20,9 +20,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.oagi.score.e2e.TS_25_DeveloperBIEManagement.ValueDomainOptions.Offer.NOT_OFFERED;
-import static org.oagi.score.e2e.TS_25_DeveloperBIEManagement.ValueDomainOptions.Offer.SELECTABLE;
-import static org.oagi.score.e2e.TS_25_DeveloperBIEManagement.ValueDomainOptions.Offer.SHOWN_BUT_DISABLED;
+import static org.oagi.score.e2e.TS_25_DeveloperBIEManagement.ValueDomainOptions.Offer.*;
 
 /**
  * Test Case 25.4: the Code Lists that a developer is offered as the Value Domain of a BBIE, and the ones that a developer

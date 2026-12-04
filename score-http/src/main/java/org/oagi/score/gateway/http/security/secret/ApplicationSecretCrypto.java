@@ -1,7 +1,8 @@
 package org.oagi.score.gateway.http.security.secret;
 
-import org.springframework.stereotype.Component;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.crypto.AEADBadTagException;
@@ -15,7 +16,6 @@ import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
-import jakarta.annotation.PostConstruct;
 
 /** AES-256-GCM envelope encryption for application-managed provider credentials. */
 @Component

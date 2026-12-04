@@ -1,45 +1,33 @@
 package org.oagi.score.gateway.http.api.code_list_management.service;
 
 import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
-import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
-import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
-import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.service.CcQueryService;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.cc_management.service.ValueListCandidateRule;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListDetailsRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListListEntryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.code_list_management.repository.CodeListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.common.model.AccessPrivilege;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.ResultAndCount;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Map;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static org.oagi.score.gateway.http.api.cc_management.model.CcState.Production;
-import static org.oagi.score.gateway.http.api.cc_management.model.CcState.Published;
 
 @Service
 @Transactional(readOnly = true)

@@ -6,11 +6,7 @@ import org.jooq.RecordMapper;
 import org.jooq.SelectJoinStep;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.bie_management.model.BieCodeListStateDependencyRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.BieState;
-import org.oagi.score.gateway.http.api.bie_management.model.Facet;
-import org.oagi.score.gateway.http.api.bie_management.model.PrimitiveRestriction;
-import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.*;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScDetailsRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScId;
@@ -35,10 +31,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.BBIE_SC;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.CODE_LIST;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.CODE_LIST_MANIFEST;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.TOP_LEVEL_ASBIEP;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.springframework.util.StringUtils.hasLength;
 
 public class JooqBbieScQueryRepository extends JooqBaseRepository implements BbieScQueryRepository {

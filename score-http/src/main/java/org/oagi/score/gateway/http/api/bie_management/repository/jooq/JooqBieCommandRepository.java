@@ -37,9 +37,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
-import static org.jooq.impl.DSL.and;
-import static org.jooq.impl.DSL.notExists;
-import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 public class JooqBieCommandRepository extends JooqBaseRepository implements BieCommandRepository {

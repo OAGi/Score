@@ -3,13 +3,13 @@ package org.oagi.score.gateway.http.api.release_management.service.package_load;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.release_management.controller.payload.GenerateMigrationScriptResponse;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadJob;
 import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadState;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadRepositories;
 import org.oagi.score.gateway.http.api.release_management.service.ReleaseQueryService;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
-import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadRepositories;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigInteger;

@@ -21,11 +21,7 @@ import org.oagi.score.e2e.page.bie.EditBIEPage;
 import org.oagi.score.e2e.page.business_term.BusinessTermWhereUsedDialog;
 import org.oagi.score.e2e.page.business_term.BusinessTermWhereUsedDialog.Badge;
 import org.oagi.score.e2e.page.business_term.ViewEditBusinessTermPage;
-import org.openqa.selenium.By;
-import org.openqa.selenium.Dimension;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.Rectangle;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;

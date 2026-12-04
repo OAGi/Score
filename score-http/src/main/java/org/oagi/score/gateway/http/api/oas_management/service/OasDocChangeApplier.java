@@ -1,27 +1,18 @@
 package org.oagi.score.gateway.http.api.oas_management.service;
 
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.AddBieForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.AddOperationForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.DeleteBieForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.GetOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.UpdateBieForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.UpdateOasDocRequest;
+import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolation.Scope;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocCommandRepository;
-import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Applies a change set to an OpenAPI Document in one transaction: the document, then its operations (which register the

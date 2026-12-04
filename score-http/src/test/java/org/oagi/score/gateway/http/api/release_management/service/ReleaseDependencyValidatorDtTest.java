@@ -5,16 +5,8 @@ import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListId
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.dt.*;
+import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.*;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
@@ -25,19 +17,10 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oagi.score.gateway.http.api.cc_management.model.CcState.Candidate;
-import static org.oagi.score.gateway.http.api.cc_management.model.CcState.Published;
-import static org.oagi.score.gateway.http.api.cc_management.model.CcState.WIP;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.oagi.score.gateway.http.api.cc_management.model.CcState.*;
 import static org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse.ValidationMessageLevel.Error;
 import static org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse.ValidationMessageLevel.Warning;
 

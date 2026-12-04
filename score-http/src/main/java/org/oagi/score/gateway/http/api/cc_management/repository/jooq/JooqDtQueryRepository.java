@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.UInteger;
@@ -32,16 +31,11 @@ import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.WhoAndWhen;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.jooq.impl.DSL.and;
 import static org.jooq.impl.DSL.or;

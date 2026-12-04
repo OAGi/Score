@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.message_management.controller;
 
-import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.message_management.model.MessageDetailsRecord;
@@ -8,6 +7,7 @@ import org.oagi.score.gateway.http.api.message_management.model.MessageId;
 import org.oagi.score.gateway.http.api.message_management.model.MessageListEntryRecord;
 import org.oagi.score.gateway.http.api.message_management.repository.criteria.MessageListFilterCriteria;
 import org.oagi.score.gateway.http.api.message_management.service.MessageQueryService;
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.configuration.security.SessionService;

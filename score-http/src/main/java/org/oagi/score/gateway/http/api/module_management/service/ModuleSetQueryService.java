@@ -1,16 +1,16 @@
 package org.oagi.score.gateway.http.api.module_management.service;
 
-import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
-import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.module_management.model.*;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleQueryRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleSetQueryRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.criteria.ModuleSetListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -1,16 +1,10 @@
 package org.oagi.score.gateway.http.api.oas_management.service;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.UpdateBieForOasDocRequest;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.UpdateBieForOasDocResponse;
-import org.oagi.score.gateway.http.api.oas_management.model.BieForOasDoc;
-import org.oagi.score.gateway.http.api.oas_management.model.OasDocId;
-import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolation;
-import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolationException;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOperationEndpoint;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOperationId;
+import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.repository.BieForOasDocCommandRepository;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocCommandRepository;
 import org.oagi.score.gateway.http.common.model.ScoreRole;

@@ -2,11 +2,7 @@ package org.oagi.score.gateway.http.api.cc_management.repository;
 
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.*;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScDetailsRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.*;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;

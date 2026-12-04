@@ -8,7 +8,6 @@ import org.oagi.score.gateway.http.api.cc_management.controller.payload.ascc.Asc
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.bcc.BccCreateRequest;
 import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
-import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
 import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
@@ -17,6 +16,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccSummaryRecor
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
 import org.oagi.score.gateway.http.api.cc_management.repository.AccCommandRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.AccQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.AsccpQueryRepository;
@@ -33,9 +33,7 @@ import java.math.BigInteger;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**

@@ -19,9 +19,7 @@ import java.time.LocalDateTime;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_OAUTH2_USER;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_USER;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.USER_TENANT;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.springframework.util.ReflectionUtils.getField;
 import static org.springframework.util.StringUtils.hasLength;
 

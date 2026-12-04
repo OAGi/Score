@@ -10,11 +10,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummar
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.*;
-import org.oagi.score.gateway.http.api.business_term_management.model.AsbieBusinessTermId;
-import org.oagi.score.gateway.http.api.business_term_management.model.AssignedBusinessTermSummaryRecord;
-import org.oagi.score.gateway.http.api.business_term_management.model.BbieBusinessTermId;
-import org.oagi.score.gateway.http.api.business_term_management.model.BieToAssign;
-import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermId;
+import org.oagi.score.gateway.http.api.business_term_management.model.*;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.slf4j.Logger;
@@ -27,13 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static org.oagi.score.gateway.http.common.model.ScoreRole.ADMINISTRATOR;
 import static org.springframework.util.StringUtils.hasLength;

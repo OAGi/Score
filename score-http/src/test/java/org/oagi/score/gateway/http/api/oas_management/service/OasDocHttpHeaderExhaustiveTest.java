@@ -4,14 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader.Direction;
 import org.oagi.score.gateway.http.api.oas_management.model.OasSchema;
-import org.oagi.score.gateway.http.api.oas_management.service.OasSpecValidator.Version;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;

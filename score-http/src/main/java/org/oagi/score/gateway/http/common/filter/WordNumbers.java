@@ -1,10 +1,6 @@
 package org.oagi.score.gateway.http.common.filter;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * The singular and plural forms of an English word, so that a search treats them as the same word.

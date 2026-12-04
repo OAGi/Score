@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.release_management.service;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.apache.commons.io.FileUtils;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -10,6 +9,7 @@ import org.oagi.score.gateway.http.api.release_management.model.MigrationInfo;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Zip;
 import org.springframework.core.io.ResourceLoader;
 
@@ -19,13 +19,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 

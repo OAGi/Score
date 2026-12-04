@@ -2,17 +2,12 @@ package org.oagi.score.gateway.http.api.cc_management.validator.rules;
 
 import org.oagi.score.gateway.http.api.cc_management.validator.PropertyValidationInput;
 import org.oagi.score.gateway.http.api.cc_management.validator.PropertyValidationInput.Facts;
-import org.oagi.score.gateway.http.api.validation.Location;
-import org.oagi.score.gateway.http.api.validation.PathSegment;
-import org.oagi.score.gateway.http.api.validation.Severity;
-import org.oagi.score.gateway.http.api.validation.ValidationRule;
-import org.oagi.score.gateway.http.api.validation.Violation;
+import org.oagi.score.gateway.http.api.validation.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.oagi.score.gateway.http.api.cc_management.validator.rules.AccRuleSupport.blank;

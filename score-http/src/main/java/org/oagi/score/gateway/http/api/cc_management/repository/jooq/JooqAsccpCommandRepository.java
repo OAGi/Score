@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import jakarta.annotation.Nullable;
 import org.jooq.DSLContext;
 import org.jooq.UpdateSetFirstStep;
@@ -23,12 +22,11 @@ import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AccRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AsccpManifestRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AsccpRecord;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 
-import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 

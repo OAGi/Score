@@ -3,8 +3,6 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
-import org.oagi.score.gateway.http.api.log_management.model.LogAction;
-import org.oagi.score.gateway.http.api.log_management.repository.LogCommandRepository;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -18,6 +16,8 @@ import org.oagi.score.gateway.http.api.graph.model.CoreComponentGraphContext;
 import org.oagi.score.gateway.http.api.graph.model.Node;
 import org.oagi.score.gateway.http.api.graph.repository.GraphContextRepository;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.log_management.model.LogAction;
+import org.oagi.score.gateway.http.api.log_management.repository.LogCommandRepository;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -27,10 +27,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigInteger;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.eq;
 
 /**
  * Ungrouping a group that holds a non-reusable ASCCP: the group association is that ASCCP's only reference, so it

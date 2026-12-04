@@ -1,10 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.jooq.SelectConditionStep;
-import org.jooq.SelectWhereStep;
-import org.jooq.TableRecord;
+import org.jooq.*;
 import org.jooq.types.ULong;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;

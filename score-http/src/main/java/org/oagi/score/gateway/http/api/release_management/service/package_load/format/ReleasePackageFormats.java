@@ -1,15 +1,14 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load.format;
 
+import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadMessages;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadRefusedException;
-import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * The formats of release packages that the application loads, and the one that loads a package: of the formats that handle the version

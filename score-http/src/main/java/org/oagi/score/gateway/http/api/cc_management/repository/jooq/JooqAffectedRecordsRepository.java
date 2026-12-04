@@ -1,23 +1,17 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListRecordTypes;
-import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
-import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordTypes;
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordTypes;
-
-import org.oagi.score.gateway.http.change.RecordRef;
-
-import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
-import org.oagi.score.gateway.http.change.RecordType;
-import org.jooq.DSLContext;
-import org.jooq.Field;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.Select;
-import org.jooq.Table;
-import org.jooq.TableField;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.types.ULong;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListRecordTypes;
+import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
+import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordTypes;
+import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordTypes;
+import org.oagi.score.gateway.http.change.RecordRef;
+import org.oagi.score.gateway.http.change.RecordType;
 
 import java.math.BigInteger;
 import java.util.ArrayList;

@@ -1,8 +1,8 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
 import org.oagi.score.gateway.http.api.cc_management.repository.CcQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.criteria.CcListFilterCriteria;

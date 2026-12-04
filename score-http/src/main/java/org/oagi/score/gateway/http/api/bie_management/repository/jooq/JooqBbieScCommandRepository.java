@@ -21,8 +21,6 @@ import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.BBIE;

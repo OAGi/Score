@@ -3,10 +3,7 @@ package org.oagi.score.e2e;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * The dialog that asks the user whether a new history (log) may be written, when the one a revision goes on from, or a

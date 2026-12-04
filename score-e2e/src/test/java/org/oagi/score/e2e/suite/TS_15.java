@@ -11,7 +11,8 @@ import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForE
 import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForEndUser.asccp.TC_15_12_AmendEndUserASCCP;
 import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForEndUser.asccp.TC_15_13_EndUserASCCPStateManagement;
 import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForEndUser.bccp.*;
-import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForEndUser.cancel.*;
+import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForEndUser.cancel.TC_15_20_CancelAmendmentRestoresWhatWasChanged;
+import org.oagi.score.e2e.TS_15_ReleaseBranchCoreComponentManagementBehaviorForEndUser.cancel.TC_15_21_CancelWhenTheLogIsGone;
 
 @Suite
 @SuiteDisplayName("Test Suite 15")

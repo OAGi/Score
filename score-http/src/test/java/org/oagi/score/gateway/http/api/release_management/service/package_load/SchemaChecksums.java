@@ -1,15 +1,7 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.sql.*;
+import java.util.*;
 
 /**
  * What tells that two schemas hold the same data: for each table, the number of its records and the sum of a hash of each record,

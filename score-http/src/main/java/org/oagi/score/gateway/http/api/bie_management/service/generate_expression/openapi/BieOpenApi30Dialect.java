@@ -2,12 +2,7 @@ package org.oagi.score.gateway.http.api.bie_management.service.generate_expressi
 
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /** OpenAPI 3.0: the OpenAPI Schema Object (a JSON Schema subset with {@code nullable}). */
 public class BieOpenApi30Dialect implements BieOpenApiDialect {

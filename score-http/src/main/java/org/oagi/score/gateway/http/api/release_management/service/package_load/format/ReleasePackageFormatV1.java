@@ -1,8 +1,8 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load.format;
 
-import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadMessages;
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Executable;
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadMessages;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.script.ScriptSource;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.script.SqlDefiner;
 import org.springframework.stereotype.Component;

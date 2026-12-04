@@ -13,7 +13,10 @@ import org.oagi.score.e2e.api.AgencyIDListAPI;
 import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.AgencyIdListManifestRecord;
 import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.AgencyIdListRecord;
 import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.LogRecord;
-import org.oagi.score.e2e.obj.*;
+import org.oagi.score.e2e.obj.AgencyIDListObject;
+import org.oagi.score.e2e.obj.AppUserObject;
+import org.oagi.score.e2e.obj.NamespaceObject;
+import org.oagi.score.e2e.obj.ReleaseObject;
 
 import java.math.BigInteger;
 import java.util.*;

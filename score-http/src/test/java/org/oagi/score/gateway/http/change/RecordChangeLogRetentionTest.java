@@ -1,25 +1,18 @@
 package org.oagi.score.gateway.http.change;
 
-import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
-
-import org.oagi.score.gateway.http.cache.CaffeineRecordCache;
-import org.oagi.score.gateway.http.cache.RecordCacheStatus;
-
-import java.util.List;
-
-import org.oagi.score.gateway.http.common.TestDataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.oagi.score.gateway.http.cache.CaffeineRecordCache;
+import org.oagi.score.gateway.http.cache.RecordCacheStatus;
+import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
+import org.oagi.score.gateway.http.common.TestDataSource;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

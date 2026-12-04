@@ -1,20 +1,20 @@
 package org.oagi.score.gateway.http.api.account_management.service;
 
-import org.oagi.score.gateway.http.api.account_management.controller.payload.AccountCreateRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
+import org.oagi.score.gateway.http.api.account_management.controller.payload.AccountCreateRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateAccountRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateEmailRequest;
-import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
-import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.api.account_management.model.AccountDetailsRecord;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountCommandRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountQueryRepository;
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
+import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.api.message_management.repository.MessageCommandRepository;
 import org.oagi.score.gateway.http.api.passkey_management.repository.PasskeyCommandRepository;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
@@ -32,13 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AccountCommandServiceTest {

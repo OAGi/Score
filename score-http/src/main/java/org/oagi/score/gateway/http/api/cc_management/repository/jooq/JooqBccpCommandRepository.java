@@ -29,11 +29,9 @@ import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BccpManifestRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BccpRecord;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.DtRecord;
 import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 
-import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 

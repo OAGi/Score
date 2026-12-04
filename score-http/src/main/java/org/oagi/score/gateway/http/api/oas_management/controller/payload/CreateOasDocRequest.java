@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.oas_management.controller.payload;
 
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirement;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader;
+import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirement;
 import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityScheme;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.Request;

@@ -1,31 +1,25 @@
 package org.oagi.score.gateway.http.change;
 
+import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListRecordTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
+import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordTypes;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceRecordTypes;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseRecordTypes;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordTypes;
-
-import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
-
 import org.oagi.score.gateway.http.cache.CaffeineRecordCache;
 import org.oagi.score.gateway.http.cache.RecordCache;
 import org.oagi.score.gateway.http.cache.RecordCacheStatus;
 import org.oagi.score.gateway.http.cache.TestRecordKeys;
-
-import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
-
-
-
+import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
-import org.junit.jupiter.api.Test;
-import static org.oagi.score.gateway.http.change.TestIds.id;
 
 import java.math.BigInteger;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.oagi.score.gateway.http.change.TestIds.id;
 
 class RecordChangeWatchdogWithCcKeysTest {
 

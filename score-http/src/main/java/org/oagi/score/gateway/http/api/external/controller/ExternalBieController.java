@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.external.controller;
 
-import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.jooq.exception.IOException;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -24,6 +23,7 @@ import org.oagi.score.gateway.http.api.external.service.ExternalComponentsServic
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
 import org.oagi.score.gateway.http.common.model.*;
+import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
@@ -33,7 +33,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.*;
 

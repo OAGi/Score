@@ -2,16 +2,15 @@ package org.oagi.score.gateway.http.api.release_management.service.package_load;
 
 import org.jooq.TableField;
 import org.oagi.score.gateway.http.api.account_management.repository.jooq.AccountReferences;
-import org.oagi.score.gateway.http.api.release_management.service.package_load.format.CopyKind;
-import org.oagi.score.gateway.http.api.release_management.service.package_load.format.CopyStep;
-import org.oagi.score.gateway.http.api.release_management.service.package_load.format.ReleasePackageFormat;
-
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Info;
 import org.oagi.score.gateway.http.api.release_management.model.package_info.Metadata;
 import org.oagi.score.gateway.http.api.release_management.repository.ColumnReference;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadCommandRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadRepositories;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.format.CopyKind;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.format.CopyStep;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.format.ReleasePackageFormat;
 import org.springframework.stereotype.Component;
 
 import java.math.BigInteger;

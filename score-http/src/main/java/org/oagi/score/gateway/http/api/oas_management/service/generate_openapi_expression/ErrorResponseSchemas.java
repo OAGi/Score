@@ -4,13 +4,7 @@ import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIErrorResponse
 import org.oagi.score.gateway.http.api.oas_management.model.OpenAPITemplateForVerbOption;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 
 /**

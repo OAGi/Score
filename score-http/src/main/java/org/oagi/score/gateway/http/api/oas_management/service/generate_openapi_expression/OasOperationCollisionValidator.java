@@ -1,15 +1,9 @@
 package org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_expression;
 
-import org.oagi.score.gateway.http.api.oas_management.model.OasOperationId;
 import org.oagi.score.gateway.http.api.oas_management.model.OpenAPITemplateForVerbOption;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**

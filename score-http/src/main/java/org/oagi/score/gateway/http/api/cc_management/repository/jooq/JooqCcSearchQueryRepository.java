@@ -1,11 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.jooq.Record1;
-import org.jooq.Table;
-import org.jooq.TableField;
+import org.jooq.*;
 import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
@@ -13,11 +8,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchAttribute;
-import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchType;
-import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchNodes;
-import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchPredicate;
-import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchRequest;
+import org.oagi.score.gateway.http.api.cc_management.model.cc_search.*;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;

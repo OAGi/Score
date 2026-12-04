@@ -1,16 +1,12 @@
 package org.oagi.score.e2e.impl.api;
 
-import org.jooq.DSLContext;
 import org.jooq.Condition;
+import org.jooq.DSLContext;
 import org.jooq.exception.DataAccessException;
 import org.jooq.types.ULong;
 import org.oagi.score.e2e.api.AppUserAPI;
 import org.oagi.score.e2e.impl.api.helper.BCryptPasswordEncoder;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.AppUserRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.DtManifestRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.DtScManifestRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.ReleaseRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.SeqKeyRecord;
+import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.*;
 import org.oagi.score.e2e.obj.AppUserObject;
 
 import java.math.BigInteger;

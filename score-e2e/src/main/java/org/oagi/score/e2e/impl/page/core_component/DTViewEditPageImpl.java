@@ -15,7 +15,6 @@ import org.openqa.selenium.interactions.Actions;
 import java.time.Duration;
 
 import static java.time.Duration.ofMillis;
-import static java.time.Duration.ofSeconds;
 import static org.oagi.score.e2e.impl.PageHelper.*;
 
 public class DTViewEditPageImpl extends BasePageImpl implements DTViewEditPage {

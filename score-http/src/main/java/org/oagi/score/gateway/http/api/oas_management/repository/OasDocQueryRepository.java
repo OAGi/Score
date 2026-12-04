@@ -1,12 +1,13 @@
 package org.oagi.score.gateway.http.api.oas_management.repository;
 
-import java.util.List;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.BieForOasDoc;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDoc;
 import org.oagi.score.gateway.http.api.oas_management.repository.criteria.SelectBieForOasDocListArguments;
 import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
+
+import java.util.List;
 
 public interface OasDocQueryRepository {
 

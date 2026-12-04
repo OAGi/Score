@@ -3,8 +3,8 @@ package org.oagi.score.gateway.http.api.bie_management.service.state_transition;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 
 /**
  * Minimal relation metadata for one dependency entry shown in the dialog's

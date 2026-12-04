@@ -1,8 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
 import org.jooq.DSLContext;
-import org.jooq.Record;
-import org.jooq.Result;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.tools.jdbc.MockConnection;
@@ -16,8 +14,8 @@ import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.repository.AsbiepCommandRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.objenesis.ObjenesisStd;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.lang.reflect.Method;
 import java.math.BigInteger;

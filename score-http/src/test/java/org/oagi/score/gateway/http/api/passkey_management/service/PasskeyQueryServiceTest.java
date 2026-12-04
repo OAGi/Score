@@ -1,17 +1,15 @@
 package org.oagi.score.gateway.http.api.passkey_management.service;
 
 import org.junit.jupiter.api.Test;
-import org.oagi.score.gateway.http.security.secret.ApplicationSecretCrypto;
-import org.oagi.score.gateway.http.security.secret.ApplicationSecretKeys;
-import org.oagi.score.gateway.http.security.secret.SecretEncryptionProperties;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.passkey_management.model.PasskeyCredential;
 import org.oagi.score.gateway.http.api.passkey_management.model.PasskeySummary;
-
 import org.oagi.score.gateway.http.api.passkey_management.repository.PasskeyQueryRepository;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyProperties;
+import org.oagi.score.gateway.http.security.secret.ApplicationSecretCrypto;
+import org.oagi.score.gateway.http.security.secret.ApplicationSecretKeys;
+import org.oagi.score.gateway.http.security.secret.SecretEncryptionProperties;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigInteger;
@@ -19,9 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;

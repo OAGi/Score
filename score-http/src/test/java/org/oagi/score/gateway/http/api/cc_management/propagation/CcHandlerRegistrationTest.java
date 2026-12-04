@@ -1,18 +1,13 @@
 package org.oagi.score.gateway.http.api.cc_management.propagation;
 
-import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
-
 import org.junit.jupiter.api.Test;
-import static org.oagi.score.gateway.http.change.TestIds.event;
-import static org.oagi.score.gateway.http.change.TestIds.id;
+import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
-import org.oagi.score.gateway.http.change.ChangeEvent;
-import org.oagi.score.gateway.http.change.RecordType;
 import org.oagi.score.gateway.http.change.propagation.PropagationEngine;
 import org.oagi.score.gateway.http.change.propagation.PropagationHandler;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -23,6 +18,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.oagi.score.gateway.http.change.TestIds.event;
 
 /** The handlers are beans of their own, and the engine takes every handler that is a bean. */
 class CcHandlerRegistrationTest {

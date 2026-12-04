@@ -3,11 +3,7 @@ package org.oagi.score.gateway.http.api.log_management.service;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListDetailsRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueDetailsRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
-import org.oagi.score.gateway.http.api.cc_management.model.CcAssociation;
-import org.oagi.score.gateway.http.api.cc_management.model.CcType;
-import org.oagi.score.gateway.http.api.cc_management.model.Definition;
-import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
+import org.oagi.score.gateway.http.api.cc_management.model.*;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccSummaryRecord;
@@ -22,13 +18,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriDetai
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScDetailsRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListDetailsRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListValueDetailsRecord;
-import org.oagi.score.gateway.http.api.log_management.model.ChangeSummaryType;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChangeSummary;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChildChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentValueChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentFieldChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentSummaryField;
-import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
+import org.oagi.score.gateway.http.api.log_management.model.*;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.model.Guid;
 

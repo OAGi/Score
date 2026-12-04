@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.controller.payload;
 
-import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.Asbie;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
@@ -8,6 +7,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.bbie.Bbie;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieSc;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScId;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigInteger;
 

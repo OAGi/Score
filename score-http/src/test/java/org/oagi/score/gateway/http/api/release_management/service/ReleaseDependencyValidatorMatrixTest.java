@@ -23,40 +23,23 @@ import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.dt.*;
+import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.*;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse;
 import org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse.ValidationMessage;
-import org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse.ValidationMessageLevel;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse.ValidationMessageLevel.Error;
-import static org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse.ValidationMessageLevel.Warning;
 
 /**
  * The release validation against every combination of what a component depends on, for every kind of dependency:

@@ -1,14 +1,10 @@
 package org.oagi.score.e2e.TS_25_DeveloperBIEManagement;
 
-import org.junit.jupiter.api.AfterEach;
-import org.oagi.score.e2e.api.ApplicationSettingsAPI;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.oagi.score.e2e.BaseTest;
+import org.oagi.score.e2e.api.ApplicationSettingsAPI;
 import org.oagi.score.e2e.api.CoreComponentAPI;
 import org.oagi.score.e2e.menu.BIEMenu;
 import org.oagi.score.e2e.obj.*;

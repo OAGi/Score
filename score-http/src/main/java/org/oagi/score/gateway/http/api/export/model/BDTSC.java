@@ -12,8 +12,6 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.oagi.score.gateway.http.common.ScoreConstants.OAGIS_VERSION;
-
 public class BDTSC implements Component {
 
     private final DtScSummaryRecord dtSc;

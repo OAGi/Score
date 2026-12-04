@@ -3,12 +3,7 @@ package org.oagi.score.gateway.http.api.release_management.service.package_load.
 import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadTables;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * What of the tables of the application is the package's, what is the users', and what is neither: when a release package is

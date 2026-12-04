@@ -13,7 +13,6 @@ import org.oagi.score.e2e.obj.AppUserObject;
 import org.oagi.score.e2e.page.HomePage;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Isolated("Multi-tenant mode is a global application setting used by other E2E tests")
 @Execution(ExecutionMode.SAME_THREAD)

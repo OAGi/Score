@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.xsd;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.jdom2.Attribute;
 import org.jdom2.Document;
 import org.jdom2.Element;
@@ -10,6 +9,7 @@ import org.jdom2.output.XMLOutputter;
 import org.jdom2.output.support.AbstractXMLOutputProcessor;
 import org.jdom2.output.support.FormatStack;
 import org.jdom2.util.NamespaceStack;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 
 import java.io.*;
 import java.nio.channels.Channels;

@@ -1,10 +1,6 @@
 package org.oagi.score.e2e.TS_48_PasskeySignIn;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.oagi.score.e2e.BaseTest;
 import org.oagi.score.e2e.impl.AuthenticatedApiClient;
 import org.oagi.score.e2e.obj.AppUserObject;

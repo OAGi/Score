@@ -1,25 +1,15 @@
 package org.oagi.score.gateway.http.api.release_management.repository.jooq;
 
-import org.oagi.score.gateway.http.api.release_management.repository.Account;
-import org.oagi.score.gateway.http.api.release_management.repository.Namespace;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
+import org.oagi.score.gateway.http.api.release_management.repository.*;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.script.SqlText;
-import org.oagi.score.gateway.http.api.release_management.repository.ColumnReference;
-import org.oagi.score.gateway.http.api.release_management.repository.ForeignKeyViolation;
-import org.oagi.score.gateway.http.api.release_management.repository.ReleasePackageLoadQueryRepository;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Optional;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 
 public class JooqReleasePackageLoadQueryRepository extends JooqBaseRepository implements ReleasePackageLoadQueryRepository {
 

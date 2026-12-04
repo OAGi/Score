@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.integration_management.github.service;
 
-import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
@@ -11,14 +10,15 @@ import org.oagi.score.gateway.http.api.integration_management.github.config.GitH
 import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueComponentRecord;
 import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueId;
 import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubLibraryIssueCriteria;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.GitHubIssueLinkQueryRepository;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.common.model.PageRequest;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigInteger;
 import java.util.Date;

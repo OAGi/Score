@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.validator;
 
-import org.oagi.score.gateway.http.api.cc_management.validator.rules.*;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
@@ -8,6 +7,10 @@ import org.oagi.score.gateway.http.api.cc_management.model.CcDocumentFactory;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.repository.AccQueryRepository;
+import org.oagi.score.gateway.http.api.cc_management.validator.rules.AccBaseCycleRule;
+import org.oagi.score.gateway.http.api.cc_management.validator.rules.AccGroupDuplicateRule;
+import org.oagi.score.gateway.http.api.cc_management.validator.rules.AccInheritedDuplicateRule;
+import org.oagi.score.gateway.http.api.cc_management.validator.rules.AccOwnDuplicateRule;
 import org.oagi.score.gateway.http.api.validation.*;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;

@@ -24,16 +24,11 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.ScoreDigestUtils.sha256;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ABIE;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ASBIE;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ASBIEP;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.TOP_LEVEL_ASBIEP;
 
 /**
  * Issue #157: retaining a reused BIE copies its ABIEs into the BIE that reused it under a new path, and the hash path of a

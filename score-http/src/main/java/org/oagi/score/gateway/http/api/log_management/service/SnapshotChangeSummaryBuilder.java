@@ -1,29 +1,18 @@
 package org.oagi.score.gateway.http.api.log_management.service;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.oagi.score.gateway.http.api.cc_management.model.CcType;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChangeSummary;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChildChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChildItem;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentValueChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentValueItem;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentFieldChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentSummaryField;
+import org.oagi.score.gateway.http.api.log_management.model.*;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.GuidDiff;
-import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.GuidPair;
-import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.addChange;
-import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.addField;
-import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.diffByGuid;
-import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.norm;
+import static org.oagi.score.gateway.http.api.log_management.service.ComponentChangeSummaryBuilder.*;
 
 /**
  * Diffs two LOG snapshot documents of the same component into a {@link ComponentChangeSummary}

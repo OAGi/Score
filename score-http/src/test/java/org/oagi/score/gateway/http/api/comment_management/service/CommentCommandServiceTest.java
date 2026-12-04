@@ -6,9 +6,9 @@ import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.comment_management.model.CommentId;
 import org.oagi.score.gateway.http.api.comment_management.model.CommentRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.oagi.score.gateway.http.common.model.event.CcEvent;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 

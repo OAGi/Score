@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.repository.jooq;
 
-import org.jooq.Result;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.tools.jdbc.MockConnection;
@@ -11,11 +10,11 @@ import org.jooq.types.ULong;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-import org.oagi.score.gateway.http.common.model.TextSearchOperator;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchAttribute;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_search.BieSearchPredicate;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.TextSearchOperator;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
 import java.math.BigInteger;
@@ -23,9 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.ASBIEP;

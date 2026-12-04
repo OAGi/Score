@@ -15,10 +15,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.jooq.impl.DSL.and;
-import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.or;
-import static org.jooq.impl.DSL.replace;
+import static org.jooq.impl.DSL.*;
 
 public class ContainsFilterBuilder {
 

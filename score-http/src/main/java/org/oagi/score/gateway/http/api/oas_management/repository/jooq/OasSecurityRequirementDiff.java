@@ -4,13 +4,7 @@ import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirement;
 import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirementScheme;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Issue #1729: shared helpers for persisting Security Requirement entries (document-level and

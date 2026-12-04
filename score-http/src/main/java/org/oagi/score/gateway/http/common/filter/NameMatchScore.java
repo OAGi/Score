@@ -10,19 +10,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.jooq.impl.DSL.and;
-import static org.jooq.impl.DSL.concat;
-import static org.jooq.impl.DSL.falseCondition;
-import static org.jooq.impl.DSL.function;
-import static org.jooq.impl.DSL.greatest;
-import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.length;
-import static org.jooq.impl.DSL.lower;
-import static org.jooq.impl.DSL.nullif;
-import static org.jooq.impl.DSL.or;
-import static org.jooq.impl.DSL.replace;
-import static org.jooq.impl.DSL.trim;
-import static org.jooq.impl.DSL.when;
+import static org.jooq.impl.DSL.*;
 import static org.springframework.util.StringUtils.hasText;
 
 /**

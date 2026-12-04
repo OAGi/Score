@@ -37,8 +37,8 @@ import org.openqa.selenium.WebElement;
 import java.net.URI;
 import java.net.URISyntaxException;
 
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 @Execution(ExecutionMode.CONCURRENT)
 public class TC_3_1_EndUsersAuthorizedFunctionalities extends BaseTest {

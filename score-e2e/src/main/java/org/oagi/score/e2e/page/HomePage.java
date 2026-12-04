@@ -1,7 +1,6 @@
 package org.oagi.score.e2e.page;
 
 import org.oagi.score.e2e.menu.*;
-import org.oagi.score.e2e.page.bie.EditBIEPage;
 import org.oagi.score.e2e.page.bie.ViewEditBIEPage;
 import org.oagi.score.e2e.page.core_component.ViewEditCoreComponentPage;
 import org.oagi.score.e2e.page.message.MessageListPage;

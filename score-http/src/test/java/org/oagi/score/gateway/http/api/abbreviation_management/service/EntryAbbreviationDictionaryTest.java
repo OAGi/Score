@@ -8,9 +8,7 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import java.math.BigInteger;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EntryAbbreviationDictionaryTest {
 

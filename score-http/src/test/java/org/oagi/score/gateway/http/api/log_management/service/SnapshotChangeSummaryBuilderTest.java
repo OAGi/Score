@@ -2,12 +2,7 @@ package org.oagi.score.gateway.http.api.log_management.service;
 
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.cc_management.model.CcType;
-import org.oagi.score.gateway.http.api.log_management.model.ChangeSummaryType;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChangeSummary;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChildChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentValueChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentFieldChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentSummaryField;
+import org.oagi.score.gateway.http.api.log_management.model.*;
 
 import java.util.List;
 

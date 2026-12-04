@@ -1,10 +1,10 @@
 package org.oagi.score.gateway.http.api.code_list_management.service;
 
+import org.oagi.score.gateway.http.api.bie_management.model.CodeListBieReferenceRecord;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.CcType;
 import org.oagi.score.gateway.http.api.cc_management.service.ComponentStateChangeEventPublisher;
-import org.oagi.score.gateway.http.api.bie_management.model.CodeListBieReferenceRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.controller.payload.CodeListUpliftingResponse;
 import org.oagi.score.gateway.http.api.code_list_management.controller.payload.CreateCodeListRequest;
 import org.oagi.score.gateway.http.api.code_list_management.controller.payload.UpdateCodeListRequest;
@@ -24,8 +24,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;

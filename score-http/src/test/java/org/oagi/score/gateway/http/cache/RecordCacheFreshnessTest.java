@@ -1,26 +1,10 @@
 package org.oagi.score.gateway.http.cache;
 
-import org.oagi.score.gateway.http.change.ChangeFeed;
-import org.oagi.score.gateway.http.change.RecordChangeWatchdog;
-
-
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
-import org.oagi.score.gateway.http.common.TestDataSource;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
-import org.oagi.score.gateway.http.api.cc_management.propagation.AsccPropagationHandler;
-import org.oagi.score.gateway.http.api.cc_management.propagation.AsccpPropagationHandler;
-import org.oagi.score.gateway.http.api.cc_management.propagation.BccPropagationHandler;
-import org.oagi.score.gateway.http.api.cc_management.propagation.BccpPropagationHandler;
-import org.oagi.score.gateway.http.api.cc_management.repository.jooq.JooqCcDependencyLookup;
-import org.oagi.score.gateway.http.change.propagation.ChangePropagator;
-import org.oagi.score.gateway.http.change.propagation.PropagationConsumer;
-import org.oagi.score.gateway.http.change.propagation.PropagationEngine;
-import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,10 +17,24 @@ import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.propagation.AsccPropagationHandler;
+import org.oagi.score.gateway.http.api.cc_management.propagation.AsccpPropagationHandler;
+import org.oagi.score.gateway.http.api.cc_management.propagation.BccPropagationHandler;
+import org.oagi.score.gateway.http.api.cc_management.propagation.BccpPropagationHandler;
+import org.oagi.score.gateway.http.api.cc_management.repository.jooq.JooqCcDependencyLookup;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.change.ChangeFeed;
+import org.oagi.score.gateway.http.change.RecordChangeWatchdog;
+import org.oagi.score.gateway.http.change.propagation.ChangePropagator;
+import org.oagi.score.gateway.http.change.propagation.PropagationConsumer;
+import org.oagi.score.gateway.http.change.propagation.PropagationEngine;
+import org.oagi.score.gateway.http.common.TestDataSource;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigInteger;
 import java.sql.Connection;

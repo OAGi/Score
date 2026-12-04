@@ -3,7 +3,6 @@ package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.UInteger;
-import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;

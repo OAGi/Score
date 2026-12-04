@@ -1,10 +1,8 @@
 package org.oagi.score.e2e.api;
 
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.DtScRecord;
 import org.oagi.score.e2e.obj.*;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.List;
 
 /**

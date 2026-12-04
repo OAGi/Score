@@ -12,12 +12,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummar
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.bie_management.repository.TopLevelAsbiepQueryRepository;
-import org.oagi.score.gateway.http.api.business_term_management.controller.payload.AssignBusinessTermRequest;
-import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermBatchImportResult;
-import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermBatchImportRowResult;
-import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermCreateRequest;
-import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermImportRow;
-import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermUpdateRequest;
+import org.oagi.score.gateway.http.api.business_term_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.business_term_management.model.AssignedBusinessTermSummaryRecord;
 import org.oagi.score.gateway.http.api.business_term_management.model.BieToAssign;
 import org.oagi.score.gateway.http.api.business_term_management.model.BusinessTermId;
@@ -32,16 +27,10 @@ import java.math.BigInteger;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * #1754 coverage for {@link BusinessTermCommandService}. These mock the repository factory + config

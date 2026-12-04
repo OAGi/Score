@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.context_management.context_scheme.controller;
 
-import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -12,10 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.*;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.criteria.ContextSchemeListFilterCriteria;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.service.ContextSchemeQueryService;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;

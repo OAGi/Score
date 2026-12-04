@@ -1,10 +1,6 @@
 package org.oagi.score.gateway.http.api.release_management.service.package_load.script;
 
-import java.io.Closeable;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.RandomAccessFile;
+import java.io.*;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;

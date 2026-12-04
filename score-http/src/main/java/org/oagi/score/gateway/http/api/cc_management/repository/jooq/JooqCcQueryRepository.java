@@ -1,19 +1,15 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
-import org.apache.commons.lang3.tuple.Pair;
-import org.oagi.score.gateway.http.api.cc_management.model.ManifestId;
+import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.bie_management.repository.BieQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChangesResponse;
-import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.CcState;
-import org.oagi.score.gateway.http.api.cc_management.model.CcType;
-import org.oagi.score.gateway.http.api.cc_management.model.DependencyManifestIds;
-import org.oagi.score.gateway.http.api.cc_management.model.Definition;
+import org.oagi.score.gateway.http.api.cc_management.model.*;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
@@ -38,7 +34,6 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
 import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
-import org.oagi.score.gateway.http.api.abbreviation_management.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
@@ -47,6 +42,7 @@ import org.oagi.score.gateway.http.api.tag_management.repository.TagQueryReposit
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
+import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AccManifestRecord;
@@ -58,7 +54,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import static org.apache.commons.lang3.StringUtils.stripToNull;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType.*;

@@ -1,28 +1,25 @@
 package org.oagi.score.e2e.impl.page;
 
 import org.oagi.score.e2e.impl.menu.*;
-import org.oagi.score.e2e.impl.page.bie.EditBIEPageImpl;
 import org.oagi.score.e2e.impl.page.bie.ViewEditBIEPageImpl;
 import org.oagi.score.e2e.impl.page.core_component.ViewEditCoreComponentPageImpl;
 import org.oagi.score.e2e.impl.page.message.MessageListPageImpl;
 import org.oagi.score.e2e.menu.*;
 import org.oagi.score.e2e.obj.AppUserObject;
-import org.oagi.score.e2e.obj.TopLevelASBIEPObject;
-import org.oagi.score.e2e.page.BasePage;
 import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.LoginPage;
-import org.oagi.score.e2e.page.bie.EditBIEPage;
 import org.oagi.score.e2e.page.bie.ViewEditBIEPage;
 import org.oagi.score.e2e.page.core_component.ViewEditCoreComponentPage;
 import org.oagi.score.e2e.page.message.MessageListPage;
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebElement;
 
-import java.math.BigInteger;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.time.Duration.ofMillis;
 import static org.oagi.score.e2e.impl.PageHelper.*;
 
 public class HomePageImpl extends BasePageImpl implements HomePage {

@@ -29,9 +29,7 @@ import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.OAS_OPERATION;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.OAS_REQUEST;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.OAS_RESPONSE;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 /**
  * Issue #1492 (Option 2) -- CRITICAL §3.5 fix (stress-review H1). Drives

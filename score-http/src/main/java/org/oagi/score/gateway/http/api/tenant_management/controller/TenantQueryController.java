@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.tenant_management.controller;
 
-import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -9,6 +8,7 @@ import org.oagi.score.gateway.http.api.tenant_management.model.Tenant;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantInfo;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ScoreUser;

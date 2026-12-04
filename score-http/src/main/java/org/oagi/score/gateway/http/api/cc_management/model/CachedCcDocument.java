@@ -1,17 +1,7 @@
 package org.oagi.score.gateway.http.api.cc_management.model;
 
-import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceRecordKeys;
-import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordKeys;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListRecordKeys;
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordKeys;
-
 import org.apache.commons.lang3.tuple.Pair;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
-import org.oagi.score.gateway.http.cache.RecordCache;
-import org.oagi.score.gateway.http.cache.RecordCacheProperties;
+import org.oagi.score.gateway.http.api.agency_id_management.model.*;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -34,23 +24,27 @@ import org.oagi.score.gateway.http.api.cc_management.model.seq_key.SeqKeySummary
 import org.oagi.score.gateway.http.api.cc_management.model.seq_key.SeqKeySupportable;
 import org.oagi.score.gateway.http.api.cc_management.service.SeqKeyHandler;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordKeys;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceRecordKeys;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.tag_management.model.TagSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
+import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordKeys;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
+import org.oagi.score.gateway.http.cache.RecordCache;
+import org.oagi.score.gateway.http.cache.RecordCacheProperties;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import java.math.BigInteger;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;

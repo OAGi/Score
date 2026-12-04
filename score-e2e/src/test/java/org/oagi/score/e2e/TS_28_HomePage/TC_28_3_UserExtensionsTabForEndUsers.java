@@ -21,10 +21,9 @@ import org.openqa.selenium.WebElement;
 
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oagi.score.e2e.impl.PageHelper.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.oagi.score.e2e.impl.PageHelper.getText;
+import static org.oagi.score.e2e.impl.PageHelper.retry;
 
 @Execution(ExecutionMode.CONCURRENT)
 public class TC_28_3_UserExtensionsTabForEndUsers extends BaseTest {

@@ -4,11 +4,7 @@ import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListDe
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueDetailsRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
-import org.oagi.score.gateway.http.api.cc_management.model.CcAssociation;
-import org.oagi.score.gateway.http.api.cc_management.model.CcType;
-import org.oagi.score.gateway.http.api.cc_management.model.Definition;
-import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
+import org.oagi.score.gateway.http.api.cc_management.model.*;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
@@ -24,23 +20,12 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScDetailsReco
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListDetailsRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListValueDetailsRecord;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChangeSummary;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChildChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentChildItem;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentValueChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentValueItem;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentFieldChange;
-import org.oagi.score.gateway.http.api.log_management.model.ComponentSummaryField;
-import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
+import org.oagi.score.gateway.http.api.log_management.model.*;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.model.Guid;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

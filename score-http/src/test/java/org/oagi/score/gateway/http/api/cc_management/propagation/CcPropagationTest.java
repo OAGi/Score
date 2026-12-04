@@ -1,26 +1,19 @@
 package org.oagi.score.gateway.http.api.cc_management.propagation;
 
-import org.oagi.score.gateway.http.api.tag_management.model.TagRecordTypes;
-
-import org.oagi.score.gateway.http.cache.RecordChangeKeyResolver;
-import org.oagi.score.gateway.http.cache.TestRecordKeys;
-
-
+import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
+import org.oagi.score.gateway.http.api.tag_management.model.TagRecordTypes;
+import org.oagi.score.gateway.http.cache.RecordChangeKeyResolver;
+import org.oagi.score.gateway.http.cache.TestRecordKeys;
 import org.oagi.score.gateway.http.change.ChangeEvent;
-import org.oagi.score.gateway.http.common.model.Id;
-import org.oagi.score.gateway.http.change.propagation.Effect;
 import org.oagi.score.gateway.http.change.propagation.PropagationEngine;
-import org.oagi.score.gateway.http.change.propagation.PropagationHandler;
 import org.oagi.score.gateway.http.change.propagation.PropagationResult;
-import org.junit.jupiter.api.Test;
-import static org.oagi.score.gateway.http.change.TestIds.event;
-import static org.oagi.score.gateway.http.change.TestIds.id;
+import org.oagi.score.gateway.http.common.model.Id;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -29,10 +22,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes.*;
+import static org.oagi.score.gateway.http.change.TestIds.event;
+import static org.oagi.score.gateway.http.change.TestIds.id;
 
 /**
  * The propagation rules on a small graph held in memory (no database, no transport).

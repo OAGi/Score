@@ -3,9 +3,7 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A BCC/BCCP update that carries neither a Default nor a Fixed Value must clear the stored values.

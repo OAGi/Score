@@ -1,7 +1,5 @@
 package org.oagi.score.gateway.http.api.message_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.filter.NameMatchScore;
-import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
 import org.jooq.*;
 import org.jooq.Record;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
@@ -11,6 +9,8 @@ import org.oagi.score.gateway.http.api.message_management.model.MessageId;
 import org.oagi.score.gateway.http.api.message_management.model.MessageListEntryRecord;
 import org.oagi.score.gateway.http.api.message_management.repository.MessageQueryRepository;
 import org.oagi.score.gateway.http.api.message_management.repository.criteria.MessageListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;

@@ -5,10 +5,7 @@ import org.oagi.score.gateway.http.api.application_management.model.PasskeySetti
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Passkey sign-in is configured with {@code score.passkey.*} (application.yml or the {@code SCORE_PASSKEY_*}
