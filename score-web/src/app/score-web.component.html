@@ -1,4 +1,4 @@
-@if (isAuthenticated()) {
+@if (isAuthenticated() && !isFullScreen()) {
   <score-navbar></score-navbar>
 }
 
@@ -8,6 +8,6 @@
   </section>
 </div>
 
-@if (isAuthenticated()) {
+@if (isAuthenticated() && !isFullScreen()) {
   <score-footer></score-footer>
 }

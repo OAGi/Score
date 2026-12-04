@@ -5,6 +5,7 @@ import {ActivatedRoute} from '@angular/router';
 import {catchError, map, switchMap, takeUntil} from 'rxjs/operators';
 import {of, Subject, timer} from 'rxjs';
 import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
+import {AuthShellComponent} from '../auth-shell/auth-shell.component';
 
 type GatewayHealthState = 'ready' | 'warming' | 'unavailable';
 
@@ -16,7 +17,7 @@ interface GatewayHealthResponse {
     selector: 'score-service-unavailable',
     templateUrl: './service-unavailable.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./service-unavailable.component.css']
+    imports: [AuthShellComponent]
 })
 export class ServiceUnavailableComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);

@@ -50,7 +50,8 @@ export const SCORE_WEBAPP_ROUTES: Routes = [
   {
     path: 'service-unavailable',
     component: ServiceUnavailableComponent,
-    title: 'Service Unavailable'
+    title: 'Service Unavailable',
+    data: {fullScreen: true}
   },
   {
     path: 'join',
@@ -133,6 +134,7 @@ export const SCORE_WEBAPP_ROUTES: Routes = [
   {
     path: '**',
     component: NotFoundComponent,
-    title: 'Not Found'
+    title: 'Not Found',
+    data: {fullScreen: true}
   }
 ];

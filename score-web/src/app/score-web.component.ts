@@ -71,6 +71,15 @@ export class ScoreWebComponent implements OnInit, DoCheck {
     return this.auth.isAuthenticated();
   }
 
+  /** True on the screens (errors) that fill the page by themselves, without the navbar and the footer. */
+  isFullScreen(): boolean {
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return route.data['fullScreen'] === true;
+  }
+
   private shouldRedirectToLogin(): boolean {
     const currentUrl = this.router.url || '';
     return !currentUrl.startsWith('/' + environment.loginPath) &&
