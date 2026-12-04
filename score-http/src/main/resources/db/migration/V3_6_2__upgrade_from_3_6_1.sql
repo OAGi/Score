@@ -82,5 +82,653 @@ ALTER TABLE `xbt_manifest`
     DROP INDEX IF EXISTS `xbt_manifest_cdt_pri_id_fk`,
     DROP COLUMN IF EXISTS `cdt_pri_id`;
 
+-- ----------------------------------------------------
+-- Restyles the mail templates like the sign-in, pending and disabled pages: the same fonts, the colours of the
+-- sign-in page, and the buttons of the page. The subjects are as they were.
+--
+-- A template that an administrator edited on the "Mail Templates" page is replaced too. A template that a database
+-- does not have yet is added, with the subject that it has always had.
+-- ----------------------------------------------------
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test message</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Test message</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This is a test message sent by <b>@{sender}</b>.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'test';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'test', 'Test', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test message</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Test message</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This is a test message sent by <b>@{sender}</b>.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'test');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify your email address</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Verify your email address</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Click the button below to verify this was you. If this wasn&rsquo;t you, please change your password.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This link is valid for <b>@{emailValidationValidity}</b>, until <b>@{emailValidationValidUntil}</b>. After that, you need to request a new one.</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{emailValidationLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Verify Email Address</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{emailValidationLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{emailValidationLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'email-validation';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'email-validation', 'Email Validation', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify your email address</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Verify your email address</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Click the button below to verify this was you. If this wasn&rsquo;t you, please change your password.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This link is valid for <b>@{emailValidationValidity}</b>, until <b>@{emailValidationValidUntil}</b>. After that, you need to request a new one.</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{emailValidationLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Verify Email Address</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{emailValidationLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{emailValidationLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'email-validation');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE ownership transfer request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE ownership transfer request</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> requests the ownership transfer of the BIE below. Click the button below to accept this request.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This request is valid for <b>@{requestValidity}</b>, until <b>@{requestValidUntil}</b>. After that, the link expires and <b>@{sender}</b> has to send a new request.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">BIE</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{bieLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{bieLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Accept the ownership transfer request</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{bieLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieLink}/accept-ownership-transfer-request?q=@{requestToken}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'bie-ownership-transfer-request';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'bie-ownership-transfer-request', 'Request for BIE Ownership Transfer', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE ownership transfer request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE ownership transfer request</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> requests the ownership transfer of the BIE below. Click the button below to accept this request.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This request is valid for <b>@{requestValidity}</b>, until <b>@{requestValidUntil}</b>. After that, the link expires and <b>@{sender}</b> has to send a new request.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">BIE</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{bieLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{bieLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Accept the ownership transfer request</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{bieLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieLink}/accept-ownership-transfer-request?q=@{requestToken}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'bie-ownership-transfer-request');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE ownership transfer accepted</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE ownership transfer accepted</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> accepted your ownership transfer request for the BIE below.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">BIE</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{bieLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{bieLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open the BIE</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{bieLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'bie-ownership-transfer-acceptance';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'bie-ownership-transfer-acceptance', 'BIE Ownership Transfer Acceptance', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE ownership transfer accepted</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE ownership transfer accepted</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> accepted your ownership transfer request for the BIE below.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">BIE</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{bieLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{bieReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{bieLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open the BIE</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{bieLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{bieLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'bie-ownership-transfer-acceptance');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE Package ownership transfer request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE Package ownership transfer request</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> requests the ownership transfer of the BIE Package below. Click the button below to accept this request.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This request is valid for <b>@{requestValidity}</b>, until <b>@{requestValidUntil}</b>. After that, the link expires and <b>@{sender}</b> has to send a new request.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Package Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{biePackageLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageName}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version ID</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionId}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionName}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{biePackageLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Accept the ownership transfer request</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{biePackageLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageLink}/accept-ownership-transfer-request?q=@{requestToken}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'bie-package-ownership-transfer-request';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'bie-package-ownership-transfer-request', 'Request for BIE Package Ownership Transfer', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE Package ownership transfer request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE Package ownership transfer request</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> requests the ownership transfer of the BIE Package below. Click the button below to accept this request.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This request is valid for <b>@{requestValidity}</b>, until <b>@{requestValidUntil}</b>. After that, the link expires and <b>@{sender}</b> has to send a new request.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Package Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{biePackageLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageName}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version ID</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionId}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionName}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{biePackageLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Accept the ownership transfer request</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{biePackageLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageLink}/accept-ownership-transfer-request?q=@{requestToken}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'bie-package-ownership-transfer-request');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE Package ownership transfer accepted</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE Package ownership transfer accepted</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> accepted your ownership transfer request for the BIE Package below.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Package Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{biePackageLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageName}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version ID</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionId}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionName}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{biePackageLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open the BIE Package</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{biePackageLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'bie-package-ownership-transfer-acceptance';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'bie-package-ownership-transfer-acceptance', 'BIE Package Ownership Transfer Acceptance', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIE Package ownership transfer accepted</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">BIE Package ownership transfer accepted</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> accepted your ownership transfer request for the BIE Package below.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Package Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{biePackageLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageName}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version ID</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionId}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Version Name</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{biePackageVersionName}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{biePackageLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open the BIE Package</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{biePackageLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{biePackageLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'bie-package-ownership-transfer-acceptance');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core component ownership transfer request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Core component ownership transfer request</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> requests the ownership transfer of the core component below. Click the button below to accept this request.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This request is valid for <b>@{requestValidity}</b>, until <b>@{requestValidUntil}</b>. After that, the link expires and <b>@{sender}</b> has to send a new request.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Core Component</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{ccLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Type</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccType}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{ccLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Accept the ownership transfer request</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{ccLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccLink}/accept-ownership-transfer-request?q=@{requestToken}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'cc-ownership-transfer-request';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'cc-ownership-transfer-request', 'Request for Core Component Ownership Transfer', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core component ownership transfer request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Core component ownership transfer request</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> requests the ownership transfer of the core component below. Click the button below to accept this request.</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">This request is valid for <b>@{requestValidity}</b>, until <b>@{requestValidUntil}</b>. After that, the link expires and <b>@{sender}</b> has to send a new request.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Core Component</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{ccLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Type</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccType}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{ccLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Accept the ownership transfer request</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{ccLink}/accept-ownership-transfer-request?q=@{requestToken}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccLink}/accept-ownership-transfer-request?q=@{requestToken}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'cc-ownership-transfer-request');
+
+UPDATE `text_template` SET `content_type` = 'text/html', `template` = REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core component ownership transfer accepted</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Core component ownership transfer accepted</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> accepted your ownership transfer request for the core component below.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Core Component</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{ccLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Type</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccType}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{ccLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open the core component</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{ccLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{')) WHERE `name` = 'cc-ownership-transfer-acceptance';
+
+INSERT INTO `text_template` (`name`, `subject`, `content_type`, `template`)
+SELECT 'cc-ownership-transfer-acceptance', 'Core Component Ownership Transfer Acceptance', 'text/html', REPLACE('<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core component ownership transfer accepted</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;">
+      <tr><td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;border-collapse:separate;overflow:hidden;">
+          <tr>
+            <td bgcolor="#051e38" style="background-color:#051e38;padding:24px 36px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;">NIST/OAGi connectCenter <span style="color:#ffffff;opacity:0.7;font-size:13px;font-weight:400;letter-spacing:0;">(formerly Score)</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 36px 20px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <h2 style="margin:0 0 24px;color:#0077b6;font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1.15;">Core component ownership transfer accepted</h2>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;">Hello @{recipient},</p>
+              <p style="margin:0 0 14px;color:#1f2d3d;font-size:14px;line-height:1.6;"><b>@{sender}</b> accepted your ownership transfer request for the core component below.</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 0;border-top:1px solid #d9ebf4;border-bottom:1px solid #d9ebf4;"><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Core Component</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;"><a href="@{ccLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccDen}</a></td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Type</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccType}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Library</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccLibraryName}</td></tr><tr><td style="padding:7px 16px 7px 0;color:#5b6877;font-size:12px;white-space:nowrap;vertical-align:top;">Release</td><td style="padding:7px 0;color:#1f2d3d;font-size:14px;font-weight:600;line-height:1.4;">@{ccReleaseNum}</td></tr></table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 6px;"><tr><td align="center" bgcolor="#051e38" style="border-radius:8px;"><a href="@{ccLink}" target="_blank" style="display:inline-block;padding:12px 28px;line-height:20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">Open the core component</a></td></tr></table>
+              <p style="margin:14px 0 0;color:#5b6877;font-size:12px;line-height:1.5;word-break:break-all;">If the button does not work, copy this address into your browser:<br><a href="@{ccLink}" target="_blank" style="color:#0077b6;text-decoration:none;font-weight:600;">@{ccLink}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 36px 28px;font-family:&quot;DM Sans&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;">
+              <div style="border-top:1px solid #d9ebf4;padding-top:16px;color:#5b6877;font-size:12px;line-height:1.5;">If you did not expect this email, or you think the request is suspicious, do not click the button or any link in it.</div>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+</body>
+</html>
+', '@{', CONCAT(CHAR(36), '{'))
+WHERE NOT EXISTS (SELECT 1 FROM `text_template` WHERE `name` = 'cc-ownership-transfer-acceptance');
+
 SET FOREIGN_KEY_CHECKS = @OLD_FOREIGN_KEY_CHECKS;
 SET SQL_NOTES = @OLD_SQL_NOTES;

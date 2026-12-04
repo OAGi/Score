@@ -110,6 +110,13 @@ score:
   # CORS headers.
   cors:
     allowed-origins: ${SCORE_CORS_ALLOWED_ORIGINS:}
+  # Asking the owner of a BIE, a BIE Package or a core component to transfer it (the "Request Ownership Transfer" action, which needs
+  # the Email-Based Workflows). The mail holds a link, and the request is kept only for the time below: the mail tells the owner how long
+  # the link is valid, and after that the link says that the request is not valid or has expired, and the one who asked asks again.
+  # A duration in ISO-8601 (PT12H = 12 hours, P3D = 3 days); it has to be more than zero, or the application does not start.
+  #   validity   how long the link in the mail of a request is valid (default 3 days)
+  ownership-transfer-request:
+    validity: ${SCORE_OWNERSHIP_TRANSFER_REQUEST_VALIDITY:P3D}
   # What the readers of cached records are told (see spring.cache above). The defaults are the smallest values measured to be enough
   # (CcDocumentTuningBenchmark); there is rarely a reason to change them.
   #   batch-size                    the most ids sent to the database in one IN list. Smaller lists are no heavier for the

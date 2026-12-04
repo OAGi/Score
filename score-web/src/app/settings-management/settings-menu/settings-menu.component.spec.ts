@@ -19,8 +19,10 @@ describe('SettingsMenuComponent', () => {
     expect(create(null).applicationSettingsActive).toBe(false);
   });
 
-  it('lists the four application-settings pages', () => {
-    expect(create(null).applicationSettingsItems.map(i => i.key))
-      .toEqual(['features', 'smtp', 'filename-expressions', 'web-page']);
+  it('lists the application-settings pages, with the mail templates under the SMTP settings', () => {
+    const items = create(null).applicationSettingsItems;
+    expect(items.map(i => i.key))
+      .toEqual(['features', 'smtp', 'mail-templates', 'filename-expressions', 'web-page']);
+    expect(items.filter(i => i.indent).map(i => i.key)).toEqual(['mail-templates']);
   });
 });

@@ -12,10 +12,19 @@ import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.security.secret.ApplicationSecretCrypto;
+import org.oagi.score.gateway.http.security.secret.ApplicationSecretUnavailableException;
+import org.oagi.score.gateway.http.security.secret.ConfigurationSecretCodec;
+import org.oagi.score.gateway.http.security.secret.SecretEncryptionProperties;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -36,9 +45,19 @@ class ApplicationConfigurationSmtpPasswordTest {
     private ConfigurationCommandRepository command;
     private ApplicationConfigurationQueryService queryService;
     private ApplicationConfigurationCommandService commandService;
+    private ConfigurationSecretCodec codec;
+
+    private static ConfigurationSecretCodec codecWithKey() {
+        SecretEncryptionProperties properties = new SecretEncryptionProperties();
+        properties.setActiveKeyId("primary");
+        properties.setKeys(Map.of("primary", Base64.getEncoder().encodeToString(
+                "k".repeat(32).getBytes(StandardCharsets.UTF_8))));
+        return new ConfigurationSecretCodec(new ApplicationSecretCrypto(properties));
+    }
 
     @BeforeEach
     void setUp() {
+        codec = codecWithKey();
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
         query = mock(ConfigurationQueryRepository.class);
         command = mock(ConfigurationCommandRepository.class);
@@ -47,8 +66,10 @@ class ApplicationConfigurationSmtpPasswordTest {
 
         queryService = new ApplicationConfigurationQueryService();
         ReflectionTestUtils.setField(queryService, "repositoryFactory", repositoryFactory);
+        ReflectionTestUtils.setField(queryService, "secretCodec", codec);
         commandService = new ApplicationConfigurationCommandService();
         ReflectionTestUtils.setField(commandService, "repositoryFactory", repositoryFactory);
+        ReflectionTestUtils.setField(commandService, "secretCodec", codec);
     }
 
     private ApplicationSettingsInfo settingsWithPassword(String password) {
@@ -117,7 +138,47 @@ class ApplicationConfigurationSmtpPasswordTest {
     void aGivenPasswordReplacesTheStoredOne() {
         commandService.updateApplicationSettingsInfo(admin, settingsWithPassword("new"));
 
-        verify(command).upsertConfiguration(PASSWORD_KEY, "new");
+        ArgumentCaptor<String> stored = ArgumentCaptor.forClass(String.class);
+        verify(command).upsertConfiguration(eq(PASSWORD_KEY), stored.capture());
+        assertTrue(stored.getValue().startsWith("enc:v1:"), "stored as an encrypted secret");
+        assertFalse(stored.getValue().contains("new"), stored.getValue());
+        assertEquals("new", codec.open(PASSWORD_KEY, stored.getValue()));
+    }
+
+    @Test
+    void aStoredEncryptedPasswordIsReadInTheClearAndStillReportedAsSet() {
+        when(query.getConfigurationValueByName(PASSWORD_KEY)).thenReturn(codec.seal(PASSWORD_KEY, "s3cret"));
+
+        assertEquals("s3cret", queryService.getProperty(admin, PASSWORD_KEY));
+        assertTrue(queryService.getApplicationSettingsInfo(admin).getSmtpSettingsInfo().isAuthPasswordSet());
+    }
+
+    @Test
+    void aPasswordStoredBeforeEncryptionIsStillRead() {
+        when(query.getConfigurationValueByName(PASSWORD_KEY)).thenReturn("legacy");
+
+        assertEquals("legacy", queryService.getProperty(admin, PASSWORD_KEY));
+    }
+
+    @Test
+    void aSecretIsNotStoredInTheClearWhenNoApplicationSecretKeyIsConfigured() {
+        ReflectionTestUtils.setField(commandService, "secretCodec", new ConfigurationSecretCodec(
+                new ApplicationSecretCrypto(new SecretEncryptionProperties())));
+
+        assertThrows(ApplicationSecretUnavailableException.class,
+                () -> commandService.updateApplicationSettingsInfo(admin, settingsWithPassword("new")));
+        verify(command, never()).upsertConfiguration(eq(PASSWORD_KEY), any());
+    }
+
+    @Test
+    void anUpdateThatDoesNotChangeASecretNeedsNoApplicationSecretKey() {
+        ReflectionTestUtils.setField(commandService, "secretCodec", new ConfigurationSecretCodec(
+                new ApplicationSecretCrypto(new SecretEncryptionProperties())));
+
+        commandService.updateApplicationSettingsInfo(admin, settingsWithPassword(null));
+        commandService.updateApplicationSettingsInfo(admin, settingsWithPassword(""));
+
+        verify(command).upsertConfiguration(PASSWORD_KEY, "");
     }
 
     @Test
@@ -136,7 +197,9 @@ class ApplicationConfigurationSmtpPasswordTest {
         commandService.updateApplicationSettingsInfo(admin, info);
 
         verify(command).upsertConfiguration("score.mail.smtp.oauth2.client-secret", "");
-        verify(command).upsertConfiguration("score.mail.smtp.oauth2.refresh-token", "rt");
+        ArgumentCaptor<String> refreshToken = ArgumentCaptor.forClass(String.class);
+        verify(command).upsertConfiguration(eq("score.mail.smtp.oauth2.refresh-token"), refreshToken.capture());
+        assertEquals("rt", codec.open("score.mail.smtp.oauth2.refresh-token", refreshToken.getValue()));
         verify(command, never()).upsertConfiguration(eq(PASSWORD_KEY), any());
     }
 

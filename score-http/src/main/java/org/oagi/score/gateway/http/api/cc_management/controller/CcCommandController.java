@@ -26,12 +26,17 @@ import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.oagi.score.gateway.http.api.cc_management.service.CcQueryService;
+import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import java.math.BigInteger;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @Tag(name = "Core Component - Commands", description = "API for creating, updating, and deleting core components")
@@ -42,6 +47,12 @@ public class CcCommandController {
 
     @Autowired
     private CcCommandService ccCommandService;
+
+    @Autowired
+    private CcQueryService ccQueryService;
+
+    @Autowired
+    private MailService mailService;
 
     @Autowired
     private SessionService sessionService;
@@ -530,7 +541,7 @@ public class CcCommandController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PatchMapping("/acc/{accManifestId:[\\d]+}/transfer")
-    public ResponseEntity<Void> transferOwnership(
+    public ResponseEntity<Map<String, String>> transferOwnership(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @Parameter(description = "ID of the ACC manifest to transfer", required = true)
@@ -538,11 +549,11 @@ public class CcCommandController {
 
             @RequestBody CcTransferOwnershipRequest request) {
 
-        ccCommandService.transferOwnership(sessionService.asScoreUser(user),
-                sessionService.getScoreUserByUsername(request.targetLoginId()),
-                accManifestId);
+        ScoreUser requester = sessionService.asScoreUser(user);
+        ScoreUser targetUser = sessionService.getScoreUserByUsername(request.targetLoginId());
+        ccCommandService.transferOwnership(requester, targetUser, accManifestId);
 
-        return ResponseEntity.noContent().build();
+        return notifyNewOwner(requester, targetUser, request, "ACC", accManifestId.value());
     }
 
     @Operation(summary = "Transfer ownership of an ASCCP",
@@ -556,7 +567,7 @@ public class CcCommandController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PatchMapping("/asccp/{asccpManifestId:[\\d]+}/transfer")
-    public ResponseEntity<Void> transferOwnership(
+    public ResponseEntity<Map<String, String>> transferOwnership(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @Parameter(description = "ID of the ASCCP manifest to transfer", required = true)
@@ -564,11 +575,11 @@ public class CcCommandController {
 
             @RequestBody CcTransferOwnershipRequest request) {
 
-        ccCommandService.transferOwnership(sessionService.asScoreUser(user),
-                sessionService.getScoreUserByUsername(request.targetLoginId()),
-                asccpManifestId);
+        ScoreUser requester = sessionService.asScoreUser(user);
+        ScoreUser targetUser = sessionService.getScoreUserByUsername(request.targetLoginId());
+        ccCommandService.transferOwnership(requester, targetUser, asccpManifestId);
 
-        return ResponseEntity.noContent().build();
+        return notifyNewOwner(requester, targetUser, request, "ASCCP", asccpManifestId.value());
     }
 
     @Operation(summary = "Transfer ownership of an BCCP",
@@ -582,7 +593,7 @@ public class CcCommandController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PatchMapping("/bccp/{bccpManifestId:[\\d]+}/transfer")
-    public ResponseEntity<Void> transferOwnership(
+    public ResponseEntity<Map<String, String>> transferOwnership(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @Parameter(description = "ID of the BCCP manifest to transfer", required = true)
@@ -590,11 +601,11 @@ public class CcCommandController {
 
             @RequestBody CcTransferOwnershipRequest request) {
 
-        ccCommandService.transferOwnership(sessionService.asScoreUser(user),
-                sessionService.getScoreUserByUsername(request.targetLoginId()),
-                bccpManifestId);
+        ScoreUser requester = sessionService.asScoreUser(user);
+        ScoreUser targetUser = sessionService.getScoreUserByUsername(request.targetLoginId());
+        ccCommandService.transferOwnership(requester, targetUser, bccpManifestId);
 
-        return ResponseEntity.noContent().build();
+        return notifyNewOwner(requester, targetUser, request, "BCCP", bccpManifestId.value());
     }
 
     @Operation(summary = "Transfer ownership of an DT",
@@ -608,7 +619,7 @@ public class CcCommandController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PatchMapping("/dt/{dtManifestId:[\\d]+}/transfer")
-    public ResponseEntity<Void> transferOwnership(
+    public ResponseEntity<Map<String, String>> transferOwnership(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @Parameter(description = "ID of the DT manifest to transfer", required = true)
@@ -616,11 +627,30 @@ public class CcCommandController {
 
             @RequestBody CcTransferOwnershipRequest request) {
 
-        ccCommandService.transferOwnership(sessionService.asScoreUser(user),
-                sessionService.getScoreUserByUsername(request.targetLoginId()),
-                dtManifestId);
+        ScoreUser requester = sessionService.asScoreUser(user);
+        ScoreUser targetUser = sessionService.getScoreUserByUsername(request.targetLoginId());
+        ccCommandService.transferOwnership(requester, targetUser, dtManifestId);
 
-        return ResponseEntity.noContent().build();
+        return notifyNewOwner(requester, targetUser, request, "DT", dtManifestId.value());
+    }
+
+    /**
+     * Tells the new owner of a core component that it was transferred to them, when the request asks for it. The transfer
+     * is done: a notification that cannot be sent is reported next to the success, not as a failure.
+     */
+    private ResponseEntity<Map<String, String>> notifyNewOwner(
+            ScoreUser requester, ScoreUser newOwner, CcTransferOwnershipRequest request, String type, BigInteger manifestId) {
+
+        if (request.sendNotification() == null || !request.sendNotification()) {
+            return ResponseEntity.noContent().build();
+        }
+        // The name and the link in the mail are the server's, not what the request carries.
+        Optional<String> warning = mailService.sendNotification(requester, () ->
+                mailService.ccOwnershipTransferAcceptance(newOwner,
+                        ccQueryService.getOwnershipSubject(requester, type, manifestId)));
+        return warning.isPresent()
+                ? ResponseEntity.ok(Map.of("notificationWarning", warning.get()))
+                : ResponseEntity.noContent().build();
     }
 
     @PatchMapping(value = "/transfer")

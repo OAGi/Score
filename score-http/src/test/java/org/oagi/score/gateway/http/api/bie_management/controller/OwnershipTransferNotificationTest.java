@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.BiePackageTransferOwnershipRequest;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
+import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
 import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.service.BiePackageQueryService;
@@ -125,9 +127,11 @@ class OwnershipTransferNotificationTest {
         TopLevelAsbiepId id = new TopLevelAsbiepId(BigInteger.TEN);
         TopLevelAsbiepSummaryRecord bie = mock(TopLevelAsbiepSummaryRecord.class);
         when(bie.den()).thenReturn("Order. Details");
+        when(bie.library()).thenReturn(new LibrarySummaryRecord(null, "OAGIS", "Published", false, false));
+        when(bie.release()).thenReturn(new ReleaseSummaryRecord(null, null, "10.12", null));
         when(bieService.getTopLevelAsbiepSummary(requester, id)).thenReturn(bie);
         SendMailRequest mail = new SendMailRequest();
-        when(mailService.bieOwnershipTransferAcceptance(target, id, "Order. Details")).thenReturn(mail);
+        when(mailService.bieOwnershipTransferAcceptance(target, bie)).thenReturn(mail);
 
         transferBie(true);
 
@@ -142,11 +146,12 @@ class OwnershipTransferNotificationTest {
         when(mailService.sendNotification(any(), any())).thenReturn(Optional.empty());
         BiePackageId id = new BiePackageId(BigInteger.TEN);
         BiePackageSummaryRecord biePackage = mock(BiePackageSummaryRecord.class);
+        when(biePackage.name()).thenReturn("Package");
         when(biePackage.versionName()).thenReturn("v1");
         when(biePackage.versionId()).thenReturn("2");
         when(biePackageQueryService.getBiePackageSummary(requester, id)).thenReturn(biePackage);
         SendMailRequest mail = new SendMailRequest();
-        when(mailService.biePackageOwnershipTransferAcceptance(target, id, "v1", "2")).thenReturn(mail);
+        when(mailService.biePackageOwnershipTransferAcceptance(target, id, "Package", "v1", "2")).thenReturn(mail);
 
         transferPackage(true);
 

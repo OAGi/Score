@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
+import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.common.util.DenUtils;
 import jakarta.annotation.Nullable;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
@@ -2666,6 +2667,32 @@ public class CcCommandService {
                 CcType.DT, dtManifestId, CcState.WIP, revertedTo, requester.userId(), comment, projectFieldOptionOverride);
     }
 
+    /**
+     * The rules of the transfer of a core component, the same for an ACC, an ASCCP, a BCCP and a DT: only a core component in the 'WIP'
+     * state, and only by its owner (an administrator can for anybody's). The transfer and the request to take over a core component
+     * both come here.
+     */
+    private void assertTransferable(ScoreUser requester, String type, String den, CcState state, UserId ownerId) {
+        if (CcState.WIP != state) {
+            throw new IllegalArgumentException("The " + type + " '" + den + "' cannot be transferred " +
+                    "because it is in the '" + state + "' state. "
+                    + "Only " + type + "s in the 'WIP' state can be transferred.");
+        }
+
+        if (!requester.isAdministrator() && !ownerId.equals(requester.userId())) {
+            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
+        }
+    }
+
+    /**
+     * Checks that the owner could transfer the core component, as a request to take it over needs: the rules of the transfer.
+     *
+     * @throws IllegalArgumentException with the reason, when the owner could not
+     */
+    public void assertOwnershipTransferable(ScoreUser owner, CcOwnershipSubject cc) {
+        assertTransferable(owner, cc.type(), cc.den(), cc.state(), cc.owner().userId());
+    }
+
     public void transferOwnership(
             ScoreUser requester, ScoreUser targetUser, AccManifestId accManifestId) {
 
@@ -2687,15 +2714,7 @@ public class CcCommandService {
             throw new IllegalStateException("ACC not found.");
         }
 
-        if (CcState.WIP != acc.state()) {
-            throw new IllegalArgumentException("The ACC '" + acc.den() + "' cannot be transferred " +
-                    "because it is in the '" + acc.state() + "' state. "
-                    + "Only ACCs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !acc.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "ACC", acc.den(), acc.state(), acc.owner().userId());
 
         var command = repositoryFactory.accCommandRepository(requester);
 
@@ -2730,15 +2749,7 @@ public class CcCommandService {
             throw new IllegalStateException("ASCCP not found.");
         }
 
-        if (CcState.WIP != asccp.state()) {
-            throw new IllegalArgumentException("The ASCCP '" + asccp.den() + "' cannot be transferred " +
-                    "because it is in the '" + asccp.state() + "' state. "
-                    + "Only ASCCPs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !asccp.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "ASCCP", asccp.den(), asccp.state(), asccp.owner().userId());
 
         var command = repositoryFactory.asccpCommandRepository(requester);
 
@@ -2773,15 +2784,7 @@ public class CcCommandService {
             throw new IllegalStateException("BCCP not found.");
         }
 
-        if (CcState.WIP != bccp.state()) {
-            throw new IllegalArgumentException("The BCCP '" + bccp.den() + "' cannot be transferred " +
-                    "because it is in the '" + bccp.state() + "' state. "
-                    + "Only BCCPs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !bccp.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "BCCP", bccp.den(), bccp.state(), bccp.owner().userId());
 
         var command = repositoryFactory.bccpCommandRepository(requester);
 
@@ -2816,15 +2819,7 @@ public class CcCommandService {
             throw new IllegalStateException("DT not found.");
         }
 
-        if (CcState.WIP != dt.state()) {
-            throw new IllegalArgumentException("The DT '" + dt.den() + "' cannot be transferred " +
-                    "because it is in the '" + dt.state() + "' state. "
-                    + "Only DTs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !dt.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "DT", dt.den(), dt.state(), dt.owner().userId());
 
         var command = repositoryFactory.dtCommandRepository(requester);
 

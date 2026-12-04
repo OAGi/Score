@@ -1,0 +1,98 @@
+/* The language of the home page: a card with a header, the item as a card of its own, then the details as labels and values. */
+:host { display: block; }
+
+.container { max-width: 720px; }
+
+.box {
+  position: relative;
+  color: #24292e;
+  background-color: #fff;
+  border: 1px solid #e1e4e8;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 31, 35, .04), 0 4px 12px rgba(27, 31, 35, .04);
+  overflow: hidden;
+}
+
+.header {
+  padding: 0 16px;
+  color: #24292e;
+  background-color: #fff;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.header h2 {
+  margin: 0;
+  padding: 12px 0;
+  color: #24292e;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.panel-body { padding: 12px 16px 14px; }
+
+.loading { display: flex; justify-content: center; padding: 32px 16px; }
+
+.lead { margin: 4px 0 16px; font-size: 14px; line-height: 1.5; }
+
+.lead b { font-weight: 600; }
+
+/* The owner who gives it up, the arrow, and the user who gets it. */
+.handover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  background-color: #f6f8fa;
+  border: 1px solid #eef0f2;
+  border-radius: 10px;
+}
+
+.party { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.party-text { min-width: 0; }
+
+.party-label { color: rgba(0, 0, 0, .6); font-size: 12px; line-height: 16px; }
+
+.party-name { font-size: 14px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+
+.avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #fff;
+  background-color: #6b7a8c;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.avatar.new { background-color: #051e38; }
+
+.arrow { color: rgba(0, 0, 0, .54); }
+
+/* The item: the card of the home page, as wide as the request. */
+.subject { display: block; }
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  color: #b3261e;
+  font-size: 13px;
+}
+
+.warning mat-icon { flex: 0 0 auto; width: 18px; height: 18px; font-size: 18px; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid #eef0f2;
+}

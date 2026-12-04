@@ -13,6 +13,7 @@ import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
+import org.oagi.score.gateway.http.security.secret.ConfigurationSecretCodec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,9 @@ public class ApplicationConfigurationCommandService {
 
     @Autowired
     private FilenameExpressionValidationService filenameExpressionValidationService;
+
+    @Autowired
+    private ConfigurationSecretCodec secretCodec;
 
     /**
      * Applies boolean and key-value configuration changes contained in the request.
@@ -120,9 +124,9 @@ public class ApplicationConfigurationCommandService {
     }
 
     /** Absent keeps the stored secret; empty clears it; otherwise it is replaced. */
-    private static void upsertSecret(ConfigurationCommandRepository command, String key, String value) {
+    private void upsertSecret(ConfigurationCommandRepository command, String key, String value) {
         if (value != null) {
-            command.upsertConfiguration(key, value);
+            command.upsertConfiguration(key, secretCodec.seal(key, value));
         }
     }
 
@@ -131,8 +135,8 @@ public class ApplicationConfigurationCommandService {
         if (!requester.hasRole(ScoreRole.ADMINISTRATOR)) {
             throw new AccessControlException(requester);
         }
-        repositoryFactory.configurationCommandRepository(requester)
-                .upsertConfiguration("score.mail.smtp.oauth2.refresh-token", refreshToken);
+        upsertSecret(repositoryFactory.configurationCommandRepository(requester),
+                "score.mail.smtp.oauth2.refresh-token", refreshToken);
     }
 
     /**

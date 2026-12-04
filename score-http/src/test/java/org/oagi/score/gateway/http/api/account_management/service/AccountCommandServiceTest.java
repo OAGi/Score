@@ -32,6 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -295,7 +297,100 @@ class AccountCommandServiceTest {
 
         service.sendEmailValidationRequest(requester, new UpdateEmailRequest("new@example.com"));
 
-        verify(mailService).sendEmailValidation(requester, "token");
+        // The mail says how long the link is valid: as long as the token is.
+        verify(mailService).sendEmailValidation(requester, "token", java.time.Duration.ofMinutes(10));
+    }
+
+    /** What the service needs to change an e-mail address, for the tests of what comes after the change. */
+    private static class EmailChange {
+        final AccountCommandService service = new AccountCommandService();
+        final RepositoryFactory repositoryFactory = mock(RepositoryFactory.class);
+        final AccountQueryRepository query = mock(AccountQueryRepository.class);
+        final AccountCommandRepository command = mock(AccountCommandRepository.class);
+        final ApplicationConfigurationQueryService configService = mock(ApplicationConfigurationQueryService.class);
+        final EmailValidationTokenStore tokens = mock(EmailValidationTokenStore.class);
+        final MailService mailService = mock(MailService.class);
+        final SessionService sessionService = mock(SessionService.class);
+        final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+        final UserId userId = new UserId(BigInteger.ONE);
+        final ScoreUser requester = new ScoreUser(userId, "user", "User", "email@example.com", false, List.of(ScoreRole.END_USER));
+
+        EmailChange() {
+            ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+            ReflectionTestUtils.setField(service, "configService", configService);
+            ReflectionTestUtils.setField(service, "emailValidationTokens", tokens);
+            ReflectionTestUtils.setField(service, "mailService", mailService);
+            ReflectionTestUtils.setField(service, "sessionService", sessionService);
+            ReflectionTestUtils.setField(service, "passwordEncoder", passwordEncoder);
+            org.mockito.Mockito.lenient().when(repositoryFactory.accountQueryRepository(requester)).thenReturn(query);
+            org.mockito.Mockito.lenient().when(repositoryFactory.accountCommandRepository(requester, passwordEncoder)).thenReturn(command);
+            org.mockito.Mockito.lenient().when(query.getAccountDetails(userId)).thenReturn(accountDetails(userId, true, false));
+            org.mockito.Mockito.lenient().when(sessionService.getScoreUserByUserId(userId)).thenReturn(requester);
+            org.mockito.Mockito.lenient().when(configService.isFunctionsRequiringEmailTransmissionEnabled(requester)).thenReturn(true);
+            org.mockito.Mockito.lenient().when(tokens.issue(eq(userId), eq("new@example.com"), any())).thenReturn("token");
+        }
+    }
+
+    @Test
+    void aChangedEmailIsKeptWhenTheValidationMailCannotBeSent() {
+        EmailChange change = new EmailChange();
+        when(change.command.updateEmail("new@example.com")).thenReturn(true);
+        when(change.mailService.sendNotification(eq(change.requester), any())).thenReturn(java.util.Optional.of("Connect timed out"));
+
+        boolean updated = change.service.updateEmail(change.requester, new UpdateEmailRequest("new@example.com"));
+
+        assertThat(updated).isTrue();
+        // The mail goes through the best-effort path: a failure that leaves the MailService (a transactional bean) would mark the
+        // transaction of the change as rollback-only, and the commit would undo the change.
+        verify(change.mailService).sendNotification(eq(change.requester), any());
+        verify(change.mailService, never()).sendEmailValidation(any(), any(), any());
+    }
+
+    @Test
+    void theValidationMailOfAChangedEmailHoldsTheTokenTheServerIssued() {
+        EmailChange change = new EmailChange();
+        when(change.command.updateEmail("new@example.com")).thenReturn(true);
+
+        change.service.updateEmail(change.requester, new UpdateEmailRequest("new@example.com"));
+
+        ArgumentCaptor<java.util.function.Supplier<org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest>> mail =
+                ArgumentCaptor.forClass(java.util.function.Supplier.class);
+        verify(change.mailService).sendNotification(eq(change.requester), mail.capture());
+        mail.getValue().get();
+        verify(change.mailService).emailValidation(change.requester, "token", java.time.Duration.ofMinutes(10));
+    }
+
+    @Test
+    void aChangedEmailIsKeptAndNoMailIsSentWhenEmailBasedWorkflowsAreDisabled() {
+        EmailChange change = new EmailChange();
+        when(change.command.updateEmail("new@example.com")).thenReturn(true);
+        when(change.configService.isFunctionsRequiringEmailTransmissionEnabled(change.requester)).thenReturn(false);
+
+        boolean updated = change.service.updateEmail(change.requester, new UpdateEmailRequest("new@example.com"));
+
+        assertThat(updated).isTrue();
+        verifyNoInteractions(change.tokens, change.mailService);
+    }
+
+    @Test
+    void nothingIsChangedOrSentWhenTheEmailIsTheSame() {
+        EmailChange change = new EmailChange();
+
+        boolean updated = change.service.updateEmail(change.requester, new UpdateEmailRequest("email@example.com"));
+
+        assertThat(updated).isFalse();
+        verify(change.command, never()).updateEmail(any());
+        verifyNoInteractions(change.tokens, change.mailService);
+    }
+
+    @Test
+    void theResendOfTheValidationMailStillTellsTheUserWhyItFailed() {
+        EmailChange change = new EmailChange();
+        doThrow(new IllegalStateException("The email cannot be sent for the following reason: Connect timed out"))
+                .when(change.mailService).sendEmailValidation(any(), any(), any());
+
+        assertThatThrownBy(() -> change.service.sendEmailValidationRequest(change.requester, new UpdateEmailRequest("new@example.com")))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("Connect timed out");
     }
 
     private static AccountDetailsRecord accountDetails(UserId userId, boolean enabled, boolean admin) {

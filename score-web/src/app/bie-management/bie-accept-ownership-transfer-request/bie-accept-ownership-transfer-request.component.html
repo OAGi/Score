@@ -1,31 +1,4 @@
-<score-base-page title="Ownership Transfer Request" [loading]="loading">
-  <mat-card-content class="mat-card-container">
-    <div class="request">
-    @if (problem) {
-      <p class="text-danger" data-id="problem">{{ problem }}</p>
-      <button mat-stroked-button data-id="back" (click)="cancel()">Back to BIE list</button>
-    } @else if (bie) {
-      <p>
-        <b>{{ targetLoginId }}</b> asks you to transfer the ownership of this BIE to them.
-      </p>
-      <dl class="request-details">
-        <dt>BIE</dt>
-        <dd data-id="den">{{ bie.den }}</dd>
-        <dt>Release</dt>
-        <dd data-id="release">{{ bie.release?.releaseNum }}</dd>
-        <dt>Current owner</dt>
-        <dd data-id="owner">{{ bie.owner?.loginId }}</dd>
-        <dt>New owner</dt>
-        <dd data-id="target">{{ targetLoginId }}</dd>
-      </dl>
-      @if (!canTransfer) {
-        <p class="text-danger" data-id="not-owner">You are not the owner of this BIE, so you cannot transfer it.</p>
-      }
-      <div class="actions">
-        <button mat-flat-button color="primary" data-id="accept" [disabled]="!canAccept" (click)="accept()">Accept</button>
-        <button mat-stroked-button data-id="cancel" [disabled]="busy" (click)="cancel()">Cancel</button>
-      </div>
-    }
-    </div>
-  </mat-card-content>
-</score-base-page>
+<score-ownership-transfer-request
+  [loading]="loading" [problem]="problem" backLabel="Back to BIE list"
+  subject="BIE" [item]="item" [requester]="targetLoginId" [owner]="bie?.owner?.loginId" [warnings]="warnings"
+  [canAccept]="canAccept" [busy]="busy" (accept)="accept()" (cancel)="cancel()"/>

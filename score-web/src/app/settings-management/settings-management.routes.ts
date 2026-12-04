@@ -6,6 +6,7 @@ import {SettingsAccountComponent} from './settings-account/settings-account.comp
 import {SettingsApplicationSettingsComponent} from './settings-application-settings/settings-application-settings.component';
 
 import {EmailValidationComponent} from './email-validation/email-validation.component';
+import {SettingsMailTemplatesComponent} from './settings-mail-templates/settings-mail-templates.component';
 import {SettingsPreferencesComponent} from './settings-preferences/settings-preferences.component';
 
 const signedIn = canActivateUser();
@@ -83,5 +84,11 @@ export const SETTINGS_MANAGEMENT_ROUTES: Routes = [
     data: {section: 'web-page'},
     canActivate: [administrator],
     title: 'Web Page Settings'
+  },
+  {
+    path: 'settings/application_settings/mail-templates',
+    component: SettingsMailTemplatesComponent,
+    canActivate: [administrator],
+    title: 'Mail Templates'
   }
 ];

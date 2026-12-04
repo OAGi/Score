@@ -150,13 +150,24 @@ public class AccountCommandService {
             // reload
             requester = sessionService.getScoreUserByUserId(requester.userId());
 
-            try {
-                sendEmailValidationRequest(requester, request);
-            } catch (IllegalStateException ignore) {
-            }
+            sendEmailValidationAsBestEffort(requester, request);
         }
 
         return updated;
+    }
+
+    /**
+     * Sends the link that verifies the new address, without failing the change of the address when it cannot be sent (the user can
+     * ask for the link again). The failure must not cross the {@link MailService}: a failure that leaves a transactional bean marks
+     * the transaction of the change as rollback-only, even when it is caught here, and the commit then fails and undoes the change.
+     */
+    private void sendEmailValidationAsBestEffort(ScoreUser requester, UpdateEmailRequest request) {
+        if (!configService.isFunctionsRequiringEmailTransmissionEnabled(requester)) {
+            return;
+        }
+        String q = emailValidationTokens.issue(requester.userId(), request.email(), EMAIL_VALIDATION_VALIDITY);
+        mailService.sendNotification(requester,
+                () -> mailService.emailValidation(requester, q, EMAIL_VALIDATION_VALIDITY));
     }
 
     public void sendEmailValidationRequest(ScoreUser requester, UpdateEmailRequest request) {
@@ -172,7 +183,7 @@ public class AccountCommandService {
         String q = emailValidationTokens.issue(accountDetails.userId(), request.email(), EMAIL_VALIDATION_VALIDITY);
 
         // The link in the mail is built from the application's own address, not taken from the request.
-        mailService.sendEmailValidation(requester, q);
+        mailService.sendEmailValidation(requester, q, EMAIL_VALIDATION_VALIDITY);
     }
 
     public void verifyEmailValidation(ScoreUser requester, String q) {

@@ -1,4 +1,6 @@
 import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
+import {canReceiveOwnership, transferDialogRoles} from '../../../common/ownership-transfer';
+import {ROLE} from '../../../authentication/domain/role';
 import {HttpParams} from '@angular/common/http';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
@@ -13,6 +15,7 @@ import {ReleaseSummary} from '../../../release-management/domain/release';
 import {ReleaseService} from '../../../release-management/domain/release.service';
 import {AuthService} from '../../../authentication/auth.service';
 import {UserToken} from '../../../authentication/domain/auth';
+import {MailService} from '../../../common/score-mail.service';
 import {TransferOwnershipDialogComponent} from '../../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
 import {AccountList} from '../../../account-management/domain/accounts';
 import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
@@ -76,6 +79,7 @@ const BIE_PACKAGE_TABLE = defineTable({
 })
 export class BiePackageListComponent {
   private biePackageService = inject(BiePackageService);
+  private mailService = inject(MailService);
   private accountService = inject(AccountListService);
   private releaseService = inject(ReleaseService);
   private libraryService = inject(LibraryService);
@@ -188,6 +192,35 @@ export class BiePackageListComponent {
     return element.access === 'CanEdit';
   }
 
+  /**
+   * Asking needs Email-Based Workflows. The server refuses a request for a BIE Package that the user owns already and for one that is
+   * not in the 'WIP' state, as only such a BIE Package can be transferred. The list offers it only for one that the owner could
+   * transfer to the user in the Transfer Ownership dialog (a developer's goes to developers, an end-user's to end-users).
+   */
+  isOwnershipTransferRequestable(element: BiePackageListEntry): boolean {
+    const userToken = this.auth.getUserToken();
+    return !!element && !!userToken?.functionsRequiringEmailTransmission?.enabled
+      && element.owner.loginId !== userToken.username && element.state === 'WIP'
+      && canReceiveOwnership('kind-of-owner', element.owner, userToken);
+  }
+
+  requestOwnershipTransfer(biePackage: BiePackageListEntry, $event?) {
+    if (!!$event) {
+      $event.preventDefault();
+      $event.stopPropagation();
+    }
+
+    this.busy.set(true);
+    this.mailService.requestBiePackageOwnershipTransfer(biePackage.biePackageId).subscribe(_ => {
+      this.busy.set(false);
+      this.snackBar.open('Request Sent', '', {
+        duration: 3000,
+      });
+    }, error => {
+      this.busy.set(false);
+    });
+  }
+
   create() {
     this.biePackageService.create(this.libraryChoice.library?.libraryId).subscribe(biePackageId => {
       this.snackBar.open('Created', '', {
@@ -239,7 +272,7 @@ export class BiePackageListComponent {
     this.accountService.getAccount(biePackage.owner.userId).subscribe(resp => {
       const dialogConfig = new MatDialogConfig();
       dialogConfig.width = window.innerWidth + 'px';
-      dialogConfig.data = {roles: [resp.developer ? 'developer' : 'end-user']};
+      dialogConfig.data = {roles: transferDialogRoles('kind-of-owner', {roles: resp.developer ? [ROLE.DEVELOPER] : []})};
       const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
       dialogRef.afterClosed().subscribe((result: AccountList) => {

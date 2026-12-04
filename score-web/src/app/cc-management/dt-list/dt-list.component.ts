@@ -1,4 +1,5 @@
 import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
+import {canReceiveOwnership, transferDialogRoles} from '../../common/ownership-transfer';
 import {SelectionModel} from '@angular/cdk/collections';
 import {HttpParams} from '@angular/common/http';
 import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
@@ -10,6 +11,7 @@ import {CcListService} from '../cc-list/domain/cc-list.service';
 import {CcListEntry} from '../cc-list/domain/cc-list';
 import {ReleaseService} from '../../release-management/domain/release.service';
 import {AuthService} from '../../authentication/auth.service';
+import {MailService} from '../../common/score-mail.service';
 import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
 import {AccountList} from '../../account-management/domain/accounts';
 import {CcNodeService} from '../domain/core-component-node.service';
@@ -127,6 +129,7 @@ const DT_TABLE = defineTable({
 })
 export class DtListComponent {
   private service = inject(CcListService);
+  private mailService = inject(MailService);
   private nodeService = inject(CcNodeService);
   protected githubService = inject(GithubIntegrationService);
   private releaseService = inject(ReleaseService);
@@ -330,6 +333,35 @@ export class DtListComponent {
     return element.owner.loginId === this.currentUser && element.state === 'WIP';
   }
 
+  /**
+   * Asking needs Email-Based Workflows. The server refuses a request for a component that the user owns already and for one that is
+   * not in the 'WIP' state, as only such a component can be transferred. The list offers it only for a component that the owner could
+   * transfer to the user in the Transfer Ownership dialog (a developer's goes to developers, an end-user's to end-users).
+   */
+  isOwnershipTransferRequestable(element: CcListEntry): boolean {
+    const userToken = this.auth.getUserToken();
+    return !!element && !this.isAssociation(element) && !!userToken?.functionsRequiringEmailTransmission?.enabled
+      && element.owner.loginId !== userToken.username && element.state === 'WIP'
+      && canReceiveOwnership('roles-of-owner', element.owner, userToken);
+  }
+
+  requestOwnershipTransfer(item: CcListEntry, $event?) {
+    if (!!$event) {
+      $event.preventDefault();
+      $event.stopPropagation();
+    }
+
+    this.busy.set(true);
+    this.mailService.requestCcOwnershipTransfer(item.type, item.manifestId).subscribe(_ => {
+      this.busy.set(false);
+      this.snackBar.open('Request Sent', '', {
+        duration: 3000,
+      });
+    }, error => {
+      this.busy.set(false);
+    });
+  }
+
   isAssociation(element: CcListEntry) {
     return element.type.toUpperCase() === 'ASCC' || element.type.toUpperCase() === 'BCC';
   }
@@ -341,7 +373,7 @@ export class DtListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.auth.getUserToken().roles};
+    dialogConfig.data = {roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken())};
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {
@@ -363,7 +395,7 @@ export class DtListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.auth.getUserToken().roles};
+    dialogConfig.data = {roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken())};
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {

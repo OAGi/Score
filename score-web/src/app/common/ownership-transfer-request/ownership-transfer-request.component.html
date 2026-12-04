@@ -1,0 +1,50 @@
+<div class="container pt-3">
+  <div class="box">
+    <div class="header"><h2>Ownership transfer request</h2></div>
+
+    @if (loading) {
+      <div class="panel-body loading" aria-busy="true" aria-label="Loading the request">
+        <mat-spinner [diameter]="32"></mat-spinner>
+      </div>
+    } @else if (problem) {
+      <div class="panel-body">
+        <p class="warning" data-id="problem"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ problem }}</p>
+      </div>
+      <div class="actions panel-body">
+        <button mat-stroked-button data-id="back" (click)="cancel.emit()">{{ backLabel }}</button>
+      </div>
+    } @else if (item) {
+      <div class="panel-body">
+        <p class="lead"><b data-id="requester">{{ requester }}</b> asks you to transfer the ownership of this {{ subject }} to them.</p>
+
+        <div class="handover" role="group" aria-label="Transfer of the ownership">
+          <div class="party">
+            <span class="avatar" aria-hidden="true">{{ initial(owner) }}</span>
+            <div class="party-text">
+              <div class="party-label">Current owner</div>
+              <div class="party-name" data-id="owner">{{ owner }}</div>
+            </div>
+          </div>
+          <mat-icon class="arrow" aria-hidden="true">arrow_forward</mat-icon>
+          <div class="party">
+            <span class="avatar new" aria-hidden="true">{{ initial(requester) }}</span>
+            <div class="party-text">
+              <div class="party-label">New owner</div>
+              <div class="party-name" data-id="target">{{ requester }}</div>
+            </div>
+          </div>
+        </div>
+
+        <score-work-item-card class="subject" [item]="item"/>
+
+        @for (warning of warnings; track warning.id) {
+          <p class="warning" [attr.data-id]="warning.id"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ warning.text }}</p>
+        }
+      </div>
+      <div class="actions panel-body">
+        <button mat-flat-button color="primary" data-id="accept" [disabled]="!canAccept" (click)="accept.emit()">Accept</button>
+        <button mat-stroked-button data-id="cancel" [disabled]="busy" (click)="cancel.emit()">Cancel</button>
+      </div>
+    }
+  </div>
+</div>

@@ -371,9 +371,10 @@ export class SettingsApplicationSettingsComponent implements OnInit, OnDestroy {
 
   secretPlaceholder(secret: SmtpSecret): string {
     if (this.clearedSecrets.has(secret)) {
-      return 'It will be cleared';
+      return '';
     }
-    return this.applicationSettingsInfo?.smtpSettingsInfo?.[`${secret}Set`] ? 'Unchanged' : '';
+    // A stored secret is never sent to the browser, so the dots only tell that there is one.
+    return this.applicationSettingsInfo?.smtpSettingsInfo?.[`${secret}Set`] ? '••••••••' : '';
   }
 
   isSecretStored(secret: SmtpSecret): boolean {

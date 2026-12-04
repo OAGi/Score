@@ -166,10 +166,17 @@ export class CcListService {
     );
   }
 
-  transferOwnership(type: string, manifestId: number, targetLoginId: string): Observable<any> {
+  /** The core component, whichever of the four types it is, with its owner and its state. */
+  getCoreComponent(type: string, manifestId: number): Observable<any> {
+    return this.http.get<any>('/api/core-components/' + type.toLowerCase() + '/' + manifestId);
+  }
+
+  transferOwnership(type: string, manifestId: number, targetLoginId: string,
+                    sendNotification?: boolean): Observable<any> {
     return this.http.patch<any>('/api/core-components/' +
       type.toLowerCase() + '/' + manifestId + '/transfer', {
-      targetLoginId
+      targetLoginId,
+      ...(sendNotification !== undefined ? {sendNotification} : {})
     });
   }
 

@@ -52,7 +52,7 @@
         @for (item of applicationSettingsItems; track item.key) {
           <a class="vertical-align sub-item" mat-list-item class="nav-item sub-item {{ active === 'ApplicationSettings:' + item.key ? 'active' : '' }}"
             [routerLink]="'/settings/application_settings/' + item.key">
-            <span class="sub-label">{{ item.label }}</span>
+            <span class="sub-label" [class.indented]="item.indent">{{ item.label }}</span>
           </a>
         }
       }

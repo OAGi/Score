@@ -17,6 +17,12 @@ export const BIE_PACKAGE_ROUTES: Routes = [
         title: 'BIE Package',
         children: [
           {
+            path: 'accept-ownership-transfer-request',
+            loadComponent: () => import('./bie-package-accept-ownership-transfer-request/bie-package-accept-ownership-transfer-request.component').then(m => m.BiePackageAcceptOwnershipTransferRequestComponent),
+            canActivate: [AuthService],
+            title: 'BIE Package'
+          },
+          {
             path: '**',
             loadComponent: () => import('./bie-package-detail/bie-package-detail.component').then(m => m.BiePackageDetailComponent),
             canActivate: [AuthService],

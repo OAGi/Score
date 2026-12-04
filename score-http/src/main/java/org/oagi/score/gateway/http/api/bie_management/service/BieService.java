@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.jooq.*;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.BieTransferOwnershipListRequest;
@@ -280,6 +281,26 @@ public class BieService {
                 .where(cond);
     }
 
+    /**
+     * The rule of the transfer of a BIE: only a BIE in the 'WIP' state, an administrator can in any state. This is what the BIE list
+     * offers (the transfer of one BIE, of several, and the page of the link of a request to take over a BIE), kept here as well so that
+     * the transfer does not depend on the list. The transfer and the request to take over a BIE both go through it.
+     */
+    private void assertTransferable(ScoreUser requester, TopLevelAsbiepSummaryRecord bie) {
+        if (!requester.hasRole(ADMINISTRATOR) && BieState.WIP != bie.state()) {
+            throw new IllegalArgumentException("Only the BIE in 'WIP' state can be modified.");
+        }
+    }
+
+    /**
+     * Checks that the owner could transfer the BIE, as a request to take it over needs: the rule of the transfer.
+     *
+     * @throws IllegalArgumentException with the reason, when the owner could not
+     */
+    public void assertOwnershipTransferable(ScoreUser owner, TopLevelAsbiepSummaryRecord bie) {
+        assertTransferable(owner, bie);
+    }
+
     @Transactional
     public void transferOwnership(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId, String targetLoginId) {
         long ownerAppUserId;
@@ -317,6 +338,8 @@ public class BieService {
                 .fetchOptionalInto(Integer.class).orElse(0) == 0) {
             throw new IllegalArgumentException("This BIE is not owned by the current user.");
         }
+
+        assertTransferable(requester, getTopLevelAsbiepSummary(requester, topLevelAsbiepId));
 
         dslContext.update(TOP_LEVEL_ASBIEP)
                 .set(TOP_LEVEL_ASBIEP.OWNER_USER_ID, ULong.valueOf(targetAppUserId))

@@ -1477,3 +1477,22 @@ div.mat-form-field-wrapper div.mat-form-field-flex div.mat-form-field-infix {
 .validation-tooltip .mdc-tooltip__surface {
   white-space: pre-line;
 }
+
+/* The icons beside the owner in a list (transfer the ownership, ask for it): one size, close together at the right of the cell. */
+.owner-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+/* mat-icon sets its own 24px box after this sheet is loaded, so the element is named too; the glyph is centered in the box. */
+mat-icon.owner-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}

@@ -46,7 +46,7 @@ public class ApplicationSecretCrypto {
         properties.getKeys().keySet().forEach(this::key);
     }
 
-    boolean isConfigured() {
+    public boolean isConfigured() {
         return properties.getKeys().values().stream()
                 .anyMatch(value -> value != null && !value.isEmpty());
     }

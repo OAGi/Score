@@ -27,6 +27,10 @@ import org.oagi.score.gateway.http.api.application_management.repository.Configu
 import org.oagi.score.gateway.http.api.application_management.repository.ConfigurationQueryRepository;
 import org.oagi.score.gateway.http.api.application_management.repository.jooq.JooqConfigurationCommandRepository;
 import org.oagi.score.gateway.http.api.application_management.repository.jooq.JooqConfigurationQueryRepository;
+import org.oagi.score.gateway.http.api.mail.repository.TextTemplateCommandRepository;
+import org.oagi.score.gateway.http.api.mail.repository.TextTemplateQueryRepository;
+import org.oagi.score.gateway.http.api.mail.repository.jooq.JooqTextTemplateCommandRepository;
+import org.oagi.score.gateway.http.api.mail.repository.jooq.JooqTextTemplateQueryRepository;
 import org.oagi.score.gateway.http.api.bie_management.repository.*;
 import org.oagi.score.gateway.http.api.bie_management.repository.jooq.*;
 import org.oagi.score.gateway.http.api.business_term_management.repository.BusinessTermCommandRepository;
@@ -211,6 +215,14 @@ public class RepositoryFactory {
 
     public ConfigurationQueryRepository configurationQueryRepository(ScoreUser requester) {
         return new JooqConfigurationQueryRepository(dslContext, requester, this);
+    }
+
+    public TextTemplateCommandRepository textTemplateCommandRepository(ScoreUser requester) {
+        return new JooqTextTemplateCommandRepository(dslContext, requester, this);
+    }
+
+    public TextTemplateQueryRepository textTemplateQueryRepository(ScoreUser requester) {
+        return new JooqTextTemplateQueryRepository(dslContext, requester, this);
     }
 
     public AccCommandRepository accCommandRepository(ScoreUser requester) {

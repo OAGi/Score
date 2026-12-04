@@ -38,6 +38,47 @@
   text-overflow: ellipsis;
 }
 
+/* A stored secret: the X inside the box at its right end clears it. */
+.secret-field {
+  position: relative;
+}
+
+.secret-field input {
+  padding-right: 32px;
+  box-sizing: border-box;
+}
+
+.secret-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+}
+
+.secret-clear:hover,
+.secret-clear:focus-visible {
+  background: #e0e0e0;
+  color: #000;
+}
+
+.secret-clear mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
 .smtp-wide {
   grid-column: 1 / -1;
 }

@@ -159,12 +159,7 @@
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">Auth Password</h5>
                         </div>
-                        <input type="password" class="width-max" autocomplete="new-password"
-                          [placeholder]="secretPlaceholder('authPassword')"
-                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.authPassword" />
-                        @if (isSecretStored('authPassword')) {
-                          <button mat-button type="button" (click)="clearSecret('authPassword')">Clear</button>
-                        }
+                        <ng-container *ngTemplateOutlet="secretInput; context: {secret: 'authPassword'}"></ng-container>
                       </div>
                       }
                     </div>
@@ -239,23 +234,13 @@
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">OAuth2 Client Secret</h5>
                         </div>
-                        <input type="password" class="width-max" autocomplete="new-password"
-                          [placeholder]="secretPlaceholder('oauth2ClientSecret')"
-                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2ClientSecret" />
-                        @if (isSecretStored('oauth2ClientSecret')) {
-                          <button mat-button type="button" (click)="clearSecret('oauth2ClientSecret')">Clear</button>
-                        }
+                        <ng-container *ngTemplateOutlet="secretInput; context: {secret: 'oauth2ClientSecret'}"></ng-container>
                       </div>
                       <div>
                         <div class="subsubhead">
                           <h5 class="subsubhead-heading">OAuth2 Refresh Token</h5>
                         </div>
-                        <input type="password" class="width-max" autocomplete="new-password"
-                          [placeholder]="secretPlaceholder('oauth2RefreshToken')"
-                          [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo.oauth2RefreshToken" />
-                        @if (isSecretStored('oauth2RefreshToken')) {
-                          <button mat-button type="button" (click)="clearSecret('oauth2RefreshToken')">Clear</button>
-                        }
+                        <ng-container *ngTemplateOutlet="secretInput; context: {secret: 'oauth2RefreshToken'}"></ng-container>
                       </div>
                       </div>
                       <div class="smtp-grid">
@@ -323,7 +308,6 @@
                               (change)="setTlsProtocol(protocol, $event.checked)">{{ protocol }}</mat-checkbox>
                           }
                         </div>
-                        <div class="smtp-hint">None selected: the Java default.</div>
                       </div>
                       <div>
                         <div class="subsubhead">
@@ -892,6 +876,20 @@
     </div>
   </div>
 </score-base-page>
+
+<ng-template #secretInput let-secret="secret">
+  <div class="secret-field">
+    <input type="password" class="width-max" autocomplete="new-password"
+      [placeholder]="secretPlaceholder(secret)"
+      [(ngModel)]="applicationSettingsInfo.smtpSettingsInfo[secret]" />
+    @if (isSecretStored(secret)) {
+      <button type="button" class="secret-clear" aria-label="Clear the stored value" title="Clear the stored value"
+        (click)="clearSecret(secret)">
+        <mat-icon fontIcon="close"></mat-icon>
+      </button>
+    }
+  </div>
+</ng-template>
 
 <ng-template #sampleEditor let-type="type">
   @if (samplesOf(type); as samples) {

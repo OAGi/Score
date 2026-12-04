@@ -74,7 +74,7 @@ public class BieListController {
             Optional<String> warning = mailService.sendNotification(requester, () -> {
                 TopLevelAsbiepSummaryRecord bie = bieService.getTopLevelAsbiepSummary(requester, topLevelAsbiepId);
                 return mailService.bieOwnershipTransferAcceptance(
-                        sessionService.getScoreUserByUsername(targetLoginId), topLevelAsbiepId, bie.den());
+                        sessionService.getScoreUserByUsername(targetLoginId), bie);
             });
             if (warning.isPresent()) {
                 return ResponseEntity.ok(Map.of("notificationWarning", warning.get()));

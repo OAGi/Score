@@ -25,9 +25,10 @@ export class SettingsMenuComponent implements OnInit {
     return ['PersonalInfo', 'Password', 'Passkeys'].includes(this.active);
   }
 
-  readonly applicationSettingsItems = [
+  readonly applicationSettingsItems: { key: string, label: string, indent?: boolean }[] = [
     {key: 'features', label: 'Application Features'},
     {key: 'smtp', label: 'SMTP Settings'},
+    {key: 'mail-templates', label: 'Mail Templates', indent: true},
     {key: 'filename-expressions', label: 'Filename Expressions'},
     {key: 'web-page', label: 'Web Page Settings'}
   ];

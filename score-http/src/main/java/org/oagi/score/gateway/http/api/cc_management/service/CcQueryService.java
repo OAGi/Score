@@ -8,6 +8,7 @@ import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChange
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcRefactorValidationResponse;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccDetailsRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.CcOwnershipSubject;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccDetailsRecord;
@@ -52,6 +53,7 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -190,6 +192,49 @@ public class CcQueryService {
             throw new EmptyResultDataAccessException(1);
         }
         return dtScManifestDetails;
+    }
+
+    /**
+     * Finds the core component that a mail about its ownership is about.
+     *
+     * @param type one of {@code ACC}, {@code ASCCP}, {@code BCCP} and {@code DT}, in any case
+     * @throws IllegalArgumentException when the type is not one of them, or no such core component exists
+     */
+    public CcOwnershipSubject getOwnershipSubject(ScoreUser requester, String type, BigInteger manifestId) {
+        if (type == null || manifestId == null) {
+            throw new IllegalArgumentException("The type and the manifest ID of the core component are required.");
+        }
+        switch (type.toUpperCase()) {
+            case "ACC" -> {
+                AccSummaryRecord acc = accQueryRepository(requester).getAccSummary(AccManifestId.from(manifestId));
+                if (acc != null) {
+                    return new CcOwnershipSubject("ACC", manifestId, acc.den(), acc.library(), acc.release(), acc.owner(), acc.state());
+                }
+            }
+            case "ASCCP" -> {
+                AsccpSummaryRecord asccp = repositoryFactory.asccpQueryRepository(requester)
+                        .getAsccpSummary(AsccpManifestId.from(manifestId));
+                if (asccp != null) {
+                    return new CcOwnershipSubject("ASCCP", manifestId, asccp.den(), asccp.library(), asccp.release(), asccp.owner(), asccp.state());
+                }
+            }
+            case "BCCP" -> {
+                BccpSummaryRecord bccp = repositoryFactory.bccpQueryRepository(requester)
+                        .getBccpSummary(BccpManifestId.from(manifestId));
+                if (bccp != null) {
+                    return new CcOwnershipSubject("BCCP", manifestId, bccp.den(), bccp.library(), bccp.release(), bccp.owner(), bccp.state());
+                }
+            }
+            case "DT" -> {
+                DtSummaryRecord dt = repositoryFactory.dtQueryRepository(requester)
+                        .getDtSummary(DtManifestId.from(manifestId));
+                if (dt != null) {
+                    return new CcOwnershipSubject("DT", manifestId, dt.den(), dt.library(), dt.release(), dt.owner(), dt.state());
+                }
+            }
+            default -> throw new IllegalArgumentException("Unknown core component type: " + type);
+        }
+        throw new IllegalArgumentException("Not found the core component.");
     }
 
     public AccDetailsRecord getAccDetails(ScoreUser requester, AccManifestId accManifestId) {

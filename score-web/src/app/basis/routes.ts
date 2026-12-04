@@ -9,6 +9,7 @@ import {environment} from '../../environments/environment';
 import {PendingActivate, PendingComponent} from './pending/pending.component';
 import {AboutComponent} from './about/about.component';
 import {ServiceUnavailableComponent} from './service-unavailable/service-unavailable.component';
+import {RequestUnavailableComponent} from './request-unavailable/request-unavailable.component';
 
 /**
  * Matches (without consuming) any URL whose first segment is one of the given names, so a lazy feature module
@@ -51,6 +52,12 @@ export const SCORE_WEBAPP_ROUTES: Routes = [
     path: 'service-unavailable',
     component: ServiceUnavailableComponent,
     title: 'Service Unavailable',
+    data: {fullScreen: true}
+  },
+  {
+    path: 'request-unavailable',
+    component: RequestUnavailableComponent,
+    title: 'Request Not Available',
     data: {fullScreen: true}
   },
   {

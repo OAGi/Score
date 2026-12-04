@@ -1,4 +1,6 @@
 import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
+import {canReceiveOwnership, transferDialogRoles} from '../../common/ownership-transfer';
+import {ROLE} from '../../authentication/domain/role';
 import {HttpErrorResponse, HttpParams} from '@angular/common/http';
 import {ReleaseSummary} from '../../release-management/domain/release';
 import {ReleaseService} from '../../release-management/domain/release.service';
@@ -224,12 +226,18 @@ export class BieListComponent {
     return element.owner.loginId === this.username && element.state === 'WIP';
   }
 
-  /** The server refuses a request for a BIE that the requester already owns. */
+  /**
+   * The server refuses a request for a BIE that the requester already owns. The list offers it only for a BIE in the 'WIP' state (the
+   * list lets the owner transfer a BIE only in that state) and for one that the owner could transfer to the requester in the Transfer
+   * Ownership dialog (a developer's goes to developers, an end-user's to end-users).
+   */
   isOwnershipTransferRequestable(element: BieListEntry): boolean {
     if (!element) {
       return false;
     }
-    return element.owner.loginId !== this.username;
+    // With the tenants enabled the dialog offers the accounts of the tenants of the business contexts, which the server knows.
+    return element.owner.loginId !== this.username && element.state === 'WIP'
+      && (!!this.userToken.tenant?.enabled || canReceiveOwnership('kind-of-owner', element.owner, this.userToken));
   }
 
   isDeprecatable(element: BieListEntry): boolean {
@@ -317,7 +325,7 @@ export class BieListComponent {
     this.accountService.getAccount(bieList.owner.userId).subscribe(resp => {
       const dialogConfig = new MatDialogConfig();
       dialogConfig.width = window.innerWidth + 'px';
-      dialogConfig.data = {roles: [resp.developer ? 'developer' : 'end-user']};
+      dialogConfig.data = {roles: transferDialogRoles('kind-of-owner', {roles: resp.developer ? [ROLE.DEVELOPER] : []})};
       if (this.userToken.tenant.enabled) {
         dialogConfig.data = {businessCtxIds: bieList.businessContextList.map(b => b.businessContextId)};
       }
@@ -538,7 +546,7 @@ export class BieListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.userToken.roles};
+    dialogConfig.data = {roles: transferDialogRoles('roles-of-owner', this.userToken)};
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {

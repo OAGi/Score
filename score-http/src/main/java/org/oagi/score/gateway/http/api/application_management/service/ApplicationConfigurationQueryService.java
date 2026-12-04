@@ -12,6 +12,7 @@ import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
+import org.oagi.score.gateway.http.security.secret.ConfigurationSecretCodec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +37,9 @@ public class ApplicationConfigurationQueryService {
 
     @Autowired
     private FilenameExpressionSuggester filenameExpressionSuggester;
+
+    @Autowired
+    private ConfigurationSecretCodec secretCodec;
 
     /**
      * Returns a raw configuration value by its persisted parameter name.
@@ -152,11 +156,20 @@ public class ApplicationConfigurationQueryService {
      *
      * @param requester user requesting the value
      * @param key configuration parameter name
-     * @return stored configuration value, or {@code null} when absent
+     * @return stored configuration value, decrypted when it is an encrypted secret, or {@code null} when absent
      */
     public String getProperty(ScoreUser requester, String key) {
+        return secretCodec.open(key, getStoredValue(requester, key));
+    }
+
+    private String getStoredValue(ScoreUser requester, String key) {
         var query = repositoryFactory.configurationQueryRepository(requester);
         return query.getConfigurationValueByName(key);
+    }
+
+    /** Whether a secret is stored, which needs no decryption and so holds when the key to decrypt it is gone. */
+    private boolean isSecretSet(ScoreUser requester, String key) {
+        return StringUtils.hasLength(getStoredValue(requester, key));
     }
 
     /**
@@ -180,7 +193,7 @@ public class ApplicationConfigurationQueryService {
         smtpSettingsInfo.setStartTlsEnable(getBooleanProperty(requester, "score.mail.smtp.starttls.enable"));
         smtpSettingsInfo.setAuthMethod(getProperty(requester, "score.mail.smtp.auth.method"));
         smtpSettingsInfo.setAuthUsername(getProperty(requester, "score.mail.smtp.auth.username"));
-        smtpSettingsInfo.setAuthPasswordSet(StringUtils.hasLength(getProperty(requester, "score.mail.smtp.auth.password")));
+        smtpSettingsInfo.setAuthPasswordSet(isSecretSet(requester, "score.mail.smtp.auth.password"));
         smtpSettingsInfo.setFromAddress(getProperty(requester, "score.mail.smtp.from"));
         smtpSettingsInfo.setConnectionTimeout(getIntProperty(requester, "score.mail.smtp.connection-timeout"));
         smtpSettingsInfo.setReadTimeout(getIntProperty(requester, "score.mail.smtp.read-timeout"));
@@ -194,9 +207,9 @@ public class ApplicationConfigurationQueryService {
         smtpSettingsInfo.setOauth2ClientId(getProperty(requester, "score.mail.smtp.oauth2.client-id"));
         smtpSettingsInfo.setOauth2Scope(getProperty(requester, "score.mail.smtp.oauth2.scope"));
         smtpSettingsInfo.setOauth2ClientSecretSet(
-                StringUtils.hasLength(getProperty(requester, "score.mail.smtp.oauth2.client-secret")));
+                isSecretSet(requester, "score.mail.smtp.oauth2.client-secret"));
         smtpSettingsInfo.setOauth2RefreshTokenSet(
-                StringUtils.hasLength(getProperty(requester, "score.mail.smtp.oauth2.refresh-token")));
+                isSecretSet(requester, "score.mail.smtp.oauth2.refresh-token"));
         applicationSettingsInfo.setSmtpSettingsInfo(smtpSettingsInfo);
         applicationSettingsInfo.setBieSchemaFilenameExpression(getPropertyOrDefault(
                 requester,

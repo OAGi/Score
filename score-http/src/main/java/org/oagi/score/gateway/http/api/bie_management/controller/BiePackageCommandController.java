@@ -107,7 +107,7 @@ public class BiePackageCommandController {
             Optional<String> warning = mailService.sendNotification(requester, () -> {
                 BiePackageSummaryRecord biePackage = biePackageQueryService.getBiePackageSummary(requester, biePackageId);
                 return mailService.biePackageOwnershipTransferAcceptance(
-                        targetUser, biePackageId, biePackage.versionName(), biePackage.versionId());
+                        targetUser, biePackageId, biePackage.name(), biePackage.versionName(), biePackage.versionId());
             });
             if (warning.isPresent()) {
                 return ResponseEntity.ok(Map.of("notificationWarning", warning.get()));

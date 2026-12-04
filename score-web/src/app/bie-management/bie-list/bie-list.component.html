@@ -136,10 +136,12 @@
       <td score-cell *scoreCellDef="let element">
         <div class="d-flex align-items-center align-content-center justify-content-between">
           <span class="score-line-clamp-2 score-break-word" [matTooltip]="element.owner.username" [innerHTML]="element.owner.loginId"></span>
-          @if (isEditable(element) || isAdmin) {
-            <mat-icon class="pointer align-self-center" style="padding-right: 24px;"
-            (click)="openTransferDialog(element, $event)">swap_horiz</mat-icon>
-          }
+          <span class="owner-actions">
+            @if (isEditable(element) || isAdmin) {
+              <mat-icon class="pointer owner-action-icon"
+              (click)="openTransferDialog(element, $event)">swap_horiz</mat-icon>
+            }
+          </span>
         </div>
       </td>
     </ng-container>

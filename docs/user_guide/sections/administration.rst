@@ -248,7 +248,7 @@ Application Settings
 
 Only users with the Admin right can access "Application settings" from the Settings area.
 Administrators can change application settings from the Settings area.
-The "Application settings" menu in the settings menu is divided into four pages: "Features", "SMTP", "Filename Expressions", and "Web Page".
+The "Application settings" menu in the settings menu is divided into five pages: "Features", "SMTP", "Filename Expressions", "Web Page", and "Mail Templates".
 Each feature can be enabled or disabled on the "Features" page, while the other pages provide editable settings and preview areas.
 
 To change configurations:
@@ -344,6 +344,8 @@ Email-Based Workflows
 Email-based workflows would be activated if the Email-Based Workflows configuration is enabled.
 This feature depends on valid SMTP settings.
 If SMTP is not configured correctly, email-based actions may not operate properly.
+When it is enabled, users can resend the e-mail address validation request, and ask the owner of a BIE, a BIE Package or a core component (ACC, ASCCP, BCCP or DT) to transfer it, with the "Request Ownership Transfer" action on the list of each. The mail to the owner tells how long its link is valid, 3 days by default; ``score.ownership-transfer-request.validity`` in ``application.yml`` (or ``SCORE_OWNERSHIP_TRANSFER_REQUEST_VALIDITY``, for example ``P3D`` or ``PT12H``) sets it. After that time the link says that the request is not valid or has expired, and the one who asked asks again. The mails also tell the date and the time at which a link is not valid any more, with the time zone of the server (for example ``Dec 4, 2026, 12:10 PM EST``), as the application does not know the time zone of the user who gets the mail.
+The owner accepts the request with the link in the mail.
 
 To enable Email-Based Workflows:
 
@@ -426,7 +428,12 @@ The page also provides a "Test" button to validate the email settings.
   certificate from a public authority.
 
 The client secret, the refresh token, and the password are never shown again after they are saved.
-To keep one, leave its box empty; to remove it, click "Clear".
+A stored one is shown as dots. To keep it, leave the box as it is; to remove it, click the "X" at the right end of the box.
+
+The password, the client secret, and the refresh token are stored encrypted with the application secret key
+(``SCORE_APP_SECRET_KEY``, see :doc:`passkeys`). Saving one of them is refused until that key is set on the server.
+A value that was stored before this (as plain text) keeps working and is encrypted the next time it is saved.
+If the key is lost or changed without keeping the old one, the stored values cannot be read: enter them again.
 
 To update SMTP settings:
 
@@ -549,6 +556,40 @@ A preview of the statement will appear on the right side of the input field.
 A preview of the item will appear on the upper side of the input fields.
 
 After changing the settings, click the "Update" button to apply the changes.
+
+Mail Templates
+~~~~~~~~~~~~~~
+
+The "Mail Templates" page, which is listed under "SMTP Settings" in the "Application settings" menu, shows the mails that the application stores a template for: the test mail, the e-mail verification, and the ownership transfer requests and acceptances of BIEs, BIE Packages and core components.
+Choose the mail with the selector next to the page title. The page shows the content of the mail on the left side, with a preview of it on the right side, and the placeholders that the mail can use under both.
+On a wide screen the preview can be folded away with the "Hide preview" button next to the content (and shown again with "Show preview"). On a narrow screen the content and the preview are two tabs, which take turns.
+The subject and the content type of a mail cannot be changed on the page.
+(Only the mails of the test, the e-mail verification, and the BIE and BIE Package ownership transfer, except the BIE Package request, are sent by the application at present.)
+
+To change a mail:
+
+1. Choose the mail with the selector next to the page title.
+
+2. Change the "Content". The editor colors the HTML, and marks a mistake under the text and in the gutter on its left: a placeholder that the mail does not fill, a placeholder that is not closed, and an HTML tag that is not closed. The preview shows the content as the recipient gets it, with sample values in the places of the placeholders.
+   A placeholder is written ``${name}`` in the content, for example ``${recipientName}``, and the server replaces it when it sends the mail.
+   Under the content are the placeholders that this mail can use. Click one to put it where the caret is in the content; hover over it to see what it stands for.
+
+3. Click the "Update" button (or press Ctrl/Command+S), and wait for the "Updated" message. The next mail that is sent uses the new template.
+   A mail whose name in the selector ends with an asterisk (*) has changes that are not saved yet. The "Revert" button discards them.
+
+.. note::
+
+   The users in a mail have placeholders of their own: ``${sender}`` and ``${recipient}`` are the login ID followed by the first name in parentheses, for example ``alice (Alice)`` for a user named Alice Kim, and just the login ID for a user who has no name.
+   ``${senderLoginId}``, ``${senderName}``, ``${recipientLoginId}`` and ``${recipientName}`` are the parts alone; a name that is not set is empty.
+   The e-mail verification mail tells how long its link is valid (``${emailValidationValidity}``) and until when (``${emailValidationValidUntil}``), the ownership transfer requests tell it too (``${requestValidity}``, for example ``3 days``, and ``${requestValidUntil}``), and the BIE ownership transfer request and acceptance tell the BIE by its DEN (``${bieDen}``, for example ``Purchase Order. Purchase Order``; ``${biePropertyTerm}`` is its property term alone), its library (``${bieLibraryName}``) and its release (``${bieReleaseNum}``).
+
+   A mail can only use the placeholders listed under its content, because the server fills only those.
+   The page shows an error and does not save a template that uses another one, or that has a placeholder that is not closed, which would otherwise show in the mail as typed.
+   The preview of an HTML content is shown without scripts.
+
+The mails are laid out like the sign-in page: the same fonts and colors, a header with the name of the application, and a button for the action of the mail, with the address of the button to copy when the button does not work.
+Each mail ends, below a thin line, with a warning not to click the button or a link in a mail that was not expected or that looks suspicious.
+A new installation, and an upgrade to this version, restore this layout in all of the mails above, replacing what an administrator changed in them.
 
 Select Terminology
 ------------------

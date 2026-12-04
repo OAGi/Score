@@ -28,6 +28,7 @@ import {CodeListService} from '../../code-list-management/domain/code-list.servi
 import {AgencyIdListService} from '../../agency-id-list-management/domain/agency-id-list.service';
 import {NamespaceService} from '../../namespace-management/domain/namespace.service';
 import {LibraryService} from '../../library-management/domain/library.service';
+import {bieWorkItemCard} from '../../common/state-dashboard/bie-work-item-card';
 import { WorkItemCard } from '../../common/state-dashboard/work-item-card.component';
 import { WorkItemListComponent } from '../../common/state-dashboard/work-item-list.component';
 import { TableSkeletonComponent } from '../../common/state-dashboard/table-skeleton.component';
@@ -632,21 +633,7 @@ export class HomepageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.numberOfBiesByUsers_usernameList
         );
 
-        this.myBieCards = this.capWork(summaryBieInfo.myRecentBIEs.map(element => ({
-          type: 'BIE',
-          title: element.den,
-          link: '/profile_bie/' + element.topLevelAsbiepId,
-          state: element.state,
-          stateClass: 'bie-state' as const,
-          meta: [{label: 'Branch', value: element.release?.releaseNum}],
-          details: [
-            {label: 'Business contexts', value: element.businessContextList?.map(e => e.name).join(', ')},
-            {label: 'Definition', value: element.definition, placeholder: 'No definition'},
-            {label: 'Version', value: element.version},
-            {label: 'Remark', value: element.remark}
-          ],
-          updatedWhen: element.lastUpdated?.when
-        })), 'bie');
+        this.myBieCards = this.capWork(summaryBieInfo.myRecentBIEs.map(bieWorkItemCard), 'bie');
       },
       error: () => {
         this.numberOfTotalBieByStates ??= [];
