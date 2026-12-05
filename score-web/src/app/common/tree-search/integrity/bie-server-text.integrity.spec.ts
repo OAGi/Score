@@ -5,7 +5,8 @@ import { BACKEND, ENABLED, backend, lit, sql } from './integrity-env';
  * The text of a BIE that the backend searches (`BieSearchAttribute`) against an independent SQL count: for every
  * attribute, operator and type of value, the places (table and hash path) the backend answers are exactly the rows whose
  * column satisfies the condition. `business_term` is both the `biz_term` text of the nodes that have one and the terms
- * assigned to an ASBIE or a BBIE, whoever asks.
+ * assigned to an ASBIE or a BBIE, whoever asks. A search of a BIE reads the rows of the BIE and of every BIE it reuses
+ * (transitively), and a row is told apart by its owner as well, because two BIEs that are reused hold the same hash path.
  */
 
 type Operator = 'EQUALS' | 'NOT_EQUALS' | 'CONTAINS' | 'STARTS_WITH' | 'ENDS_WITH';
@@ -44,19 +45,34 @@ function condition(column: string, operator: Operator, value: string, caseSensit
   }
 }
 
+/** The BIE and every BIE it reuses, however deep: the owners of the rows that a search of the BIE reads. */
+function searchedOwners(owner: number): number[] {
+  const owners = new Set<number>([owner]);
+  let frontier = [owner];
+  while (frontier.length > 0) {
+    const reused = sql('select distinct p.owner_top_level_asbiep_id from asbie a join asbiep p on p.asbiep_id = a.to_asbiep_id ' +
+      `where a.owner_top_level_asbiep_id in (${frontier.join(',')}) and p.owner_top_level_asbiep_id <> a.owner_top_level_asbiep_id`)
+      .map(r => Number(r[0]));
+    frontier = reused.filter(o => !owners.has(o));
+    frontier.forEach(o => owners.add(o));
+  }
+  return [...owners].sort((a, b) => a - b);
+}
+
 function expected(owner: number, attribute: string, operator: Operator, value: string, caseSensitive: boolean): string[] {
   const keys = new Set<string>();
+  const owned = searchedOwners(owner).join(',');
   const unstorable = [...value].some(c => c.codePointAt(0) > 0xFFFF);
   for (const [table, column] of COLUMNS[attribute]) {
-    // the definition of the BIE itself is the one of the root ASBIEP; any other ASBIEP's is the ASBIE's
+    // the definition of the BIE itself is the one of the root ASBIEP; any other ASBIEP's (the root of a reused BIE too) is the ASBIE's
     const root = attribute === 'definition' && table === 'asbiep'
       ? ` and t.asbiep_id = c.asbiep_id` : '';
     const from = root ? `${table} c join top_level_asbiep t on t.asbiep_id = c.asbiep_id` : `${table} c`;
-    const where = root ? `c.owner_top_level_asbiep_id = ${owner}${root}` : `c.owner_top_level_asbiep_id = ${owner}`;
+    const where = root ? `c.owner_top_level_asbiep_id = ${owner}${root}` : `c.owner_top_level_asbiep_id in (${owned})`;
     const test = unstorable ? (operator === 'NOT_EQUALS' ? `c.${column} is not null` : 'false')
       : condition('c.' + column, operator, value, caseSensitive);
-    for (const [hashPath] of sql(`select distinct c.hash_path from ${from} where ${where} and (${test})`)) {
-      keys.add(table + '|' + hashPath);
+    for (const [rowOwner, hashPath] of sql(`select distinct c.owner_top_level_asbiep_id, c.hash_path from ${from} where ${where} and (${test})`)) {
+      keys.add(rowOwner + '|' + table + '|' + hashPath);
     }
   }
   if (attribute === 'business_term') {
@@ -65,8 +81,8 @@ function expected(owner: number, attribute: string, operator: Operator, value: s
     for (const [table, link, id, assigned, assignedId] of ASSIGNED_TERMS) {
       const from = `${table} c join ${link} l on l.${id} = c.${id} join ${assigned} x on x.${assignedId} = l.${assignedId} ` +
         'join business_term b on b.business_term_id = x.business_term_id';
-      for (const [hashPath] of sql(`select distinct c.hash_path from ${from} where c.owner_top_level_asbiep_id = ${owner} and (${test})`)) {
-        keys.add(table + '|' + hashPath);
+      for (const [rowOwner, hashPath] of sql(`select distinct c.owner_top_level_asbiep_id, c.hash_path from ${from} where c.owner_top_level_asbiep_id in (${owned}) and (${test})`)) {
+        keys.add(rowOwner + '|' + table + '|' + hashPath);
       }
     }
   }
@@ -74,14 +90,14 @@ function expected(owner: number, attribute: string, operator: Operator, value: s
 }
 
 interface Answer {
-  matches: Record<string, { table: string, hashPath: string, path: string }[]>;
+  matches: Record<string, { table: string, hashPath: string, path: string, ownerTopLevelAsbiepId: number }[]>;
 }
 
 async function asked(owner: number, attribute: string, operator: Operator, value: string, caseSensitive: boolean): Promise<string[]> {
   const answer = await backend<Answer>('/profile_bie/' + owner + '/search-nodes', {
     predicates: [{ id: 'p', attribute, operator, value, caseSensitive }]
   });
-  return [...new Set((answer.matches['p'] ?? []).map(k => k.table + '|' + k.hashPath))].sort();
+  return [...new Set((answer.matches['p'] ?? []).map(k => k.ownerTopLevelAsbiepId + '|' + k.table + '|' + k.hashPath))].sort();
 }
 
 describe.skipIf(!ENABLED)('BIE server text search against SQL (' + BACKEND + ')', () => {
