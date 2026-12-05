@@ -431,7 +431,7 @@ The client secret, the refresh token, and the password are never shown again aft
 A stored one is shown as dots. To keep it, leave the box as it is; to remove it, click the "X" at the right end of the box.
 
 The password, the client secret, and the refresh token are stored encrypted with the application secret key
-(``SCORE_APP_SECRET_KEY``, see :doc:`passkeys`). Saving one of them is refused until that key is set on the server.
+(``SCORE_APP_SECRET_KEY``, see :ref:`passkey-administrator-setup`). Saving one of them is refused until that key is set on the server.
 A value that was stored before this (as plain text) keeps working and is encrypted the next time it is saved.
 If the key is lost or changed without keeping the old one, the stored values cannot be read: enter them again.
 
