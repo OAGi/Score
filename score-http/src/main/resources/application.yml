@@ -98,6 +98,10 @@ springdoc:
     tags-sorter: alpha
 
 score:
+  # The address users open the web application at (empty when neither this nor the GitHub integration's
+  # web-base-url below is set). The links in the e-mails the server sends are built from it, so set it to the public address.
+  # While it is empty, the e-mails that hold a link are not sent and the GitHub integration is not available.
+  web-base-url: ${SCORE_WEB_BASE_URL:}
   # Origins that may send credentialed cross-origin requests to the API, separated by commas. Empty by default: the
   # origin a request is addressed to (same host name, http or https) is always accepted, so a web app served from the
   # same host, including `ng serve` proxying /api, needs nothing here. Set this when the Host the backend sees differs
@@ -106,6 +110,13 @@ score:
   # CORS headers.
   cors:
     allowed-origins: ${SCORE_CORS_ALLOWED_ORIGINS:}
+  # Asking the owner of a BIE, a BIE Package or a core component to transfer it (the "Request Ownership Transfer" action, which needs
+  # the Email-Based Workflows). The mail holds a link, and the request is kept only for the time below: the mail tells the owner how long
+  # the link is valid, and after that the link says that the request is not valid or has expired, and the one who asked asks again.
+  # A duration in ISO-8601 (PT12H = 12 hours, P3D = 3 days); it has to be more than zero, or the application does not start.
+  #   validity   how long the link in the mail of a request is valid (default 3 days)
+  ownership-transfer-request:
+    validity: ${SCORE_OWNERSHIP_TRANSFER_REQUEST_VALIDITY:P3D}
   # What the readers of cached records are told (see spring.cache above). The defaults are the smallest values measured to be enough
   # (CcDocumentTuningBenchmark); there is rarely a reason to change them.
   #   batch-size                    the most ids sent to the database in one IN list. Smaller lists are no heavier for the
@@ -122,6 +133,40 @@ score:
     batch-size: 500
     max-prefetched-dependencies: 4
     propagation: "on"   # quoted: YAML reads a bare on as true
+
+  # Loading a release package (Release management). The values below are the defaults; durations are ISO-8601 (PT30S = 30 seconds,
+  # P7D = 7 days). The load needs the Hikari connection pool (the default of Spring Boot) to renew its connections after a swap, and is
+  # refused, with nothing changed, when the pool is another one.
+  #   delta                   the number from which the records of the users are numbered in the package that is loaded
+  #   lock-wait               how long a statement of the swap waits for a lock that another connection holds, before the swap is given up
+  #   drain-wait              how long a load waits, to stop writing, for the writers that are at work; if they do not finish, the load is
+  #                           given up before it changes anything
+  #   write-wait              how long a writer waits, while writing is stopped, before it is refused
+  #   stale-after             how long a load that goes on may stay as it is before it is taken to have been abandoned
+  #   retention               how long the schemas that a load keeps for an undo are kept, from the last change of the load
+  #   max-package-size        the most bytes a package may have (default 1 GiB)
+  #   upload-directory        where the packages on their way to a load are kept (empty: a directory of the temporary files)
+  #   upload-ttl              how long a package that was not loaded is kept
+  #   upload-sweep-interval   how often the packages that are kept too long are thrown away
+  #   purge-interval          how often the loads that are kept longer than the retention are discarded
+  #   purge-initial-delay     the time from start to the first purge
+  #   recovery-interval       how often the loads that were abandoned are taken back
+  #   recovery-initial-delay  the time from start to the first recovery
+  release-package-load:
+    delta: 100000000
+    lock-wait: PT30S
+    drain-wait: PT60S
+    write-wait: PT60S
+    stale-after: PT2H
+    retention: P7D
+    max-package-size: 1073741824
+    upload-directory: ""
+    upload-ttl: PT6H
+    upload-sweep-interval: PT15M
+    purge-interval: PT1H
+    purge-initial-delay: PT5M
+    recovery-interval: PT10M
+    recovery-initial-delay: PT2M
 
   # Passkey (WebAuthn) sign-in for local accounts. It is on exactly when BOTH rp-id and allowed-origins are set, and
   # off when they are empty; there is no separate flag. Set them for a Docker deployment through the environment
@@ -169,7 +214,8 @@ score:
       api-base-url: https://api.github.com
       default-repo-url: ${SCORE_GITHUB_DEFAULT_REPO_URL:https://github.com/OAGi/oagis}
       redirect-uri: ${GITHUB_REDIRECT_URI:http://localhost:4200/api/integration/github/callback}
-      web-base-url: ${SCORE_WEB_BASE_URL:http://localhost:4200}
+      # Unset by default: score.web-base-url applies then. Set it to give the GitHub integration an address of its own.
+      web-base-url: ${SCORE_GITHUB_WEB_BASE_URL:}
       webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
       # GitHub Projects v2 board fieldOption sync (issue #1533). When project-enabled is on, a component's
       # state change moves its linked issue into the matching fieldOption (or removes it) on the project board

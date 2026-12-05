@@ -1,11 +1,11 @@
 import { Injectable, OnInit, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {AccountDetails, AccountList, AccountListEntry, AccountListRequest} from './accounts';
-import {PageResponse} from '../../basis/basis';
-import {PendingAccount} from './pending-list';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { AccountDetails, AccountList, AccountListEntry, AccountListRequest } from './accounts';
+import { PageResponse } from '../../basis/basis';
+import { PendingAccount } from './pending-list';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AccountListService implements OnInit {
   private http = inject(HttpClient);
 
@@ -53,7 +53,7 @@ export class AccountListService implements OnInit {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getAccountsListPage(params: HttpParams): Observable<PageResponse<AccountListEntry>> {
-    return this.http.get<PageResponse<AccountListEntry>>('/api/accounts', {params});
+    return this.http.get<PageResponse<AccountListEntry>>('/api/accounts', { params });
   }
 
   getAccount(appUserIdOrUsername: number | string): Observable<AccountDetails> {

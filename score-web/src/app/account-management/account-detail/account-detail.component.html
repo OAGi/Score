@@ -9,6 +9,9 @@
                 <mat-label>Login ID</mat-label>
                 <input matInput required data-id="user.loginId"
                   [(ngModel)]="account.loginId" [disabled]="!isAdmin" maxlength="45"/>
+                @if (!account.loginId?.trim()) {
+                  <mat-hint class="text-danger">Login ID is required.</mat-hint>
+                }
               </mat-form-field>
               <div class="col-6 pb-3">
                 <div class="checkbox">

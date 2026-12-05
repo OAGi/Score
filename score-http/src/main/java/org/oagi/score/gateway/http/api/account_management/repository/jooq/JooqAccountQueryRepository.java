@@ -2,12 +2,16 @@ package org.oagi.score.gateway.http.api.account_management.repository.jooq;
 
 import org.jooq.*;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
+import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.*;
 import org.oagi.score.gateway.http.api.account_management.repository.AccountQueryRepository;
 import org.oagi.score.gateway.http.api.account_management.repository.criteria.AccountListFilterCriteria;
 import org.oagi.score.gateway.http.api.account_management.repository.criteria.PendingListFilterCriteria;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -16,15 +20,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Collection;
+import java.util.*;
 import java.util.Comparator;
-import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.jooq.impl.DSL.and;
-import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.or;
+import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.DSLUtils.contains;
@@ -44,7 +44,8 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<AccountListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<AccountListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.loginId(), APP_USER.LOGIN_ID));
         return new ResultAndCount(result, count);
     }
 
@@ -70,7 +71,7 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             List<Condition> conditions = new ArrayList();
 
             if (hasLength(filterCriteria.loginId())) {
-                conditions.add(APP_USER.LOGIN_ID.containsIgnoreCase(filterCriteria.loginId().trim()));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.loginId(), APP_USER.LOGIN_ID));
             }
             if (hasLength(filterCriteria.name())) {
                 conditions.add(APP_USER.NAME.containsIgnoreCase(filterCriteria.name().trim()));
@@ -186,8 +187,11 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             return sortFields;
         }
 
-        List<AccountListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<AccountListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends org.jooq.Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -301,97 +305,18 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
         }
     }
 
-    private boolean hasData(UserId appUserId) {
-        return (dslContext().selectCount()
-                .from(TOP_LEVEL_ASBIEP)
-                .where(TOP_LEVEL_ASBIEP.OWNER_USER_ID.eq(valueOf(appUserId)))
-                .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(ACC)
-                        .where(or(
-                                ACC.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                ACC.CREATED_BY.eq(valueOf(appUserId)),
-                                ACC.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(ASCC)
-                        .where(or(
-                                ASCC.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                ASCC.CREATED_BY.eq(valueOf(appUserId)),
-                                ASCC.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(BCC)
-                        .where(or(
-                                BCC.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                BCC.CREATED_BY.eq(valueOf(appUserId)),
-                                BCC.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(ASCCP)
-                        .where(or(
-                                ASCCP.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                ASCCP.CREATED_BY.eq(valueOf(appUserId)),
-                                ASCCP.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(BCCP)
-                        .where(or(
-                                BCCP.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                BCCP.CREATED_BY.eq(valueOf(appUserId)),
-                                BCCP.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(DT)
-                        .where(or(
-                                DT.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                DT.CREATED_BY.eq(valueOf(appUserId)),
-                                DT.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(CODE_LIST)
-                        .where(or(
-                                CODE_LIST.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                CODE_LIST.CREATED_BY.eq(valueOf(appUserId)),
-                                CODE_LIST.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(AGENCY_ID_LIST)
-                        .where(or(
-                                AGENCY_ID_LIST.OWNER_USER_ID.eq(valueOf(appUserId)),
-                                AGENCY_ID_LIST.CREATED_BY.eq(valueOf(appUserId)),
-                                AGENCY_ID_LIST.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(CTX_CATEGORY)
-                        .where(or(
-                                CTX_CATEGORY.CREATED_BY.eq(valueOf(appUserId)),
-                                CTX_CATEGORY.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(CTX_SCHEME)
-                        .where(or(
-                                CTX_SCHEME.CREATED_BY.eq(valueOf(appUserId)),
-                                CTX_SCHEME.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0) +
-                dslContext().selectCount()
-                        .from(BIZ_CTX)
-                        .where(or(
-                                BIZ_CTX.CREATED_BY.eq(valueOf(appUserId)),
-                                BIZ_CTX.LAST_UPDATED_BY.eq(valueOf(appUserId))
-                        ))
-                        .fetchOptionalInto(Integer.class).orElse(0)
-        ) > 0;
+    @Override
+    public boolean hasData(UserId appUserId) {
+        ULong userId = valueOf(appUserId);
+        // One condition for each table, all asked for at once.
+        List<Condition> references = AccountReferences.blocking().stream()
+                .collect(Collectors.groupingBy(column -> column.getTable(), LinkedHashMap::new, Collectors.toList()))
+                .entrySet().stream()
+                .map(table -> DSL.exists(DSL.selectOne().from(table.getKey()).where(or(table.getValue().stream()
+                        .map(column -> ((Field<ULong>) column).eq(userId))
+                        .collect(Collectors.toList())))))
+                .collect(Collectors.toList());
+        return dslContext().fetchExists(dslContext().selectOne().where(or(references)));
     }
 
     @Override
@@ -499,7 +424,8 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<AppOauth2User> result = queryBuilder.fetch(where, pageRequest);
+        List<AppOauth2User> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.preferredUsername(), APP_OAUTH2_USER.PREFERRED_USERNAME));
         return new ResultAndCount<>(result, count);
     }
 
@@ -553,7 +479,7 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             conditions.add(APP_OAUTH2_USER.APP_USER_ID.isNull());
 
             if (hasLength(filterCriteria.preferredUsername())) {
-                conditions.addAll(contains(filterCriteria.preferredUsername(), APP_OAUTH2_USER.PREFERRED_USERNAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.preferredUsername(), APP_OAUTH2_USER.PREFERRED_USERNAME));
             }
             if (hasLength(filterCriteria.email())) {
                 conditions.addAll(contains(filterCriteria.email(), APP_OAUTH2_USER.EMAIL));
@@ -640,8 +566,11 @@ public class JooqAccountQueryRepository extends JooqBaseRepository implements Ac
             };
         }
 
-        List<AppOauth2User> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<AppOauth2User> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {

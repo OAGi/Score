@@ -1,13 +1,16 @@
 package org.oagi.score.gateway.http.api.module_management.service;
 
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.module_management.model.*;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleQueryRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleSetQueryRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.criteria.ModuleSetListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +28,11 @@ import static org.oagi.score.gateway.http.api.module_management.model.ModuleType
 @Service
 @Transactional(readOnly = true)
 public class ModuleSetQueryService {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -46,6 +54,20 @@ public class ModuleSetQueryService {
             ScoreUser requester, ModuleSetListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         return query(requester).getModuleSetList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getModuleSetList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<ModuleSetListEntryRecord> getModuleSetListCorrectingSpelling(
+            ScoreUser requester, ModuleSetListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getModuleSetList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getModuleSetList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctModuleSetNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public ModuleSetDetailsRecord getModuleSetDetails(ScoreUser requester, ModuleSetId moduleSetId) {

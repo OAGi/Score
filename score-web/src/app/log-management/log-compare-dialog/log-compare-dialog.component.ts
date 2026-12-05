@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
-import {OagisComponentTypes} from '../../cc-management/domain/core-component-node';
-import {LogChangeSummaryDialogComponent} from '../log-change-summary-dialog/log-change-summary-dialog.component';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogContent } from '@angular/material/dialog';
+import { OagisComponentTypes } from '../../cc-management/domain/core-component-node';
+import { LogChangeSummaryDialogComponent } from '../log-change-summary-dialog/log-change-summary-dialog.component';
 import {
   AccSnapshot,
   AsccpSnapshot,
@@ -12,22 +12,46 @@ import {
   DtSnapshot,
   SnapshotPair
 } from '../domain/log';
-import {LogService} from '../domain/log.service';
-import {forkJoin} from 'rxjs';
+import { LogService } from '../domain/log.service';
+import { forkJoin } from 'rxjs';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { UpperCasePipe } from '@angular/common';
+import { UnboundedPipe } from '../../common/utility';
 
 @Component({
-  standalone: false,
-  selector: 'score-log-compare-dialog',
-  templateUrl: './log-compare-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./log-compare-dialog.component.css'],
+  imports: [
+    MatIconButton,
+    MatTooltip,
+    MatIcon,
+    CdkScrollable,
+    MatDialogContent,
+    MatCard,
+    MatCardTitle,
+    MatCardContent,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatCheckbox,
+    UpperCasePipe,
+    UnboundedPipe,
+  ],
+  selector: 'score-log-compare-dialog',
+  styleUrl: './log-compare-dialog.component.css',
+  templateUrl: './log-compare-dialog.component.html',
 })
 export class LogCompareDialogComponent implements OnInit {
   private service = inject(LogService);
   private dialog = inject(MatDialog);
   dialogRef = inject<MatDialogRef<LogCompareDialogComponent>>(MatDialogRef);
   data = inject(MAT_DIALOG_DATA);
-
 
   componentTypes = OagisComponentTypes;
   pair: SnapshotPair;
@@ -52,6 +76,8 @@ export class LogCompareDialogComponent implements OnInit {
       this.pair = new SnapshotPair(before, after);
       if (this.pair.component.toUpperCase() === 'ACC') {
         this.setAssociationColor(this.asAcc(this.pair.before), this.asAcc(this.pair.after));
+      } else if (this.pair.component.toUpperCase() === 'DT') {
+        this.setDtScColor(this.asDt(this.pair.before), this.asDt(this.pair.after));
       }
     });
   }
@@ -130,37 +156,32 @@ export class LogCompareDialogComponent implements OnInit {
   }
 
   setAssociationColor(before: AccSnapshot, after: AccSnapshot) {
-    let isExist = false;
-    after.associations.filter(a => {
-      isExist = false;
-      for (const b of before.associations) {
-        if (a.guid === b.guid) {
-          isExist = true;
-          if (JSON.stringify(a) !== JSON.stringify(b)) {
-            a.color = 'Modified';
-            b.color = 'Modified';
-          }
-        }
-      }
-      if (!isExist) {
-        a.color = 'Added';
-      }
-    });
+    this.markChanges(before.associations, after.associations,
+      (a, b) => JSON.stringify(a) !== JSON.stringify(b));
+  }
 
-    before.associations.filter(b => {
-      isExist = false;
-      for (const a of after.associations) {
-        if (a.guid === b.guid) {
-          isExist = true;
-          if (JSON.stringify(a) !== JSON.stringify(b)) {
-            a.color = 'Modified';
-            b.color = 'Modified';
-          }
-        }
+  /** Marks the supplementary components that were added, deleted or modified, as the associations of an ACC are. */
+  setDtScColor(before: DtSnapshot, after: DtSnapshot) {
+    // The index is the position in the list, and the color is this mark: neither is a change of the component.
+    const content = (sc: DtScSnapshot) => JSON.stringify({ ...sc, index: undefined, color: undefined });
+    this.markChanges(before.dtScList, after.dtScList, (a, b) => content(a) !== content(b));
+  }
+
+  private markChanges<T extends { guid: string; color: string }>(
+    beforeList: T[], afterList: T[], differs: (a: T, b: T) => boolean) {
+    for (const a of afterList) {
+      const b = beforeList.find(candidate => candidate.guid === a.guid);
+      if (!b) {
+        a.color = 'Added';
+      } else if (differs(a, b)) {
+        a.color = 'Modified';
+        b.color = 'Modified';
       }
-      if (!isExist) {
+    }
+    for (const b of beforeList) {
+      if (!afterList.some(a => a.guid === b.guid)) {
         b.color = 'Deleted';
       }
-    });
+    }
   }
 }

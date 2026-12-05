@@ -1,4 +1,4 @@
-import {AccountListComponent} from './account-list.component';
+import { AccountListComponent } from './account-list.component';
 
 describe('AccountListComponent', () => {
   it('should be defined', () => {

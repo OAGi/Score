@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.oas_management.repository;
 
-import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.repository.criteria.*;
@@ -84,6 +83,13 @@ public interface OasDocCommandRepository {
      */
     Set<String> findOperationIdsInOasDoc(OasDocId oasDocId, Collection<String> operationIds,
                                          Collection<OasOperationId> excludedOasOperationIds);
+
+    /**
+     * What each of the given operations of the document is, as stored: its Tag, its verb and its Operation ID. An
+     * operation that is not one of the document is left out.
+     */
+    Map<OasOperationId, OasOperationProperties> findOperationProperties(OasDocId oasDocId,
+                                                                        Collection<OasOperationId> oasOperationIds);
 
     /**
      * Every operation of the document on the given endpoint, i.e. whose resource has the given path and

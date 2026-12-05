@@ -1,51 +1,61 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, viewChild} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {finalize} from 'rxjs/operators';
-import {MatchInfo} from '../domain/bie-uplift';
-import {BieUpliftService} from '../domain/bie-uplift.service';
-import {createTableColumns, defineTable, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { ChangeDetectionStrategy, Component, inject, OnInit, viewChild } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { finalize } from 'rxjs/operators';
+import { MatchInfo } from '../domain/bie-uplift';
+import { BieUpliftService } from '../domain/bie-uplift.service';
+import { createTableColumns, defineTable, inMemoryLoad, ScoreTableViewComponent } from '../../../common/score-table';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-report-dialog',
-  templateUrl: './report-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./report-dialog.component.css']
+  imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, MatCheckbox, FormsModule, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatButton, MatIcon],
+  selector: 'score-report-dialog',
+  styleUrl: './report-dialog.component.css',
+  templateUrl: './report-dialog.component.html'
 })
 export class ReportDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ReportDialogComponent>>(MatDialogRef);
   service = inject(BieUpliftService);
   data = inject(MAT_DIALOG_DATA);
 
-
-
   /** What the compact row shows of a line of the report: made once for a row. */
   readonly compactRecord = memoizeRow((row: MatchInfo): CompactRecord => ({
-    badges: row.ccType ? [{text: row.ccType}] : [],
+    badges: row.ccType ? [{ text: row.ccType }] : [],
     title: row.sourceDisplayPath,
     subtitle: row.targetDisplayPath ? '\u2193 ' + row.targetDisplayPath : undefined,
     meta: [
-      ...(row.match ? [{label: 'Match', value: '' + row.match}] : []),
-      ...(row.reuse ? [{label: 'Reuse', value: '' + row.reuse, priority: 1 as const}] : []),
-      ...(row.status ? [{label: 'Status', value: row.status}] : []),
-      ...(!row.valid && row.message ? [{label: 'Message', value: row.message, priority: 2 as const}] : []),
-      ...(row.context ? [{label: 'Context', value: row.context, priority: 3 as const}] : [])
+      ...(row.match ? [{ label: 'Match', value: '' + row.match }] : []),
+      ...(row.reuse ? [{ label: 'Reuse', value: '' + row.reuse, priority: 1 as const }] : []),
+      ...(row.status ? [{ label: 'Status', value: row.status }] : []),
+      ...(!row.valid && row.message ? [{ label: 'Message', value: row.message, priority: 2 as const }] : []),
+      ...(row.context ? [{ label: 'Context', value: row.context, priority: 3 as const }] : [])
     ]
   }));
 
   readonly columns = createTableColumns(defineTable({
     storageKey: 'TableColumns-BieUpliftReportPage',
     columns: [
-      {id: 'ccType', label: 'Type', width: 80, sortable: true},
+      { id: 'ccType', label: 'Type', width: 80, sortable: true },
       {
         id: 'displayPath', label: 'Path', width: 0, sortable: true,
         header: `Source ${this.data.sourceReleaseNum} Path \u2192 Target ${this.data.targetReleaseNum} Path`
       },
-      {id: 'context', label: 'Context Definition', width: '40%', sortable: true},
-      {id: 'match', label: 'Matched', width: '5%', sortable: true},
-      {id: 'reuse', label: 'Reused', width: '5%', sortable: true},
-      {id: 'validCode', label: 'Issue', width: '10%', sortable: true},
+      { id: 'context', label: 'Context Definition', width: '40%', sortable: true },
+      { id: 'match', label: 'Matched', width: '5%', sortable: true },
+      { id: 'reuse', label: 'Reused', width: '5%', sortable: true },
+      { id: 'validCode', label: 'Issue', width: '10%', sortable: true },
     ],
   }));
   readonly view = viewChild.required<ScoreTableViewComponent<MatchInfo>>(ScoreTableViewComponent);
@@ -63,7 +73,7 @@ export class ReportDialogComponent implements OnInit {
 
   ngOnInit() {
     this.loading = true;
-    const {topLevelAsbiepId, releaseId, targetAsccpManifestId} = this.data;
+    const { topLevelAsbiepId, releaseId, targetAsccpManifestId } = this.data;
     this.matchMap = new Map<string, MatchInfo>();
     this.matches = this.data.matches;
     this.matches.forEach(m => this.matchMap.set(this.validationKey(m), m));
@@ -91,7 +101,7 @@ export class ReportDialogComponent implements OnInit {
     });
   }
 
-  private validationKey(value: {bieType: string; bieId: number; sourcePath?: string}): string {
+  private validationKey(value: { bieType: string; bieId: number; sourcePath?: string }): string {
     return value.bieType + '-' + (value.sourcePath || value.bieId);
   }
 
@@ -138,7 +148,7 @@ export class ReportDialogComponent implements OnInit {
       ]);
     })].join('\n');
 
-    const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8'});
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.style.visibility = 'hidden';

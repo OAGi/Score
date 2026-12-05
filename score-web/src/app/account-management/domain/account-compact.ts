@@ -1,4 +1,4 @@
-import {CompactRecord} from '../../common/record-compact-row';
+import { CompactRecord } from '../../common/record-compact-row';
 
 /** What of an account the compact row shows. The lists name it `name` or `username`. */
 export interface AccountCompactSource {
@@ -16,13 +16,13 @@ export interface AccountCompactSource {
  */
 export function accountCompactRecord(account: AccountCompactSource, options: { status?: boolean; link?: string } = {}): CompactRecord {
   return {
-    badges: account.developer === undefined ? [] : [{text: account.developer ? 'Developer' : 'End User'}],
+    badges: account.developer === undefined ? [] : [{ text: account.developer ? 'Developer' : 'End User' }],
     title: account.loginId,
     link: options.link,
     subtitle: account.username ?? account.name,
     meta: [
-      ...(account.organization ? [{label: 'Organization', value: account.organization}] : []),
-      ...(options.status && account.enabled !== undefined ? [{label: 'Status', value: account.enabled ? 'Enable' : 'Disable', priority: 1 as const}] : [])
+      ...(account.organization ? [{ label: 'Organization', value: account.organization }] : []),
+      ...(options.status && account.enabled !== undefined ? [{ label: 'Status', value: account.enabled ? 'Enable' : 'Disable', priority: 1 as const }] : [])
     ]
   };
 }

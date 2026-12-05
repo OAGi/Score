@@ -12,21 +12,18 @@ import org.oagi.score.gateway.http.api.application_management.service.Applicatio
 import org.oagi.score.gateway.http.api.integration_management.github.config.GitHubIntegrationProperties;
 import org.oagi.score.gateway.http.configuration.oauth2.ScoreClientRegistrationRepository;
 import org.oagi.score.gateway.http.configuration.oauth2.ScoreOAuth2AuthorizedClientService;
-import org.oagi.score.gateway.http.configuration.security.webauthn.ClientAddressResolver;
-import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyAuthenticationProvider;
-import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyFeatureFilter;
-import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyProperties;
-import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyRateLimitFilter;
-import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyRateLimiter;
+import org.oagi.score.gateway.http.configuration.security.webauthn.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -41,18 +38,15 @@ import org.springframework.security.oauth2.jwt.JwtTypeValidator;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.SecurityContextHolderFilter;
-import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.web.authentication.RememberMeServices;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyConfiguration;
-import org.springframework.security.web.webauthn.authentication.WebAuthnAuthenticationFilter;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
-import org.springframework.http.HttpMethod;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.webauthn.authentication.WebAuthnAuthenticationFilter;
 import org.springframework.session.security.web.authentication.SpringSessionRememberMeServices;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.CorsFilter;
@@ -268,6 +262,11 @@ public class SecurityConfiguration {
                             .failureHandler(new SimpleUrlAuthenticationFailureHandler() {
                                 @Override
                                 public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) throws IOException, ServletException {
+                                    if (exception instanceof DisabledException) {
+                                        // The web app tells a disabled account apart (403) from wrong credentials (401).
+                                        response.sendError(HttpServletResponse.SC_FORBIDDEN, "The account is disabled.");
+                                        return;
+                                    }
                                     super.onAuthenticationFailure(request, response, exception);
                                 }
                             });

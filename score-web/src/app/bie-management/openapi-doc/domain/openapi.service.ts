@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpParams, HttpResponse} from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import {
   AddOperationForOasDoc,
   AssignBieForOasDoc,
@@ -11,12 +11,12 @@ import {
   OasDocListRequest,
   ReusedBIEViolationCheck
 } from './openapi-doc';
-import {Observable} from 'rxjs';
-import {OasDocChangeResult, OasDocChangeSet, OasOperationCandidate, OasOperationProposal} from './oas-doc-change';
-import {PageRequest, PageResponse} from '../../../basis/basis';
-import {ReleaseSummary} from '../../../release-management/domain/release';
+import { Observable } from 'rxjs';
+import { OasDocChangeResult, OasDocChangeSet, OasOperationCandidate, OasOperationProposal } from './oas-doc-change';
+import { PageRequest, PageResponse } from '../../../basis/basis';
+import { ReleaseSummary } from '../../../release-management/domain/release';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class OpenAPIService {
   private http = inject(HttpClient);
 
@@ -47,7 +47,7 @@ export class OpenAPIService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getOasDocListPage(params: HttpParams): Observable<PageResponse<OasDoc>> {
-    return this.http.get<PageResponse<OasDoc>>('/api/oas_docs', {params});
+    return this.http.get<PageResponse<OasDoc>>('/api/oas_docs', { params });
   }
 
   getOasDoc(id): Observable<OasDoc> {
@@ -60,7 +60,7 @@ export class OpenAPIService {
       .set('sortDirections', request.page.sortDirections.join(','))
       .set('pageIndex', '' + request.page.pageIndex)
       .set('pageSize', '' + request.page.pageSize);
-    return this.http.get<BieForOasDoc>('/api/oas_doc/' + id + '/bie_list', {params});
+    return this.http.get<BieForOasDoc>('/api/oas_doc/' + id + '/bie_list', { params });
   }
 
   getBieForOasDoc(oasDocId: number, topLevelAsbiepId: number): Observable<BieForOasDoc> {
@@ -258,12 +258,12 @@ export class OpenAPIService {
     if (request.ownedByDeveloper !== undefined) {
       params = params.set('ownedByDeveloper', request.ownedByDeveloper.toString());
     }
-    return this.http.get<PageResponse<BieForOasDoc>>('/api/oas_doc/' + oasDoc.oasDocId + '/bie_list', {params});
+    return this.http.get<PageResponse<BieForOasDoc>>('/api/oas_doc/' + oasDoc.oasDocId + '/bie_list', { params });
   }
 
   /** A page of the operations of a document, for the parameters that the endpoint takes (`score-table-view` builds them). */
   getBieForOasDocPage(oasDocId: number, params: HttpParams): Observable<PageResponse<BieForOasDoc>> {
-    return this.http.get<PageResponse<BieForOasDoc>>('/api/oas_doc/' + oasDocId + '/bie_list', {params});
+    return this.http.get<PageResponse<BieForOasDoc>>('/api/oas_doc/' + oasDocId + '/bie_list', { params });
   }
 
   // Issue #1347: the document's distinct BIE releases, computed by the backend in a single SELECT DISTINCT
@@ -335,7 +335,7 @@ export class OpenAPIService {
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
   selectBieForOasDocListPage(params: HttpParams, oasDoc: OasDoc): Observable<PageResponse<BieForOasDoc>> {
-    return this.http.get<PageResponse<BieForOasDoc>>('/api/oas_doc/' + oasDoc.oasDocId + '/select_bie', {params});
+    return this.http.get<PageResponse<BieForOasDoc>>('/api/oas_doc/' + oasDoc.oasDocId + '/select_bie', { params });
   }
 
   assignBieForOasDoc(assignBieForOasDoc: AssignBieForOasDoc): Observable<any> {

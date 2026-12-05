@@ -11,9 +11,9 @@ import org.springframework.dao.CannotAcquireLockException;
 import java.math.BigInteger;
 import java.sql.SQLException;
 
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.LIBRARY;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.LIBRARY;
 
 /**
  * A library whose release rows are held by the work of a release is busy; it is not an error. The application translates the failure

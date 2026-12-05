@@ -1,9 +1,9 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {decodeUnicodeBase64, encodeUnicodeBase64, loadProperty, saveProperty} from './utility';
-import {UserToken} from '../authentication/domain/auth';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { decodeUnicodeBase64, encodeUnicodeBase64, loadProperty, saveProperty } from './utility';
+import { UserToken } from '../authentication/domain/auth';
 
 describe('saveProperty and loadProperty', () => {
-  const userToken = {username: 'tester'} as UserToken;
+  const userToken = { username: 'tester' } as UserToken;
   const itemKey = 'X-Score-Test[tester]';
   const store = new Map<string, string>();
 
@@ -26,11 +26,11 @@ describe('saveProperty and loadProperty', () => {
 
   it('stores an ASCII value the same way as btoa', () => {
     saveProperty(userToken, 'Test', '.');
-    expect(store.get(itemKey)).toBe(btoa(JSON.stringify({value: '.'})));
+    expect(store.get(itemKey)).toBe(btoa(JSON.stringify({ value: '.' })));
   });
 
   it('loads a Latin-1 value stored by the plain btoa', () => {
-    store.set(itemKey, btoa(JSON.stringify({value: 'é'})));
+    store.set(itemKey, btoa(JSON.stringify({ value: 'é' })));
     expect(loadProperty(userToken, 'Test', 'default')).toBe('é');
   });
 

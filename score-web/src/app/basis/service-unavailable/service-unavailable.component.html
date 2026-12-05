@@ -1,12 +1,9 @@
-<section class="error-shell">
-  <div class="error-layout">
-    <div class="error-panel">
-      <div class="status-chip">{{ statusCode }} · {{ eyebrow }}</div>
-      <h1>{{ title }}</h1>
-      <p class="lead">{{ message }}</p>
-      <p class="support-copy">
-        If the issue continues, verify that the gateway and backend services are running and reachable from this environment.
-      </p>
-    </div>
-  </div>
-</section>
+<score-auth-shell [showBrand]="false">
+  <h2 class="auth-form-title">{{ title }}</h2>
+  <p class="auth-form-subtitle">{{ statusCode }} · {{ eyebrow }}</p>
+  <p class="auth-form-text">{{ message }}</p>
+  <p class="auth-form-text">
+    If the issue continues, verify that the gateway and backend services are running and reachable from this environment.
+  </p>
+  <a href="/" class="auth-form-button">Try again</a>
+</score-auth-shell>

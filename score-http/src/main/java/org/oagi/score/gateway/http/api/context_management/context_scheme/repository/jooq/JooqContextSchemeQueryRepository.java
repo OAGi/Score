@@ -7,6 +7,8 @@ import org.oagi.score.gateway.http.api.context_management.context_category.model
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.*;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.ContextSchemeQueryRepository;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.repository.criteria.ContextSchemeListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -196,7 +198,8 @@ public class JooqContextSchemeQueryRepository extends JooqBaseRepository impleme
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<ContextSchemeListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<ContextSchemeListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), CTX_SCHEME.SCHEME_NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -238,7 +241,7 @@ public class JooqContextSchemeQueryRepository extends JooqBaseRepository impleme
             List<Condition> conditions = new ArrayList();
 
             if (StringUtils.hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), CTX_SCHEME.SCHEME_NAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), CTX_SCHEME.SCHEME_NAME));
             }
             if (StringUtils.hasLength(filterCriteria.description())) {
                 conditions.addAll(contains(filterCriteria.description(), CTX_SCHEME.DESCRIPTION));
@@ -313,8 +316,11 @@ public class JooqContextSchemeQueryRepository extends JooqBaseRepository impleme
             return sortFields;
         }
 
-        List<ContextSchemeListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<ContextSchemeListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -506,4 +512,13 @@ public class JooqContextSchemeQueryRepository extends JooqBaseRepository impleme
                 ))
                 .fetchOptionalInto(Integer.class).orElse(0) > 0;
     }
+
+    @Override
+    public List<String> getDistinctContextSchemeNameList() {
+        return dslContext().selectDistinct(CTX_SCHEME.SCHEME_NAME)
+                .from(CTX_SCHEME)
+                .where(CTX_SCHEME.SCHEME_NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
 }

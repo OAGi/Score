@@ -1,6 +1,8 @@
-import {Injectable, inject} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable, shareReplay, tap, map} from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { Observable, shareReplay, tap, map } from 'rxjs';
+import { PageResponse } from '../../basis/basis';
+import { SUPPRESS_ERROR_ALERT } from '../../authentication/auth.service';
 
 export interface GithubStatus {
   enabled: boolean;
@@ -109,6 +111,26 @@ export interface LinkIssueRequest {
   repoName?: string;
 }
 
+/** A component that an issue is linked to, in one of the library's releases. */
+export interface LinkedComponent {
+  ccType: string;
+  manifestId: number;
+  name: string;
+  state: string;
+  ownerLoginId: string;
+  releaseNum: string;
+}
+
+/** A GitHub issue and the components of a library that it is linked to. */
+export interface LibraryIssue {
+  issue: LinkedIssue;
+  components: LinkedComponent[];
+  /** When the issue was linked last, to any of the components: an ISO date and time with its offset. */
+  linkedAt: string;
+  /** Whether the issue is of the default repository. */
+  defaultRepository: boolean;
+}
+
 /** One component to look up linked issues for. {@code ccType} is lowercase (acc, asccp, bccp, dt, code_list, agency_id_list). */
 export interface IssueLookupTarget {
   ccType: string;
@@ -121,12 +143,32 @@ export interface IssueLookupResult {
   issues: LinkedIssue[];
 }
 
+/** A milestone of the issues linked to the components of a library; the `my` counts are of the user's own. */
+export interface LibraryMilestone {
+  title: string;
+  openCount: number;
+  closedCount: number;
+  myOpenCount: number;
+  myClosedCount: number;
+}
+
+export interface LibraryIssuesRequest {
+  libraryId: number;
+  milestone: string;
+  state: 'open' | 'closed';
+  mine: boolean;
+  sortActive: string;
+  sortDirection: string;
+  pageIndex: number;
+  pageSize: number;
+}
+
 /**
  * Per-user GitHub connection + issue linking (issue #1533). Talks to the backend integration
  * endpoints (proxied as /api/integration/github/*). OAuth tokens live server-side (Redis);
  * the SPA only sees connection status and the linked issues.
  */
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class GithubIntegrationService {
   private http = inject(HttpClient);
   private status$?: Observable<GithubStatus>;
@@ -166,7 +208,13 @@ export class GithubIntegrationService {
 
   disconnect(): Observable<void> {
     return this.http.delete<void>('/api/integration/github/connection')
-      .pipe(tap(() => this.status$ = undefined));
+      .pipe(tap(() => this.clearStatus()));
+  }
+
+  /** Forgets the cached status. It is of the signed-in user, so signing out has to drop it. */
+  clearStatus(): void {
+    this.status$ = undefined;
+    this.enabledCache$ = undefined;
   }
 
   /**
@@ -183,13 +231,25 @@ export class GithubIntegrationService {
    * and whether the connected user can read the project board. Hits GitHub per issue (on demand), so the
    * dialog calls it once with all its linked issues. Best-effort on the backend.
    */
-  getProjectAccessStatus(issues: {owner: string; repo: string; number: number}[]): Observable<ProjectAccessStatus> {
+  getProjectAccessStatus(issues: { owner: string; repo: string; number: number }[]): Observable<ProjectAccessStatus> {
     return this.http.post<ProjectAccessStatus>('/api/integration/github/issues/project-access-status', issues);
   }
 
   /** Full-page redirect target that starts the OAuth connect flow and returns to {@code returnUrl}. */
   connectUrl(returnUrl: string): string {
     return '/api/integration/github/connect?returnUrl=' + encodeURIComponent(returnUrl);
+  }
+
+  /**
+   * Completes the two-step GitHub OAuth handoff for the signed-in user.
+   * Clears any cached status on completion so subsequent views fetch the fresh connection state.
+   */
+  completeConnect(handoff: string): Observable<{ returnUrl?: string }> {
+    return this.http.post<{ returnUrl?: string }>(
+      '/api/integration/github/complete',
+      { handoff },
+      { context: new HttpContext().set(SUPPRESS_ERROR_ALERT, true) }
+    ).pipe(tap(() => this.clearStatus()));
   }
 
   /**
@@ -207,7 +267,19 @@ export class GithubIntegrationService {
    */
   lookupIssues(targets: IssueLookupTarget[]): Observable<IssueLookupResult[]> {
     return this.http.post<IssueLookupResult[]>('/api/integration/github/issues/lookup',
-      targets.map(t => ({ccType: t.ccType, manifestId: t.manifestId})));
+      targets.map(t => ({ ccType: t.ccType, manifestId: t.manifestId })));
+  }
+
+  /** The milestones of the issues linked to the components of a library, in no particular order. */
+  getLibraryMilestones(libraryId: number): Observable<LibraryMilestone[]> {
+    return this.http.get<LibraryMilestone[]>('/api/integration/github/library-issues/milestones?libraryId=' + libraryId);
+  }
+
+  /** One page of the issues of a milestone that are linked to the components of a library. */
+  getLibraryIssues(request: LibraryIssuesRequest): Observable<PageResponse<LibraryIssue>> {
+    let params = new HttpParams();
+    Object.entries(request).forEach(([name, value]) => params = params.set(name, value));
+    return this.http.get<PageResponse<LibraryIssue>>('/api/integration/github/library-issues', { params });
   }
 
   linkIssue(request: LinkIssueRequest): Observable<LinkedIssue[]> {

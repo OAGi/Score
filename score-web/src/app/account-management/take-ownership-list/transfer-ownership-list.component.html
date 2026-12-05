@@ -6,7 +6,7 @@
     </button>
   </ng-container>
 
-  <score-table-view emptyMessage="No Account" [table]="columns" [load]="load" [selection]="selection" singleSelect
+  <score-table-view searchClearsSort emptyMessage="No Account" [table]="columns" [load]="load" [selection]="selection" singleSelect
     [selectOnRowClick]="false" [busy]="busy()" pageFromResponse>
 
     <ng-container scoreColumnDef="loginId">

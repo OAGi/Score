@@ -9,6 +9,8 @@ import org.oagi.score.gateway.http.api.message_management.model.MessageId;
 import org.oagi.score.gateway.http.api.message_management.model.MessageListEntryRecord;
 import org.oagi.score.gateway.http.api.message_management.repository.MessageQueryRepository;
 import org.oagi.score.gateway.http.api.message_management.repository.criteria.MessageListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
@@ -23,7 +25,6 @@ import java.util.List;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_USER;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.MESSAGE;
-import static org.oagi.score.gateway.http.common.util.DSLUtils.contains;
 import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
 
 public class JooqMessageQueryRepository extends JooqBaseRepository implements MessageQueryRepository {
@@ -154,7 +155,8 @@ public class JooqMessageQueryRepository extends JooqBaseRepository implements Me
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(requesterId, filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<MessageListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<MessageListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.subject(), MESSAGE.SUBJECT));
         return new ResultAndCount(result, count);
     }
 
@@ -185,7 +187,7 @@ public class JooqMessageQueryRepository extends JooqBaseRepository implements Me
             conditions.add(APP_USER.as("recipient").APP_USER_ID.eq(valueOf(requesterId)));
 
             if (hasLength(filterCriteria.subject())) {
-                conditions.addAll(contains(filterCriteria.subject(), MESSAGE.SUBJECT));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.subject(), MESSAGE.SUBJECT));
             }
             if (filterCriteria.senderLoginIdSet() != null && !filterCriteria.senderLoginIdSet().isEmpty()) {
                 conditions.add(APP_USER.as("sender").LOGIN_ID.in(filterCriteria.senderLoginIdSet()));
@@ -236,8 +238,11 @@ public class JooqMessageQueryRepository extends JooqBaseRepository implements Me
             return sortFields;
         }
 
-        List<MessageListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<MessageListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -281,4 +286,13 @@ public class JooqMessageQueryRepository extends JooqBaseRepository implements Me
         }
 
     }
+
+    @Override
+    public List<String> getDistinctMessageSubjectList() {
+        return dslContext().selectDistinct(MESSAGE.SUBJECT)
+                .from(MESSAGE)
+                .where(MESSAGE.SUBJECT.isNotNull())
+                .fetchInto(String.class);
+    }
+
 }

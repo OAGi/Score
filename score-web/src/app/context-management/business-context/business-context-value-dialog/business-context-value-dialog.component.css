@@ -1,14 +1,123 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.cards-container {
+  container-type: inline-size;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cards-shell {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  --visible-cards: 3;
+  --card-gap: 10px;
+}
+
+@container (max-width: 767px) {
+  .cards-shell {
+    --visible-cards: 1;
+    --card-gap: 12px;
+  }
+
+  .card-slide:first-child {
+    padding-right: 28px;
+  }
+
+  .card-slide:nth-child(2) {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .card-slide:last-child {
+    padding-left: 28px;
+  }
+}
+
+.cards-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 8px;
+  box-sizing: border-box;
+}
+
+.cards-shell.has-overflow .cards-wrapper {
+  padding-bottom: 12px;
+}
+
 .value-cards {
   display: flex;
   flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--card-gap);
+  width: 100%;
 }
 
-.value-cards > mat-card {
-  width: 33%;
+.card-slide {
+  flex: 0 0 calc((100% - (var(--visible-cards) - 1) * var(--card-gap)) / var(--visible-cards));
+  width: calc((100% - (var(--visible-cards) - 1) * var(--card-gap)) / var(--visible-cards));
+  min-width: 0;
+  display: flex;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+}
+
+.card-slide > mat-card {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0 8px;
   overflow-y: auto;
 }
 
-.value-cards > mat-card.me-2 {
-  margin-right: 10px;
+.value-cards mat-form-field {
+  width: 100%;
+}
+
+.cards-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #d0d7de;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  opacity: 0.75;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.cards-nav-btn > mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+}
+
+.cards-nav-btn:hover {
+  opacity: 1;
+  background-color: #ffffff;
+}
+
+.cards-nav-left {
+  left: -6px;
+}
+
+.cards-nav-right {
+  right: -6px;
 }

@@ -1,4 +1,4 @@
-<score-detail-page [title]="title" [loading]="loading">
+<score-detail-page [title]="title" [loading]="loading" [actionsShown]="isAdmin && !isDisabled">
   <score-detail-card>
     <mat-form-field floatLabel="always">
       <mat-label>Name</mat-label>

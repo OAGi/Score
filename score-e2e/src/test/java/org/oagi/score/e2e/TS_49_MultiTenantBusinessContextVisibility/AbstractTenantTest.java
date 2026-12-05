@@ -8,19 +8,11 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.oagi.score.e2e.BaseTest;
-import org.oagi.score.e2e.obj.AppUserObject;
-import org.oagi.score.e2e.obj.BusinessContextObject;
-import org.oagi.score.e2e.obj.ASCCPObject;
-import org.oagi.score.e2e.obj.ACCObject;
-import org.oagi.score.e2e.obj.LibraryObject;
-import org.oagi.score.e2e.obj.NamespaceObject;
-import org.oagi.score.e2e.obj.ReleaseObject;
-import org.oagi.score.e2e.obj.TenantObject;
-import org.oagi.score.e2e.obj.TopLevelASBIEPObject;
-import org.oagi.score.e2e.page.bie.ViewEditBIEPage;
+import org.oagi.score.e2e.obj.*;
 import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.admin.TenantPage;
 import org.oagi.score.e2e.page.bie.CreateBIEForSelectBusinessContextsPage;
+import org.oagi.score.e2e.page.bie.ViewEditBIEPage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,10 +121,27 @@ abstract class AbstractTenantTest extends BaseTest {
         return page;
     }
 
+    /**
+     * The DENs that View/Edit BIE lists for the branch of the tests. The branches that it offers are those in which the user can
+     * view a BIE, so a user who sees none of them is not offered the branch, and nothing is listed.
+     */
+    private List<String> listedDENsOfTheTests(HomePage homePage) {
+        ViewEditBIEPage page = homePage.getBIEMenu().openViewEditBIESubMenu();
+        page.showAdvancedSearchPanel();
+        try {
+            page.setBranch(RELEASE_NUMBER);
+        } catch (org.openqa.selenium.TimeoutException branchIsNotOffered) {
+            return List.of();
+        }
+        page.setBusinessContext(businessContextPrefix);
+        page.hitSearchButton();
+        return page.getListedDENs();
+    }
+
     /** Which of the BIEs the View/Edit BIE page lists for the user, by the property terms. Signs out. */
     protected Set<String> biesListedFor(AppUserObject user, List<TopLevelASBIEPObject> bies) {
         HomePage homePage = loginPage().signIn(user.getLoginId(), user.getPassword());
-        List<String> listed = openBieListOfTheTests(homePage).getListedDENs();
+        List<String> listed = listedDENsOfTheTests(homePage);
         homePage.logout();
         Set<String> result = new java.util.HashSet<>();
         for (TopLevelASBIEPObject bie : bies) {

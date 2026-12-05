@@ -1,9 +1,9 @@
-import {OasDocHeaderEdits, headerKeyOf} from './oas-doc-change';
-import {OasDocHttpHeader} from './openapi-doc';
+import { OasDocHeaderEdits, headerKeyOf } from './oas-doc-change';
+import { OasDocHttpHeader } from './openapi-doc';
 
 describe('OasDocHeaderEdits', () => {
   const query = (oasOperationId: number, name: string, description = ''): OasDocHttpHeader =>
-    ({oasOperationId, name, in: 'query', direction: 'REQUEST', required: false, description, schema: {type: 'string'}} as OasDocHttpHeader);
+    ({ oasOperationId, name, in: 'query', direction: 'REQUEST', required: false, description, schema: { type: 'string' } } as OasDocHttpHeader);
 
   let edits: OasDocHeaderEdits;
   beforeEach(() => edits = new OasDocHeaderEdits());
@@ -13,7 +13,7 @@ describe('OasDocHeaderEdits', () => {
     edits.reset(saved);
     edits.observe(saved);
 
-    expect(edits.changes()).toEqual({upserts: [], removed: []});
+    expect(edits.changes()).toEqual({ upserts: [], removed: [] });
   });
 
   it('says an entry that is new or differs was upserted, and one that is gone was removed', () => {
@@ -21,7 +21,7 @@ describe('OasDocHeaderEdits', () => {
 
     edits.observe([query(1, 'kept'), query(1, 'changed', 'y'), query(1, 'new')]);
 
-    const {upserts, removed} = edits.changes();
+    const { upserts, removed } = edits.changes();
     expect(upserts.map(h => h.name)).toEqual(['changed', 'new']);
     expect(removed).toEqual([headerKeyOf(query(1, 'gone'))]);
   });
@@ -84,7 +84,7 @@ describe('OasDocHeaderEdits', () => {
     edits.adopt([registered]);
     edits.observe([registered]);
 
-    expect(edits.changes()).toEqual({upserts: [], removed: []});
+    expect(edits.changes()).toEqual({ upserts: [], removed: [] });
   });
 
   it('starts again after a save', () => {
@@ -93,6 +93,6 @@ describe('OasDocHeaderEdits', () => {
 
     edits.reset([]);
 
-    expect(edits.changes()).toEqual({upserts: [], removed: []});
+    expect(edits.changes()).toEqual({ upserts: [], removed: [] });
   });
 });

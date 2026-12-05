@@ -1,6 +1,6 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {TransferOwnershipListComponent} from './transfer-ownership-list.component';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { TransferOwnershipListComponent } from './transfer-ownership-list.component';
 
 describe('TransferOwnershipListComponent', () => {
   it('should be defined', () => {

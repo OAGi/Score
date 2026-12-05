@@ -1,4 +1,4 @@
-import {DisabledComponent} from './disabled.component';
+import { DisabledComponent } from './disabled.component';
 
 describe('DisabledComponent', () => {
   it('should be defined', () => {

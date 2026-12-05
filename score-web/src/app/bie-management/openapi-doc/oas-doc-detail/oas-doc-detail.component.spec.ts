@@ -1,16 +1,16 @@
-import {afterEach, beforeEach, vi} from 'vitest';
-import {signal} from '@angular/core';
-import {of, throwError} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {BieForOasDoc} from '../domain/openapi-doc';
-import {OasDocDetailComponent} from './oas-doc-detail.component';
-import {OasOperationValidator} from '../domain/oas-operation-validation';
-import {hashCode} from '../../../common/utility';
-import {OasDocHeaderEdits} from '../domain/oas-doc-change';
-import {OasDocChangeChecker} from '../domain/oas-doc-change-checker';
-import {FormControl} from '@angular/forms';
-import {httpUrlValidator, optionalEmailValidator} from '../oas-doc-url.validator';
-import {linkHeadersToRows} from '../domain/oas-doc-http-header-preset';
+import { afterEach, beforeEach, vi } from 'vitest';
+import { signal } from '@angular/core';
+import { of, throwError } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { BieForOasDoc } from '../domain/openapi-doc';
+import { OasDocDetailComponent } from './oas-doc-detail.component';
+import { OasOperationValidator } from '../domain/oas-operation-validation';
+import { hashCode } from '../../../common/utility';
+import { OasDocHeaderEdits } from '../domain/oas-doc-change';
+import { OasDocChangeChecker } from '../domain/oas-doc-change-checker';
+import { FormControl } from '@angular/forms';
+import { httpUrlValidator, optionalEmailValidator } from '../oas-doc-url.validator';
+import { linkHeadersToRows } from '../domain/oas-doc-http-header-preset';
 
 /**
  * Issue #1610 unit tests for the OpenAPI-document editor.
@@ -32,7 +32,7 @@ type Row = { verb: string; messageBody: string };
 /** A `this` context exposing the version-detection + banner methods bound to a shared data bag. */
 function detailCtx(openAPIVersion: any, rows: Row[] = []): any {
   const ctx: any = {
-    oasDoc: openAPIVersion === null ? null : {openAPIVersion},
+    oasDoc: openAPIVersion === null ? null : { openAPIVersion },
     rows,
   };
   ctx.isOpenApi31 = OasDocDetailComponent.prototype.isOpenApi31;
@@ -73,18 +73,18 @@ describe('OasDocDetailComponent.isOpenApi31 (#1610)', () => {
 
 describe('OasDocDetailComponent.hasIgnoredDeleteRequestBody (#1610 banner)', () => {
   it('is true for a 3.0.3 document that has a DELETE + Request operation', () => {
-    const ctx = detailCtx('3.0.3', [{verb: 'DELETE', messageBody: 'Request'}]);
+    const ctx = detailCtx('3.0.3', [{ verb: 'DELETE', messageBody: 'Request' }]);
     expect(ctx.hasIgnoredDeleteRequestBody()).toBe(true);
   });
 
   it('is false for the SAME data when the document targets 3.1.1 (the body is honored)', () => {
-    const ctx = detailCtx('3.1.1', [{verb: 'DELETE', messageBody: 'Request'}]);
+    const ctx = detailCtx('3.1.1', [{ verb: 'DELETE', messageBody: 'Request' }]);
     expect(ctx.hasIgnoredDeleteRequestBody()).toBe(false);
   });
 
   it('is false on 3.0.3 when no DELETE carries a Request body', () => {
-    expect(detailCtx('3.0.3', [{verb: 'DELETE', messageBody: 'Response'}]).hasIgnoredDeleteRequestBody()).toBe(false);
-    expect(detailCtx('3.0.3', [{verb: 'POST', messageBody: 'Request'}]).hasIgnoredDeleteRequestBody()).toBe(false);
+    expect(detailCtx('3.0.3', [{ verb: 'DELETE', messageBody: 'Response' }]).hasIgnoredDeleteRequestBody()).toBe(false);
+    expect(detailCtx('3.0.3', [{ verb: 'POST', messageBody: 'Request' }]).hasIgnoredDeleteRequestBody()).toBe(false);
   });
 
   it('is false on 3.0.3 when the operation list is empty', () => {
@@ -92,7 +92,7 @@ describe('OasDocDetailComponent.hasIgnoredDeleteRequestBody (#1610 banner)', () 
   });
 
   it('does not throw when the table/dataSource is not yet loaded', () => {
-    const ctx: any = {oasDoc: {openAPIVersion: '3.0.3'}, rows: []};
+    const ctx: any = { oasDoc: { openAPIVersion: '3.0.3' }, rows: [] };
     ctx.isOpenApi31 = OasDocDetailComponent.prototype.isOpenApi31;
     ctx.hasIgnoredDeleteRequestBody = OasDocDetailComponent.prototype.hasIgnoredDeleteRequestBody;
     expect(ctx.hasIgnoredDeleteRequestBody()).toBe(false);
@@ -107,7 +107,7 @@ describe('OasDocDetailComponent.onChange verb handling (#1610)', () => {
   }
 
   const rowOf = (verb: string, messageBody: string): any => {
-    const row: any = {verb, messageBody, touched: [] as string[]};
+    const row: any = { verb, messageBody, touched: [] as string[] };
     row.touch = (field: string) => row.touched.push(field);
     return row;
   };
@@ -161,14 +161,14 @@ describe('OasDocDetailComponent error-response selector (#1347)', () => {
 
   it('chip label shows the DEN, or a prompt when none is picked', () => {
     const ctx = errCtx([]);
-    expect(ctx.confirmMessageChipLabel({confirmMessageDen: 'Confirm Message. Confirm Message'}))
+    expect(ctx.confirmMessageChipLabel({ confirmMessageDen: 'Confirm Message. Confirm Message' }))
       .toBe('Confirm Message. Confirm Message');
-    expect(ctx.confirmMessageChipLabel({confirmMessageDen: ''})).toBe('Pick a ConfirmMessage BIE…');
+    expect(ctx.confirmMessageChipLabel({ confirmMessageDen: '' })).toBe('Pick a ConfirmMessage BIE…');
     expect(ctx.confirmMessageChipLabel({})).toBe('Pick a ConfirmMessage BIE…');
   });
 
   it('NONE / PROBLEM_DETAILS commit immediately and never open the dialog', () => {
-    const row: ErrRow = {oasOperationId: 7, errorResponseBodyType: 'PROBLEM_DETAILS'};
+    const row: ErrRow = { oasOperationId: 7, errorResponseBodyType: 'PROBLEM_DETAILS' };
     const ctx = errCtx([row]);
     let dialogOpened = false;
     ctx.openConfirmMessageDialog = () => { dialogOpened = true; };
@@ -178,9 +178,9 @@ describe('OasDocDetailComponent error-response selector (#1347)', () => {
   });
 
   it('applies the body type to every sibling row sharing the oasOperationId', () => {
-    const reqRow: ErrRow = {oasOperationId: 9, errorResponseBodyType: 'NONE'};
-    const respRow: ErrRow = {oasOperationId: 9, errorResponseBodyType: 'NONE'};
-    const otherRow: ErrRow = {oasOperationId: 10, errorResponseBodyType: 'NONE'};
+    const reqRow: ErrRow = { oasOperationId: 9, errorResponseBodyType: 'NONE' };
+    const respRow: ErrRow = { oasOperationId: 9, errorResponseBodyType: 'NONE' };
+    const otherRow: ErrRow = { oasOperationId: 10, errorResponseBodyType: 'NONE' };
     const ctx = errCtx([reqRow, respRow, otherRow]);
     reqRow.errorResponseBodyType = 'PROBLEM_DETAILS';
     ctx.onErrorResponseBodyTypeChange(reqRow);
@@ -190,9 +190,9 @@ describe('OasDocDetailComponent error-response selector (#1347)', () => {
   });
 
   it('CONFIRM_MESSAGE with a picked BIE stores the id + DEN on all siblings', () => {
-    const reqRow: ErrRow = {oasOperationId: 4, errorResponseBodyType: 'NONE'};
-    const respRow: ErrRow = {oasOperationId: 4, errorResponseBodyType: 'NONE'};
-    const ctx = errCtx([reqRow, respRow], {topLevelAsbiepId: 42, den: 'Confirm Message. Confirm Message'});
+    const reqRow: ErrRow = { oasOperationId: 4, errorResponseBodyType: 'NONE' };
+    const respRow: ErrRow = { oasOperationId: 4, errorResponseBodyType: 'NONE' };
+    const ctx = errCtx([reqRow, respRow], { topLevelAsbiepId: 42, den: 'Confirm Message. Confirm Message' });
     reqRow.errorResponseBodyType = 'CONFIRM_MESSAGE';
     ctx.onErrorResponseBodyTypeChange(reqRow);
     for (const r of [reqRow, respRow]) {
@@ -203,7 +203,7 @@ describe('OasDocDetailComponent error-response selector (#1347)', () => {
   });
 
   it('CONFIRM_MESSAGE cancelled with no prior BIE reverts to the previously committed type', () => {
-    const row: ErrRow = {oasOperationId: 3, errorResponseBodyType: 'PROBLEM_DETAILS'};
+    const row: ErrRow = { oasOperationId: 3, errorResponseBodyType: 'PROBLEM_DETAILS' };
     const ctx = errCtx([row], undefined); // dialog cancelled
     row.errorResponseBodyType = 'CONFIRM_MESSAGE'; // ngModel updated the row before the handler runs
     ctx.onErrorResponseBodyTypeChange(row);
@@ -246,8 +246,8 @@ describe('OasDocDetailComponent error-response selector (#1347)', () => {
       oasOperationId: 6, errorResponseBodyType: 'CONFIRM_MESSAGE',
       confirmMessageTopLevelAsbiepId: 1, confirmMessageDen: 'Old. Old'
     };
-    const ctx = errCtx([reqRow, respRow], {topLevelAsbiepId: 99, den: 'New. New'});
-    ctx.openConfirmMessageBiePicker(reqRow, {stopPropagation: () => {}, preventDefault: () => {}});
+    const ctx = errCtx([reqRow, respRow], { topLevelAsbiepId: 99, den: 'New. New' });
+    ctx.openConfirmMessageBiePicker(reqRow, { stopPropagation: () => {}, preventDefault: () => {} });
     for (const r of [reqRow, respRow]) {
       expect(r.errorResponseBodyType).toBe('CONFIRM_MESSAGE');
       expect(r.confirmMessageTopLevelAsbiepId).toBe(99);
@@ -256,8 +256,8 @@ describe('OasDocDetailComponent error-response selector (#1347)', () => {
   });
 
   it('a not-yet-persisted operation (oasOperationId 0) is never treated as a sibling', () => {
-    const newA: ErrRow = {oasOperationId: 0, errorResponseBodyType: 'NONE'};
-    const newB: ErrRow = {oasOperationId: 0, errorResponseBodyType: 'NONE'};
+    const newA: ErrRow = { oasOperationId: 0, errorResponseBodyType: 'NONE' };
+    const newB: ErrRow = { oasOperationId: 0, errorResponseBodyType: 'NONE' };
     const ctx = errCtx([newA, newB]);
     newA.errorResponseBodyType = 'PROBLEM_DETAILS';
     ctx.onErrorResponseBodyTypeChange(newA);
@@ -282,36 +282,36 @@ describe('OasDocDetailComponent.openConfirmMessageDialog release resolution (#13
       },
       fetchAllOasDocReleasesThen: (done: (r: any[]) => void) => done(fetchedReleases),
     };
-    return {ctx, captured};
+    return { ctx, captured };
   }
 
   it('locks a BIE-backed operation to its own release (no Branch selector)', () => {
-    const {ctx, captured} = ctxWith([]);
-    ctx.openConfirmMessageDialog({releaseId: 9, releaseNum: '10.9'}, () => {});
+    const { ctx, captured } = ctxWith([]);
+    ctx.openConfirmMessageDialog({ releaseId: 9, releaseNum: '10.9' }, () => {});
     expect(captured.selectableReleases).toBeUndefined();
-    expect(captured.defaultRelease).toEqual({releaseId: 9, releaseNum: '10.9'});
+    expect(captured.defaultRelease).toEqual({ releaseId: 9, releaseNum: '10.9' });
   });
 
   it('offers an enabled Branch selector for a bodyless op in a multi-release document', () => {
-    const releases = [{releaseId: 5, releaseNum: '10.11'}, {releaseId: 9, releaseNum: '10.12'}];
-    const {ctx, captured} = ctxWith(releases);
-    ctx.openConfirmMessageDialog({releaseId: 0, releaseNum: ''}, () => {});
+    const releases = [{ releaseId: 5, releaseNum: '10.11' }, { releaseId: 9, releaseNum: '10.12' }];
+    const { ctx, captured } = ctxWith(releases);
+    ctx.openConfirmMessageDialog({ releaseId: 0, releaseNum: '' }, () => {});
     expect(captured.selectableReleases).toBe(releases);
     expect(captured.defaultRelease).toEqual(releases[0]);
   });
 
   it('locks a bodyless op to the single release when the document has exactly one', () => {
-    const {ctx, captured} = ctxWith([{releaseId: 7, releaseNum: '10.7'}]);
-    ctx.openConfirmMessageDialog({releaseId: 0, releaseNum: ''}, () => {});
+    const { ctx, captured } = ctxWith([{ releaseId: 7, releaseNum: '10.7' }]);
+    ctx.openConfirmMessageDialog({ releaseId: 0, releaseNum: '' }, () => {});
     expect(captured.selectableReleases).toBeUndefined();
-    expect(captured.defaultRelease).toEqual({releaseId: 7, releaseNum: '10.7'});
+    expect(captured.defaultRelease).toEqual({ releaseId: 7, releaseNum: '10.7' });
   });
 
   it('falls back to no release for a bodyless-only document (dialog then uses the latest release)', () => {
-    const {ctx, captured} = ctxWith([]);
-    ctx.openConfirmMessageDialog({releaseId: 0, releaseNum: ''}, () => {});
+    const { ctx, captured } = ctxWith([]);
+    ctx.openConfirmMessageDialog({ releaseId: 0, releaseNum: '' }, () => {});
     expect(captured.selectableReleases).toBeUndefined();
-    expect(captured.defaultRelease).toEqual({releaseId: undefined, releaseNum: undefined});
+    expect(captured.defaultRelease).toEqual({ releaseId: undefined, releaseNum: undefined });
   });
 });
 
@@ -326,9 +326,9 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
   };
 
   const OPTIONS = [
-    {value: 'NONE', label: 'No Response Body'},
-    {value: 'PROBLEM_DETAILS', label: 'IETF Problem Details'},
-    {value: 'CONFIRM_MESSAGE', label: 'OAGi Confirm Message'}
+    { value: 'NONE', label: 'No Response Body' },
+    { value: 'PROBLEM_DETAILS', label: 'IETF Problem Details' },
+    { value: 'CONFIRM_MESSAGE', label: 'OAGi Confirm Message' }
   ];
 
   // A `this` context exposing the SERVER-DRIVEN bulk-apply wiring. openAPIService + the ConfirmMessage
@@ -336,13 +336,13 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
   // The release-scoping/inheritance decision logic now lives (and is unit-tested) on the backend; these
   // tests assert the client wiring (correct payload, persist-first, reload).
   function bulkCtx(bodyType: string, rows: BulkRow[],
-                   opts: {dialogResult?: any; changed?: boolean; changedRows?: any[]; releases?: any[]} = {}): any {
+                   opts: { dialogResult?: any; changed?: boolean; changedRows?: any[]; releases?: any[] } = {}): any {
     const svc: any = {
       applyErrorResponseBodyTypeToAll: vi.fn(() => of(null)),
-      saveChanges: vi.fn(() => of({valid: true, violations: [], httpHeaders: []})),
+      saveChanges: vi.fn(() => of({ valid: true, violations: [], httpHeaders: [] })),
       getOasDoc: vi.fn(() => of(null)),
     };
-    const oasDoc = {oasDocId: 7};
+    const oasDoc = { oasDocId: 7 };
     const ctx: any = {
       rows,
       totalRows: rows.length,
@@ -350,15 +350,15 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
       errorResponseBodyTypeOptions: OPTIONS,
       oasDoc,
       loading: false,
-      snackBar: {open: vi.fn()},
+      snackBar: { open: vi.fn() },
       openAPIService: svc,
-      dialog: {open: vi.fn(() => ({afterClosed: () => of(opts.dialogResult)}))},
+      dialog: { open: vi.fn(() => ({ afterClosed: () => of(opts.dialogResult) })) },
       isChanged: () => !!opts.changed,
       getChanged: () => (opts.changed ? (opts.changedRows || []) : []),
       // the server has said that what is changed can be saved
       updateDisabled: false,
-      changeChecker: {status: () => 'valid', violations: () => []},
-      buildChangeSet: () => ({operations: (opts.changedRows || []).map(row => ({reset: () => {}, ...row})), headers: {upserts: [], removed: []}}),
+      changeChecker: { status: () => 'valid', violations: () => [] },
+      buildChangeSet: () => ({ operations: (opts.changedRows || []).map(row => ({ reset: () => {}, ...row })), headers: { upserts: [], removed: [] } }),
       saveChanges: OasDocDetailComponent.prototype['saveChanges'],
       reloadAfterSave: (then: () => void) => then(),
       cannotSaveMessage: OasDocDetailComponent.prototype['cannotSaveMessage'],
@@ -376,13 +376,13 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
     // The distinct-release derivation moved server-side (a single SELECT DISTINCT query). The client just
     // requests /bie_list/releases and passes the result through — it no longer fetches the paginated BIE
     // list and combines releases itself, so the visible grid's pagination is left untouched.
-    const releases = [{releaseId: 5, releaseNum: '10.8'}, {releaseId: 9, releaseNum: '10.9'}];
+    const releases = [{ releaseId: 5, releaseNum: '10.8' }, { releaseId: 9, releaseNum: '10.9' }];
     const svc: any = {
       getReleasesForOasDoc: vi.fn(() => of(releases)),
       getBieForOasDocListWithRequest: vi.fn(),
     };
     const ctx: any = {
-      oasDoc: {oasDocId: 7},
+      oasDoc: { oasDocId: 7 },
       loading: false,
       openAPIService: svc,
       fetchAllOasDocReleasesThen: OasDocDetailComponent.prototype['fetchAllOasDocReleasesThen'],
@@ -395,18 +395,18 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
   });
 
   it('NONE / IETF Problem Details POST to the server for all operations (no dialog), then reload', () => {
-    const ctx = bulkCtx('PROBLEM_DETAILS', [{oasOperationId: 1, releaseId: 5, errorResponseBodyType: 'NONE'}]);
+    const ctx = bulkCtx('PROBLEM_DETAILS', [{ oasOperationId: 1, releaseId: 5, errorResponseBodyType: 'NONE' }]);
     ctx.applyErrorResponseBodyTypeToAll();
     expect(ctx.dialog.open).not.toHaveBeenCalled();
     expect(ctx.openAPIService.applyErrorResponseBodyTypeToAll)
-      .toHaveBeenCalledWith(7, {errorResponseBodyType: 'PROBLEM_DETAILS'});
+      .toHaveBeenCalledWith(7, { errorResponseBodyType: 'PROBLEM_DETAILS' });
     expect(ctx.loadBieListForOasDoc).toHaveBeenCalled();
   });
 
   it('Confirm Message loads all operations, picks release+BIE, then POSTs that release + BIE', () => {
-    const ctx = bulkCtx('CONFIRM_MESSAGE', [{oasOperationId: 1, releaseId: 7, errorResponseBodyType: 'NONE'}],
-      {dialogResult: {topLevelAsbiepId: 42, den: 'Confirm Message. Confirm Message', releaseId: 7},
-       releases: [{releaseId: 7, releaseNum: '10.7'}]});
+    const ctx = bulkCtx('CONFIRM_MESSAGE', [{ oasOperationId: 1, releaseId: 7, errorResponseBodyType: 'NONE' }],
+      {dialogResult: { topLevelAsbiepId: 42, den: 'Confirm Message. Confirm Message', releaseId: 7 },
+       releases: [{ releaseId: 7, releaseNum: '10.7' }]});
     ctx.applyErrorResponseBodyTypeToAll();
     expect(ctx.fetchAllOasDocReleasesThen).toHaveBeenCalledTimes(1); // full-doc release list
     expect(ctx.dialog.open).toHaveBeenCalledTimes(1);
@@ -417,16 +417,16 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
   });
 
   it('Confirm Message cancelled does NOT POST, but reloads to restore pagination', () => {
-    const ctx = bulkCtx('CONFIRM_MESSAGE', [{oasOperationId: 1, releaseId: 7, errorResponseBodyType: 'NONE'}],
-      {dialogResult: undefined, releases: [{releaseId: 7, releaseNum: '10.7'}]});
+    const ctx = bulkCtx('CONFIRM_MESSAGE', [{ oasOperationId: 1, releaseId: 7, errorResponseBodyType: 'NONE' }],
+      { dialogResult: undefined, releases: [{ releaseId: 7, releaseNum: '10.7' }] });
     ctx.applyErrorResponseBodyTypeToAll();
     expect(ctx.openAPIService.applyErrorResponseBodyTypeToAll).not.toHaveBeenCalled();
     expect(ctx.loadBieListForOasDoc).toHaveBeenCalled();
   });
 
   it('saves the change set BEFORE the bulk apply', () => {
-    const ctx = bulkCtx('PROBLEM_DETAILS', [{oasOperationId: 1, releaseId: 5, errorResponseBodyType: 'NONE'}],
-      {changed: true, changedRows: [{operationId: 'queryThing'}]});
+    const ctx = bulkCtx('PROBLEM_DETAILS', [{ oasOperationId: 1, releaseId: 5, errorResponseBodyType: 'NONE' }],
+      { changed: true, changedRows: [{ operationId: 'queryThing' }] });
     ctx.applyErrorResponseBodyTypeToAll();
     expect(ctx.openAPIService.saveChanges).toHaveBeenCalledTimes(1);
     expect(ctx.openAPIService.applyErrorResponseBodyTypeToAll).toHaveBeenCalledTimes(1);
@@ -436,10 +436,10 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
   });
 
   it('does not apply while the server has not said that what is changed can be saved', () => {
-    const ctx = bulkCtx('PROBLEM_DETAILS', [{oasOperationId: 1, releaseId: 5, errorResponseBodyType: 'NONE'}],
-      {changed: true, changedRows: [{operationId: 'queryThing'}]});
+    const ctx = bulkCtx('PROBLEM_DETAILS', [{ oasOperationId: 1, releaseId: 5, errorResponseBodyType: 'NONE' }],
+      { changed: true, changedRows: [{ operationId: 'queryThing' }] });
     ctx.updateDisabled = true;
-    ctx.changeChecker = {status: () => 'invalid', violations: () => [{message: 'The Operation ID is used.'}]};
+    ctx.changeChecker = { status: () => 'invalid', violations: () => [{ message: 'The Operation ID is used.' }] };
 
     ctx.applyErrorResponseBodyTypeToAll();
 
@@ -452,7 +452,7 @@ describe('OasDocDetailComponent document-level "apply to all" error response (#1
 describe('OasDocDetailComponent asks the server what the user has changed, and saves it once the server has said that it can be saved', () => {
   const proto: any = OasDocDetailComponent.prototype;
   const header = (oasOperationId: number, name: string, extra: any = {}): any =>
-    ({oasOperationId, name, in: 'query', direction: 'REQUEST', required: false, schema: {type: 'string'}, ...extra});
+    ({ oasOperationId, name, in: 'query', direction: 'REQUEST', required: false, schema: { type: 'string' }, ...extra });
 
   /** The component without its constructor: the real methods, and only the state they work on. */
   function pageOf(status: 'idle' | 'checking' | 'valid' | 'invalid' | 'failed' = 'valid', options: {
@@ -467,16 +467,16 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     page.rowsFetching = signal(false);
     page.headerEdits = new OasDocHeaderEdits();
     page.openAPIService = {
-      getBieForOasDocPage: vi.fn(() => of({list: [], length: 0})),
-      checkChanges: vi.fn(() => of({valid: true, violations: [], httpHeaders: []})),
-      saveChanges: vi.fn(options.saveChanges || (() => of({valid: true, violations: [], httpHeaders: []}))),
-      getOasDoc: vi.fn(options.getOasDoc || (() => of({securitySchemes: [], securityRequirements: [], httpHeaders: []}))),
-      checkBIEReusedAcrossOperationsAfterUpdate: vi.fn(() => of({errorMessages: []})),
+      getBieForOasDocPage: vi.fn(() => of({ list: [], length: 0 })),
+      checkChanges: vi.fn(() => of({ valid: true, violations: [], httpHeaders: [] })),
+      saveChanges: vi.fn(options.saveChanges || (() => of({ valid: true, violations: [], httpHeaders: [] }))),
+      getOasDoc: vi.fn(options.getOasDoc || (() => of({ securitySchemes: [], securityRequirements: [], httpHeaders: [] }))),
+      checkBIEReusedAcrossOperationsAfterUpdate: vi.fn(() => of({ errorMessages: [] })),
     };
-    page.snackBar = {open: vi.fn()};
+    page.snackBar = { open: vi.fn() };
     page.loading = false;
     page.isUpdating = false;
-    page.titleService = {setTitle: vi.fn()};
+    page.titleService = { setTitle: vi.fn() };
     page.contactUrl = new FormControl('');
     page.contactEmail = new FormControl('');
     page.licenseUrl = new FormControl('');
@@ -494,7 +494,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
   const editedRow = (oasOperationId: number, messageBody = 'Request'): any => {
     const row: any = {oasOperationId, messageBody, operationId: 'op' + oasOperationId, isChanged: true, hashCode: 1,
-      json: {oasOperationId, messageBody}};
+      json: { oasOperationId, messageBody }};
     row.reset = () => row.isChanged = false;
     return row;
   };
@@ -543,18 +543,18 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     });
 
     it('has the edited operations of every page, not only of the page that is shown', () => {
-      const page = pageOf('valid', {rows: [editedRow(1), editedRow(2)]});
+      const page = pageOf('valid', { rows: [editedRow(1), editedRow(2)] });
       page.rows = [...page.rows, editedRow(3)]; // the page holds the rows of every page
 
       expect(page.buildChangeSet().operations.map((r: any) => r.oasOperationId)).toEqual([1, 2, 3]);
     });
 
     it('is empty when nothing is changed: the server judges the document as it is', () => {
-      expect(pageOf().buildChangeSet()).toEqual({document: undefined, operations: [], headers: {upserts: [], removed: []}, added: [], removed: []});
+      expect(pageOf().buildChangeSet()).toEqual({ document: undefined, operations: [], headers: { upserts: [], removed: [] }, added: [], removed: [] });
     });
 
     it('says that the user deleted an entry that the server registered, so that it is not registered again', () => {
-      const page = pageOf('valid', {rows: [editedRow(1)]}); // an operation was changed, which is what registers the entry
+      const page = pageOf('valid', { rows: [editedRow(1)] }); // an operation was changed, which is what registers the entry
       const registered = header(1, 'sinceLastDateTime');
       page.oasDoc.httpHeaders = [registered];
       page.headerEdits.adopt([registered]); // the server's answer to a check
@@ -588,9 +588,9 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     it('takes the entries that the server registered in as what the page shows, and not as the user\'s change', () => {
       vi.useFakeTimers();
       try {
-        const registered = header(1, 'id', {in: 'path', required: true});
-        const page = pageOf('idle', {rows: [{oasOperationId: 1, httpHeaders: []}]});
-        page.openAPIService.checkChanges = vi.fn(() => of({valid: true, violations: [], httpHeaders: [registered]}));
+        const registered = header(1, 'id', { in: 'path', required: true });
+        const page = pageOf('idle', { rows: [{ oasOperationId: 1, httpHeaders: [] }] });
+        page.openAPIService.checkChanges = vi.fn(() => of({ valid: true, violations: [], httpHeaders: [registered] }));
         page.oasDoc.title = 'another';
 
         page.ngDoCheck();
@@ -598,7 +598,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
         expect(page.oasDoc.httpHeaders).toEqual([registered]);
         expect(page.rows[0].httpHeaders).toEqual([registered]);
-        expect(page.headerEdits.changes()).toEqual({upserts: [], removed: []});
+        expect(page.headerEdits.changes()).toEqual({ upserts: [], removed: [] });
         page.ngDoCheck();
         vi.advanceTimersByTime(10);
         expect(page.openAPIService.checkChanges).toHaveBeenCalledTimes(1); // the answer is not a change
@@ -613,7 +613,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
       page.buildChangeSet();
       page.oasDoc.title = 'two';
 
-      expect(page.takeCheckResult({valid: true, violations: [], httpHeaders: [header(1, 'late')]}, {operations: [], headers: {upserts: [], removed: []}})).toBe(false);
+      expect(page.takeCheckResult({ valid: true, violations: [], httpHeaders: [header(1, 'late')] }, { operations: [], headers: { upserts: [], removed: [] } })).toBe(false);
       expect(page.oasDoc.httpHeaders).toEqual([]);
     });
   });
@@ -622,12 +622,12 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     it('is the Operation ID, the Resource Name and the Message Body of the row, and the row is then not touched', () => {
       const row = editedRow(7, 'Request');
       row.touched = ['verb'];
-      const page = pageOf('valid', {rows: [row]});
-      const changeSet = {operations: [row], headers: {upserts: [], removed: []}};
+      const page = pageOf('valid', { rows: [row] });
+      const changeSet = { operations: [row], headers: { upserts: [], removed: [] } };
       page.checkedFingerprint = page.changeFingerprint();
 
       page.takeCheckResult({valid: true, violations: [], httpHeaders: [], operations: [
-        {oasOperationId: 7, sentMessageBody: 'Request', operationId: 'queryOrder', resourceName: '/order', messageBody: 'Response'}]}, changeSet);
+        { oasOperationId: 7, sentMessageBody: 'Request', operationId: 'queryOrder', resourceName: '/order', messageBody: 'Response' }]}, changeSet);
 
       expect(row.operationId).toBe('queryOrder');
       expect(row.resourceName).toBe('/order');
@@ -638,12 +638,12 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     it('is shown when the change cannot be saved too, next to what is wrong, and the entries are left as they are when the server made none', () => {
       const row = editedRow(7, 'Response');
       row.touched = ['arrayIndicator'];
-      const page = pageOf('valid', {rows: [row], httpHeaders: [header(7, 'kept')]});
+      const page = pageOf('valid', { rows: [row], httpHeaders: [header(7, 'kept')] });
       page.checkedFingerprint = page.changeFingerprint();
 
-      page.takeCheckResult({valid: false, httpHeaders: null, violations: [{scope: 'OPERATION', message: 'used'}], operations: [
-        {oasOperationId: 7, sentMessageBody: 'Response', operationId: 'queryOrderList', resourceName: '/order-list', messageBody: 'Response'}]},
-        {operations: [row], headers: {upserts: [], removed: []}});
+      page.takeCheckResult({valid: false, httpHeaders: null, violations: [{ scope: 'OPERATION', message: 'used' }], operations: [
+        { oasOperationId: 7, sentMessageBody: 'Response', operationId: 'queryOrderList', resourceName: '/order-list', messageBody: 'Response' }]},
+        { operations: [row], headers: { upserts: [], removed: [] } });
 
       expect(row.operationId).toBe('queryOrderList');
       expect(row.touched).toEqual([]);
@@ -656,7 +656,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
         const row: any = editedRow(7, 'Response');
         row.touch = (field: string) => row.touched.push(field);
         row.touched = [];
-        const page = pageOf('idle', {rows: [row]});
+        const page = pageOf('idle', { rows: [row] });
         page.touchArrayIndicator(row);
 
         expect(row.touched).toEqual(['arrayIndicator']);
@@ -691,12 +691,12 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
           const added = namesOf(operation.resourceName).filter(name => !namesOf(saved.path).includes(name));
           removed.forEach((from, i) => {
             headers = i < added.length
-              ? headers.map(h => h.in === 'path' && h.name === from ? {...h, name: added[i]} : h)
+              ? headers.map(h => h.in === 'path' && h.name === from ? { ...h, name: added[i] } : h)
               : headers.filter(h => !(h.in === 'path' && h.name === from));
           });
-          added.slice(removed.length).forEach(name => headers.push(header(1, name, {in: 'path', required: true})));
+          added.slice(removed.length).forEach(name => headers.push(header(1, name, { in: 'path', required: true })));
         }
-        return of({valid: true, violations: [], httpHeaders: headers});
+        return of({ valid: true, violations: [], httpHeaders: headers });
       };
     }
 
@@ -705,16 +705,16 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
       const row = new BieForOasDoc({oasOperationId: 1, oasResourceId: 1, verb: saved.verb, arrayIndicator: saved.array,
         resourceName: saved.path, operationId: 'getOrder', messageBody: 'Response'} as any);
       row.reset();
-      const page = pageOf('idle', {rows: [row], httpHeaders: savedHeaders});
+      const page = pageOf('idle', { rows: [row], httpHeaders: savedHeaders });
       page.openAPIService.checkChanges = vi.fn((_id: number, changeSet: any) => {
         const answer = serverOf(saved, savedHeaders)(changeSet);
         // the server answers with the entries whether or not what is changed can be saved
         return operationIdUsed ? answer.pipe(map(result => ({...result, valid: false,
-          violations: [{scope: 'OPERATION', oasOperationId: 1, field: 'operationId', message: 'Operation ID must be unique within the document.'}]}))) : answer;
+          violations: [{ scope: 'OPERATION', oasOperationId: 1, field: 'operationId', message: 'Operation ID must be unique within the document.' }]}))) : answer;
       });
       linkHeadersToRows(page.oasDoc, page.rows);
       page.ngDoCheck(); // what is loaded is not a change of the user's
-      return {page, row};
+      return { page, row };
     }
 
     /** The user does something to the row, and the page asks the server, and takes the answer. */
@@ -730,7 +730,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     afterEach(() => vi.useRealTimers());
 
     it('sinceLastDateTime comes when a GET becomes an array, and goes when it stops being one', () => {
-      const {page, row} = operationPage({verb: 'GET', array: false, path: '/orders'}, []);
+      const { page, row } = operationPage({ verb: 'GET', array: false, path: '/orders' }, []);
 
       userDoes(page, () => { row.arrayIndicator = true; page.touchArrayIndicator(row); });
       expect(namesOfRow(row)).toEqual(['query:' + SINCE]);
@@ -743,7 +743,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
     it('sinceLastDateTime goes when a GET that returns an array is another verb, and comes back with the GET', () => {
       const saved = [header(1, SINCE)];
-      const {page, row} = operationPage({verb: 'GET', array: true, path: '/orders'}, saved);
+      const { page, row } = operationPage({ verb: 'GET', array: true, path: '/orders' }, saved);
 
       userDoes(page, () => { row.verb = 'POST'; page.onChange('verb', row); });
       expect(namesOfRow(row)).toEqual([]);
@@ -753,12 +753,12 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     });
 
     it('the path parameter follows the name that the user changes in the Resource Name, and goes back with it', () => {
-      const saved = [header(1, 'id', {in: 'path', required: true})];
-      const {page, row} = operationPage({verb: 'GET', array: false, path: '/orders/{id}'}, saved);
+      const saved = [header(1, 'id', { in: 'path', required: true })];
+      const { page, row } = operationPage({ verb: 'GET', array: false, path: '/orders/{id}' }, saved);
 
       userDoes(page, () => { row.resourceName = '/orders/{ids}'; row.touch('resourceName'); });
       expect(namesOfRow(row)).toEqual(['path:ids']);
-      expect(page.headerEdits.changes()).toEqual({upserts: [], removed: []}); // what the server made is not the user's change
+      expect(page.headerEdits.changes()).toEqual({ upserts: [], removed: [] }); // what the server made is not the user's change
 
       userDoes(page, () => { row.resourceName = '/orders/{id}'; row.touch('resourceName'); });
       expect(namesOfRow(row)).toEqual(['path:id']);
@@ -766,7 +766,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
     it('follows the array indicator even when the change cannot be saved (the Operation ID it makes is used by another operation)', () => {
       const saved = [header(1, SINCE)];
-      const {page, row} = operationPage({verb: 'GET', array: true, path: '/orders'}, saved, true);
+      const { page, row } = operationPage({ verb: 'GET', array: true, path: '/orders' }, saved, true);
 
       userDoes(page, () => { row.arrayIndicator = false; page.touchArrayIndicator(row); });
 
@@ -777,8 +777,8 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
     it('leaves the entries as they are when the server answers without them', () => {
       const saved = [header(1, SINCE)];
-      const {page, row} = operationPage({verb: 'GET', array: true, path: '/orders'}, saved);
-      page.openAPIService.checkChanges = vi.fn(() => of({valid: false, violations: [{scope: 'DOCUMENT', message: 'no'}], httpHeaders: null}));
+      const { page, row } = operationPage({ verb: 'GET', array: true, path: '/orders' }, saved);
+      page.openAPIService.checkChanges = vi.fn(() => of({ valid: false, violations: [{ scope: 'DOCUMENT', message: 'no' }], httpHeaders: null }));
 
       userDoes(page, () => { row.arrayIndicator = false; page.touchArrayIndicator(row); });
 
@@ -786,12 +786,12 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     });
 
     it('is also what an Update saves: the page does not send back the entry that the server took away or renamed', () => {
-      const saved = [header(1, 'id', {in: 'path', required: true})];
-      const {page, row} = operationPage({verb: 'GET', array: false, path: '/orders/{id}'}, saved);
+      const saved = [header(1, 'id', { in: 'path', required: true })];
+      const { page, row } = operationPage({ verb: 'GET', array: false, path: '/orders/{id}' }, saved);
 
       userDoes(page, () => { row.resourceName = '/orders/{ids}'; row.touch('resourceName'); });
 
-      expect(page.buildChangeSet().headers).toEqual({upserts: [], removed: []});
+      expect(page.buildChangeSet().headers).toEqual({ upserts: [], removed: [] });
     });
   });
 
@@ -824,12 +824,12 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
       const page = pageOf('idle');
       page.oasDoc.oasDocId = 5;
       const seen: boolean[] = [];
-      page.openAPIService.getBieForOasDocPage = vi.fn(() => of({list: []}));
+      page.openAPIService.getBieForOasDocPage = vi.fn(() => of({ list: [] }));
       page.fetchRows().subscribe(() => seen.push(page.isBusy));
       expect(page.isBusy).toBe(false);
       expect(seen).toEqual([true]);
       page.openAPIService.getBieForOasDocPage = vi.fn(() => throwError(() => new Error('x')));
-      page.fetchRows().subscribe({error: () => {}});
+      page.fetchRows().subscribe({ error: () => {} });
       expect(page.isBusy).toBe(false);
     });
 
@@ -842,71 +842,71 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
   describe('the rules that are broken are said with the operation that breaks them', () => {
     const operationRow = (oasOperationId: number, messageBody: string, resourceName: string, extra: any = {}): any =>
-      ({oasOperationId, messageBody, verb: 'GET', resourceName, isNew: false, ...extra});
-    const used = (extra: any): any => ({scope: 'OPERATION', field: 'operationId', message: 'Operation ID must be unique within the document.', ...extra});
+      ({ oasOperationId, messageBody, verb: 'GET', resourceName, isNew: false, ...extra });
+    const used = (extra: any): any => ({ scope: 'OPERATION', field: 'operationId', message: 'Operation ID must be unique within the document.', ...extra });
 
     it('names the verb, the Resource Name and the Message Body of each operation, so that the same message of two can be told apart', () => {
-      const page = pageOf('invalid', {rows: [operationRow(1, 'Response', '/a/{version}/x'), operationRow(2, 'Response', '/a/{version}/y')]});
-      page.changeChecker.violations.set([used({oasOperationId: 1, messageBody: 'Response'}), used({oasOperationId: 2, messageBody: 'Response'})]);
+      const page = pageOf('invalid', { rows: [operationRow(1, 'Response', '/a/{version}/x'), operationRow(2, 'Response', '/a/{version}/y')] });
+      page.changeChecker.violations.set([used({ oasOperationId: 1, messageBody: 'Response' }), used({ oasOperationId: 2, messageBody: 'Response' })]);
 
       expect(page.violationLines()).toEqual([
-        {operation: 'GET /a/{version}/x (Response)', message: 'Operation ID must be unique within the document.'},
-        {operation: 'GET /a/{version}/y (Response)', message: 'Operation ID must be unique within the document.'}]);
+        { operation: 'GET /a/{version}/x (Response)', message: 'Operation ID must be unique within the document.' },
+        { operation: 'GET /a/{version}/y (Response)', message: 'Operation ID must be unique within the document.' }]);
     });
 
     it('names a row that was added and not saved by its key, and says the same message of the same operation once', () => {
-      const added = operationRow(0, 'Response', '/a/new', {isNew: true, clientKey: 'new-1'});
-      const page = pageOf('invalid', {rows: [operationRow(0, 'Response', '/a/old'), added]});
-      page.changeChecker.violations.set([used({clientKey: 'new-1'}), used({clientKey: 'new-1'})]);
+      const added = operationRow(0, 'Response', '/a/new', { isNew: true, clientKey: 'new-1' });
+      const page = pageOf('invalid', { rows: [operationRow(0, 'Response', '/a/old'), added] });
+      page.changeChecker.violations.set([used({ clientKey: 'new-1' }), used({ clientKey: 'new-1' })]);
 
       expect(page.violationLines().map((line: any) => line.operation)).toEqual(['GET /a/new (Response)']);
     });
 
     it('names no operation for a rule of the document, or for an operation that the page does not hold', () => {
-      const page = pageOf('invalid', {rows: [operationRow(1, 'Response', '/a')]});
-      page.changeChecker.violations.set([{scope: 'DOCUMENT', message: 'The title is wrong.'}, used({oasOperationId: 9})]);
+      const page = pageOf('invalid', { rows: [operationRow(1, 'Response', '/a')] });
+      page.changeChecker.violations.set([{ scope: 'DOCUMENT', message: 'The title is wrong.' }, used({ oasOperationId: 9 })]);
 
       expect(page.violationLines().map((line: any) => line.operation)).toEqual([undefined, undefined]);
     });
   });
 
   describe('what the server says is wrong', () => {
-    const violation = (extra: any): any => ({scope: 'OPERATION', message: 'wrong', ...extra});
+    const violation = (extra: any): any => ({ scope: 'OPERATION', message: 'wrong', ...extra });
 
     it('is shown at the cell of the operation, and of its Request or Response row when it says which', () => {
       const page = pageOf('invalid');
       page.changeChecker.violations.set([
-        violation({oasOperationId: 7, field: 'operationId'}),
-        violation({oasOperationId: 8, messageBody: 'Request', field: 'messageBody'})]);
+        violation({ oasOperationId: 7, field: 'operationId' }),
+        violation({ oasOperationId: 8, messageBody: 'Request', field: 'messageBody' })]);
 
-      expect(page.violationOf({oasOperationId: 7, messageBody: 'Response'}, 'operationId')).toBeTruthy();
-      expect(page.violationOf({oasOperationId: 7, messageBody: 'Response'}, 'messageBody')).toBeUndefined();
-      expect(page.isDuplicateBodySlot({oasOperationId: 8, messageBody: 'Request'})).toBe(true);
-      expect(page.isDuplicateBodySlot({oasOperationId: 8, messageBody: 'Response'})).toBe(false);
-      expect(page.isDuplicateBodySlot({oasOperationId: 9, messageBody: 'Request'})).toBe(false);
+      expect(page.violationOf({ oasOperationId: 7, messageBody: 'Response' }, 'operationId')).toBeTruthy();
+      expect(page.violationOf({ oasOperationId: 7, messageBody: 'Response' }, 'messageBody')).toBeUndefined();
+      expect(page.isDuplicateBodySlot({ oasOperationId: 8, messageBody: 'Request' })).toBe(true);
+      expect(page.isDuplicateBodySlot({ oasOperationId: 8, messageBody: 'Response' })).toBe(false);
+      expect(page.isDuplicateBodySlot({ oasOperationId: 9, messageBody: 'Request' })).toBe(false);
     });
 
     it('marks an Operation ID that is blank, or that the server refused, as an error', () => {
       const page = pageOf('invalid');
-      page.changeChecker.violations.set([violation({oasOperationId: 7, field: 'operationId'})]);
+      page.changeChecker.violations.set([violation({ oasOperationId: 7, field: 'operationId' })]);
       const isError = (row: any) => page.operationIdErrorStateMatcher(row).isErrorState();
 
-      expect(isError({oasOperationId: 7, operationId: 'a'})).toBe(true);
-      expect(isError({oasOperationId: 8, operationId: ' '})).toBe(true);
-      expect(isError({oasOperationId: 8, operationId: 'a'})).toBe(false);
+      expect(isError({ oasOperationId: 7, operationId: 'a' })).toBe(true);
+      expect(isError({ oasOperationId: 8, operationId: ' ' })).toBe(true);
+      expect(isError({ oasOperationId: 8, operationId: 'a' })).toBe(false);
     });
   });
 
   describe('saving', () => {
     it('saves the change set, then loads the document as saved, and says so', () => {
-      const registered = header(1, 'id', {in: 'path'});
-      const page = pageOf('valid', {getOasDoc: () => of({securitySchemes: [{oasSecuritySchemeId: 3}], securityRequirements: [], httpHeaders: [registered]})});
+      const registered = header(1, 'id', { in: 'path' });
+      const page = pageOf('valid', { getOasDoc: () => of({ securitySchemes: [{ oasSecuritySchemeId: 3 }], securityRequirements: [], httpHeaders: [registered] }) });
       page.oasDoc.title = 'another';
 
       page.doUpdate();
 
-      expect(page.openAPIService.saveChanges).toHaveBeenCalledWith(5, expect.objectContaining({document: page.oasDoc}));
-      expect(page.oasDoc.securitySchemes).toEqual([{oasSecuritySchemeId: 3}]);
+      expect(page.openAPIService.saveChanges).toHaveBeenCalledWith(5, expect.objectContaining({ document: page.oasDoc }));
+      expect(page.oasDoc.securitySchemes).toEqual([{ oasSecuritySchemeId: 3 }]);
       expect(page.oasDoc.httpHeaders).toEqual([registered]);
       expect(page.isChanged()).toBe(false); // as saved
       expect(page.changeChecker.status()).toBe('checking'); // the document as saved is judged again
@@ -916,7 +916,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 
     it('does not take the rows that were saved for unsaved, whatever the page reads next', () => {
       const row = editedRow(1);
-      const page = pageOf('valid', {rows: [row]});
+      const page = pageOf('valid', { rows: [row] });
       // the rows are read again after the save; until they are, they are the rows that were edited
       page.loadBieListForOasDoc = vi.fn();
 
@@ -927,7 +927,7 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     });
 
     it('asks whether a BIE is reused across operations only when operations were saved', () => {
-      const withOperations = pageOf('valid', {rows: [editedRow(1)]});
+      const withOperations = pageOf('valid', { rows: [editedRow(1)] });
       withOperations.doUpdate();
       expect(withOperations.openAPIService.checkBIEReusedAcrossOperationsAfterUpdate).toHaveBeenCalledTimes(1);
 
@@ -938,8 +938,8 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
     });
 
     it('shows where it is wrong when the server refuses, and keeps what the user changed', () => {
-      const violations = [{scope: 'OPERATION', oasOperationId: 7, field: 'operationId', message: 'The operation ID is used.'}];
-      const page = pageOf('valid', {saveChanges: () => throwError(() => ({status: 400, error: {valid: false, violations}}))});
+      const violations = [{ scope: 'OPERATION', oasOperationId: 7, field: 'operationId', message: 'The operation ID is used.' }];
+      const page = pageOf('valid', { saveChanges: () => throwError(() => ({ status: 400, error: { valid: false, violations } })) });
       page.oasDoc.title = 'another';
 
       page.doUpdate();
@@ -955,14 +955,14 @@ describe('OasDocDetailComponent asks the server what the user has changed, and s
 });
 
 describe('OasDocDetailComponent.generate guards unsaved changes (#1610)', () => {
-  const sortPage = {sortActives: ['tagName'], sortDirections: ['asc']};
+  const sortPage = { sortActives: ['tagName'], sortDirections: ['asc'] };
 
   function generateCtx(changed: boolean): any {
     const ctx: any = {
       isChanged: () => changed,
-      snackBar: {open: vi.fn()},
-      openAPIService: {generateOpenAPI: vi.fn().mockReturnValue({subscribe: vi.fn()})},
-      oasDoc: {oasDocId: 123},
+      snackBar: { open: vi.fn() },
+      openAPIService: { generateOpenAPI: vi.fn().mockReturnValue({ subscribe: vi.fn() }) },
+      oasDoc: { oasDocId: 123 },
       sortRequest: () => sortPage,
       loading: false,
     };
@@ -993,8 +993,8 @@ describe('OasDocDetailComponent.generate guards unsaved changes (#1610)', () => 
 describe('OasDocDetailComponent.update duplicate check (same check as Create)', () => {
   function ctx(unique: boolean): any {
     const c: any = {
-      oasDoc: {oasDocId: 7, title: 'dup title', openAPIVersion: '3.1', version: '1.0', licenseName: 'MIT'},
-      openAPIService: {checkUniqueness: vi.fn(() => of(unique))},
+      oasDoc: { oasDocId: 7, title: 'dup title', openAPIVersion: '3.1', version: '1.0', licenseName: 'MIT' },
+      openAPIService: { checkUniqueness: vi.fn(() => of(unique)) },
       doUpdate: vi.fn(),
       openDialogOasDocUpdate: vi.fn(),
     };
@@ -1018,9 +1018,9 @@ describe('OasDocDetailComponent.update duplicate check (same check as Create)', 
   });
 
   it('opens a dialog that does not mention the License Name', () => {
-    const dialogConfig: any = {data: {}};
-    const open = vi.fn(() => ({afterClosed: () => of(undefined)}));
-    const c: any = {confirmDialogService: {newConfig: () => dialogConfig, open}};
+    const dialogConfig: any = { data: {} };
+    const open = vi.fn(() => ({ afterClosed: () => of(undefined) }));
+    const c: any = { confirmDialogService: { newConfig: () => dialogConfig, open } };
     OasDocDetailComponent.prototype.openDialogOasDocUpdate.call(c);
     expect(dialogConfig.data.content[0]).not.toMatch(/license/i);
   });
@@ -1038,8 +1038,8 @@ describe('OasDocDetailComponent.handleKeyboardEvent Ctrl/Cmd+S', () => {
     return ctx;
   }
 
-  function press(ctx: any, init: Partial<KeyboardEvent> = {key: 's', ctrlKey: true}) {
-    const event: any = {preventDefault: vi.fn(), stopPropagation: vi.fn(), ...init};
+  function press(ctx: any, init: Partial<KeyboardEvent> = { key: 's', ctrlKey: true }) {
+    const event: any = { preventDefault: vi.fn(), stopPropagation: vi.fn(), ...init };
     ctx.handleKeyboardEvent(event);
     return event;
   }
@@ -1065,14 +1065,14 @@ describe('OasDocDetailComponent.handleKeyboardEvent Ctrl/Cmd+S', () => {
 
   it('ignores other keys', () => {
     const ctx = saveCtx(true, false);
-    press(ctx, {key: 'a', ctrlKey: true});
+    press(ctx, { key: 'a', ctrlKey: true });
     expect(ctx.update).not.toHaveBeenCalled();
   });
 
   describe('Terms of Service, Contact URL, Contact Email and License URL are validated', () => {
-    const doc = {oasDocId: 1, title: 'T', openAPIVersion: '3.1', version: '1'};
+    const doc = { oasDocId: 1, title: 'T', openAPIVersion: '3.1', version: '1' };
 
-    function isDisabledCtx(values: {tos?: string; contactUrl?: string; email?: string; licenseUrl?: string}): boolean {
+    function isDisabledCtx(values: { tos?: string; contactUrl?: string; email?: string; licenseUrl?: string }): boolean {
       const ctx: any = {
         disabled: false,
         termServiceUrl: new FormControl(values.tos ?? '', [httpUrlValidator]),
@@ -1094,10 +1094,10 @@ describe('OasDocDetailComponent.handleKeyboardEvent Ctrl/Cmd+S', () => {
     });
 
     it('disables Update for an invalid value of any of the four fields', () => {
-      expect(isDisabledCtx({tos: 'not a url'})).toBe(true);
-      expect(isDisabledCtx({contactUrl: 'javascript:alert(1)'})).toBe(true);
-      expect(isDisabledCtx({email: 'not-an-email'})).toBe(true);
-      expect(isDisabledCtx({licenseUrl: 'ftp//bad url'})).toBe(true);
+      expect(isDisabledCtx({ tos: 'not a url' })).toBe(true);
+      expect(isDisabledCtx({ contactUrl: 'javascript:alert(1)' })).toBe(true);
+      expect(isDisabledCtx({ email: 'not-an-email' })).toBe(true);
+      expect(isDisabledCtx({ licenseUrl: 'ftp//bad url' })).toBe(true);
     });
   });
 });
@@ -1109,18 +1109,18 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
   function ctx(operationIdsOfTheDocument: number[], visibleRows: number[] = operationIdsOfTheDocument): any {
     const requests: any[] = [];
     const c: any = {
-      titleService: {setTitle: vi.fn()},
-      snackBar: {open: vi.fn()},
+      titleService: { setTitle: vi.fn() },
+      snackBar: { open: vi.fn() },
       isUpdating: true,
       hashCodeForOasDoc: 0,
       operationIds: [],
-      rows: visibleRows.map(oasOperationId => ({oasOperationId, httpHeaders: []})),
+      rows: visibleRows.map(oasOperationId => ({ oasOperationId, httpHeaders: [] })),
       requests,
       openAPIService: {
         getBieForOasDocPage: vi.fn((oasDocId: number, params: any) => {
-          requests.push({oasDocId, params});
+          requests.push({ oasDocId, params });
           // the two rows of one operation (a request and a response) are two rows with one operation id
-          return of({list: operationIdsOfTheDocument.flatMap(oasOperationId => [{oasOperationId}, {oasOperationId}])});
+          return of({ list: operationIdsOfTheDocument.flatMap(oasOperationId => [{ oasOperationId }, { oasOperationId }]) });
         })
       },
     };
@@ -1136,7 +1136,7 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
     }
     c.removedRows = [];
     c.headerEdits = new OasDocHeaderEdits();
-    c.changeChecker = {reset: vi.fn(), request: vi.fn(), status: () => 'idle'};
+    c.changeChecker = { reset: vi.fn(), request: vi.fn(), status: () => 'idle' };
     c.contactUrl = new FormControl('', [httpUrlValidator]);
     c.contactEmail = new FormControl('', [optionalEmailValidator]);
     c.licenseUrl = new FormControl('', [httpUrlValidator]);
@@ -1145,7 +1145,7 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
   }
 
   function loaded(c: any, httpHeaders?: any[]): any {
-    c.init({oasDocId: 5, title: 't', version: '1', openAPIVersion: '3.1', httpHeaders});
+    c.init({ oasDocId: 5, title: 't', version: '1', openAPIVersion: '3.1', httpHeaders });
     return c;
   }
 
@@ -1170,10 +1170,10 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
     });
 
     it('does not touch a header that is not a preset', () => {
-      const own = {name: 'x-request-id', schema: {type: 'string', example: 'abc'}, direction: 'REQUEST', required: false, oasOperationId: 1};
+      const own = { name: 'x-request-id', schema: { type: 'string', example: 'abc' }, direction: 'REQUEST', required: false, oasOperationId: 1 };
       const c = loaded(ctx([1]), [own]);
       c.onOpenApiVersionChange();
-      expect(c.oasDoc.httpHeaders[0].schema).toEqual({type: 'string', example: 'abc'});
+      expect(c.oasDoc.httpHeaders[0].schema).toEqual({ type: 'string', example: 'abc' });
     });
   });
 
@@ -1218,7 +1218,7 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
     });
 
     it('treats a header of the whole document as every operation having it', () => {
-      const wide = [{name: 'traceparent', schema: {type: 'string'}, direction: 'REQUEST', required: false}, {name: 'traceparent', schema: {type: 'string'}, direction: 'RESPONSE', required: true}];
+      const wide = [{ name: 'traceparent', schema: { type: 'string' }, direction: 'REQUEST', required: false }, { name: 'traceparent', schema: { type: 'string' }, direction: 'RESPONSE', required: true }];
       const c = loaded(ctx([1, 2]), wide);
 
       expect(c.canEnableTraceparent).toBe(false);
@@ -1267,7 +1267,7 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
     });
 
     it('leaves the other headers of the document alone', () => {
-      const other = {name: 'x-request-id', oasOperationId: 1, schema: {type: 'string'}, direction: 'REQUEST', required: false};
+      const other = { name: 'x-request-id', oasOperationId: 1, schema: { type: 'string' }, direction: 'REQUEST', required: false };
       const c = loaded(ctx([1, 2]), [other]);
       c.enableTraceparent();
 
@@ -1305,8 +1305,8 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
     });
 
     it('takes a header of the whole document away too, and leaves the other headers alone', () => {
-      const other = {name: 'x-request-id', oasOperationId: 1, schema: {type: 'string'}, direction: 'REQUEST', required: false};
-      const wide = [{name: 'traceparent', schema: {type: 'string'}, direction: 'REQUEST', required: false}, {name: 'traceparent', schema: {type: 'string'}, direction: 'RESPONSE', required: true}];
+      const other = { name: 'x-request-id', oasOperationId: 1, schema: { type: 'string' }, direction: 'REQUEST', required: false };
+      const wide = [{ name: 'traceparent', schema: { type: 'string' }, direction: 'REQUEST', required: false }, { name: 'traceparent', schema: { type: 'string' }, direction: 'RESPONSE', required: true }];
       const c = loaded(ctx([1, 2]), [other, ...wide]);
 
       c.disableTraceparent();
@@ -1357,7 +1357,7 @@ describe('OasDocDetailComponent Enable / Disable traceparent (#1791)', () => {
     });
 
     it('Disable and then Enable keeps the other headers where they were', () => {
-      const other = {name: 'x-request-id', oasOperationId: 2, schema: {type: 'string'}, direction: 'REQUEST', required: false};
+      const other = { name: 'x-request-id', oasOperationId: 2, schema: { type: 'string' }, direction: 'REQUEST', required: false };
       const first = loaded(ctx([1, 2, 3]), [other]);
       first.enableTraceparent();
       const c = loaded(ctx([1, 2, 3]), saved(first));
@@ -1376,8 +1376,8 @@ describe('OasDocDetailComponent.init shows what keeps Update disabled', () => {
 
   function ctx(): any {
     const c: any = {
-      titleService: {setTitle: vi.fn()}, isUpdating: true, operationIds: [], rows: [],
-      openAPIService: {getBieForOasDocPage: vi.fn(() => of({list: []}))},
+      titleService: { setTitle: vi.fn() }, isUpdating: true, operationIds: [], rows: [],
+      openAPIService: { getBieForOasDocPage: vi.fn(() => of({ list: [] })) },
     };
     c.init = proto.init;
     c.refreshOperationIds = proto.refreshOperationIds;
@@ -1387,7 +1387,7 @@ describe('OasDocDetailComponent.init shows what keeps Update disabled', () => {
     c.changeFingerprint = proto.changeFingerprint;
     c.removedRows = [];
     c.headerEdits = new OasDocHeaderEdits();
-    c.changeChecker = {reset: vi.fn(), request: vi.fn()};
+    c.changeChecker = { reset: vi.fn(), request: vi.fn() };
     c.contactUrl = new FormControl('', [httpUrlValidator]);
     c.contactEmail = new FormControl('', [optionalEmailValidator]);
     c.licenseUrl = new FormControl('', [httpUrlValidator]);
@@ -1400,7 +1400,7 @@ describe('OasDocDetailComponent.init shows what keeps Update disabled', () => {
     c.termServiceUrl.setValue('Terms'); // a Terms of Service that is not a URL, as in a document of production data
     expect(c.termServiceUrl.touched).toBe(false);
 
-    c.init({oasDocId: 5, title: 't', version: '1', openAPIVersion: '3.1', termsOfService: 'Terms'});
+    c.init({ oasDocId: 5, title: 't', version: '1', openAPIVersion: '3.1', termsOfService: 'Terms' });
 
     for (const control of [c.contactUrl, c.contactEmail, c.licenseUrl, c.termServiceUrl]) {
       expect(control.touched).toBe(true);
@@ -1412,7 +1412,7 @@ describe('OasDocDetailComponent.init shows what keeps Update disabled', () => {
   it('does not change a value, nor the baseline: loading is not a change', () => {
     const c = ctx();
     c.termServiceUrl.setValue('Terms');
-    c.init({oasDocId: 5, title: 't', version: '1', openAPIVersion: '3.1', termsOfService: 'Terms'});
+    c.init({ oasDocId: 5, title: 't', version: '1', openAPIVersion: '3.1', termsOfService: 'Terms' });
 
     expect(c.termServiceUrl.value).toBe('Terms');
     expect(c.oasDoc.termsOfService).toBe('Terms');
@@ -1422,15 +1422,15 @@ describe('OasDocDetailComponent.init shows what keeps Update disabled', () => {
 
 describe('OasDocDetailComponent.locationLabel (#1791)', () => {
   const label = (OasDocDetailComponent.prototype as any).locationLabel;
-  const base = {name: 'x', schema: {}, required: false};
+  const base = { name: 'x', schema: {}, required: false };
 
   it('names the location of a request parameter unless it is in a header', () => {
-    expect(label({...base, direction: 'REQUEST', in: 'query'})).toBe(' (query)');
-    expect(label({...base, direction: 'REQUEST', in: 'path'})).toBe(' (path)');
-    expect(label({...base, direction: 'REQUEST', in: 'cookie'})).toBe(' (cookie)');
-    expect(label({...base, direction: 'REQUEST', in: 'header'})).toBe('');
-    expect(label({...base, direction: 'REQUEST'})).toBe('');
-    expect(label({...base, direction: 'RESPONSE'})).toBe('');
+    expect(label({ ...base, direction: 'REQUEST', in: 'query' })).toBe(' (query)');
+    expect(label({ ...base, direction: 'REQUEST', in: 'path' })).toBe(' (path)');
+    expect(label({ ...base, direction: 'REQUEST', in: 'cookie' })).toBe(' (cookie)');
+    expect(label({ ...base, direction: 'REQUEST', in: 'header' })).toBe('');
+    expect(label({ ...base, direction: 'REQUEST' })).toBe('');
+    expect(label({ ...base, direction: 'RESPONSE' })).toBe('');
   });
 });
 
@@ -1441,13 +1441,13 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
   function ctx(answer: any, httpHeaders: any[] = []): any {
     const opened: any[] = [];
     const c: any = {
-      oasDoc: {oasDocId: 5, title: 't', httpHeaders},
-      rows: [{oasOperationId: 1, operationId: 'getA', httpHeaders: []}, {oasOperationId: 2, operationId: 'getB', httpHeaders: []}],
+      oasDoc: { oasDocId: 5, title: 't', httpHeaders },
+      rows: [{ oasOperationId: 1, operationId: 'getA', httpHeaders: [] }, { oasOperationId: 2, operationId: 'getB', httpHeaders: [] }],
       opened,
       dialog: {
         open: vi.fn((component: any, config: any) => {
           opened.push(config.data);
-          return {afterClosed: () => of(answer)};
+          return { afterClosed: () => of(answer) };
         })
       },
     };
@@ -1459,7 +1459,7 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
   }
 
   const header = (name: string, oasOperationId?: number, over: any = {}) => ({
-    name, oasOperationId, schema: {type: 'string'}, direction: 'REQUEST', required: false, ...over
+    name, oasOperationId, schema: { type: 'string' }, direction: 'REQUEST', required: false, ...over
   });
   const names = (c: any) => c.oasDoc.httpHeaders.map((h: any) => h.name + '@' + h.oasOperationId + (h.direction === 'REQUEST' ? ':req' : ':res'));
 
@@ -1488,13 +1488,13 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
     });
 
     it('lets an operation that has no Request row, as a GET, get a request parameter', () => {
-      const c = ctx({action: 'save', header: header('traceparent', 1)});
+      const c = ctx({ action: 'save', header: header('traceparent', 1) });
       c.addHttpHeader(c.rows[0], 'REQUEST');
       expect(names(c)).toEqual(['traceparent@1:req']);
     });
 
     it('adds what the dialog returns to the document and to the rows of the operation', () => {
-      const c = ctx({action: 'save', header: header('x-request-id', 2)});
+      const c = ctx({ action: 'save', header: header('x-request-id', 2) });
       c.addHttpHeader(c.rows[1], 'REQUEST');
 
       expect(names(c)).toEqual(['x-request-id@2:req']);
@@ -1509,7 +1509,7 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
     });
 
     it('keeps the headers in one order', () => {
-      const c = ctx({action: 'save', header: header('a', 1)}, [header('b', 2), header('z', 1)]);
+      const c = ctx({ action: 'save', header: header('a', 1) }, [header('b', 2), header('z', 1)]);
       c.addHttpHeader(c.rows[0], 'REQUEST');
       expect(names(c)).toEqual(['a@1:req', 'z@1:req', 'b@2:req']);
     });
@@ -1530,7 +1530,7 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
 
     it('changes the header in the document, which stays the same object, so the rows still show it', () => {
       const traceparent = header('traceparent', 1);
-      const c = ctx({action: 'save', header: header('traceparent', 1, {required: true, description: 'changed'})}, [traceparent]);
+      const c = ctx({ action: 'save', header: header('traceparent', 1, { required: true, description: 'changed' }) }, [traceparent]);
       c.editHttpHeader(c.rows[0], traceparent);
 
       expect(c.oasDoc.httpHeaders[0]).toBe(traceparent);
@@ -1558,11 +1558,260 @@ describe('OasDocDetailComponent HTTP header dialog (#1791)', () => {
     it('takes the header out of the document and of the rows, and leaves the others', () => {
       const traceparent = header('traceparent', 1);
       const other = header('x-other', 1);
-      const c = ctx({action: 'delete'}, [traceparent, other]);
+      const c = ctx({ action: 'delete' }, [traceparent, other]);
       c.editHttpHeader(c.rows[0], traceparent);
 
       expect(c.oasDoc.httpHeaders).toEqual([other]);
       expect(c.rows[0].httpHeaders).toEqual([other]);
     });
+  });
+});
+
+describe('OasDocDetailComponent security scheme scope cleanup', () => {
+  const oauth2Scheme = (schemeName: string, flowScopes: string[][]): any => ({
+    oasSecuritySchemeId: 10,
+    schemeName,
+    type: 'oauth2',
+    flows: flowScopes.map((scopes, i) => ({
+      flowType: i === 0 ? 'authorizationCode' : 'clientCredentials',
+      authorizationUrl: i === 0 ? 'https://example.com/auth' : undefined,
+      tokenUrl: 'https://example.com/token',
+      scopes: scopes.map(scopeName => ({ scopeName, description: scopeName })),
+    })),
+  });
+
+  function makeRow(oasOperationId: number, securityOverridden: boolean, securityRequirements: any[]): BieForOasDoc {
+    const row = new BieForOasDoc({
+      oasDocId: 5,
+      oasOperationId,
+      verb: 'GET',
+      messageBody: 'Response',
+      resourceName: '/items/' + oasOperationId,
+      operationId: 'op' + oasOperationId,
+      securityOverridden,
+      securityRequirements,
+    } as any);
+    row.reset();
+    return row;
+  }
+
+  function schemeCtx(schemes: any[], docRequirements: any[], rows: BieForOasDoc[], dialogResult: any): any {
+    const ctx: any = Object.create(OasDocDetailComponent.prototype);
+    ctx.oasDoc = {
+      oasDocId: 5,
+      securitySchemes: schemes,
+      securityRequirements: docRequirements,
+    };
+    ctx.rows = rows;
+    ctx.dialog = {
+      open: vi.fn(() => ({ afterClosed: () => of(dialogResult) })),
+    };
+    return ctx;
+  }
+
+  it('prunes removed OAuth2 scopes from document and operation requirements and marks affected rows changed', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write', 'admin']]);
+    const otherOAuth = oauth2Scheme('OtherOAuth', [['write', 'billing']]);
+    const edited = oauth2Scheme('OAuth2', [['read']]);
+
+    const affectedRow = makeRow(1, true, [
+      {
+        anonymous: false,
+        schemes: [
+          { schemeName: 'OAuth2', scopes: ['read', 'write'] },
+          { schemeName: 'OtherOAuth', scopes: ['write'] },
+        ],
+      },
+    ]);
+    const unaffectedRow = makeRow(2, true, [
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read'] }] },
+    ]);
+    const publicRow = makeRow(3, true, []);
+    const inheritedRow = makeRow(4, false, []);
+
+    const c = schemeCtx(
+      [original, otherOAuth],
+      [
+        { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'admin'] }] },
+        { anonymous: true, schemes: [] },
+      ],
+      [affectedRow, unaffectedRow, publicRow, inheritedRow],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read'] }] },
+      { anonymous: true, schemes: [] },
+    ]);
+    expect(affectedRow.securityRequirements).toEqual([
+      {
+        anonymous: false,
+        schemes: [
+          { schemeName: 'OAuth2', scopes: ['read'] },
+          { schemeName: 'OtherOAuth', scopes: ['write'] },
+        ],
+      },
+    ]);
+    expect(affectedRow.isChanged).toBe(true);
+    expect(unaffectedRow.isChanged).toBe(false);
+    expect(publicRow.securityOverridden).toBe(true);
+    expect(publicRow.securityRequirements).toEqual([]);
+    expect(publicRow.isChanged).toBe(false);
+    expect(inheritedRow.isChanged).toBe(false);
+  });
+
+  it('prunes old OAuth2 scope when a scope is renamed (remove + add)', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write']]);
+    const edited = oauth2Scheme('OAuth2', [['items:read', 'write']]);
+    const row = makeRow(1, true, [
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'write'] }] },
+    ]);
+
+    const c = schemeCtx(
+      [original],
+      [{ anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read'] }] }],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: [] }] },
+    ]);
+    expect(row.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['write'] }] },
+    ]);
+    expect(row.isChanged).toBe(true);
+  });
+
+  it('keeps scopes declared in any remaining flow across multi-flow OAuth2 schemes', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write'], ['read', 'admin']]);
+    const edited = oauth2Scheme('OAuth2', [['read'], ['admin']]);
+    const row = makeRow(1, true, [
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'write', 'admin'] }] },
+    ]);
+
+    const c = schemeCtx([original], [], [row], edited);
+    c.editSecurityScheme(original, 0);
+
+    expect(row.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'admin'] }] },
+    ]);
+  });
+
+  it('clears all scopes when changing scheme type from oauth2 to apiKey or http', () => {
+    for (const target of [
+      { oasSecuritySchemeId: 10, schemeName: 'Auth', type: 'apiKey', apiKeyIn: 'header', apiKeyName: 'X-API-Key' },
+      { oasSecuritySchemeId: 10, schemeName: 'Auth', type: 'http', httpScheme: 'bearer' },
+    ]) {
+      const original = oauth2Scheme('Auth', [['read', 'write']]);
+      const row = makeRow(1, true, [
+        { anonymous: false, schemes: [{ schemeName: 'Auth', scopes: ['read', 'write'] }] },
+      ]);
+      const c = schemeCtx(
+        [original],
+        [{ anonymous: false, schemes: [{ schemeName: 'Auth', scopes: ['read'] }] }],
+        [row],
+        target,
+      );
+
+      c.editSecurityScheme(original, 0);
+
+      expect(c.oasDoc.securityRequirements).toEqual([
+        { anonymous: false, schemes: [{ schemeName: 'Auth', scopes: [] }] },
+      ]);
+      expect(row.securityRequirements).toEqual([
+        { anonymous: false, schemes: [{ schemeName: 'Auth', scopes: [] }] },
+      ]);
+      expect(row.isChanged).toBe(true);
+    }
+  });
+
+  it('keeps existing scopes when changing scheme type from oauth2 to openIdConnect', () => {
+    const original = oauth2Scheme('Auth', [['openid', 'profile']]);
+    const edited = {
+      oasSecuritySchemeId: 10,
+      schemeName: 'Auth',
+      type: 'openIdConnect',
+      openIdConnectUrl: 'https://example.com/.well-known/openid-configuration',
+    };
+    const row = makeRow(1, true, [
+      { anonymous: false, schemes: [{ schemeName: 'Auth', scopes: ['openid', 'custom:scope'] }] },
+    ]);
+    const c = schemeCtx(
+      [original],
+      [{ anonymous: false, schemes: [{ schemeName: 'Auth', scopes: ['openid', 'email'] }] }],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'Auth', scopes: ['openid', 'email'] }] },
+    ]);
+    expect(row.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'Auth', scopes: ['openid', 'custom:scope'] }] },
+    ]);
+    expect(row.isChanged).toBe(false);
+  });
+
+  it('handles combined scheme rename and scope removal together', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write']]);
+    const edited = oauth2Scheme('PartnerOAuth', [['read']]);
+    const row = makeRow(1, true, [
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'write'] }] },
+    ]);
+
+    const c = schemeCtx(
+      [original],
+      [{ anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'write'] }] }],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'PartnerOAuth', scopes: ['read'] }] },
+    ]);
+    expect(row.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'PartnerOAuth', scopes: ['read'] }] },
+    ]);
+    expect(row.isChanged).toBe(true);
+  });
+
+  it('handles combined scheme rename and type change to apiKey', () => {
+    const original = oauth2Scheme('OAuth2', [['read', 'write']]);
+    const edited = {
+      oasSecuritySchemeId: 10,
+      schemeName: 'ApiKeyAuth',
+      type: 'apiKey',
+      apiKeyIn: 'header',
+      apiKeyName: 'X-API-Key',
+    };
+    const row = makeRow(1, true, [
+      { anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read'] }] },
+    ]);
+
+    const c = schemeCtx(
+      [original],
+      [{ anonymous: false, schemes: [{ schemeName: 'OAuth2', scopes: ['read', 'write'] }] }],
+      [row],
+      edited,
+    );
+
+    c.editSecurityScheme(original, 0);
+
+    expect(c.oasDoc.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'ApiKeyAuth', scopes: [] }] },
+    ]);
+    expect(row.securityRequirements).toEqual([
+      { anonymous: false, schemes: [{ schemeName: 'ApiKeyAuth', scopes: [] }] },
+    ]);
+    expect(row.isChanged).toBe(true);
   });
 });

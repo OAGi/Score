@@ -5,12 +5,18 @@
       (libraryChange)="onLibraryChange($event)"/>
   </ng-container>
   <ng-container ngProjectAs="[listActions]">
+    @if (userToken.roles.includes('developer')) {
+      <score-responsive-button label="Discard" icon="delete" color="warn" [hidden]="selection.selected.length === 0" (pressed)="discard()"/>
+    }
+    @if (isAdmin) {
+      <score-responsive-button label="Update from Release Package" icon="cloud_upload" (pressed)="loadReleasePackage()"/>
+    }
     @if (userToken.roles.includes('developer') && libraryChoice.library?.libraryId) {
       <score-responsive-button label="New Release" (pressed)="create()"/>
     }
   </ng-container>
 
-  <score-table-view emptyMessage="No Release" [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()" [filterOptions]="filterOptions()"
+  <score-table-view searchClearsSort emptyMessage="No Release" [table]="columns" [load]="load" [extraParams]="extraParams()" [ready]="ready()" [filterOptions]="filterOptions()"
     [selection]="selection" [rowKey]="rowKey" [rowSelectable]="rowSelectable" [busy]="busy()"
     unselectableTooltip="This release cannot be modified.">
 

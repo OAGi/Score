@@ -1,0 +1,198 @@
+package org.oagi.score.gateway.http.api.release_management.repository;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.jooq.impl.DataSourceConnectionProvider;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.oagi.score.gateway.http.api.account_management.model.UserId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadJob;
+import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadJobId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadState;
+import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqReleasePackageLoadJobRepository;
+import org.oagi.score.gateway.http.api.release_management.repository.flyway.FlywaySchemaMigrator;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mariadb.MariaDBContainer;
+
+import java.math.BigInteger;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The record of the loads of release packages, on the table the migration makes, in a real MariaDB. */
+@Testcontainers(disabledWithoutDocker = true)
+class ReleasePackageLoadJobRepositoryDbTest {
+
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
+
+    private static final UserId OWNER = new UserId(BigInteger.valueOf(7));
+
+    /** What Spring makes of spring.flyway.* of application.yml, as far as this test needs it (see FlywaySchemaMigratorSpringConfigTest). */
+    private static final org.flywaydb.core.api.configuration.Configuration APPLICATION_FLYWAY =
+            org.flywaydb.core.Flyway.configure().locations("classpath:db/migration").load().getConfiguration();
+
+    private static String schema;
+    private static HikariDataSource pool;
+    private static DSLContext dsl;
+    private ReleasePackageLoadJobRepository jobs;
+
+    /** The schema is made by the migrations of the application, all of them, so that the table is what they make of it. */
+    @BeforeAll
+    static void migrate() throws Exception {
+        schema = "jobs_" + System.nanoTime();
+        try (var con = java.sql.DriverManager.getConnection(MARIADB.getJdbcUrl(), "root", MARIADB.getPassword());
+             var statement = con.createStatement()) {
+            statement.execute("CREATE DATABASE `" + schema + "`");
+        }
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(MARIADB.getJdbcUrl().replaceFirst("/test(\\?|$)", "/" + schema + "$1"));
+        config.setUsername("root");
+        config.setPassword(MARIADB.getPassword());
+        config.setMaximumPoolSize(10);
+        pool = new HikariDataSource(config);
+        dsl = DSL.using(new DataSourceConnectionProvider(pool), SQLDialect.MARIADB);
+        new FlywaySchemaMigrator(pool, APPLICATION_FLYWAY).migrate(schema, null);
+    }
+
+    @BeforeEach
+    void empty() {
+        dsl.execute("DELETE FROM release_package_load_job");
+        jobs = new JooqReleasePackageLoadJobRepository(dsl, null, null);
+    }
+
+    @AfterAll
+    static void drop() throws Exception {
+        pool.close();
+        try (var con = java.sql.DriverManager.getConnection(MARIADB.getJdbcUrl(), "root", MARIADB.getPassword());
+             var statement = con.createStatement()) {
+            statement.execute("DROP DATABASE IF EXISTS `" + schema + "`");
+        }
+    }
+
+    private ReleasePackageLoadJobId start() {
+        return jobs.createUnlessActive(OWNER, "10_13_3.zip", "10.13.3", "node-1").orElseThrow();
+    }
+
+    @Test
+    void aLoadIsRecordedAsPendingWithWhoStartedItAndWhichPackage() {
+        ReleasePackageLoadJob job = jobs.find(start()).orElseThrow();
+
+        assertEquals(ReleasePackageLoadState.PENDING, job.state());
+        assertEquals(OWNER, job.ownerUserId());
+        assertEquals("10_13_3.zip", job.packageFileName());
+        assertEquals("10.13.3", job.releaseNum());
+        assertEquals("node-1", job.nodeId());
+        assertNull(job.stagingSchema());
+        assertNotNull(job.creationTimestamp());
+    }
+
+    @Test
+    void aLoadIsNotStartedWhileAnotherGoesOnButIsAfterItEnded() {
+        ReleasePackageLoadJobId first = start();
+
+        assertEquals(Optional.empty(), jobs.createUnlessActive(OWNER, "other.zip", null, "node-2"));
+        assertEquals(List.of(first), jobs.findActive().stream().map(ReleasePackageLoadJob::id).toList());
+
+        assertTrue(jobs.moveState(first, Set.of(ReleasePackageLoadState.PENDING), ReleasePackageLoadState.FAILED, "gave up"));
+
+        assertTrue(jobs.createUnlessActive(OWNER, "other.zip", null, "node-2").isPresent());
+    }
+
+    @Test
+    void ofManyThatTryAtOnceExactlyOneStarts() throws Exception {
+        int tries = 8;
+        ExecutorService threads = Executors.newFixedThreadPool(tries);
+        CyclicBarrier together = new CyclicBarrier(tries);
+        List<Future<Boolean>> results = new ArrayList<>();
+        for (int i = 0; i < tries; i++) {
+            int n = i;
+            Callable<Boolean> attempt = () -> {
+                together.await();
+                try {
+                    return jobs.createUnlessActive(OWNER, "p" + n + ".zip", null, "node").isPresent();
+                } catch (RuntimeException deadlock) {
+                    return false; // the database refused it, which is not a second load either
+                }
+            };
+            results.add(threads.submit(attempt));
+        }
+        long started = 0;
+        for (Future<Boolean> result : results) {
+            if (result.get()) {
+                started++;
+            }
+        }
+        threads.shutdown();
+
+        assertEquals(1, started);
+        assertEquals(1, jobs.findActive().size());
+    }
+
+    @Test
+    void aLoadIsMovedOnlyFromTheStatesItIsToBeMovedFrom() {
+        ReleasePackageLoadJobId id = start();
+
+        assertFalse(jobs.moveState(id, Set.of(ReleasePackageLoadState.LOADING), ReleasePackageLoadState.MIGRATING, "wrong"));
+        assertEquals(ReleasePackageLoadState.PENDING, jobs.find(id).orElseThrow().state());
+
+        assertTrue(jobs.moveState(id, Set.of(ReleasePackageLoadState.PENDING, ReleasePackageLoadState.PREFLIGHT), ReleasePackageLoadState.LOADING, "loading"));
+        ReleasePackageLoadJob job = jobs.find(id).orElseThrow();
+        assertEquals(ReleasePackageLoadState.LOADING, job.state());
+        assertEquals("loading", job.message());
+    }
+
+    @Test
+    void whatTheLoadSaysAndTheSchemasItUsesAreRecordedAndASchemaNotGivenIsKept() {
+        ReleasePackageLoadJobId id = start();
+
+        jobs.progress(id, "Executing mig.sql");
+        jobs.schemas(id, "oagi_load_1", null, null);
+        jobs.schemas(id, null, "oagi_backup_1", null);
+
+        ReleasePackageLoadJob job = jobs.find(id).orElseThrow();
+        assertEquals("Executing mig.sql", job.message());
+        assertEquals("oagi_load_1", job.stagingSchema());
+        assertEquals("oagi_backup_1", job.backupSchema());
+        assertNull(job.discardedSchema());
+    }
+
+    @Test
+    void theLatestLoadThatEndedAsAStateIsFound() {
+        ReleasePackageLoadJobId first = start();
+        jobs.moveState(first, ReleasePackageLoadState.ACTIVE, ReleasePackageLoadState.SUCCEEDED, "done");
+        ReleasePackageLoadJobId second = start();
+        jobs.moveState(second, ReleasePackageLoadState.ACTIVE, ReleasePackageLoadState.SUCCEEDED, "done");
+        ReleasePackageLoadJobId third = start();
+        jobs.moveState(third, ReleasePackageLoadState.ACTIVE, ReleasePackageLoadState.FAILED, "failed");
+
+        assertEquals(second, jobs.findLatest(ReleasePackageLoadState.SUCCEEDED).orElseThrow().id());
+        assertEquals(third, jobs.findLatest(ReleasePackageLoadState.FAILED).orElseThrow().id());
+        assertEquals(Optional.empty(), jobs.findLatest(ReleasePackageLoadState.ROLLED_BACK));
+    }
+
+    @Test
+    void onlyALoadThatGoesOnAndHasNotChangedForLongIsStale() {
+        ReleasePackageLoadJobId id = start();
+        LocalDateTime now = LocalDateTime.now();
+
+        assertEquals(List.of(), jobs.lockActiveSince(now.minusHours(1)), "a load that has just changed is not stale");
+
+        dsl.execute("UPDATE release_package_load_job SET last_update_timestamp = ?", now.minusHours(3));
+        assertEquals(List.of(id), jobs.lockActiveSince(now.minusHours(1)).stream().map(ReleasePackageLoadJob::id).toList());
+
+        jobs.moveState(id, ReleasePackageLoadState.ACTIVE, ReleasePackageLoadState.FAILED, "over");
+        dsl.execute("UPDATE release_package_load_job SET last_update_timestamp = ?", now.minusHours(3));
+        assertEquals(List.of(), jobs.lockActiveSince(now.minusHours(1)), "one that has ended is not");
+    }
+}

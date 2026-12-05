@@ -1,18 +1,24 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {BusinessTermService} from '../domain/business-term.service';
-import {MatDialog} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {BusinessTermDetails} from '../domain/business-term';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BusinessTermService } from '../domain/business-term.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { BusinessTermDetails } from '../domain/business-term';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-term-create',
-  templateUrl: './business-term-create.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./business-term-create.component.css']
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton],
+  selector: 'score-business-term-create',
+  styleUrl: './business-term-create.component.css',
+  templateUrl: './business-term-create.component.html'
 })
 export class BusinessTermCreateComponent implements OnInit {
   private service = inject(BusinessTermService);
@@ -22,7 +28,6 @@ export class BusinessTermCreateComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
-
 
   title = 'Create Business Term';
   businessTerm: BusinessTermDetails;
@@ -72,9 +77,9 @@ export class BusinessTermCreateComponent implements OnInit {
 
   checkUniqueness(businessTerm: BusinessTermDetails, callbackFn?) {
     this.service.checkUniqueness(
-        businessTerm.businessTermId,
-        businessTerm.businessTerm,
-        businessTerm.externalReferenceUri).subscribe(resp => {
+      businessTerm.businessTermId,
+      businessTerm.businessTerm,
+      businessTerm.externalReferenceUri).subscribe(resp => {
       if (!resp) {
         this.openDialogbusinessTermCreate();
         return;

@@ -7,15 +7,8 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-import static org.oagi.score.e2e.impl.PageHelper.click;
-import static org.oagi.score.e2e.impl.PageHelper.elementToBeClickable;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.isElementPresent;
-import static org.oagi.score.e2e.impl.PageHelper.visibilityOfElementLocated;
-import static org.oagi.score.e2e.impl.PageHelper.waitFor;
-import static org.oagi.score.e2e.impl.PageHelper.xpathLiteral;
-
 import static java.time.Duration.ofMillis;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * Implementation of {@link OasDocConfirmMessageDialog} (Issue #1347). The dialog is a clone of the

@@ -52,7 +52,7 @@ function ids(list: Sib[]): number[] {
  * applyViewOrder's stable fallback key off its index, exactly as production seqKeyPartitions(parent)
  * and sortByViewOrder do. A fixture built in DISPLAY order would silently give a wrong oracle.
  */
-function simulateDrag(seq: Sib[], from: number, to: number): {expected: number[]; actual: number[]; writes: number} {
+function simulateDrag(seq: Sib[], from: number, to: number): { expected: number[]; actual: number[]; writes: number } {
   const current = displayOrder(seq);
   const newDisplay = move(current, from, to);
   const seqIndexById = new Map(seq.map((s, i) => [s.id, i]));
@@ -63,15 +63,15 @@ function simulateDrag(seq: Sib[], from: number, to: number): {expected: number[]
 
   const weightById = new Map<number, number | undefined>(seq.map(s => [s.id, s.weight]));
   reweights.forEach((w, idx) => weightById.set(newDisplay[idx].id, w));
-  const applied = seq.map(s => ({...s, weight: weightById.get(s.id)}));
+  const applied = seq.map(s => ({ ...s, weight: weightById.get(s.id) }));
 
-  return {expected: ids(newDisplay), actual: ids(displayOrder(applied)), writes: reweights.size};
+  return { expected: ids(newDisplay), actual: ids(displayOrder(applied)), writes: reweights.size };
 }
 
 function unsetSeq(n: number): Sib[] {
   // names ascending so the comparator's name tie-break (only hit between two weighted ties) agrees
   // with seq_key order — a tie never silently contradicts the dragged order in the all-unset sweep.
-  return Array.from({length: n}, (_, i) => ({id: i, name: String.fromCharCode(97 + i)}));
+  return Array.from({ length: n }, (_, i) => ({ id: i, name: String.fromCharCode(97 + i) }));
 }
 
 describe('#1638 drag round-trip — every i->j permutation reproduces the dropped order (all-unset start)', () => {
@@ -83,7 +83,7 @@ describe('#1638 drag round-trip — every i->j permutation reproduces the droppe
           continue;
         }
         it(`N=${n}: drag display ${from} -> ${to}`, () => {
-          const {expected, actual, writes} = simulateDrag(seq, from, to);
+          const { expected, actual, writes } = simulateDrag(seq, from, to);
           // the rendered order after the PUT equals exactly the order the user dragged to
           expect(actual).toEqual(expected);
           // a real move always writes at least one weight, and never more than (N-1)
@@ -140,8 +140,8 @@ describe('#1638 drag — named boundary moves over a 5-element partition (exact 
 describe('#1638 drag round-trip — the issue-thread "fewest touches" cases', () => {
   it('all unset, drag the 1st just after the 2nd: exactly ONE write', () => {
     // [Identifier, UUID, Source] -> drag Identifier after UUID -> [UUID, Identifier, Source]
-    const seq = [{id: 0, name: 'Identifier'}, {id: 1, name: 'UUID'}, {id: 2, name: 'Source'}];
-    const {expected, actual, writes} = simulateDrag(seq, 0, 1);
+    const seq = [{ id: 0, name: 'Identifier' }, { id: 1, name: 'UUID' }, { id: 2, name: 'Source' }];
+    const { expected, actual, writes } = simulateDrag(seq, 0, 1);
     expect(actual).toEqual(expected);
     expect(actual).toEqual([1, 0, 2]);
     expect(writes).toBe(1);
@@ -149,7 +149,7 @@ describe('#1638 drag round-trip — the issue-thread "fewest touches" cases', ()
 
   it('21 siblings, drag the 1st down one slot: touches exactly ONE', () => {
     const seq = unsetSeq(21);
-    const {expected, actual, writes} = simulateDrag(seq, 0, 1);
+    const { expected, actual, writes } = simulateDrag(seq, 0, 1);
     expect(actual).toEqual(expected);
     expect(writes).toBe(1);
   });
@@ -158,10 +158,10 @@ describe('#1638 drag round-trip — the issue-thread "fewest touches" cases', ()
 describe('#1638 drag round-trip — starting from an already-weighted partition', () => {
   // display order here is [B(30), C(20), A(10), D(unset)] because weight sorts first.
   const weighted: Sib[] = [
-    {id: 0, name: 'A', weight: 10},
-    {id: 1, name: 'B', weight: 30},
-    {id: 2, name: 'C', weight: 20},
-    {id: 3, name: 'D'}
+    { id: 0, name: 'A', weight: 10 },
+    { id: 1, name: 'B', weight: 30 },
+    { id: 2, name: 'C', weight: 20 },
+    { id: 3, name: 'D' }
   ];
 
   it('sanity: the starting display order is weight-desc then unset', () => {
@@ -169,13 +169,13 @@ describe('#1638 drag round-trip — starting from an already-weighted partition'
   });
 
   it('drag the unset D up to the very top', () => {
-    const {expected, actual} = simulateDrag(weighted, 3, 0);
+    const { expected, actual } = simulateDrag(weighted, 3, 0);
     expect(actual).toEqual(expected);
     expect(actual[0]).toBe(3);
   });
 
   it('drag the top B down to the bottom', () => {
-    const {expected, actual} = simulateDrag(weighted, 0, 3);
+    const { expected, actual } = simulateDrag(weighted, 0, 3);
     expect(actual).toEqual(expected);
     expect(actual[actual.length - 1]).toBe(1);
   });
@@ -183,7 +183,7 @@ describe('#1638 drag round-trip — starting from an already-weighted partition'
   it('every adjacent swap in a weighted partition round-trips', () => {
     const current = displayOrder(weighted);
     for (let i = 0; i < current.length - 1; i++) {
-      const {expected, actual} = simulateDrag(weighted, i, i + 1);
+      const { expected, actual } = simulateDrag(weighted, i, i + 1);
       expect(actual).toEqual(expected);
     }
   });
@@ -194,45 +194,45 @@ describe('#1638 drag round-trip — starting from an already-weighted partition'
 // ----------------------------------------------------------------------------------------------------
 
 function ref(over: Partial<ReorderSiblingRef>): ReorderSiblingRef {
-  return {viewParentKey: 'P1', level: 2, isAttribute: false, key: 'k', ...over};
+  return { viewParentKey: 'P1', level: 2, isAttribute: false, key: 'k', ...over };
 }
 
 describe('#1638 reorderRejectReason — partition/level matrix', () => {
   it('valid: two elements under the same parent at the same level', () => {
-    expect(reorderRejectReason(ref({key: 'a'}), ref({key: 'b'}))).toBeNull();
+    expect(reorderRejectReason(ref({ key: 'a' }), ref({ key: 'b' }))).toBeNull();
   });
 
   it('valid: two attributes under the same parent at the same level', () => {
     expect(reorderRejectReason(
-      ref({key: 'a', isAttribute: true}), ref({key: 'b', isAttribute: true}))).toBeNull();
+      ref({ key: 'a', isAttribute: true }), ref({ key: 'b', isAttribute: true }))).toBeNull();
   });
 
   it('no-op: dropped onto itself', () => {
-    expect(reorderRejectReason(ref({key: 'a'}), ref({key: 'a'}))).toBeNull();
+    expect(reorderRejectReason(ref({ key: 'a' }), ref({ key: 'a' }))).toBeNull();
   });
 
   it('rejected: an attribute dragged into the element area', () => {
-    expect(reorderRejectReason(ref({key: 'a', isAttribute: true}), ref({key: 'b', isAttribute: false})))
+    expect(reorderRejectReason(ref({ key: 'a', isAttribute: true }), ref({ key: 'b', isAttribute: false })))
       .toBe(REORDER_REJECT_ATTRIBUTE_INTO_ELEMENT);
   });
 
   it('rejected: an element dragged into the attribute area', () => {
-    expect(reorderRejectReason(ref({key: 'a', isAttribute: false}), ref({key: 'b', isAttribute: true})))
+    expect(reorderRejectReason(ref({ key: 'a', isAttribute: false }), ref({ key: 'b', isAttribute: true })))
       .toBe(REORDER_REJECT_ELEMENT_INTO_ATTRIBUTE);
   });
 
   it('rejected: a different view parent', () => {
-    expect(reorderRejectReason(ref({key: 'a', viewParentKey: 'P1'}), ref({key: 'b', viewParentKey: 'P2'})))
+    expect(reorderRejectReason(ref({ key: 'a', viewParentKey: 'P1' }), ref({ key: 'b', viewParentKey: 'P2' })))
       .toBe(REORDER_REJECT_NOT_SIBLINGS);
   });
 
   it('rejected: a different level (different depth in the tree)', () => {
-    expect(reorderRejectReason(ref({key: 'a', level: 2}), ref({key: 'b', level: 3})))
+    expect(reorderRejectReason(ref({ key: 'a', level: 2 }), ref({ key: 'b', level: 3 })))
       .toBe(REORDER_REJECT_NOT_SIBLINGS);
   });
 
   it('rejected: the dragged node has no reorderable view parent', () => {
-    expect(reorderRejectReason(ref({key: 'a', viewParentKey: undefined}), ref({key: 'b'})))
+    expect(reorderRejectReason(ref({ key: 'a', viewParentKey: undefined }), ref({ key: 'b' })))
       .toBe(REORDER_REJECT_NOT_SIBLINGS);
   });
 
@@ -247,8 +247,8 @@ describe('#1638 reorderRejectReason — partition/level matrix', () => {
           for (const tp of parents) {
             for (const tl of levels) {
               for (const ta of attrs) {
-                const dragged = ref({key: 'D', viewParentKey: dp, level: dl, isAttribute: da});
-                const target = ref({key: 'T', viewParentKey: tp, level: tl, isAttribute: ta});
+                const dragged = ref({ key: 'D', viewParentKey: dp, level: dl, isAttribute: da });
+                const target = ref({ key: 'T', viewParentKey: tp, level: tl, isAttribute: ta });
                 const reason = reorderRejectReason(dragged, target);
                 if (dp !== tp || dl !== tl) {
                   expect(reason).toBe(REORDER_REJECT_NOT_SIBLINGS);
@@ -276,7 +276,7 @@ describe('#1638 manual weight — single-weight moves over a 5-sibling partition
   const base = unsetSeq(5); // a,b,c,d,e at display 0..4 (all unset)
 
   function withWeight(id: number, weight: number | undefined): Sib[] {
-    return base.map(s => (s.id === id ? {...s, weight} : {...s}));
+    return base.map(s => (s.id === id ? { ...s, weight } : { ...s }));
   }
 
   it('a positive weight floats any sibling to the very front (others keep seq order)', () => {
@@ -298,22 +298,22 @@ describe('#1638 manual weight — single-weight moves over a 5-sibling partition
   it('resetting a weight (undefined) returns the sibling to its seq_key slot', () => {
     const moved = withWeight(2, 100); // c to front
     expect(ids(displayOrder(moved))[0]).toBe(2);
-    const reset = moved.map(s => (s.id === 2 ? {...s, weight: undefined} : s));
+    const reset = moved.map(s => (s.id === 2 ? { ...s, weight: undefined } : s));
     expect(ids(displayOrder(reset))).toEqual([0, 1, 2, 3, 4]);
   });
 
   it('two manual weights land a sibling at an exact middle slot (b above c, c above the rest)', () => {
     // want display [c, b, a, d, e]: give c the highest, b the next; a/d/e stay unset
     const weighted = base.map(s => {
-      if (s.id === 2) { return {...s, weight: 200}; } // c
-      if (s.id === 1) { return {...s, weight: 100}; } // b
-      return {...s};
+      if (s.id === 2) { return { ...s, weight: 200 }; } // c
+      if (s.id === 1) { return { ...s, weight: 100 }; } // b
+      return { ...s };
     });
     expect(ids(displayOrder(weighted))).toEqual([2, 1, 0, 3, 4]);
   });
 
   it('equal positive weights fall back to property-term (name) ascending', () => {
-    const weighted = base.map(s => (s.id === 0 || s.id === 3 ? {...s, weight: 50} : {...s}));
+    const weighted = base.map(s => (s.id === 0 || s.id === 3 ? { ...s, weight: 50 } : { ...s }));
     // a(id0,'a',50) and d(id3,'d',50) both weighted -> name asc a<d, both above the unset b,c,e
     const order = ids(displayOrder(weighted));
     expect(order.slice(0, 2)).toEqual([0, 3]);

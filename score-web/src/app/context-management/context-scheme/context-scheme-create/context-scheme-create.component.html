@@ -1,4 +1,4 @@
-<score-detail-page [title]="title">
+<score-detail-page [title]="title" [actionsShown]="!isDisabled()">
   <score-detail-card>
     <mat-form-field>
       <mat-label>Context Category</mat-label>
@@ -50,7 +50,7 @@
   </score-detail-card>
 
   <score-detail-card heading="Context Scheme Values">
-    <score-table-view emptyMessage="No Context Scheme Value" #tableView [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey" [allRows]="allRows"
+    <score-table-view searchClearsSort emptyMessage="No Context Scheme Value" #tableView [table]="columns" [load]="load" [selection]="selection" [rowKey]="rowKey" [allRows]="allRows"
       [syncUrl]="false" [selectOnRowClick]="false" rowHover pageFromResponse (rowClick)="openDialog($event)">
 
       <ng-container scoreColumnDef="value">

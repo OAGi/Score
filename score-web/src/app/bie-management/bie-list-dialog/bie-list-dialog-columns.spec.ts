@@ -1,6 +1,6 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {BIE_REUSE_REPORT_TABLE} from '../bie-report/bie-report.table';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BIE_REUSE_REPORT_TABLE } from '../bie-report/bie-report.table';
 
 /** score-table-view throws unless the template defines every column of the table definition. */
 describe('bie-list-dialog template', () => {

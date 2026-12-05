@@ -47,6 +47,8 @@ public class Bbie implements BieAssociation {
 
     private boolean nillable;
 
+    private boolean nill;
+
     private String definition;
 
     private String remark;
@@ -205,6 +207,14 @@ public class Bbie implements BieAssociation {
 
     public void setNillable(boolean nillable) {
         this.nillable = nillable;
+    }
+
+    public boolean isNill() {
+        return nill;
+    }
+
+    public void setNill(boolean nill) {
+        this.nill = nill;
     }
 
     public String getDefinition() {

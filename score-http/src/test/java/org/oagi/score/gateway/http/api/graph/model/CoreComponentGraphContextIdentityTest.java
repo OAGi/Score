@@ -1,12 +1,19 @@
 package org.oagi.score.gateway.http.api.graph.model;
 
 import org.junit.jupiter.api.Test;
+import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
-import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
-import org.oagi.score.gateway.http.api.cc_management.model.acc.*;
-import org.oagi.score.gateway.http.api.cc_management.model.asccp.*;
-import org.oagi.score.gateway.http.api.cc_management.model.bccp.*;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.AccId;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
+import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpId;
+import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpId;
+import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
@@ -42,6 +49,24 @@ class CoreComponentGraphContextIdentityTest {
 
         assertThat(node.getProperties()).containsEntry("componentId", BigInteger.valueOf(101))
                 .containsEntry("guid", guid("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+    }
+
+    @Test
+    void exposesTheFlagsAndQualifierASearchAsksAboutButNoDefinitionText() {
+        AccSummaryRecord acc = mock(AccSummaryRecord.class);
+        when(acc.accManifestId()).thenReturn(AccManifestId.from("11"));
+        when(acc.accId()).thenReturn(AccId.from("101"));
+        when(acc.state()).thenReturn(CcState.Published);
+        when(acc.componentType()).thenReturn(OagisComponentType.Base);
+        when(acc.isAbstract()).thenReturn(true);
+        when(acc.objectClassQualifier()).thenReturn("Qualified");
+        when(acc.definition()).thenReturn(new org.oagi.score.gateway.http.api.cc_management.model.Definition("The text", "source"));
+        when(ccDocument.getTagListByAccManifestId(any())).thenReturn(Collections.emptyList());
+
+        Node node = context.toNode(acc);
+
+        assertThat(node.getProperties()).containsEntry("abstract", true).containsEntry("objectClassQualifier", "Qualified")
+                .doesNotContainKey("definition");
     }
 
     @Test

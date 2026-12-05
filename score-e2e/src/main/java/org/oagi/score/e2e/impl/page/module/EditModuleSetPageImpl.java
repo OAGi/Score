@@ -9,7 +9,6 @@ import org.openqa.selenium.WebElement;
 
 import static java.time.Duration.ofMillis;
 import static org.oagi.score.e2e.impl.PageHelper.*;
-import static org.oagi.score.e2e.impl.PageHelper.sendKeys;
 
 public class EditModuleSetPageImpl extends BasePageImpl implements EditModuleSetPage {
     private static final By NAME_FIELD_LOCATOR =

@@ -1,6 +1,10 @@
 package org.oagi.score.e2e.TS_29_BIEUplifting;
 
 import org.apache.commons.lang3.RandomStringUtils;
+import org.jooq.CloseableDSLContext;
+import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
+import org.jooq.types.ULong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -8,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.oagi.score.e2e.BaseTest;
+import org.oagi.score.e2e.condition.DisabledIfBusinessTermProperty;
 import org.oagi.score.e2e.impl.PageHelper;
 import org.oagi.score.e2e.menu.BIEMenu;
 import org.oagi.score.e2e.obj.*;
@@ -31,10 +36,12 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.oagi.score.e2e.AssertionHelper.*;
 import static org.oagi.score.e2e.impl.PageHelper.*;
+import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.BBIE;
 
 @Execution(ExecutionMode.SAME_THREAD)
 public class TC_29_1_BIEUplifting extends BaseTest {
     private final List<AppUserObject> randomAccounts = new ArrayList<>();
+    private CloseableDSLContext dsl;
 
     @BeforeEach
     public void init() {
@@ -45,10 +52,25 @@ public class TC_29_1_BIEUplifting extends BaseTest {
     public void tearDown() {
         super.tearDown();
 
+        if (dsl != null) {
+            dsl.close();
+            dsl = null;
+        }
+
         // Delete random accounts
         this.randomAccounts.forEach(randomAccount -> {
             getAPIFactory().getAppUserAPI().deleteAppUserByLoginId(randomAccount.getLoginId());
         });
+    }
+
+    private DSLContext dsl() {
+        if (dsl == null) {
+            dsl = DSL.using(
+                    getConfig().getProperty("org.oagi.score.e2e.datasource.url"),
+                    getConfig().getProperty("org.oagi.score.e2e.datasource.username"),
+                    getConfig().getProperty("org.oagi.score.e2e.datasource.password"));
+        }
+        return dsl;
     }
 
     private void thisAccountWillBeDeletedAfterTests(AppUserObject appUser) {
@@ -91,6 +113,7 @@ public class TC_29_1_BIEUplifting extends BaseTest {
 
         AppUserObject usera = getAPIFactory().getAppUserAPI().createRandomEndUserAccount(false);
         thisAccountWillBeDeletedAfterTests(usera);
+        createOwnWipBie(usera, currRelease);
 
         HomePage homePage = loginPage().signIn(usera.getLoginId(), usera.getPassword());
         BIEMenu bieMenu = homePage.getBIEMenu();
@@ -111,6 +134,18 @@ public class TC_29_1_BIEUplifting extends BaseTest {
     @DisplayName("TC_29_1_TA_2 (QA, end user)")
     public void end_user_can_uplift_another_users_qa_bie_and_takes_ownership() {
         assertPublishedBieOwnershipTransfer("QA", false);
+    }
+
+    /**
+     * The source branches of Uplift BIE are the published branches in which the user can view a BIE, so a user who is to open
+     * the list of them needs a BIE of his own in the branch.
+     */
+    private void createOwnWipBie(AppUserObject user, String release) {
+        LibraryObject library = getAPIFactory().getLibraryAPI().getLibraryByName("connectSpec");
+        BusinessContextObject context = getAPIFactory().getBusinessContextAPI().createRandomBusinessContext(user);
+        ASCCPObject asccp = getAPIFactory().getCoreComponentAPI().getASCCPByDENAndReleaseNum(library, "Party. Party", release);
+        getAPIFactory().getBusinessInformationEntityAPI()
+                .generateRandomTopLevelASBIEP(Collections.singletonList(context), asccp, user, "WIP");
     }
 
     private void assertPublishedBieOwnershipTransfer(String sourceState, boolean developerUplifter) {
@@ -449,6 +484,7 @@ public class TC_29_1_BIEUplifting extends BaseTest {
         BigInteger topLevelAsbiepId = new BigInteger(currentUrl.substring(currentUrl.indexOf("/profile_bie/") + "/profile_bie/".length()));
         TopLevelASBIEPObject topLevelASBIEP = getAPIFactory().getBusinessInformationEntityAPI()
                 .getTopLevelASBIEPByID(topLevelAsbiepId);
+        createOwnWipBie(usera, prev_release);
         homePage.logout();
         homePage = loginPage().signIn(usera.getLoginId(), usera.getPassword());
         UpliftBIEPage upliftBIEPage = bieMenu.openUpliftBIESubMenu();
@@ -537,6 +573,171 @@ public class TC_29_1_BIEUplifting extends BaseTest {
         assertEquals(preconditionsTa2914.bbieExample, getText(bbiePanel.getExampleField()));
         assertEquals(preconditionsTa2914.bbieRemark, getText(bbiePanel.getRemarkField()));
         assertEquals(preconditionsTa2914.bbieContextDefinition, getText(bbiePanel.getContextDefinitionField()));
+    }
+
+    @Test
+    @DisplayName("TC_29_1_TA_6_a (BBIE is_null)")
+    public void uplift_preserves_bbie_is_null() {
+        String prevRelease = "10.8.7.1";
+        String currRelease = "10.9";
+
+        AppUserObject developer = getAPIFactory().getAppUserAPI().createRandomDeveloperAccount(false);
+        thisAccountWillBeDeletedAfterTests(developer);
+
+        LibraryObject library = getAPIFactory().getLibraryAPI().getLibraryByName("connectSpec");
+        BusinessContextObject context = getAPIFactory().getBusinessContextAPI().createRandomBusinessContext(developer);
+        ASCCPObject asccp = getAPIFactory().getCoreComponentAPI().getASCCPByDENAndReleaseNum(
+                library, "Change Acknowledge Shipment Status. Change Acknowledge Shipment Status", prevRelease);
+        TopLevelASBIEPObject sourceBIE = getAPIFactory().getBusinessInformationEntityAPI()
+                .generateRandomTopLevelASBIEP(Collections.singletonList(context), asccp, developer, "WIP");
+
+        String bbiePath = "/Change Acknowledge Shipment Status/System Environment Code";
+
+        HomePage homePage = loginPage().signIn(developer.getLoginId(), developer.getPassword());
+        BIEMenu bieMenu = homePage.getBIEMenu();
+        EditBIEPage sourceEditPage = bieMenu.openViewEditBIESubMenu().openEditBIEPage(sourceBIE);
+        WebElement sourceBbieNode = sourceEditPage.getNodeByPath(bbiePath);
+        waitFor(ofMillis(1000L));
+        EditBIEPage.BBIEPanel sourceBbiePanel = sourceEditPage.getBBIEPanel(sourceBbieNode);
+        sourceBbiePanel.toggleUsed();
+        sourceBbiePanel.toggleNillable();
+        sourceEditPage.hitUpdateButton();
+
+        String sourcePersistedBbiePath = getPersistedBbiePath(sourceEditPage, bbiePath);
+        int updatedRows = dsl().update(BBIE)
+                .set(BBIE.IS_NULL, (byte) 1)
+                .set(BBIE.IS_NILLABLE, (byte) 1)
+                .where(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(sourceBIE.getTopLevelAsbiepId())))
+                .and(BBIE.PATH.eq(sourcePersistedBbiePath))
+                .execute();
+        assertEquals(1, updatedRows, "Expected source BBIE row for " + sourcePersistedBbiePath);
+
+        UpliftBIEPage upliftBIEPage = bieMenu.openUpliftBIESubMenu();
+        upliftBIEPage.showAdvancedSearchPanel();
+        upliftBIEPage.setSourceBranch(prevRelease);
+        upliftBIEPage.setTargetBranch(currRelease);
+        upliftBIEPage.setDEN(sourceBIE.getDen());
+        upliftBIEPage.setOwner(developer.getLoginId());
+        upliftBIEPage.hitSearchButton();
+        WebElement tr = upliftBIEPage.getTableRecordAtIndex(1);
+        WebElement td = upliftBIEPage.getColumnByName(tr, "select");
+        click(td);
+        UpliftBIEVerificationPage upliftBIEVerificationPage = upliftBIEPage.next();
+        EditBIEPage upliftedEditPage = upliftBIEVerificationPage.uplift();
+
+        String upliftedUrl = getDriver().getCurrentUrl();
+        BigInteger upliftedTopLevelAsbiepId = new BigInteger(
+                upliftedUrl.substring(upliftedUrl.indexOf("/profile_bie/") + "/profile_bie/".length()));
+
+        WebElement upliftedBbieNode = upliftedEditPage.getNodeByPath(bbiePath);
+        waitFor(ofMillis(1000L));
+        EditBIEPage.BBIEPanel upliftedBbiePanel = upliftedEditPage.getBBIEPanel(upliftedBbieNode);
+        assertChecked(upliftedBbiePanel.getUsedCheckbox());
+        assertChecked(upliftedBbiePanel.getNillableCheckbox());
+
+        String upliftedPersistedBbiePath = getPersistedBbiePath(upliftedEditPage, bbiePath);
+        Byte upliftedIsNull = dsl().select(BBIE.IS_NULL)
+                .from(BBIE)
+                .where(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(upliftedTopLevelAsbiepId)))
+                .and(BBIE.PATH.eq(upliftedPersistedBbiePath))
+                .fetchOne(BBIE.IS_NULL);
+        assertEquals((byte) 1, upliftedIsNull, "Uplifted BBIE should preserve IS_NULL flag");
+    }
+
+    @Test
+    @DisplayName("TC_29_1_TA_14")
+    @DisabledIfBusinessTermProperty(value = false)
+    public void uplift_transfers_assigned_business_terms_on_asbie_and_bbie() {
+        String prevRelease = "10.8.7.1";
+        String currRelease = "10.9";
+
+        AppUserObject endUser = getAPIFactory().getAppUserAPI().createRandomEndUserAccount(false);
+        thisAccountWillBeDeletedAfterTests(endUser);
+
+        LibraryObject library = getAPIFactory().getLibraryAPI().getLibraryByName("connectSpec");
+        BusinessContextObject context = getAPIFactory().getBusinessContextAPI().createRandomBusinessContext(endUser);
+        ASCCPObject asccp = getAPIFactory().getCoreComponentAPI().getASCCPByDENAndReleaseNum(
+                library, "Change Acknowledge Shipment Status. Change Acknowledge Shipment Status", prevRelease);
+        TopLevelASBIEPObject sourceBIE = getAPIFactory().getBusinessInformationEntityAPI()
+                .generateRandomTopLevelASBIEP(Collections.singletonList(context), asccp, endUser, "WIP");
+
+        BusinessTermObject asbieTerm = getAPIFactory().getBusinessTermAPI().createRandomBusinessTerm(endUser);
+        BusinessTermObject bbieTerm = getAPIFactory().getBusinessTermAPI().createRandomBusinessTerm(endUser);
+        String asbiePath = "/Change Acknowledge Shipment Status/Application Area";
+        String bbiePath = "/Change Acknowledge Shipment Status/System Environment Code";
+        String asbieTypeCode = "UP_ASBIE";
+        String bbieTypeCode = "UP_BBIE";
+
+        HomePage homePage = loginPage().signIn(endUser.getLoginId(), endUser.getPassword());
+        BIEMenu bieMenu = homePage.getBIEMenu();
+        EditBIEPage sourceEditPage = bieMenu.openViewEditBIESubMenu().openEditBIEPage(sourceBIE);
+
+        EditBIEPage.ASBIEPanel sourceAsbiePanel = sourceEditPage.getASBIEPanel(sourceEditPage.getNodeByPath(asbiePath));
+        if (!isChecked(sourceAsbiePanel.getUsedCheckbox())) {
+            sourceAsbiePanel.toggleUsed();
+        }
+        sourceAsbiePanel.setRemark("Source ASBIE remark");
+        sourceEditPage.hitUpdateButton();
+
+        sourceAsbiePanel = sourceEditPage.getASBIEPanel(sourceEditPage.getNodeByPath(asbiePath));
+        BieBusinessTermAssignDialog asbieAssignDialog = sourceAsbiePanel.openBusinessTermAssignDialog();
+        asbieAssignDialog.setSearchBusinessTerm(asbieTerm.getBusinessTerm());
+        asbieAssignDialog.hitSearch();
+        click(asbieAssignDialog.getRowCheckboxByTerm(asbieTerm.getBusinessTerm()));
+        asbieAssignDialog.setTypeCode(asbieTypeCode);
+        asbieAssignDialog.hitAssign();
+
+        sourceAsbiePanel = sourceEditPage.getASBIEPanel(sourceEditPage.getNodeByPath(asbiePath));
+        WebElement sourceAsbieChip = sourceAsbiePanel.getBusinessTermChipByTerm(asbieTerm.getBusinessTerm());
+        assertNotNull(sourceAsbieChip);
+        sourceAsbiePanel.clickPreferredStar(sourceAsbieChip);
+        await().atMost(ofSeconds(10L)).pollInterval(ofMillis(300L)).until(() -> {
+            EditBIEPage.ASBIEPanel panel = sourceEditPage.getASBIEPanel(sourceEditPage.getNodeByPath(asbiePath));
+            return panel.isChipPreferred(panel.getBusinessTermChipByTerm(asbieTerm.getBusinessTerm()));
+        });
+
+        EditBIEPage.BBIEPanel sourceBbiePanel = sourceEditPage.getBBIEPanel(sourceEditPage.getNodeByPath(bbiePath));
+        sourceBbiePanel.toggleUsed();
+        sourceEditPage.hitUpdateButton();
+
+        sourceBbiePanel = sourceEditPage.getBBIEPanel(sourceEditPage.getNodeByPath(bbiePath));
+        BieBusinessTermAssignDialog bbieAssignDialog = sourceBbiePanel.openBusinessTermAssignDialog();
+        bbieAssignDialog.setSearchBusinessTerm(bbieTerm.getBusinessTerm());
+        bbieAssignDialog.hitSearch();
+        click(bbieAssignDialog.getRowCheckboxByTerm(bbieTerm.getBusinessTerm()));
+        bbieAssignDialog.setTypeCode(bbieTypeCode);
+        bbieAssignDialog.hitAssign();
+
+        UpliftBIEPage upliftBIEPage = bieMenu.openUpliftBIESubMenu();
+        upliftBIEPage.showAdvancedSearchPanel();
+        upliftBIEPage.setSourceBranch(prevRelease);
+        upliftBIEPage.setTargetBranch(currRelease);
+        upliftBIEPage.setDEN(sourceBIE.getDen());
+        upliftBIEPage.setOwner(endUser.getLoginId());
+        upliftBIEPage.hitSearchButton();
+        WebElement tr = upliftBIEPage.getTableRecordAtIndex(1);
+        WebElement td = upliftBIEPage.getColumnByName(tr, "select");
+        click(td);
+        UpliftBIEVerificationPage upliftBIEVerificationPage = upliftBIEPage.next();
+        EditBIEPage upliftedEditPage = upliftBIEVerificationPage.uplift();
+
+        EditBIEPage.ASBIEPanel upliftedAsbiePanel = upliftedEditPage.getASBIEPanel(upliftedEditPage.getNodeByPath(asbiePath));
+        assertChecked(upliftedAsbiePanel.getUsedCheckbox());
+        WebElement upliftedAsbieChip = upliftedAsbiePanel.getBusinessTermChipByTerm(asbieTerm.getBusinessTerm());
+        assertNotNull(upliftedAsbieChip, "Uplifted ASBIE should preserve assigned business term");
+        assertTrue(upliftedAsbiePanel.isChipPreferred(upliftedAsbieChip),
+                "Uplifted ASBIE business term should preserve Preferred indicator");
+        assertEquals(asbieTypeCode, upliftedAsbiePanel.getChipTypeCode(upliftedAsbieChip),
+                "Uplifted ASBIE business term should preserve Type Code");
+
+        EditBIEPage.BBIEPanel upliftedBbiePanel = upliftedEditPage.getBBIEPanel(upliftedEditPage.getNodeByPath(bbiePath));
+        assertChecked(upliftedBbiePanel.getUsedCheckbox());
+        WebElement upliftedBbieChip = upliftedBbiePanel.getBusinessTermChipByTerm(bbieTerm.getBusinessTerm());
+        assertNotNull(upliftedBbieChip, "Uplifted BBIE should preserve assigned business term");
+        assertFalse(upliftedBbiePanel.isChipPreferred(upliftedBbieChip),
+                "Uplifted BBIE business term should preserve non-Preferred indicator");
+        assertEquals(bbieTypeCode, upliftedBbiePanel.getChipTypeCode(upliftedBbieChip),
+                "Uplifted BBIE business term should preserve Type Code");
     }
 
     @Test

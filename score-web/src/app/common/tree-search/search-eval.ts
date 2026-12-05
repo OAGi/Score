@@ -1,5 +1,8 @@
-/** What a node tells a search predicate about itself: a string, a number, a flag, or nothing at all. */
-export type AttrValue = string | number | boolean | undefined;
+/**
+ * What a node tells a search predicate about itself: a string, a number, a flag, or nothing at all. An attribute with
+ * several values (a tag list) is a list of strings; a comparison with it holds when any of its values satisfies it.
+ */
+export type AttrValue = string | number | boolean | readonly string[] | undefined;
 
 /** Reads the attribute of the node a predicate is judging. */
 export type AttrLookup = (attribute: string) => AttrValue;
@@ -30,7 +33,7 @@ export interface NodeContext {
   parent(): NodeContext | undefined;
 
   /** The nodes that share the parent, this one included, and this one's place among them. */
-  siblings(): {list: NodeContext[], index: number};
+  siblings(): { list: NodeContext[], index: number };
 
   /** Whether a strict ancestor satisfies the expression's ancestor test `k`. */
   ancestorFlag(k: number): boolean;
@@ -44,11 +47,9 @@ export interface NodeContext {
   remember(test: number, found: boolean): void;
 }
 
-/** How names are matched and what case means; fixed for a whole search. */
+/** What case means in a search; fixed for a whole search. A name is always matched by containing the step's text. */
 export interface Env {
   caseSensitive: boolean;
-  /** Names must equal the step's name instead of containing it. */
-  exact: boolean;
 }
 
 /** The node a predicate judges and where it stands among the nodes the step selected (`position()`, `last()`). */
@@ -104,9 +105,6 @@ function holds(name: string, token: string, env: Env): boolean {
     return false;
   }
   const tokenNoSpace = token.replace(/\s+/g, '');
-  if (env.exact) {
-    return env.caseSensitive ? name === token : name.toLowerCase() === token.toLowerCase();
-  }
   if (env.caseSensitive) {
     return name.indexOf(token) > -1 || name.indexOf(tokenNoSpace) > -1;
   }
@@ -148,12 +146,12 @@ function* axisNodes(axis: Axis, from: NodeContext): Generator<NodeContext> {
       return;
     }
     case 'following-sibling': {
-      const {list, index} = from.siblings();
+      const { list, index } = from.siblings();
       yield* list.slice(index + 1);
       return;
     }
     case 'preceding-sibling': {
-      const {list, index} = from.siblings();
+      const { list, index } = from.siblings();
       yield* list.slice(0, index).reverse();
       return;
     }
@@ -164,7 +162,7 @@ function* axisNodes(axis: Axis, from: NodeContext): Generator<NodeContext> {
 
 /** Judges one node of a selection with the step's predicates, as the node `position` of `size`. */
 function passes(step: CompiledStep, ctx: NodeContext, position: number, size: number, env: Env): boolean {
-  return step.predicates.every(predicate => predicate({ctx, position, size}, env));
+  return step.predicates.every(predicate => predicate({ ctx, position, size }, env));
 }
 
 /** The nodes of the selection that survive the step's predicates one after the other (each counts the survivors so far). */
@@ -172,7 +170,7 @@ function filterPositional(step: CompiledStep, nodes: NodeContext[], env: Env): N
   let selection = nodes.filter(node => passesTests(node.names, step.tests, env));
   for (const predicate of step.predicates) {
     const size = selection.length;
-    selection = selection.filter((node, i) => predicate({ctx: node, position: i + 1, size}, env));
+    selection = selection.filter((node, i) => predicate({ ctx: node, position: i + 1, size }, env));
   }
   return selection;
 }
@@ -287,7 +285,7 @@ export function stepAccepts(step: CompiledStep, ctx: NodeContext, env: Env): boo
   if (!step.positional) {
     return passes(step, ctx, 1, 1, env);
   }
-  const {list, index} = ctx.siblings();
+  const { list, index } = ctx.siblings();
   return filterPositional(step, list, env).includes(list[index]);
 }
 
@@ -309,8 +307,8 @@ export class SimpleNodeContext implements NodeContext {
     return this.children()[0];
   }
 
-  siblings(): {list: NodeContext[], index: number} {
-    return {list: this.children(), index: 0};
+  siblings(): { list: NodeContext[], index: number } {
+    return { list: this.children(), index: 0 };
   }
 
   ancestorFlag(): boolean {

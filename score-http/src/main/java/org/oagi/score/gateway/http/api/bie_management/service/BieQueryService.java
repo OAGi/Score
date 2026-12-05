@@ -1,18 +1,27 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.BieListEntryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.repository.criteria.BieListFilterCriteria;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
+import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
+import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import static org.oagi.score.gateway.http.common.util.Utility.toLowerCamelCase;
 import static org.springframework.util.StringUtils.hasLength;
@@ -24,11 +33,67 @@ public class BieQueryService {
     @Autowired
     private RepositoryFactory repositoryFactory;
 
+    @Autowired
+    private ApplicationConfigurationQueryService configService;
+
+    @Autowired
+    private TenantQueryService tenantService;
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
     public ResultAndCount<BieListEntryRecord> getBieList(
             ScoreUser requester, BieListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         var bieQuery = repositoryFactory.bieQueryRepository(requester);
         return bieQuery.getBieList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getBieList}, but when the DEN filter finds nothing, the list is searched again with its spelling
+     * corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BieListEntryRecord> getBieListCorrectingSpelling(
+            ScoreUser requester, BieListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getBieList(requester, filterCriteria, pageRequest), filterCriteria.den(),
+                term -> getBieList(requester, filterCriteria.withDen(term), pageRequest),
+                () -> getBieSearchNameList(requester), () -> null,
+                filterCriteria.expandTerms()
+                        ? repositoryFactory.abbreviationDictionaryOf(requester, filterCriteria.libraryId())
+                        : AbbreviationDictionary.EMPTY);
+    }
+
+    /**
+     * The names whose words a search of BIEs by DEN is corrected with. The DENs of the components are among them,
+     * because a word of a component is a real word, even when no BIE has it.
+     */
+    public List<String> getBieSearchNameList(ScoreUser requester) {
+        return Stream.concat(
+                repositoryFactory.ccQueryRepository(requester).getDistinctDenList().stream(),
+                repositoryFactory.bieQueryRepository(requester).getDistinctDisplayNameList().stream()
+        ).toList();
+    }
+
+    /** @param criteria what the list of the screen always applies; the tenants of the requester are added here. */
+    public List<ReleaseCountRecord> getBieCountList(ScoreUser requester, BieListFilterCriteria.Builder criteria) {
+        return countBies(requester, criteria, false);
+    }
+
+    /** How many BIEs of each release of the library have a business term assigned. */
+    public List<ReleaseCountRecord> getBieWithBusinessTermCountList(ScoreUser requester, LibraryId libraryId) {
+        return countBies(requester, BieListFilterCriteria.builder(libraryId, Collections.emptySet()), true);
+    }
+
+    private List<ReleaseCountRecord> countBies(
+            ScoreUser requester, BieListFilterCriteria.Builder criteria, boolean withBusinessTerm) {
+
+        boolean tenantEnabled = configService.isTenantEnabled(requester);
+        Collection<TenantId> userTenantIdList = (tenantEnabled && !requester.isAdministrator()) ?
+                tenantService.getUserTenantsRoleByUser(requester) : Collections.emptyList();
+
+        return repositoryFactory.bieQueryRepository(requester).getBieCountList(
+                criteria.tenantEnabled(tenantEnabled).userTenantIdList(userTenantIdList).build(), withBusinessTerm);
     }
 
     public String generatePlantUmlText(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId, String topLevelAsbiepLinkTemplate) {
@@ -63,12 +128,12 @@ public class BieQueryService {
 
         for (Map.Entry<TopLevelAsbiepSummaryRecord, Set<TopLevelAsbiepSummaryRecord>> reuses : reusesMap.entrySet()) {
             for (TopLevelAsbiepSummaryRecord reuse : reuses.getValue()) {
-                sb.append("\"" + toName(reuses.getKey()) + "\" --> \"" + toName(reuse) + "\"\n");
+                sb.append(toAlias(reuses.getKey()) + " --> " + toAlias(reuse) + "\n");
             }
         }
 
         for (Map.Entry<TopLevelAsbiepSummaryRecord, TopLevelAsbiepSummaryRecord> inherits : inheritsMap.entrySet()) {
-            sb.append("\"" + toName(inherits.getValue()) + "\" <|-- \"" + toName(inherits.getKey()) + "\"\n");
+            sb.append(toAlias(inherits.getValue()) + " <|-- " + toAlias(inherits.getKey()) + "\n");
         }
 
         sb.append("\n");
@@ -134,12 +199,17 @@ public class BieQueryService {
                 topLevelAsbiep.propertyTerm();
     }
 
+    // Names are not unique (an inherited BIE usually has the name of its base), so classes are referred to by alias.
+    private String toAlias(TopLevelAsbiepSummaryRecord topLevelAsbiep) {
+        return "bie" + topLevelAsbiep.topLevelAsbiepId();
+    }
+
     private String toClassDiagram(TopLevelAsbiepSummaryRecord topLevelAsbiep,
                                   String styleName, String topLevelAsbiepLinkTemplate,
                                   Map<TopLevelAsbiepSummaryRecord, Set<TopLevelAsbiepSummaryRecord>> reusesMap) {
         StringBuilder sb = new StringBuilder();
 
-        sb.append("class \"" + toName(topLevelAsbiep) + "\" ")
+        sb.append("class \"" + toName(topLevelAsbiep) + "\" as " + toAlias(topLevelAsbiep) + " ")
                 .append("<<").append(styleName).append(">> [[")
                 .append(topLevelAsbiepLinkTemplate.replaceAll("\\{topLevelAsbiepId\\}", topLevelAsbiep.topLevelAsbiepId().toString()))
                 .append("]] {\n");

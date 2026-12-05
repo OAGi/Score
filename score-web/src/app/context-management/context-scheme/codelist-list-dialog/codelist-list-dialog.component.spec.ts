@@ -1,4 +1,4 @@
-import {CodelistListDialogComponent} from './codelist-list-dialog.component';
+import { CodelistListDialogComponent } from './codelist-list-dialog.component';
 
 describe('CodelistListDialogComponent', () => {
   it('should be defined', () => {

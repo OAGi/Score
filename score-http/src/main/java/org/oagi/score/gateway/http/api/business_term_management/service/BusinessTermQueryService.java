@@ -8,9 +8,12 @@ import org.oagi.score.gateway.http.api.business_term_management.model.*;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AsbieBbieListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AssignedBusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.BusinessTermListFilterCriteria;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,14 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class BusinessTermQueryService {
 
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+    // The two searches by DEN. A word of a DEN of an association is a word of a DEN of a component.
+    private final SpellingCorrectingSearch assignableBieSpellingCorrectingSearch = new SpellingCorrectingSearch();
+    private final SpellingCorrectingSearch assignedTermSpellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
+
     @Autowired
     private RepositoryFactory repositoryFactory;
 
@@ -30,17 +41,24 @@ public class BusinessTermQueryService {
     private ApplicationConfigurationQueryService applicationConfigurationQueryService;
 
     /**
-     * #1752 - H1: enforce the Business Term access policy server-side on read endpoints too. A
-     * tenant with the feature disabled, or a developer-role user, cannot read business-term data
-     * via a direct API call (the navbar + BIE-editor hide the whole BT area on
-     * {@code isBusinessTermEnabled && !isDeveloper}, so reads are out of scope for developers too).
-     * Public so endpoints that don't otherwise touch the repository (e.g. the CSV template
-     * download) can apply the same gate.
+     * #1752 - H1: enforce the Business Term access policy server-side. A tenant with the feature
+     * disabled cannot read business-term data via a direct API call. Developer-role users may still
+     * <em>view</em> terms and the assignments already made, so this read gate does not exclude them;
+     * creating and assigning is gated by {@link #assertBusinessTermManageable}.
      */
     public void assertBusinessTermEnabled(ScoreUser requester) {
         if (!applicationConfigurationQueryService.isBusinessTermEnabled(requester)) {
             throw new DataAccessForbiddenException("Business Term management is not enabled.");
         }
+    }
+
+    /**
+     * The read gate plus the developer exclusion, for endpoints that only support creating or
+     * assigning business terms (uniqueness checks, the BIE picker for assignment, the import
+     * template). Public so the controller can apply it to endpoints that do not touch the repository.
+     */
+    public void assertBusinessTermManageable(ScoreUser requester) {
+        assertBusinessTermEnabled(requester);
         if (requester.isDeveloper()) {
             throw new DataAccessForbiddenException(
                     "Business Term management is not available to developer-role users.");
@@ -60,10 +78,24 @@ public class BusinessTermQueryService {
         }
     }
 
+    /**
+     * Like {@link #getBusinessTermList}, but when the business term search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BusinessTermListEntryRecord> getBusinessTermListCorrectingSpelling(
+            ScoreUser requester, BusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getBusinessTermList(requester, filterCriteria, pageRequest), filterCriteria.businessTerm(),
+                term -> getBusinessTermList(requester, filterCriteria.withBusinessTerm(term), pageRequest),
+                () -> repositoryFactory.businessTermQueryRepository(requester).getDistinctBusinessTermNameList(),
+                () -> componentWordDictionary.get(requester));
+    }
+
     public boolean checkUniqueness(
             ScoreUser requester, BusinessTermId businessTermId, String businessTerm, String externalReferenceUri) {
 
-        assertBusinessTermEnabled(requester);
+        assertBusinessTermManageable(requester);
         var businessTermQuery = repositoryFactory.businessTermQueryRepository(requester);
         return businessTermQuery.checkUniqueness(businessTermId, businessTerm, externalReferenceUri);
     }
@@ -75,6 +107,13 @@ public class BusinessTermQueryService {
         return businessTermQuery.getBusinessTermDetails(businessTermId);
     }
 
+    public List<BusinessTermUsageRecord> getBusinessTermUsageList(ScoreUser requester, BusinessTermId businessTermId) {
+
+        assertBusinessTermEnabled(requester);
+        var businessTermQuery = repositoryFactory.businessTermQueryRepository(requester);
+        return businessTermQuery.getBusinessTermUsageList(businessTermId);
+    }
+
     public ResultAndCount<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
             ScoreUser requester, AssignedBusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
@@ -83,11 +122,24 @@ public class BusinessTermQueryService {
         return businessTermQuery.getAssignedBusinessTermList(filterCriteria, pageRequest);
     }
 
+    /**
+     * Like {@link #getAssignedBusinessTermList}, but when the DEN search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermListCorrectingSpelling(
+            ScoreUser requester, AssignedBusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return assignedTermSpellingCorrectingSearch.search(
+                getAssignedBusinessTermList(requester, filterCriteria, pageRequest), filterCriteria.bieDen(),
+                term -> getAssignedBusinessTermList(requester, filterCriteria.withBieDen(term), pageRequest),
+                () -> repositoryFactory.ccQueryRepository(requester).getDistinctDenList());
+    }
+
     public boolean checkAssignmentUniqueness(
             ScoreUser requester, AsbieId asbieId, BusinessTermId businessTermId,
             String typeCode, AsbieBusinessTermId exceptAsbieBusinessTermId) {
 
-        assertBusinessTermEnabled(requester);
+        assertBusinessTermManageable(requester);
         var businessTermQuery = repositoryFactory.businessTermQueryRepository(requester);
         return businessTermQuery.checkAssignmentUniqueness(asbieId, businessTermId, typeCode, exceptAsbieBusinessTermId);
     }
@@ -96,7 +148,7 @@ public class BusinessTermQueryService {
             ScoreUser requester, BbieId bbieId, BusinessTermId businessTermId,
             String typeCode, BbieBusinessTermId exceptBbieBusinessTermId) {
 
-        assertBusinessTermEnabled(requester);
+        assertBusinessTermManageable(requester);
         var businessTermQuery = repositoryFactory.businessTermQueryRepository(requester);
         return businessTermQuery.checkAssignmentUniqueness(bbieId, businessTermId, typeCode, exceptBbieBusinessTermId);
     }
@@ -104,15 +156,28 @@ public class BusinessTermQueryService {
     public ResultAndCount<AsbieBbieListEntryRecord> getAsbieBbieList(
             ScoreUser requester, AsbieBbieListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
-        assertBusinessTermEnabled(requester);
+        assertBusinessTermManageable(requester);
         var businessTermQuery = repositoryFactory.businessTermQueryRepository(requester);
         return businessTermQuery.getAsbieBbieList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getAsbieBbieList}, but when the DEN search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<AsbieBbieListEntryRecord> getAsbieBbieListCorrectingSpelling(
+            ScoreUser requester, AsbieBbieListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return assignableBieSpellingCorrectingSearch.search(
+                getAsbieBbieList(requester, filterCriteria, pageRequest), filterCriteria.den(),
+                term -> getAsbieBbieList(requester, filterCriteria.withDen(term), pageRequest),
+                () -> repositoryFactory.ccQueryRepository(requester).getDistinctDenList());
     }
 
     public List<AsbieBbieListEntryRecord> getAsbieBbieList(
             ScoreUser requester, Collection<AsbieId> asbieIdList, Collection<BbieId> bbieIdList) {
 
-        assertBusinessTermEnabled(requester);
+        assertBusinessTermManageable(requester);
         var businessTermQuery = repositoryFactory.businessTermQueryRepository(requester);
         return businessTermQuery.getAsbieBbieList(asbieIdList, bbieIdList);
     }

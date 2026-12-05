@@ -2,16 +2,13 @@ package org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_
 
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.oas_management.model.OasOperationId;
-import org.oagi.score.gateway.http.api.oas_management.model.Operation;
 import org.oagi.score.gateway.http.api.oas_management.model.OpenAPITemplateForVerbOption;
+import org.oagi.score.gateway.http.api.oas_management.model.Operation;
 
 import java.math.BigInteger;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Detects the illegal path-item collapse: two distinct operations fighting over the same body slot on one

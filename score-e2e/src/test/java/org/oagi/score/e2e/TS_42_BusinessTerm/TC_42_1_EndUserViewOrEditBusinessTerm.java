@@ -17,7 +17,10 @@ import org.oagi.score.e2e.obj.*;
 import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.bie.BieBusinessTermAssignDialog;
 import org.oagi.score.e2e.page.bie.EditBIEPage;
-import org.oagi.score.e2e.page.business_term.*;
+import org.oagi.score.e2e.page.business_term.CreateBusinessTermPage;
+import org.oagi.score.e2e.page.business_term.EditBusinessTermPage;
+import org.oagi.score.e2e.page.business_term.UploadBusinessTermsPage;
+import org.oagi.score.e2e.page.business_term.ViewEditBusinessTermPage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
@@ -359,14 +362,18 @@ public class TC_42_1_EndUserViewOrEditBusinessTerm extends BaseTest {
 
         // #1752 - H1: the navbar and BIE editor hide the Business Term area from developers
         // (isBusinessTermEnabled && !isDeveloper). The REST endpoints must not trust the UI: a direct
-        // API call by a developer is rejected server-side with 403, for both reads and writes. The
-        // suite only runs when the feature flag is on, so a 403 here is unambiguously the role gate.
+        // API call by a developer to create or assign business terms is rejected server-side with 403.
+        // A developer may view the terms and the assignments already made, so a plain read is allowed.
+        // The suite only runs when the feature flag is on, so a 403 here is unambiguously the role gate.
         loginPage().signIn(developer.getLoginId(), developer.getPassword());
         AuthenticatedApiClient api = new AuthenticatedApiClient(getDriver(), getConfig().getBaseUrl());
 
         AuthenticatedApiClient.ApiResponse readResponse = api.getJson("/api/business-terms/1");
-        assertEquals(403, readResponse.statusCode());
-        assertTrue(String.valueOf(readResponse.header("X-Error-Message")).contains("developer"));
+        assertNotEquals(403, readResponse.statusCode());
+
+        AuthenticatedApiClient.ApiResponse templateResponse = api.getJson("/api/business-terms/csv/template");
+        assertEquals(403, templateResponse.statusCode());
+        assertTrue(String.valueOf(templateResponse.header("X-Error-Message")).contains("developer"));
 
         String createBody = "{\"businessTerm\":\"bt_" + RandomStringUtils.secure().nextAlphanumeric(8)
                 + "\",\"externalReferenceUri\":\"https://example.org/"

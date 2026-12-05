@@ -1,10 +1,6 @@
 package org.oagi.score.e2e.TS_18_DraftReleaseBranchCoreComponentCodeListAccessDevelopersEndUsers;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.oagi.score.e2e.BaseTest;
@@ -29,9 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.oagi.score.e2e.impl.PageHelper.*;
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -110,13 +104,13 @@ public class TC_18_1_CoreComponentAccess extends BaseTest {
         releaseAssignmentPage.hitAssignAllButton();
         releaseAssignmentPage.hitValidateButton();
         List<String> validationErrors = getDriver().findElements(By.cssSelector(".errors .message"))
-                .stream().map(WebElement::getText).toList();
+                .stream().map(e -> e.getAttribute("textContent").trim()).toList();
         assertEquals("All components are valid.", getSnackBarMessage(getDriver()),
                 "Only this test user's candidate components should be assigned: " + validationErrors);
         releaseAssignmentPage.hitCreateButton();
         if (getDriver().getCurrentUrl().contains("/assign")) {
             validationErrors = getDriver().findElements(By.cssSelector(".errors .message"))
-                    .stream().map(WebElement::getText).toList();
+                    .stream().map(e -> e.getAttribute("textContent").trim()).toList();
             fail("The release draft was rejected by validation: " + validationErrors);
         }
         ReleaseObject newDraftRelease = null;

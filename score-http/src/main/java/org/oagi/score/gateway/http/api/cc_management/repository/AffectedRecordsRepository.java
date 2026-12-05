@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.cc_management.repository;
 
-import org.oagi.score.gateway.http.change.RecordType;
 import org.oagi.score.gateway.http.change.RecordRef;
+import org.oagi.score.gateway.http.change.RecordType;
 
 import java.math.BigInteger;
 import java.util.Collection;

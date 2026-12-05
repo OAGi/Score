@@ -1,5 +1,5 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const template = (path: string) => readFileSync(join(process.cwd(), 'src/app', path), 'utf8');
 

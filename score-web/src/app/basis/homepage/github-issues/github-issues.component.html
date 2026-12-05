@@ -1,0 +1,135 @@
+@if (enabled) {
+  <section class="github-issues">
+    <h2 class="github-issues-title">GitHub Issues</h2>
+    <div class="github-issues-box" [class.is-busy]="busy" [attr.aria-busy]="busy">
+      @if (busy) {
+        <!-- Over the box, and out of the way of the pointer: another choice can be made while this one is read. -->
+        <div class="github-issues-spinner">
+          <mat-spinner [diameter]="40" aria-label="Loading the linked issues"></mat-spinner>
+        </div>
+      }
+      @if (!selected) {
+        @if (!loading) {
+          <div class="github-issues-empty">{{ failed ? 'Could not load the linked issues.' : 'No linked issues' }}</div>
+        }
+      } @else {
+        <div class="github-issues-head">
+          <mat-select class="github-issues-select" id="github-issues-milestone" aria-label="Milestone" panelClass="github-issues-milestone-panel"
+                      panelWidth="18rem" [value]="selected.title" (selectionChange)="onMilestoneChange($event.value)"
+                      (openedChange)="onMilestoneSelectOpened($event)">
+            <mat-select-trigger>{{ selected.title }} ({{ selected.openCount }} open)</mat-select-trigger>
+            <mat-option>
+              <ngx-mat-select-search [formControl]="milestoneSearch" placeholderLabel="Search milestones"
+                                     ariaLabel="Search milestones"/>
+            </mat-option>
+            @for (milestone of foundMilestones; track milestone.title) {
+              <mat-option [value]="milestone.title">{{ milestone.title }} ({{ milestone.openCount }} open)</mat-option>
+            }
+            @let found = foundMilestones;
+            @if (!found.length) {
+              <mat-option disabled>No matching milestone</mat-option>
+            }
+            @if (!found.includes(selected)) {
+              <!-- A select shows its value only while it has an option for it: the search must not take this one away. -->
+              <mat-option class="github-issues-hidden-option" [value]="selected.title" disabled>{{ selected.title }}</mat-option>
+            }
+          </mat-select>
+          <div class="github-issues-states" role="group" aria-label="Issue state">
+            @for (item of states; track item.value) {
+              <button type="button" [class.active]="state === item.value" [attr.aria-pressed]="state === item.value"
+                      (click)="onStateChange(item.value)">
+                {{ item.label }} <span class="github-issues-count">{{ countIn(item.value) | number }}</span>
+              </button>
+            }
+          </div>
+          <mat-button-toggle-group class="github-issues-scope" hideSingleSelectionIndicator aria-label="Which issues"
+                                   [value]="scope" (change)="onScopeChange($event.value)">
+            <mat-button-toggle value="all" [aria-label]="'All (' + allCount + ')'"
+                               [matTooltip]="'All (' + allCount + ')'">
+              <fa-icon [icon]="allIcon"></fa-icon>
+            </mat-button-toggle>
+            <mat-button-toggle value="mine" [aria-label]="'Mine (' + myCount + ')'"
+                               [matTooltip]="'Mine (' + myCount + ')'">
+              <fa-icon [icon]="mineIcon"></fa-icon>
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+
+        @if (!rows.length) {
+          @if (!pageLoading) {
+            <div class="github-issues-empty">
+              @if (pageFailed) {
+                Could not load the linked issues.
+              } @else {
+                No {{ state }} issues{{ scope === 'mine' ? ' of yours' : '' }} in this milestone
+              }
+            </div>
+          }
+        } @else {
+          <div class="github-issues-table-area" [class.is-loading]="pageLoading">
+            <table mat-table matSort class="github-issues-table" [class.compact]="compact()" [dataSource]="rows" (matSortChange)="onSortChange($event)" matSortDisableClear
+                   [matSortActive]="sort.active" [matSortDirection]="sort.direction">
+              <ng-container matColumnDef="issue">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header score-table-column-resize defaultWidth="40%">Issue</th>
+                <td mat-cell *matCellDef="let entry" class="github-issues-subject">
+                  <a class="github-issues-number" [href]="entry.issue.htmlUrl" target="_blank" rel="noopener">{{ issueLabel(entry) }}</a>
+                  <span>{{ entry.issue.title }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="assignees">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header score-table-column-resize defaultWidth="13%">Assignees</th>
+                <td mat-cell *matCellDef="let entry" class="github-issues-assignees">
+                  @for (assignee of entry.issue.assignees; track assignee.login) {
+                    <div>{{ assignee.login }}</div>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="components">
+                <th mat-header-cell *matHeaderCellDef score-table-column-resize defaultWidth="33%">Linked components</th>
+                <td mat-cell *matCellDef="let entry">
+                  <ng-container *ngTemplateOutlet="linkedComponents; context: {$implicit: entry}"/>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="linkedAt">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header score-table-column-resize [resizable]="false">Linked on</th>
+                <td mat-cell *matCellDef="let entry" class="github-issues-linked">{{ entry.linkedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="compact">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let entry">
+                  <score-record-compact-row [record]="compactRecord(entry)">
+                    <ng-container *ngTemplateOutlet="linkedComponents; context: {$implicit: entry}"/>
+                  </score-record-compact-row>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let entry; columns: displayedColumns"></tr>
+            </table>
+          </div>
+          @if (length > pageSizeOptions[0]) {
+            <score-paginator aria-label="Pages of issues" showFirstLastButtons
+                             [length]="length" [pageIndex]="pageIndex" [pageSize]="pageSize"
+                             [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)"/>
+          }
+        }
+      }
+    </div>
+  </section>
+}
+
+<ng-template #linkedComponents let-entry>
+  @for (component of entry.components; track component.ccType + component.manifestId) {
+    <div class="github-issues-component">
+      <span class="github-issues-state"
+            [style.background-color]="stateStyle?.(component.state)?.bg_color"
+            [style.color]="stateStyle?.(component.state)?.text_color">{{ component.state }}</span>
+      <a [routerLink]="componentLink(component)">{{ component.name }}</a>
+      <span class="github-issues-owner">{{ component.releaseNum }} · {{ component.ownerLoginId }}</span>
+    </div>
+  }
+</ng-template>

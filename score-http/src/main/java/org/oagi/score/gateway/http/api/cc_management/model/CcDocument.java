@@ -2,6 +2,8 @@ package org.oagi.score.gateway.http.api.cc_management.model;
 
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -29,10 +31,7 @@ import org.oagi.score.gateway.http.api.tag_management.model.TagSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public interface CcDocument {
 
@@ -65,6 +64,10 @@ public interface CcDocument {
     XbtSummaryRecord getXbt(XbtManifestId xbtManifestId);
 
     List<XbtSummaryRecord> getXbtListByName(String name);
+
+    default List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return Collections.emptyList();
+    }
 
     List<AccSummaryRecord> getAccListByBasedAccManifestId(AccManifestId basedAccManifestId);
 
@@ -116,6 +119,10 @@ public interface CcDocument {
     CodeListSummaryRecord getCodeList(CodeListManifestId codeListManifestId);
 
     AgencyIdListSummaryRecord getAgencyIdList(AgencyIdListManifestId agencyIdListManifestId);
+
+    default AgencyIdListValueSummaryRecord getAgencyIdListValue(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return null;
+    }
 
     BlobContentSummaryRecord getBlobContent(BlobContentManifestId blobContentManifestId);
 

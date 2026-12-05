@@ -1,19 +1,19 @@
 package org.oagi.score.gateway.http.api.release_management.service;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.apache.commons.io.FileUtils;
 import org.jooq.DSLContext;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.export.ExportContext;
 import org.oagi.score.gateway.http.api.export.impl.ExportSchemaModuleVisitor;
 import org.oagi.score.gateway.http.api.export.impl.JSONExportSchemaModuleVisitor;
 import org.oagi.score.gateway.http.api.export.impl.StandaloneExportContextBuilder;
 import org.oagi.score.gateway.http.api.export.impl.XMLExportSchemaModuleVisitor;
 import org.oagi.score.gateway.http.api.export.model.JsonSchemaNamingStrategy;
-import org.oagi.score.gateway.http.api.export.model.SchemaNamingStrategy;
 import org.oagi.score.gateway.http.api.export.model.SchemaModule;
+import org.oagi.score.gateway.http.api.export.model.SchemaNamingStrategy;
 import org.oagi.score.gateway.http.api.export.model.XmlSchemaNamingStrategy;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
@@ -22,12 +22,10 @@ import org.oagi.score.gateway.http.api.release_management.controller.payload.Gen
 import org.oagi.score.gateway.http.api.release_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.criteria.ReleaseListFilterCriteria;
-import org.oagi.score.gateway.http.common.model.ExportStandaloneSchemaResponse;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.ResultAndCount;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Zip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +49,11 @@ import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
 @Service
 @Transactional(readOnly = true)
 public class ReleaseQueryService {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -111,6 +114,20 @@ public class ReleaseQueryService {
                                                                  ReleaseListFilterCriteria filterCriteria,
                                                                  PageRequest pageRequest) {
         return query(requester).getReleaseList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getReleaseList}, but when the release number search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<ReleaseListEntryRecord> getReleaseListCorrectingSpelling(
+            ScoreUser requester, ReleaseListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getReleaseList(requester, filterCriteria, pageRequest), filterCriteria.releaseNum(),
+                term -> getReleaseList(requester, filterCriteria.withReleaseNum(term), pageRequest),
+                () -> query(requester).getDistinctReleaseNumList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     /**
@@ -177,9 +194,19 @@ public class ReleaseQueryService {
         return query(requester).getAssignComponents(releaseId);
     }
 
+    /**
+     * The script has the accounts of the developers in it, so only a developer may ask for it, and only for the release that the page
+     * offers it for: the latest release that is published, whether or not a newer one that is not published yet exists.
+     */
+    @AccessControl(requiredAnyRole = {DEVELOPER})
     public GenerateMigrationScriptResponse generateMigrationScript(ScoreUser requester, ReleaseId releaseId,
                                                                    boolean includeBieViewOrder) throws IOException {
         ReleaseSummaryRecord release = requireReleaseSummary(requester, releaseId);
+        boolean latest = latestPublishedRelease(query(requester), release.libraryId())
+                .filter(e -> e.releaseId().equals(releaseId)).isPresent();
+        if (!latest) {
+            throw new IllegalArgumentException("A migration script can only be generated for the latest release that is published.");
+        }
 
         MigrationScriptGenerator generator = new MigrationScriptGenerator(dslContext, resourceLoader,
                 BigInteger.valueOf(100000000L), includeBieViewOrder);
@@ -187,6 +214,21 @@ public class ReleaseQueryService {
 
         String fileName = release.releaseNum().replace(".", "_") + ".zip";
         return new GenerateMigrationScriptResponse(fileName, file);
+    }
+
+    /**
+     * The latest release of a library that is published: the one before the working release, or the first one before it that is
+     * published, found by going back through the {@code prev} of each release. A release that is not published yet is not in the way.
+     */
+    private static Optional<ReleaseSummaryRecord> latestPublishedRelease(ReleaseQueryRepository query, LibraryId libraryId) {
+        ReleaseDetailsRecord working = query.getReleaseDetails(libraryId, "Working");
+        ReleaseSummaryRecord release = (working != null) ? working.prev() : null;
+        Set<ReleaseId> seen = new HashSet<>();
+        while (release != null && release.state() != ReleaseState.Published && seen.add(release.releaseId())) {
+            ReleaseDetailsRecord details = query.getReleaseDetails(release.releaseId());
+            release = (details != null) ? details.prev() : null;
+        }
+        return (release != null && release.state() == ReleaseState.Published) ? Optional.of(release) : Optional.empty();
     }
 
     public ExportStandaloneSchemaResponse exportStandaloneSchema(

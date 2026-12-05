@@ -1,5 +1,5 @@
-import {FormControl, Validators} from '@angular/forms';
-import {CARDINALITY_MAX_PATTERN} from './cardinality-max-pattern';
+import { FormControl, Validators } from '@angular/forms';
+import { CARDINALITY_MAX_PATTERN } from './cardinality-max-pattern';
 
 describe('CARDINALITY_MAX_PATTERN', () => {
   const validate = (value: string) => Validators.pattern(CARDINALITY_MAX_PATTERN)(new FormControl(value));

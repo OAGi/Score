@@ -1,6 +1,14 @@
-import {ChangeDetectionStrategy, Component, Input, ViewChild} from '@angular/core';
-import {MatSidenav} from '@angular/material/sidenav';
-import {Comment} from '../../cc-management/domain/core-component-node';
+import { ChangeDetectionStrategy, Component, Input, ViewChild } from '@angular/core';
+import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
+import { Comment } from '../../cc-management/domain/core-component-node';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { BasePageComponent } from '../base-page/base-page.component';
+import { DateAgoPipe } from '../utility';
 
 /** What the comment drawer needs from a comment control (shared by the CC, code list and agency ID list controls). */
 export interface CommentDrawerControl {
@@ -32,14 +40,14 @@ export interface CommentDrawerControl {
  * The host component reaches the drawer through the `sidenav` property of this component.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [MatSidenavContainer, MatSidenav, MatIconButton, MatIcon, MatFormField, MatInput, FormsModule, MatButton, MatSidenavContent, MatProgressBar, BasePageComponent, DateAgoPipe],
   selector: 'score-sidenav-page',
-  standalone: false,
-  templateUrl: './sidenav-page.component.html',
   styleUrl: './sidenav-page.component.css',
-  changeDetection: ChangeDetectionStrategy.Eager
+  templateUrl: './sidenav-page.component.html'
 })
 export class SidenavPageComponent {
-  @ViewChild('sidenav', {static: true}) sidenav: MatSidenav;
+  @ViewChild('sidenav', { static: true }) sidenav: MatSidenav;
 
   /** Renders the comment drawer content; without it the drawer stays empty. */
   @Input() commentControl: CommentDrawerControl | null = null;

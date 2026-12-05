@@ -60,22 +60,31 @@
         </button>
       }
       @if (releaseDetail.state === 'Initialized') {
-        <button mat-raised-button color="warn"
-          (click)="createDraft()">
-          Create Draft
-        </button>
+        <span [matTooltip]="stateChangeTooltip">
+          <button mat-raised-button color="warn"
+            [disabled]="stateChangeDisabled"
+            (click)="createDraft()">
+            Create Draft
+          </button>
+        </span>
       }
       @if (releaseDetail.state === 'Draft') {
-        <button mat-raised-button color="warn"
-          (click)="updateState('Initialized')">
-          Back to Initialized
-        </button>
+        <span [matTooltip]="stateChangeTooltip">
+          <button mat-raised-button color="warn"
+            [disabled]="stateChangeDisabled"
+            (click)="updateState('Initialized')">
+            Back to Initialized
+          </button>
+        </span>
       }
       @if (releaseDetail.state === 'Draft') {
-        <button mat-raised-button color="accent"
-          (click)="updateState('Published')">
-          Publish
-        </button>
+        <span [matTooltip]="stateChangeTooltip">
+          <button mat-raised-button color="accent"
+            [disabled]="stateChangeDisabled"
+            (click)="updateState('Published')">
+            Publish
+          </button>
+        </span>
       }
       @if (releaseDetail.state === 'Draft' || releaseDetail.state === 'Published') {
         <button mat-raised-button color="info"

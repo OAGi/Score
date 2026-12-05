@@ -1,14 +1,14 @@
-import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {StateProgressBarItem} from './state-progress-bar';
-import {HttpParams} from '@angular/common/http';
-import {base64Encode} from '../utility';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { StateProgressBarItem, stateProgressBarQuery } from './state-progress-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  standalone: false,
-  selector: 'score-state-progress-bar',
-  templateUrl: './state-progress-bar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./state-progress-bar.component.css']
+  imports: [MatTooltip, RouterLink],
+  selector: 'score-state-progress-bar',
+  styleUrl: './state-progress-bar.component.css',
+  templateUrl: './state-progress-bar.component.html'
 })
 export class StateProgressBarComponent implements OnInit {
 
@@ -22,14 +22,7 @@ export class StateProgressBarComponent implements OnInit {
   }
 
   getParams(item: StateProgressBarItem): string {
-    if (item.href.length === 1) {
-      return '';
-    }
-    let params = new HttpParams();
-    for (const param of item.href[1]) {
-      params = params.set(param.key, param.value);
-    }
-    return base64Encode(params.toString());
+    return stateProgressBarQuery(item);
   }
 
   getWidth(item: StateProgressBarItem): number {

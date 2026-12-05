@@ -1,8 +1,8 @@
-<score-dialog-page>
+<score-dialog-page [actionsShown]="selection.selected.length > 0">
   <score-title-with-library-selector dialogTitle [title]="title"
       [libraries]="mappedLibraries"
       (libraryChange)="onLibraryChange($event)"/>
-  <score-table-view emptyMessage="No Code List" [table]="columns" [load]="load" [selection]="selection" singleSelect
+  <score-table-view searchClearsSort emptyMessage="No Code List" [table]="columns" [load]="load" [selection]="selection" singleSelect
         [syncUrl]="false" [extraParams]="extraParams()" [ready]="ready()" advancedSearchOffset="11.5rem">
 
     <div searchPrefix class="d-flex">

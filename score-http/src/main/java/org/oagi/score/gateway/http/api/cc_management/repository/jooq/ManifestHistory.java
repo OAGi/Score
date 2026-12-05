@@ -9,13 +9,13 @@ import java.math.BigInteger;
  * one of the release before it. Both are answered by one query, whatever the number of the releases, not by one query for
  * each release.
  */
-final class ManifestHistory {
+public final class ManifestHistory {
 
     private ManifestHistory() {
     }
 
     /** The manifest the component has in the first release it was in, or null when the manifest is not there. */
-    static BigInteger since(DSLContext dsl, String table, String pk, String prev, BigInteger manifestId) {
+    public static BigInteger since(DSLContext dsl, String table, String pk, String prev, BigInteger manifestId) {
         if (manifestId == null) {
             return null;
         }
@@ -32,7 +32,7 @@ final class ManifestHistory {
      * The manifest of the latest release before in which the record of the component was not the one it has now, or null
      * when the record is the same in every release before.
      */
-    static BigInteger lastChanged(DSLContext dsl, String table, String pk, String prev, String record, BigInteger manifestId) {
+    public static BigInteger lastChanged(DSLContext dsl, String table, String pk, String prev, String record, BigInteger manifestId) {
         if (manifestId == null) {
             return null;
         }

@@ -1,4 +1,4 @@
-import {BdtDetailComponent} from './bdt-detail.component';
+import { BdtDetailComponent } from './bdt-detail.component';
 
 describe('BdtDetailComponent', () => {
   it('should be defined', () => {

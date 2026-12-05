@@ -1,21 +1,35 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {finalize} from 'rxjs/operators';
-import {NamespaceSummary} from '../../../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../../../namespace-management/domain/namespace.service';
-import {ModuleElement, ModuleSetSummary, Tile} from '../../../domain/module';
-import {ModuleService} from '../../../domain/module.service';
-import {FormControl} from '@angular/forms';
-import {ReplaySubject, Subscription} from 'rxjs';
-import {initFilter} from '../../../../common/utility';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs/operators';
+import { NamespaceSummary } from '../../../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../../../namespace-management/domain/namespace.service';
+import { ModuleElement, ModuleSetSummary, Tile } from '../../../domain/module';
+import { moduleNameError } from '../../../domain/module-name';
+import { ModuleService } from '../../../domain/module.service';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ReplaySubject, Subscription } from 'rxjs';
+import { initFilter } from '../../../../common/utility';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
+import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { AsyncPipe } from '@angular/common';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { ModuleFinderComponent } from '../../../module-finder/module-finder.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-add-dialog',
-  templateUrl: './module-add-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-add-dialog.component.css']
+  imports: [MatProgressSpinner, DialogPageComponent, ModuleFinderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, MatIcon, MatCheckbox, AsyncPipe],
+  selector: 'score-module-add-dialog',
+  styleUrl: './module-add-dialog.component.css',
+  templateUrl: './module-add-dialog.component.html'
 })
 export class ModuleAddDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleAddDialogComponent>>(MatDialogRef);
@@ -23,7 +37,6 @@ export class ModuleAddDialogComponent implements OnInit {
   private namespaceService = inject(NamespaceService);
   private moduleService = inject(ModuleService);
   data = inject(MAT_DIALOG_DATA);
-
 
   parentDirName: string;
   moduleSetId: number;
@@ -56,7 +69,6 @@ export class ModuleAddDialogComponent implements OnInit {
   constructor() {
     const data = this.data;
 
-
     this.moduleSetId = data.moduleSetId;
     this.libraryId = data.libraryId;
     this.parentModuleId = data.parentModuleId;
@@ -87,7 +99,7 @@ export class ModuleAddDialogComponent implements OnInit {
       next: resp => {
         this.rootElement = resp as ModuleElement;
         this.tiles = [];
-        this.tiles.push({elements: this.rootElement.children, current: undefined});
+        this.tiles.push({ elements: this.rootElement.children, current: undefined });
         if (this.rootElement.children && this.rootElement.children.length > 0) {
           this.onClickElement(this.tiles[0], this.tiles[0].elements[0]);
         }
@@ -156,7 +168,7 @@ export class ModuleAddDialogComponent implements OnInit {
       this.tiles.splice(tileIndex, this.tiles.length - tileIndex);
     }
     if (element.directory) {
-      this.tiles.push({elements: element.children.sort(this._sort), current: undefined});
+      this.tiles.push({ elements: element.children.sort(this._sort), current: undefined });
     }
   }
 
@@ -165,12 +177,13 @@ export class ModuleAddDialogComponent implements OnInit {
     return e2.directory - e1.directory ? e2.directory - e1.directory : e1.name > e2.name ? 1 : -1;
   }
 
-
   /**
    * A directory cannot be copied into itself or into one of its sub directories: the copy would be copied again
    * and again. It only applies when the copy source is the module set that is being edited, because the destination
    * is a module of that module set.
    */
+  readonly isCopyBlockedFn = (element: ModuleElement): boolean => this.isCopyBlocked(element);
+
   isCopyBlocked(element: ModuleElement): boolean {
     if (!element || this.selectedModuleSetId !== this.moduleSetId) {
       return false;
@@ -208,10 +221,14 @@ export class ModuleAddDialogComponent implements OnInit {
   }
 
   canCreateModule(): boolean {
-    return !!this.module.name;
+    return !!this.module.name && !this.nameError(this.module.name);
   }
 
   canCreateModuleDir(): boolean {
-    return !!this.moduleDir.name;
+    return !!this.moduleDir.name && !this.nameError(this.moduleDir.name);
+  }
+
+  nameError(name: string): string | null {
+    return moduleNameError(name);
   }
 }

@@ -1,6 +1,6 @@
-import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   DiscardLibraryCheck,
   LibraryDetails,
@@ -8,11 +8,11 @@ import {
   LibraryReleaseDependenciesResponse,
   LibrarySummary
 } from './library';
-import {PageResponse} from '../../basis/basis';
-import {map} from 'rxjs/operators';
-import {SUPPRESS_ERROR_ALERT} from '../../authentication/auth.service';
+import { PageResponse } from '../../basis/basis';
+import { map } from 'rxjs/operators';
+import { SUPPRESS_ERROR_ALERT } from '../../authentication/auth.service';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class LibraryService {
   private http = inject(HttpClient);
 
@@ -71,21 +71,21 @@ export class LibraryService {
   }
 
   getLibraryList(params: HttpParams): Observable<PageResponse<LibraryListEntry>> {
-    return this.http.get<PageResponse<LibraryListEntry>>('/api/libraries', {params}).pipe(
-        map((res: PageResponse<LibraryListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<LibraryListEntry>>('/api/libraries', { params }).pipe(
+      map((res: PageResponse<LibraryListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 

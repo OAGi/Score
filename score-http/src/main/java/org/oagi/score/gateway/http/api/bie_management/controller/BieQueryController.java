@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.bie_management.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
@@ -11,6 +12,7 @@ import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.plantuml.service.PlantUmlService;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
 import org.oagi.score.gateway.http.common.model.*;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static java.util.stream.Collectors.toSet;
@@ -50,9 +53,11 @@ public class BieQueryController {
     private PlantUmlService plantUmlService;
 
     @GetMapping()
-    public PageResponse<BieListEntryRecord> getBieList(
+    public CorrectedPageResponse<BieListEntryRecord> getBieList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
-            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "libraryId", required = false)
+            @Parameter(description = "Required unless 'topLevelAsbiepIds' is given.")
+            LibraryId libraryId,
             @RequestParam(name = "releaseIds", required = false) String releaseIds,
             @RequestParam(name = "den", required = false) String den,
             @RequestParam(name = "propertyTerm", required = false) String propertyTerm,
@@ -112,6 +117,12 @@ public class BieQueryController {
                     "Example: `-releaseNum,+lastUpdateTimestamp,state` is equivalent to `releaseNum desc, lastUpdateTimestamp asc, state asc`.")
             String orderBy,
 
+            @RequestParam(name = "expandTerms", required = false)
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.")
+            Boolean expandTerms,
+
             @RequestParam(name = "pageIndex", required = false)
             @Parameter(description = "Index of the page to retrieve (zero-based). " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
@@ -121,6 +132,10 @@ public class BieQueryController {
             @Parameter(description = "Number of records per page. " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
             Integer pageSize) {
+
+        if (libraryId == null && separate(topLevelAsbiepIds).findAny().isEmpty()) {
+            throw new IllegalArgumentException("'libraryId' is required unless 'topLevelAsbiepIds' is given.");
+        }
 
         ScoreUser requester = sessionService.asScoreUser(user);
         boolean tenantEnabled = configService.isTenantEnabled(requester);
@@ -153,20 +168,40 @@ public class BieQueryController {
                                 DateRangeCriteria.create(
                                         hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                         hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
-        );
+        ).withExpandTerms(!Boolean.FALSE.equals(expandTerms));
 
         PageRequest pageRequest =
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = bieQueryService.getBieList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = bieQueryService.getBieListCorrectingSpelling(
+                sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<BieListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
+    }
+
+    @GetMapping(value = "/counts")
+    @Operation(summary = "How many BIEs of each release of the library the BIE list of a screen shows before the user searches.",
+            description = "Takes the parameters of the BIE list that a screen always applies, which say what that list is of, " +
+                    "and none that the user searches by.")
+    public List<ReleaseCountRecord> getBieCountList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "access", required = false) String access,
+            @RequestParam(name = "states", required = false) String states,
+            @RequestParam(name = "excludeTopLevelAsbiepIds", required = false) String excludeTopLevelAsbiepIds,
+            @RequestParam(name = "excludePropertyTerms", required = false) String excludePropertyTerms,
+            @RequestParam(name = "ownedByDeveloper", required = false) Boolean ownedByDeveloper) {
+
+        var fixedCriteria = BieListFilterCriteria.builder(libraryId, Collections.emptySet())
+                .access(hasLength(access) ? AccessPrivilege.valueOf(access) : null)
+                .states(separate(states).map(e -> BieState.valueOf(e)).collect(toSet()))
+                .excludeTopLevelAsbiepIdList(
+                        separate(excludeTopLevelAsbiepIds).map(e -> TopLevelAsbiepId.from(e)).collect(toSet()))
+                .excludePropertyTermList(separate(excludePropertyTerms).collect(toSet()))
+                .ownedByDeveloper(ownedByDeveloper);
+
+        return bieQueryService.getBieCountList(sessionService.asScoreUser(user), fixedCriteria);
     }
 
     @GetMapping(value = "/{topLevelAsbiepId:[\\d]+}/plantuml")

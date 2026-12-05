@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.cc_management.model;
 
-import org.oagi.score.gateway.http.cache.RecordCache;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.cache.RecordCache;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 

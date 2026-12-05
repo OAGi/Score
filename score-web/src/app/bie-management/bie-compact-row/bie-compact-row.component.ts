@@ -1,9 +1,9 @@
-import {booleanAttribute, ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
-import {DatePipe, NgStyle} from '@angular/common';
-import {RouterLink} from '@angular/router';
-import {MatChip} from '@angular/material/chips';
-import {MatTooltip} from '@angular/material/tooltip';
-import {WebPageInfoService} from '../../basis/basis.service';
+import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { DatePipe, NgStyle } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatChip } from '@angular/material/chips';
+import { MatTooltip } from '@angular/material/tooltip';
+import { WebPageInfoService } from '../../basis/basis.service';
 
 /** What of a BIE the compact row shows. The list endpoints give more; this is all it reads. */
 export interface BieCompactRowElement {
@@ -38,11 +38,11 @@ export interface BieCompactRowElement {
  * What is put inside the element (e.g. the controls of a row) is shown under all that, across the width.
  */
 @Component({
-  selector: 'score-bie-compact-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, NgStyle, RouterLink, MatChip, MatTooltip],
-  templateUrl: './bie-compact-row.component.html',
-  styleUrl: './bie-compact-row.component.css'
+  selector: 'score-bie-compact-row',
+  styleUrl: './bie-compact-row.component.css',
+  templateUrl: './bie-compact-row.component.html'
 })
 export class BieCompactRowComponent {
   protected readonly webPageInfo = inject(WebPageInfoService);
@@ -53,7 +53,7 @@ export class BieCompactRowComponent {
   /** Why the name is not a link. */
   readonly restriction = input<string>();
   /** The link opens in a new tab (a dialog must not be left). */
-  readonly external = input(false, {transform: booleanAttribute});
+  readonly external = input(false, { transform: booleanAttribute });
 
   protected deprecatedTooltip(element: BieCompactRowElement): string {
     return (element.deprecatedReason ? '• ' + element.deprecatedReason + '\n' : '')

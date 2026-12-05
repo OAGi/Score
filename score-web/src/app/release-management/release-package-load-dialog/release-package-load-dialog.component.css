@@ -1,0 +1,278 @@
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  padding: 32px 16px;
+  border: 2px dashed var(--mat-sys-outline-variant, #bbb);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--mat-sys-primary, #1976d2);
+  background: color-mix(in srgb, var(--mat-sys-primary, #1976d2) 8%, transparent);
+}
+
+.drop-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.file-input {
+  display: none;
+}
+
+/* The choice of the package fills the height of the pane, so that the drop zone has no empty space below it. */
+.package-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+}
+
+.pane {
+  padding-top: 16px;
+  min-height: 220px;
+}
+
+.problems {
+  color: var(--mat-sys-error, #b3261e);
+  margin: 8px 0 0;
+}
+
+.ok-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ok-line mat-icon {
+  color: var(--mat-sys-primary, #2e7d32);
+}
+
+/* A line of text that wraps must not squeeze the icon beside it. */
+.ok-line mat-icon,
+.error-line mat-icon {
+  flex-shrink: 0;
+}
+
+.error-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--mat-sys-error, #b3261e);
+  margin-top: 12px;
+  word-break: break-word;
+}
+
+.meta {
+  color: var(--mat-sys-on-surface-variant, #666);
+  font-size: 0.9em;
+}
+
+.recent-job {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--mat-sys-on-surface, #000) 5%, transparent);
+}
+
+.entry-list {
+  max-height: 240px;
+  overflow: auto;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--mat-sys-secondary-container, #e8f0fe);
+  color: var(--mat-sys-on-secondary-container, #1f3a5f);
+}
+
+.notice mat-icon {
+  flex-shrink: 0;
+}
+
+.notice + .package-pane {
+  margin-top: 12px;
+}
+
+/* A warning that the user must not miss: what it tells cannot be put right afterwards. */
+.notice.warning {
+  background: var(--mat-sys-error-container, #fdecea);
+  color: var(--mat-sys-on-error-container, #8c1d18);
+  font-weight: 500;
+}
+
+/* Many libraries scroll inside the table, so that the result and the buttons below it stay in view. */
+.libraries-scroll {
+  margin-top: 12px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.libraries th {
+  position: sticky;
+  top: 0;
+  background: var(--mat-sys-surface, #fff);
+}
+
+.libraries td.absent {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--mat-sys-on-surface-variant, #666);
+}
+
+.libraries {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.libraries th,
+.libraries td {
+  text-align: left;
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #ddd);
+}
+
+.libraries th {
+  color: var(--mat-sys-on-surface-variant, #666);
+  font-weight: 500;
+}
+
+/* A library the package changes has its new release in bold; one the package is behind in, which refuses it, is in the error color. */
+.libraries td.changes {
+  font-weight: 700;
+  color: var(--mat-sys-on-surface, #000);
+}
+
+.libraries tr.behind td {
+  color: var(--mat-sys-error, #b3261e);
+  font-weight: 700;
+}
+
+/* What the server logged for the load: the latest message while it is closed, all of them, as the server wrote them, when it is open. */
+.server-log {
+  --mat-expansion-header-collapsed-state-height: 32px;
+  --mat-expansion-header-expanded-state-height: 32px;
+  margin-top: 16px;
+  box-shadow: none;
+  border: 1px solid var(--mat-sys-outline-variant, #ddd);
+}
+
+.server-log ::ng-deep .mat-expansion-panel-header {
+  padding: 0 12px;
+  font-size: 0.9em;
+}
+
+.server-log ::ng-deep .mat-expansion-panel-header-title,
+.server-log ::ng-deep .mat-expansion-panel-header-description {
+  align-items: center;
+  margin-right: 12px;
+}
+
+/* The title keeps its one line; the latest message takes what is left of the row and is cut with an ellipsis. */
+.server-log ::ng-deep .mat-expansion-panel-header-title {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.server-log ::ng-deep .mat-expansion-panel-header-description {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.server-log ::ng-deep .mat-expansion-indicator::after {
+  padding: 2px;
+  vertical-align: middle;
+}
+
+.server-log ::ng-deep .mat-expansion-panel-body {
+  padding: 0 12px 8px;
+}
+
+.server-log-latest {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+.server-log-lines {
+  max-height: 260px;
+  overflow: auto;
+  font-family: monospace;
+  font-size: 0.8em;
+  line-height: 1.5;
+}
+
+.log-line {
+  display: flex;
+  gap: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-time,
+.log-level {
+  flex-shrink: 0;
+  color: var(--mat-sys-on-surface-variant, #666);
+}
+
+.log-level {
+  width: 3.6em;
+}
+
+.log-line.warn .log-level,
+.log-line.warn .log-message {
+  color: var(--mat-sys-tertiary, #8a5a00);
+}
+
+.log-line.error .log-level,
+.log-line.error .log-message {
+  color: var(--mat-sys-error, #b3261e);
+}
+
+.grant-statements {
+  position: relative;
+  margin: 8px 0;
+  background: var(--mat-sys-surface-container, #f3f3f3);
+  color: var(--mat-sys-on-surface, #1b1b1b);
+}
+
+.grant-statements pre {
+  margin: 0;
+  padding: 8px 32px 8px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.grant-statements .copy-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: scale(0.65);
+  transform-origin: top right;
+}
+
+.recent-job-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}

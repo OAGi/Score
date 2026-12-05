@@ -28,4 +28,37 @@ public class SMTPSettingsInfo {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private boolean authPasswordSet;
 
+
+    /** The address the mail is sent from. Blank: the address of the user who sends it. The user then gets the replies. */
+    private String fromAddress;
+
+    /** Timeouts in seconds; 0 or blank uses the default. */
+    private int connectionTimeout;
+    private int readTimeout;
+    private int writeTimeout;
+
+    /** Space-separated TLS protocols, for example {@code TLSv1.2 TLSv1.3}. Blank: the JVM default. */
+    private String sslProtocols;
+    /** Space-separated hosts whose certificate is trusted without a check, or {@code *}. Blank: certificates are checked. */
+    private String sslTrust;
+    private boolean checkServerIdentity = true;
+
+    /** OAuth2 (XOAUTH2) authentication; the mailbox is the auth username. */
+    private String oauth2AuthorizationUrl;
+    private String oauth2TokenUrl;
+    private String oauth2ClientId;
+    private String oauth2Scope;
+
+    /** Like {@link #authPassword}: absent keeps the stored value, empty clears it, otherwise replaces it. Never returned. */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String oauth2ClientSecret;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private boolean oauth2ClientSecretSet;
+
+    /** Like {@link #oauth2ClientSecret}. Blank refresh token: the client credentials grant is used. */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String oauth2RefreshToken;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private boolean oauth2RefreshTokenSet;
+
 }

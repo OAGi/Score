@@ -1,4 +1,4 @@
-<score-detail-page [title]="title">
+<score-detail-page [title]="title" [actionsShown]="!isDisabled(businessContext)">
   <score-detail-card>
     <mat-form-field>
       <mat-label>Name</mat-label>

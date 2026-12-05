@@ -1,8 +1,8 @@
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Injectable, OnInit, inject } from '@angular/core';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class BieCopyService implements OnInit {
   private http = inject(HttpClient);
 

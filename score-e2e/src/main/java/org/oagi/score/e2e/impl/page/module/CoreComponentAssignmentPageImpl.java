@@ -6,8 +6,6 @@ import org.oagi.score.e2e.page.BasePage;
 import org.oagi.score.e2e.page.module.CoreComponentAssignmentPage;
 import org.openqa.selenium.*;
 
-import java.time.Duration;
-
 import static java.time.Duration.ofMillis;
 import static org.oagi.score.e2e.impl.PageHelper.*;
 

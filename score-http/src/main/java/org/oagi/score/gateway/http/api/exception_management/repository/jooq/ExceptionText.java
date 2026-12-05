@@ -2,7 +2,6 @@ package org.oagi.score.gateway.http.api.exception_management.repository.jooq;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.zip.Deflater;
 
 /**

@@ -1,4 +1,4 @@
-import {PaginationResponseDialogComponent} from './pagination-response-dialog.component';
+import { PaginationResponseDialogComponent } from './pagination-response-dialog.component';
 
 describe('PaginationResponseDialogComponent', () => {
   it('should be defined', () => {

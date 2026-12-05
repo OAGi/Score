@@ -1,4 +1,4 @@
-import {BieForOasDoc, toMinorOpenApiVersion} from './openapi-doc';
+import { BieForOasDoc, toMinorOpenApiVersion } from './openapi-doc';
 
 /**
  * Issue #1610 domain-level coverage of DELETE operation handling.

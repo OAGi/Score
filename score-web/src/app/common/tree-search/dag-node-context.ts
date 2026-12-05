@@ -1,5 +1,5 @@
-import {AttrValue, NodeContext} from './search-eval';
-import {SearchDag} from './search-dag';
+import { AttrValue, NodeContext } from './search-eval';
+import { SearchDag } from './search-dag';
 
 /** What a node of a `SearchDag` needs from the search that is looking at it. */
 export interface DagContextHost {
@@ -60,7 +60,7 @@ export class DagNodeContext implements NodeContext {
     if (this.leaf) {
       return this.kids = [];
     }
-    const {childStart, childList} = this.host.dag;
+    const { childStart, childList } = this.host.dag;
     const first = childStart[this.record];
     this.kids = [];
     for (let i = first; i < childStart[this.record + 1]; i++) {
@@ -83,12 +83,12 @@ export class DagNodeContext implements NodeContext {
     return this.up;
   }
 
-  siblings(): {list: NodeContext[], index: number} {
+  siblings(): { list: NodeContext[], index: number } {
     if (this.up) {
-      return {list: this.up.children(), index: this.index};
+      return { list: this.up.children(), index: this.index };
     }
     if (this.index === 0) {
-      return {list: [this], index: 0};
+      return { list: [this], index: 0 };
     }
     throw new Error('The siblings of this node are not known.');
   }

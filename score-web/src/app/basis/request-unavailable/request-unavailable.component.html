@@ -1,0 +1,29 @@
+<score-auth-shell>
+  @switch (reason) {
+    @case ('denied') {
+      <h2 class="auth-form-title" data-id="title">Access denied</h2>
+      <p class="auth-form-subtitle">403 · This request was not sent to you</p>
+      <p class="auth-form-text" data-id="text">This ownership transfer request was sent to another user, so you cannot see or answer it.</p>
+      <p class="auth-form-text">Sign in as the owner it was sent to, or ask the requester to send a new request.</p>
+    }
+    @case ('answered') {
+      <h2 class="auth-form-title" data-id="title">Already answered</h2>
+      <p class="auth-form-subtitle">This request has been accepted</p>
+      <p class="auth-form-text" data-id="text">This ownership transfer request was already accepted, so its link cannot be used again.</p>
+      <p class="auth-form-text">There is nothing left for you to do.</p>
+    }
+    @case ('changed') {
+      <h2 class="auth-form-title" data-id="title">Owner changed</h2>
+      <p class="auth-form-subtitle">This request is no longer current</p>
+      <p class="auth-form-text" data-id="text">The ownership of the requested item has changed since the request was sent, so this request no longer applies to you.</p>
+      <p class="auth-form-text">If the requester still needs it, ask them to send a new request.</p>
+    }
+    @default {
+      <h2 class="auth-form-title" data-id="title">Request not available</h2>
+      <p class="auth-form-subtitle">This link cannot be used</p>
+      <p class="auth-form-text" data-id="text">The link of this ownership transfer request is not valid or has expired.</p>
+      <p class="auth-form-text">Ask the requester to send a new request.</p>
+    }
+  }
+  <a href="/" class="auth-form-button">Go to the home page</a>
+</score-auth-shell>

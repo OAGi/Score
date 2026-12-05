@@ -2,6 +2,8 @@ package org.oagi.score.gateway.http.configuration.handler;
 
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
 import org.oagi.score.gateway.http.api.log_management.model.LogNotFoundException;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadRefusedException;
+import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageLoadWriteFrozenException;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.base.DataValueTooLongException;
@@ -16,7 +18,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -25,6 +29,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.sql.SQLSyntaxErrorException;
+import java.util.Map;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
@@ -87,11 +92,12 @@ public class ScoreResponseEntityExceptionHandler extends ResponseEntityException
         return new ResponseEntity(HttpStatus.NOT_FOUND);
     }
 
+    /** A user who may not call what was asked is told what is lacking: the message of the method, or the roles that it requires. */
     @ExceptionHandler(AccessControlException.class)
     public ResponseEntity handleAccessControlException(
             AccessControlException ex, WebRequest webRequest) {
         logger.debug(ex.getMessage(), ex);
-        return errorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        return errorResponse(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -99,6 +105,21 @@ public class ScoreResponseEntityExceptionHandler extends ResponseEntityException
             IllegalArgumentException ex, WebRequest webRequest) {
         logger.debug(ex.getMessage(), ex);
         return errorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    /**
+     * A request body that names something the server does not know (an attribute a search cannot look in, a malformed id)
+     * is refused by the converter of that value, with the reason: it is told the way an {@link IllegalArgumentException}
+     * of the request is, instead of by "Failed to read request".
+     */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (ex.getMostSpecificCause() instanceof IllegalArgumentException reason && reason.getMessage() != null) {
+            logger.debug(reason.getMessage(), ex);
+            return (ResponseEntity) errorResponse(HttpStatus.BAD_REQUEST, reason.getMessage());
+        }
+        return super.handleHttpMessageNotReadable(ex, headers, status, request);
     }
 
     /**
@@ -113,6 +134,23 @@ public class ScoreResponseEntityExceptionHandler extends ResponseEntityException
         headers.set("X-Error-Message", toHeaderValue(ex.getMessage()));
         headers.set("X-Error-Code", LogNotFoundException.ERROR_CODE);
         return new ResponseEntity<>(ex.getMessage(), headers, HttpStatus.CONFLICT);
+    }
+
+    /** A release package that is refused (not a package, another one goes on) is a conflict with what the application is, and says why. */
+    @ExceptionHandler(ReleasePackageLoadRefusedException.class)
+    public ResponseEntity handleReleasePackageLoadRefusedException(
+            ReleasePackageLoadRefusedException ex, WebRequest webRequest) {
+        logger.debug(ex.getMessage(), ex);
+        return errorResponse(HttpStatus.CONFLICT, ex.getMessage() == null ? "" : ex.getMessage());
+    }
+
+    /** A write that waited for the gate of a release package for longer than it may is told to come again: 503 with the time, the same for every endpoint. */
+    @ExceptionHandler(ReleasePackageLoadWriteFrozenException.class)
+    public ResponseEntity handleReleasePackageLoadWriteFrozenException(
+            ReleasePackageLoadWriteFrozenException ex, WebRequest webRequest) {
+        logger.debug(ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "30")
+                .body(Map.of("code", "WRITE_FROZEN", "message", ex.getMessage()));
     }
 
     @ExceptionHandler(IllegalStateException.class)

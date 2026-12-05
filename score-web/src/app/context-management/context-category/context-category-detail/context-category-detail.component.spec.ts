@@ -1,4 +1,4 @@
-import {ContextCategoryDetailComponent} from './context-category-detail.component';
+import { ContextCategoryDetailComponent } from './context-category-detail.component';
 
 describe('ContextCategoryDetailComponent', () => {
   it('should be defined', () => {

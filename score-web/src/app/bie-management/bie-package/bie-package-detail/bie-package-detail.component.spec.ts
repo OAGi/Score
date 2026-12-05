@@ -1,9 +1,9 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {vi} from 'vitest';
-import {of} from 'rxjs';
-import {BiePackageDetailComponent} from './bie-package-detail.component';
-import {hashCode} from '../../../common/utility';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { BiePackageDetailComponent } from './bie-package-detail.component';
+import { hashCode } from '../../../common/utility';
 
 describe('BiePackageDetailComponent', () => {
   it('should be defined', () => {
@@ -22,12 +22,12 @@ describe('BiePackageDetailComponent', () => {
  */
 describe('BiePackageDetailComponent.update guards empty required fields', () => {
   function updateCtx(biePackage: any, hashedBiePackage: any = biePackage): any {
-    const svc: any = {update: vi.fn(() => of(biePackage))};
+    const svc: any = { update: vi.fn(() => of(biePackage)) };
     const ctx: any = {
       biePackage,
       hashCode: hashCode(hashedBiePackage),
       biePackageService: svc,
-      snackBar: {open: vi.fn()},
+      snackBar: { open: vi.fn() },
       init: vi.fn(),
     };
     ctx.isChanged = BiePackageDetailComponent.prototype.isChanged;
@@ -39,32 +39,32 @@ describe('BiePackageDetailComponent.update guards empty required fields', () => 
   }
 
   it('does NOT save when the Name field has been emptied (button would be disabled)', () => {
-    const changed = {name: '', versionId: 'v1.0', versionName: 'v1', description: 'desc'};
-    const ctx = updateCtx(changed, {name: 'Original', versionId: 'v1.0', versionName: 'v1', description: 'desc'});
+    const changed = { name: '', versionId: 'v1.0', versionName: 'v1', description: 'desc' };
+    const ctx = updateCtx(changed, { name: 'Original', versionId: 'v1.0', versionName: 'v1', description: 'desc' });
     ctx.update();
     expect(ctx.biePackageService.update).not.toHaveBeenCalled();
     expect(ctx.snackBar.open).not.toHaveBeenCalled();
   });
 
   it('does NOT save when Version ID or Version Name is emptied', () => {
-    const base = {name: 'Name', versionId: '', versionName: 'v1', description: 'desc'};
-    const original = {name: 'Name', versionId: 'v1.0', versionName: 'v1', description: 'desc'};
+    const base = { name: 'Name', versionId: '', versionName: 'v1', description: 'desc' };
+    const original = { name: 'Name', versionId: 'v1.0', versionName: 'v1', description: 'desc' };
     const ctx = updateCtx(base, original);
     ctx.update();
     expect(ctx.biePackageService.update).not.toHaveBeenCalled();
   });
 
   it('saves when changed and every required field is non-empty', () => {
-    const changed = {name: 'New Name', versionId: 'v1.0', versionName: 'v1', description: 'desc'};
-    const ctx = updateCtx(changed, {name: 'Name', versionId: 'v1.0', versionName: 'v1', description: 'desc'});
+    const changed = { name: 'New Name', versionId: 'v1.0', versionName: 'v1', description: 'desc' };
+    const ctx = updateCtx(changed, { name: 'Name', versionId: 'v1.0', versionName: 'v1', description: 'desc' });
     ctx.update();
     expect(ctx.biePackageService.update).toHaveBeenCalledWith(changed);
   });
 
   it('saves when the Description is empty or null', () => {
-    const original = {name: 'Name', versionId: 'v1.0', versionName: 'v1', description: 'desc'};
+    const original = { name: 'Name', versionId: 'v1.0', versionName: 'v1', description: 'desc' };
     for (const description of ['', null]) {
-      const changed = {name: 'Name', versionId: 'v1.0', versionName: 'v1', description};
+      const changed = { name: 'Name', versionId: 'v1.0', versionName: 'v1', description };
       const ctx = updateCtx(changed, original);
       ctx.update();
       expect(ctx.biePackageService.update).toHaveBeenCalledWith(changed);
@@ -72,7 +72,7 @@ describe('BiePackageDetailComponent.update guards empty required fields', () => 
   });
 
   it('does NOT save when nothing changed, even if required fields happen to be empty', () => {
-    const unchanged = {name: '', versionId: '', versionName: '', description: ''};
+    const unchanged = { name: '', versionId: '', versionName: '', description: '' };
     const ctx = updateCtx(unchanged);
     ctx.update();
     expect(ctx.biePackageService.update).not.toHaveBeenCalled();

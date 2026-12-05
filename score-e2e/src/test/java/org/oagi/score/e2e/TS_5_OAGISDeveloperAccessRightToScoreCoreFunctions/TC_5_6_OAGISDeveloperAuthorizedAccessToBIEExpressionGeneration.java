@@ -143,6 +143,17 @@ public class TC_5_6_OAGISDeveloperAuthorizedAccessToBIEExpressionGeneration exte
         assertThrows(TimeoutException.class, () -> expressBIEPage.getTableRecordByValue(topLevelASBIEP_nonLatest.getPropertyTerm()));
     }
 
+    /**
+     * The branches of Express BIE are the published branches in which the user can view a BIE, so a user who is to open the list
+     * of them needs a BIE of his own in the branch.
+     */
+    private void createOwnWipBie(AppUserObject user, LibraryObject library, String releaseNum) {
+        BusinessContextObject context = getAPIFactory().getBusinessContextAPI().createRandomBusinessContext(user);
+        ASCCPObject asccp = getAPIFactory().getCoreComponentAPI().getASCCPByDENAndReleaseNum(library, "Receiver. Receiver", releaseNum);
+        getAPIFactory().getBusinessInformationEntityAPI()
+                .generateRandomTopLevelASBIEP(Arrays.asList(context), asccp, user, "WIP");
+    }
+
     @Test
     @DisplayName("TC_5_6_TA_3 (Another Developer)")
     public void developer_cannot_generate_expression_for_another_developers_wip_bie() {
@@ -159,6 +170,7 @@ public class TC_5_6_OAGISDeveloperAuthorizedAccessToBIEExpressionGeneration exte
                 "Receiver. Receiver", nonLatestRelease.getReleaseNumber());
         TopLevelASBIEPObject topLevelASBIEP = getAPIFactory().getBusinessInformationEntityAPI().generateRandomTopLevelASBIEP(
                 Arrays.asList(randomBusinessContext), asccp, anotherDeveloper, "WIP");
+        createOwnWipBie(developer, library, nonLatestRelease.getReleaseNumber());
 
         HomePage homePage = loginPage().signIn(developer.getLoginId(), developer.getPassword());
         ExpressBIEPage expressBIEPage = homePage.getBIEMenu().openExpressBIESubMenu();
@@ -186,6 +198,7 @@ public class TC_5_6_OAGISDeveloperAuthorizedAccessToBIEExpressionGeneration exte
                 "Receiver. Receiver", nonLatestRelease.getReleaseNumber());
         TopLevelASBIEPObject topLevelASBIEP = getAPIFactory().getBusinessInformationEntityAPI().generateRandomTopLevelASBIEP(
                 Arrays.asList(randomBusinessContext), asccp, endUser, "WIP");
+        createOwnWipBie(developer, library, nonLatestRelease.getReleaseNumber());
 
         HomePage homePage = loginPage().signIn(developer.getLoginId(), developer.getPassword());
         ExpressBIEPage expressBIEPage = homePage.getBIEMenu().openExpressBIESubMenu();

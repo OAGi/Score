@@ -6,9 +6,8 @@ import org.oagi.score.e2e.page.SearchBarPage;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
 
-import java.util.List;
-
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * An interface of 'View/Edit BIE' page.

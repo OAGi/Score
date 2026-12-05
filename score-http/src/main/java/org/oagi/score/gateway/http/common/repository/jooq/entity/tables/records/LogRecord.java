@@ -4,14 +4,14 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records;
 
 
-import java.time.LocalDateTime;
-
 import org.jooq.JSON;
 import org.jooq.Record1;
 import org.jooq.impl.UpdatableRecordImpl;
 import org.jooq.types.UInteger;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Log;
+
+import java.time.LocalDateTime;
 
 
 /**

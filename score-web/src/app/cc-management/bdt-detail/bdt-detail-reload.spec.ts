@@ -1,21 +1,5 @@
-import {of} from 'rxjs';
-import {BdtDetailComponent} from './bdt-detail.component';
-
-vi.mock('../domain/cc-flat-tree', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../domain/cc-flat-tree')>();
-  class FakeDataSource {
-    data: unknown[] = [{expanded: false, manifestId: 1, access: undefined, state: undefined, reset: () => {}}];
-    hideProhibited = true;
-    init() {}
-    isExpanded() { return false; }
-  }
-  return {
-    ...actual,
-    CcFlatNodeDatabase: class {},
-    CcFlatNodeDataSource: FakeDataSource,
-    CcFlatNodeDataSourceSearcher: class {},
-  };
-});
+import { of } from 'rxjs';
+import { BdtDetailComponent } from './bdt-detail.component';
 
 /** Reloading the Data Type page keeps the user's current "Hide Prohibited SCs" choice. */
 describe('BdtDetailComponent.reload', () => {
@@ -24,15 +8,20 @@ describe('BdtDetailComponent.reload', () => {
       manifestId: 1,
       selectedNode: undefined,
       isUpdating: false,
-      dataSource: {data: [], hideProhibited},
-      rootNode: {},
+      dataSource: { data: [], hideProhibited },
+      rootNode: { type: 'DT' },
       service: {
-        getDtDetails: () => of({release: {workingRelease: true}, access: 'CanEdit', state: 'WIP'}),
-        getGraphNode: () => of({}),
+        getDtDetails: () => of({ release: { workingRelease: true }, access: 'CanEdit', state: 'WIP' }),
+        getGraphNode: () => of({
+          graph: {
+            nodes: { 'DT-1': { type: 'DT', manifestId: 1, den: 'Test. Type' } },
+            edges: {},
+          },
+        }),
       },
-      validation: {markStale: () => {}},
-      cardinality: {restore: () => {}},
-      auth: {getUserToken: () => ({})},
+      validation: { markStale: () => {} },
+      cardinality: { restore: () => {} },
+      auth: { getUserToken: () => ({}) },
       seedRootDetail: () => {},
       onClick: () => {},
     };

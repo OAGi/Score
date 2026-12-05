@@ -31,6 +31,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.bie_edit.tree.BieEdi
 import org.oagi.score.gateway.http.api.bie_management.service.edit_tree.BieEditTreeController;
 import org.oagi.score.gateway.http.api.bie_management.service.edit_tree.DefaultBieEditTreeController;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
+import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -58,6 +59,7 @@ import org.oagi.score.gateway.http.common.model.event.EventListenerContainer;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Tables;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.*;
+import org.oagi.score.gateway.http.common.util.StringUtils;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,8 +72,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -80,7 +82,6 @@ import static org.oagi.score.gateway.http.common.model.ScoreRole.ADMINISTRATOR;
 import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.ScoreDigestUtils.sha256;
-import org.oagi.score.gateway.http.common.util.StringUtils;
 import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
 
 @Service
@@ -180,21 +181,25 @@ public class BieEditService implements InitializingBean {
     }
 
     /**
-     * Ensures only the BIE owner (or an administrator) may edit a WIP BIE.
+     * Ensures that the details of a BIE are saved only while the BIE is in WIP, and only by its owner
+     * (or an administrator).
      *
-     * <p>Issue #1312 lets non-owners open a WIP BIE read-only. Opening the edit-tree no longer
-     * throws for a non-owner, and this detail-save path has no ownership check of its own, so this
-     * guard keeps the read-only view read-only. It is scoped to WIP, leaving QA/Production
-     * behavior unchanged.</p>
+     * <p>Issue #1312 lets non-owners open a WIP BIE read-only, and the detail-save path has no ownership
+     * check of its own, so the owner check keeps the read-only view read-only. Only a WIP BIE is
+     * editable (Issue #753): an editor page that was opened while the BIE was in WIP must not change the
+     * BIE after it moved to QA or Production. The state check holds for an administrator as well.</p>
      */
     private void ensureRequesterMayEditWipBie(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId) {
-        if (requester.hasRole(ADMINISTRATOR)) {
-            return;
-        }
         TopLevelAsbiepSummaryRecord topLevelAsbiep =
                 repositoryFactory.topLevelAsbiepQueryRepository(requester).getTopLevelAsbiepSummary(topLevelAsbiepId);
-        if (topLevelAsbiep != null && topLevelAsbiep.state() == BieState.WIP
-                && !requester.userId().equals(topLevelAsbiep.owner().userId())) {
+        if (topLevelAsbiep == null) {
+            return;
+        }
+        if (topLevelAsbiep.state() != BieState.WIP) {
+            throw new IllegalArgumentException("The BIE is no longer in WIP, so it cannot be changed. " +
+                    "Reload the BIE to see its current state.");
+        }
+        if (!requester.hasRole(ADMINISTRATOR) && !requester.userId().equals(topLevelAsbiep.owner().userId())) {
             throw new DataAccessForbiddenException("Only the owner can edit the BIE.");
         }
     }
@@ -297,22 +302,39 @@ public class BieEditService implements InitializingBean {
 
     private void propagateChangesToInheritedBIEs(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId) {
         var topLevelAsbiepQuery = repositoryFactory.topLevelAsbiepQueryRepository(requester);
-        TopLevelAsbiepSummaryRecord topLevelAsbiep =
-                topLevelAsbiepQuery.getTopLevelAsbiepSummary(topLevelAsbiepId);
+        propagateToDerivedBIEs(
+                topLevelAsbiepQuery.getTopLevelAsbiepSummary(topLevelAsbiepId),
+                topLevelAsbiepQuery::getDerivedTopLevelAsbiepSummaryList,
+                (inheritedTopLevelAsbiep, baseTopLevelAsbiep) ->
+                        overrideInheritedBIE(requester, inheritedTopLevelAsbiep, baseTopLevelAsbiep));
+    }
 
-        Queue<TopLevelAsbiepSummaryRecord> inheritedTopLevelAsbiepList = new LinkedBlockingDeque<>();
-        inheritedTopLevelAsbiepList.addAll(
-                topLevelAsbiepQuery.getDerivedTopLevelAsbiepSummaryList(topLevelAsbiepId));
-        while (!inheritedTopLevelAsbiepList.isEmpty()) {
-            TopLevelAsbiepSummaryRecord inheritedTopLevelAsbiep = inheritedTopLevelAsbiepList.poll();
-            if (inheritedTopLevelAsbiep.state() != BieState.WIP) {
-                throw new IllegalArgumentException("The BIE cannot be edited due to the inherited BIE being in " + inheritedTopLevelAsbiep.state() + " state.");
+    /**
+     * Walks the BIEs derived from the given BIE level by level. Each derived BIE takes the changes of the BIE that it is
+     * directly based on, which the walk has already updated, so that it stays within that base BIE and not only within
+     * the BIE that was edited.
+     */
+    static void propagateToDerivedBIEs(
+            TopLevelAsbiepSummaryRecord topLevelAsbiep,
+            Function<TopLevelAsbiepId, List<TopLevelAsbiepSummaryRecord>> derivedOf,
+            BiConsumer<TopLevelAsbiepSummaryRecord, TopLevelAsbiepSummaryRecord> override) {
+        record Pending(TopLevelAsbiepSummaryRecord inherited, TopLevelAsbiepSummaryRecord base) {
+        }
+
+        Queue<Pending> pendingList = new ArrayDeque<>();
+        derivedOf.apply(topLevelAsbiep.topLevelAsbiepId())
+                .forEach(inherited -> pendingList.add(new Pending(inherited, topLevelAsbiep)));
+        while (!pendingList.isEmpty()) {
+            Pending pending = pendingList.poll();
+            TopLevelAsbiepSummaryRecord inherited = pending.inherited();
+            if (inherited.state() != BieState.WIP) {
+                throw new IllegalArgumentException("The BIE cannot be edited due to the inherited BIE being in " + inherited.state() + " state.");
             }
 
-            overrideInheritedBIE(requester, inheritedTopLevelAsbiep, topLevelAsbiep);
+            override.accept(inherited, pending.base());
 
-            inheritedTopLevelAsbiepList.addAll(
-                    topLevelAsbiepQuery.getDerivedTopLevelAsbiepSummaryList(inheritedTopLevelAsbiep.topLevelAsbiepId()));
+            derivedOf.apply(inherited.topLevelAsbiepId())
+                    .forEach(derived -> pendingList.add(new Pending(derived, inherited)));
         }
     }
 
@@ -706,6 +728,25 @@ public class BieEditService implements InitializingBean {
         return false;
     }
 
+    /** The Minimum and Maximum Length of an element of a BIE; {@code null} where it has none. */
+    record LengthRestriction<T extends Comparable<? super T>>(T min, T max) {
+
+        /**
+         * The lengths of an inherited BIE after it is merged with those of the BIE that it takes changes from: each keeps
+         * the more restrictive of the two, and a length that only one of them has is that one. Where that leaves a
+         * minimum above the maximum, both are the base's, so an own length of the inherited BIE that conflicts with the
+         * base is dropped.
+         */
+        static <T extends Comparable<? super T>> LengthRestriction<T> merge(T min, T max, T baseMin, T baseMax) {
+            T mergedMin = (min == null || (baseMin != null && baseMin.compareTo(min) > 0)) ? baseMin : min;
+            T mergedMax = (max == null || (baseMax != null && baseMax.compareTo(max) < 0)) ? baseMax : max;
+            if (mergedMin != null && mergedMax != null && mergedMin.compareTo(mergedMax) > 0) {
+                return new LengthRestriction<>(baseMin, baseMax);
+            }
+            return new LengthRestriction<>(mergedMin, mergedMax);
+        }
+    }
+
     private void overrideInheritedBIE(ScoreUser requester,
                                       TopLevelAsbiepSummaryRecord topLevelAsbiep,
                                       TopLevelAsbiepSummaryRecord baseTopLevelAsbiep) {
@@ -917,11 +958,14 @@ public class BieEditService implements InitializingBean {
                             inheritedBbie.getCardinalityMax() > baseBbie.getCardinalityMax())) {
                             inheritedBbie.setCardinalityMax(baseBbie.getCardinalityMax());
                         }
-                        if (!Objects.equals(inheritedBbie.getFacetMinLength(), baseBbie.getFacetMinLength())) {
-                            inheritedBbie.setFacetMinLength(baseBbie.getFacetMinLength());
+                        var inheritedBbieLength = LengthRestriction.merge(
+                                inheritedBbie.getFacetMinLength(), inheritedBbie.getFacetMaxLength(),
+                                baseBbie.getFacetMinLength(), baseBbie.getFacetMaxLength());
+                        if (!Objects.equals(inheritedBbie.getFacetMinLength(), inheritedBbieLength.min())) {
+                            inheritedBbie.setFacetMinLength(inheritedBbieLength.min());
                         }
-                        if (!Objects.equals(inheritedBbie.getFacetMaxLength(), baseBbie.getFacetMaxLength())) {
-                            inheritedBbie.setFacetMaxLength(baseBbie.getFacetMaxLength());
+                        if (!Objects.equals(inheritedBbie.getFacetMaxLength(), inheritedBbieLength.max())) {
+                            inheritedBbie.setFacetMaxLength(inheritedBbieLength.max());
                         }
                         if (!hasLength(inheritedBbie.getFacetPattern())) {
                             inheritedBbie.setFacetPattern(baseBbie.getFacetPattern());
@@ -998,11 +1042,14 @@ public class BieEditService implements InitializingBean {
                             inheritedBbieSc.getCardinalityMax() > baseBbieSc.getCardinalityMax())) {
                             inheritedBbieSc.setCardinalityMax(baseBbieSc.getCardinalityMax());
                         }
-                        if (!Objects.equals(inheritedBbieSc.getFacetMinLength(), baseBbieSc.getFacetMinLength())) {
-                            inheritedBbieSc.setFacetMinLength(baseBbieSc.getFacetMinLength());
+                        var inheritedBbieScLength = LengthRestriction.merge(
+                                inheritedBbieSc.getFacetMinLength(), inheritedBbieSc.getFacetMaxLength(),
+                                baseBbieSc.getFacetMinLength(), baseBbieSc.getFacetMaxLength());
+                        if (!Objects.equals(inheritedBbieSc.getFacetMinLength(), inheritedBbieScLength.min())) {
+                            inheritedBbieSc.setFacetMinLength(inheritedBbieScLength.min());
                         }
-                        if (!Objects.equals(inheritedBbieSc.getFacetMaxLength(), baseBbieSc.getFacetMaxLength())) {
-                            inheritedBbieSc.setFacetMaxLength(baseBbieSc.getFacetMaxLength());
+                        if (!Objects.equals(inheritedBbieSc.getFacetMaxLength(), inheritedBbieScLength.max())) {
+                            inheritedBbieSc.setFacetMaxLength(inheritedBbieScLength.max());
                         }
                         if (!hasLength(inheritedBbieSc.getFacetPattern())) {
                             inheritedBbieSc.setFacetPattern(baseBbieSc.getFacetPattern());
@@ -1091,7 +1138,33 @@ public class BieEditService implements InitializingBean {
             throw new IllegalArgumentException("The BIE in " + e.getInvalidState() + " state cannot be edited.");
         }
 
+        var topLevelAsbiepQuery = repositoryFactory.topLevelAsbiepQueryRepository(requester);
+        TopLevelAsbiepSummaryRecord reuseTopLevelAsbiep =
+                topLevelAsbiepQuery.getTopLevelAsbiepSummary(request.getReuseTopLevelAsbiepId());
+        if (reuseTopLevelAsbiep == null) {
+            throw new IllegalArgumentException("The BIE to reuse does not exist.");
+        }
+        validateReuseTarget(topLevelAsbiep.topLevelAsbiepId(), reuseTopLevelAsbiep.topLevelAsbiepId(),
+                requester.hasRole(DEVELOPER),
+                sessionService.getScoreUserByUserId(reuseTopLevelAsbiep.owner().userId()).isDeveloper(),
+                id -> topLevelAsbiepQuery.getTopLevelAsbiepSummary(id).basedTopLevelAsbiepId());
+
         doReuseBIE(requester, topLevelAsbiep.topLevelAsbiepId(), request, false);
+    }
+
+    /**
+     * Refuses a BIE to reuse that is the edited BIE, is derived from it, or is an end user's BIE for a developer.
+     */
+    static void validateReuseTarget(TopLevelAsbiepId editedTopLevelAsbiepId,
+                                    TopLevelAsbiepId reuseTopLevelAsbiepId,
+                                    boolean requesterIsDeveloper, boolean reuseOwnerIsDeveloper,
+                                    Function<TopLevelAsbiepId, TopLevelAsbiepId> basedTopLevelAsbiepIdOf) {
+        if (isBasedOn(reuseTopLevelAsbiepId, editedTopLevelAsbiepId, basedTopLevelAsbiepIdOf)) {
+            throw new IllegalArgumentException("The BIE to reuse must not be the BIE itself nor a BIE derived from it.");
+        }
+        if (requesterIsDeveloper && !reuseOwnerIsDeveloper) {
+            throw new IllegalArgumentException("Developers are not permitted to reuse end users' BIEs.");
+        }
     }
 
     private void doReuseBIE(ScoreUser requester,
@@ -1465,6 +1538,31 @@ public class BieEditService implements InitializingBean {
                 .execute();
     }
 
+    /**
+     * The value constraint a new BBIE starts with: the one of the BCC, or of its BCCP when the BCC has none.
+     */
+    private static ValueConstraint initialValueConstraint(ValueConstraint bcc, ValueConstraint bccp) {
+        if (bcc != null && (bcc.hasDefaultValue() || bcc.hasFixedValue())) {
+            return bcc;
+        }
+        return bccp;
+    }
+
+    /*
+     * An inherited BIE may only restrict its base BIE, so the cardinality of the Core Component is kept within
+     * the cardinality of the same node of the base BIE. A maximum of -1 means unbounded.
+     */
+    private static int minWithinBase(int min, int baseMin) {
+        return Math.max(min, baseMin);
+    }
+
+    private static int maxWithinBase(int max, int baseMax) {
+        if (baseMax < 0) {
+            return max;
+        }
+        return (max < 0) ? baseMax : Math.min(max, baseMax);
+    }
+
     @Transactional
     public void resetDetailBIE(ScoreUser requester, ResetDetailBIERequest request) {
 
@@ -1550,6 +1648,17 @@ public class BieEditService implements InitializingBean {
 
                 asbieRecord.setDefinition(null);
                 asbieRecord.setIsNillable((byte) 0);
+                if (topLevelAsbiep.basedTopLevelAsbiepId() != null) {
+                    AsbieRecord baseAsbie = dslContext.selectFrom(ASBIE).where(
+                            and(ASBIE.HASH_PATH.eq(asbieRecord.getHashPath()),
+                                    ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(topLevelAsbiep.basedTopLevelAsbiepId().value())))).fetchOne();
+                    if (baseAsbie != null) {
+                        asbieRecord.setCardinalityMin(
+                                minWithinBase(asbieRecord.getCardinalityMin(), baseAsbie.getCardinalityMin()));
+                        asbieRecord.setCardinalityMax(
+                                maxWithinBase(asbieRecord.getCardinalityMax(), baseAsbie.getCardinalityMax()));
+                    }
+                }
                 asbieRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
                 asbieRecord.setLastUpdateTimestamp(LocalDateTime.now());
 
@@ -1560,15 +1669,18 @@ public class BieEditService implements InitializingBean {
                         ASBIE.LAST_UPDATED_BY,
                         ASBIE.LAST_UPDATE_TIMESTAMP);
 
-                asbiep.setRemark(null);
-                asbiep.setBizTerm(null);
-                asbiep.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
-                asbiep.setLastUpdateTimestamp(LocalDateTime.now());
+                // The ASBIEP of a reused association belongs to the reused BIE: only the association is reset.
+                if (asbiep.getOwnerTopLevelAsbiepId().equals(ULong.valueOf(topLevelAsbiep.topLevelAsbiepId().value()))) {
+                    asbiep.setRemark(null);
+                    asbiep.setBizTerm(null);
+                    asbiep.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
+                    asbiep.setLastUpdateTimestamp(LocalDateTime.now());
 
-                asbiep.update(ASBIEP.BIZ_TERM,
-                        ASBIEP.REMARK,
-                        ASBIEP.LAST_UPDATED_BY,
-                        ASBIEP.LAST_UPDATE_TIMESTAMP);
+                    asbiep.update(ASBIEP.BIZ_TERM,
+                            ASBIEP.REMARK,
+                            ASBIEP.LAST_UPDATED_BY,
+                            ASBIEP.LAST_UPDATE_TIMESTAMP);
+                }
                 break;
 
             case "BBIEP":
@@ -1587,8 +1699,6 @@ public class BieEditService implements InitializingBean {
 
                 bbieRecord.setCardinalityMin(bccRecord.cardinality().min());
                 bbieRecord.setCardinalityMax(bccRecord.cardinality().max());
-                bbieRecord.setDefaultValue(null);
-                bbieRecord.setFixedValue(null);
                 bbieRecord.setIsNull((byte) 0);
                 bbieRecord.setIsNillable((byte) (bccRecord.nillable() ? 1 : 0));
                 bbieRecord.setDefinition(null);
@@ -1599,6 +1709,11 @@ public class BieEditService implements InitializingBean {
 
                 var bccpQuery = repositoryFactory.bccpQueryRepository(requester);
                 BccpSummaryRecord bccpRecord = bccpQuery.getBccpSummary(bccRecord.toBccpManifestId());
+
+                ValueConstraint bbieValueConstraint =
+                        initialValueConstraint(bccRecord.valueConstraint(), bccpRecord.valueConstraint());
+                bbieRecord.setDefaultValue((bbieValueConstraint != null) ? bbieValueConstraint.defaultValue() : null);
+                bbieRecord.setFixedValue((bbieValueConstraint != null) ? bbieValueConstraint.fixedValue() : null);
 
                 DtAwdPriSummaryRecord defaultDtAwdPri = dtQuery.getDefaultDtAwdPriSummary(bccpRecord.dtManifestId());
                 if (defaultDtAwdPri.codeListManifestId() != null) {
@@ -1613,6 +1728,36 @@ public class BieEditService implements InitializingBean {
                     bbieRecord.setXbtManifestId(ULong.valueOf(defaultDtAwdPri.xbtManifestId().value()));
                     bbieRecord.setCodeListManifestId(null);
                     bbieRecord.setAgencyIdListManifestId(null);
+                }
+                if (topLevelAsbiep.basedTopLevelAsbiepId() != null) {
+                    BbieRecord baseBbie = dslContext.selectFrom(BBIE).where(
+                            and(BBIE.HASH_PATH.eq(bbieRecord.getHashPath()),
+                                    BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(topLevelAsbiep.basedTopLevelAsbiepId().value())))).fetchOne();
+                    if (baseBbie != null) {
+                        bbieRecord.setCardinalityMin(
+                                minWithinBase(bbieRecord.getCardinalityMin(), baseBbie.getCardinalityMin()));
+                        bbieRecord.setCardinalityMax(
+                                maxWithinBase(bbieRecord.getCardinalityMax(), baseBbie.getCardinalityMax()));
+                        bbieRecord.setFacetMinLength(baseBbie.getFacetMinLength());
+                        bbieRecord.setFacetMaxLength(baseBbie.getFacetMaxLength());
+                        bbieRecord.setFacetPattern(baseBbie.getFacetPattern());
+                        // The value domain and the value constraint of the base BIE stay, as when the base BIE is inherited.
+                        bbieRecord.setXbtManifestId(baseBbie.getXbtManifestId());
+                        bbieRecord.setCodeListManifestId(baseBbie.getCodeListManifestId());
+                        bbieRecord.setAgencyIdListManifestId(baseBbie.getAgencyIdListManifestId());
+                        if (hasLength(baseBbie.getDefaultValue())) {
+                            bbieRecord.setDefaultValue(baseBbie.getDefaultValue());
+                            bbieRecord.setFixedValue(null);
+                        } else if (hasLength(baseBbie.getFixedValue())) {
+                            bbieRecord.setFixedValue(baseBbie.getFixedValue());
+                            bbieRecord.setDefaultValue(null);
+                        }
+                        // Nillable is never looser than the base BIE.
+                        bbieRecord.setIsNillable(baseBbie.getIsNillable() == (byte) 1 ? (byte) 1 : (byte) 0);
+                        if (baseBbie.getIsNull() == (byte) 1) {
+                            bbieRecord.setIsNull((byte) 1);
+                        }
+                    }
                 }
                 bbieRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
                 bbieRecord.setLastUpdateTimestamp(LocalDateTime.now());
@@ -1669,8 +1814,9 @@ public class BieEditService implements InitializingBean {
                     bbieScRecord.setAgencyIdListManifestId(null);
                 }
 
-                bbieScRecord.setDefaultValue(null);
-                bbieScRecord.setFixedValue(null);
+                ValueConstraint bbieScValueConstraint = dtScRecord.valueConstraint();
+                bbieScRecord.setDefaultValue((bbieScValueConstraint != null) ? bbieScValueConstraint.defaultValue() : null);
+                bbieScRecord.setFixedValue((bbieScValueConstraint != null) ? bbieScValueConstraint.fixedValue() : null);
                 bbieScRecord.setExample(null);
                 bbieScRecord.setDefinition(null);
                 bbieScRecord.setRemark(null);
@@ -1678,6 +1824,31 @@ public class BieEditService implements InitializingBean {
                 bbieScRecord.setFacetMinLength(null);
                 bbieScRecord.setFacetMaxLength(null);
                 bbieScRecord.setFacetPattern(null);
+                if (topLevelAsbiep.basedTopLevelAsbiepId() != null) {
+                    BbieScRecord baseBbieSc = dslContext.selectFrom(BBIE_SC).where(
+                            and(BBIE_SC.HASH_PATH.eq(bbieScRecord.getHashPath()),
+                                    BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(topLevelAsbiep.basedTopLevelAsbiepId().value())))).fetchOne();
+                    if (baseBbieSc != null) {
+                        bbieScRecord.setCardinalityMin(
+                                minWithinBase(bbieScRecord.getCardinalityMin(), baseBbieSc.getCardinalityMin()));
+                        bbieScRecord.setCardinalityMax(
+                                maxWithinBase(bbieScRecord.getCardinalityMax(), baseBbieSc.getCardinalityMax()));
+                        bbieScRecord.setFacetMinLength(baseBbieSc.getFacetMinLength());
+                        bbieScRecord.setFacetMaxLength(baseBbieSc.getFacetMaxLength());
+                        bbieScRecord.setFacetPattern(baseBbieSc.getFacetPattern());
+                        // The value domain and the value constraint of the base BIE stay, as when the base BIE is inherited.
+                        bbieScRecord.setXbtManifestId(baseBbieSc.getXbtManifestId());
+                        bbieScRecord.setCodeListManifestId(baseBbieSc.getCodeListManifestId());
+                        bbieScRecord.setAgencyIdListManifestId(baseBbieSc.getAgencyIdListManifestId());
+                        if (hasLength(baseBbieSc.getDefaultValue())) {
+                            bbieScRecord.setDefaultValue(baseBbieSc.getDefaultValue());
+                            bbieScRecord.setFixedValue(null);
+                        } else if (hasLength(baseBbieSc.getFixedValue())) {
+                            bbieScRecord.setFixedValue(baseBbieSc.getFixedValue());
+                            bbieScRecord.setDefaultValue(null);
+                        }
+                    }
+                }
                 bbieScRecord.setLastUpdatedBy(ULong.valueOf(requester.userId().value()));
                 bbieScRecord.setLastUpdateTimestamp(LocalDateTime.now());
 

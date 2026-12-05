@@ -1,11 +1,11 @@
-import {Component, signal} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {MatPaginator, PageEvent} from '@angular/material/paginator';
-import {AuthService} from '../../authentication/auth.service';
-import {CUSTOM_PAGE_SIZE_KEY, MAX_PAGE_SIZE, ScorePaginator} from './score-paginator.component';
-import {loadProperty} from '../utility';
-import {UserToken} from '../../authentication/domain/auth';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { AuthService } from '../../authentication/auth.service';
+import { CUSTOM_PAGE_SIZE_KEY, MAX_PAGE_SIZE, ScorePaginator } from './score-paginator.component';
+import { loadProperty } from '../utility';
+import { UserToken } from '../../authentication/domain/auth';
 
 @Component({
   imports: [ScorePaginator],
@@ -20,7 +20,7 @@ describe('ScorePaginator', () => {
   let fixture: ComponentFixture<HostComponent>;
   let el: HTMLElement;
 
-  const user = {username: 'paginator-spec'} as UserToken;
+  const user = { username: 'paginator-spec' } as UserToken;
   const stored = () => loadProperty(user, CUSTOM_PAGE_SIZE_KEY, '');
 
   const create = () => {
@@ -33,7 +33,7 @@ describe('ScorePaginator', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
-      providers: [{provide: AuthService, useValue: {getUserToken: () => user}}]
+      providers: [{ provide: AuthService, useValue: { getUserToken: () => user } }]
     });
     create();
   });
@@ -47,7 +47,7 @@ describe('ScorePaginator', () => {
   const apply = (value: string) => {
     openList();
     field().value = value;
-    field().dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
   };
 
@@ -99,7 +99,7 @@ describe('ScorePaginator', () => {
     expect(field().value).toBe('30');
     expect(document.querySelector('.cdk-overlay-container .score-paginator-custom-size.mdc-list-item--selected')).toBeTruthy();
     field().value = '40';
-    field().dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     expect(paginator().pageSize).toBe(40);
     expect(await shown()).toBe('40');
@@ -123,7 +123,7 @@ describe('ScorePaginator', () => {
     (document.querySelector('.cdk-overlay-container mat-option') as HTMLElement).click();
     fixture.detectChanges();
     openList();
-    field().dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     expect(paginator().pageSize).toBe(30);
   });
@@ -186,7 +186,7 @@ describe('ScorePaginator', () => {
     openList();
     expect(document.querySelector('.cdk-overlay-container .score-paginator-custom-size-remove')).toBeNull();
     field().value = '30';
-    field().dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     openList();
     const edit = document.querySelector('.cdk-overlay-container .score-paginator-custom-size-edit');
@@ -237,7 +237,7 @@ describe('ScorePaginator', () => {
     openList();
     for (const bad of ['0', '-5', '2.5', 'abc', '']) {
       field().value = bad;
-      field().dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+      field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       fixture.detectChanges();
       expect(paginator().pageSize).toBe(10);
       openList();

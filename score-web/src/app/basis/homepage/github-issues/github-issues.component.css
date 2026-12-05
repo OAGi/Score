@@ -1,0 +1,207 @@
+/* Its width decides between the columns and one block for a row, so it takes the width of its container. */
+:host {
+  display: block;
+}
+
+.github-issues {
+  display: block;
+  margin-bottom: 24px;
+}
+
+.github-issues-title {
+  margin: 0 0 8px;
+  color: #24292e;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.github-issues-box {
+  position: relative;
+  overflow: hidden;
+  color: #24292e;
+  background-color: #fff;
+  border: 1px solid #e1e4e8;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 31, 35, .04), 0 4px 12px rgba(27, 31, 35, .04);
+}
+
+.github-issues-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #eef0f2;
+  font-size: 13px;
+}
+
+/* A select without a form field, in a box as high as the buttons beside it. */
+.github-issues-select {
+  width: 14rem;
+  padding: 4px 8px 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.github-issues-hidden-option {
+  display: none;
+}
+
+.github-issues-owner {
+  color: #57606a;
+}
+
+/* The state buttons, as on GitHub: the chosen one is dark, and each has its count in a pill. */
+.github-issues-states {
+  display: flex;
+  gap: 4px;
+}
+
+.github-issues-states button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font: inherit;
+  color: #57606a;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.github-issues-states button:hover {
+  background-color: #f3f4f6;
+}
+
+.github-issues-states button.active {
+  color: #24292e;
+  font-weight: 600;
+}
+
+.github-issues-count {
+  min-width: 24px;
+  padding: 0 8px;
+  color: #24292e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  background-color: #e8eaed;
+  border-radius: 10px;
+}
+
+.github-issues-scope {
+  margin-left: auto;
+}
+
+.github-issues-empty {
+  padding: 16px;
+  color: #57606a;
+  font-size: 13px;
+}
+
+/* A narrow window scrolls the table sideways; its height follows the page of issues. */
+.github-issues-table-area {
+  overflow-x: auto;
+}
+
+/* A box with nothing in it yet is high enough for the spinner. */
+.github-issues-box.is-busy {
+  min-height: 72px;
+}
+
+.github-issues-spinner {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* The page shown is the last one until the next is read. */
+.github-issues-table-area.is-loading {
+  opacity: .6;
+}
+
+/* The header, the sort arrows and the column borders are those of the other tables of the application. */
+.github-issues-table {
+  width: 100%;
+  font-size: 13px;
+  /* Lower than in the list pages: the table is a part of the Home page. A row grows with what it holds. */
+  --mat-table-header-container-height: 36px;
+  --mat-table-row-item-container-height: 36px;
+}
+
+.github-issues-table td.mat-mdc-cell {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.github-issues-table a {
+  color: #0969da;
+  text-decoration: none;
+}
+
+.github-issues-table a:hover {
+  text-decoration: underline;
+}
+
+.github-issues-number {
+  margin-right: 8px;
+}
+
+.github-issues-assignees, .github-issues-linked {
+  white-space: nowrap;
+}
+
+.github-issues-component a {
+  overflow-wrap: anywhere;
+}
+
+.github-issues-component {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.github-issues-component + .github-issues-component {
+  margin-top: 6px;
+}
+
+.github-issues-state {
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+/* A narrow table: the header row has nothing left to show, and the cell is the whole row. */
+.github-issues-table.compact tr.mat-mdc-header-row {
+  display: none;
+}
+
+.github-issues-table.compact td.mat-mdc-cell {
+  width: 100%;
+  padding: 0 16px !important;
+}
+
+/* The issue link of the block has the colour it has in the columns. The block is a component of its own, which a rule of this one
+   reaches only so. */
+.github-issues-table score-record-compact-row ::ng-deep .rc-meta a {
+  color: #0969da;
+}
+
+/* As in the tables of the list pages: without the label of the page size, the paginator fits on one line. */
+@media (max-width: 560px) {
+  score-paginator ::ng-deep .mat-mdc-paginator-page-size-label {
+    display: none;
+  }
+}

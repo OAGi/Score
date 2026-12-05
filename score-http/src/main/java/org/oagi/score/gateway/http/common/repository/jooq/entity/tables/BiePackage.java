@@ -4,33 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -39,6 +16,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BiePacka
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Library.LibraryPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.TopLevelAsbiep.TopLevelAsbiepPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BiePackageRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -194,7 +176,7 @@ public class BiePackage extends TableImpl<BiePackageRecord> {
     }
 
     private BiePackage(Name alias, Table<BiePackageRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("The BIE_PACKAGE table stores information about a BIE package, which groups a set of top-level BIEs (TOP_LEVEL_ASBIEP records, associated through the BIE_PACKAGE_TOP_LEVEL_ASBIEP table) released together under a common package version within a LIBRARY. It carries the revision life cycle state and a chain to the previous version of the package, and may reference a source BIE_PACKAGE from which it was created by a Copy or Uplift action."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("The BIE_PACKAGE table stores information about a BIE package, which groups a set of top-level BIEs (TOP_LEVEL_ASBIEP records, associated through the BIE_PACKAGE_TOP_LEVEL_ASBIEP table) released together under a common package version within a LIBRARY. It carries the revision life cycle state and a chain to the previous version of the package, and may reference a source BIE_PACKAGE from which it was created by a Copy or Uplift action."), TableOptions.table(), where);
     }
 
     /**
@@ -247,7 +229,7 @@ public class BiePackage extends TableImpl<BiePackageRecord> {
 
         @Override
         public BiePackagePath as(Table<?> alias) {
-            return new BiePackagePath(alias.getQualifiedName(), this);
+            return new BiePackagePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -386,7 +368,7 @@ public class BiePackage extends TableImpl<BiePackageRecord> {
 
     @Override
     public BiePackage as(Table<?> alias) {
-        return new BiePackage(alias.getQualifiedName(), this);
+        return new BiePackage(alias.getUnqualifiedName(), this);
     }
 
     /**

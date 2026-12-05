@@ -1,4 +1,4 @@
-import {NavbarComponent} from './navbar.component';
+import { NavbarComponent } from './navbar.component';
 
 describe('NavbarComponent', () => {
   it('should be defined', () => {

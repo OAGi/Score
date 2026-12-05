@@ -1,13 +1,13 @@
-import {Definition, PageRequest, WhoAndWhen} from '../../../basis/basis';
-import {OagisComponentType, OagisComponentTypes} from '../../domain/core-component-node';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {HttpParams} from '@angular/common/http';
-import {ParamMap} from '@angular/router';
-import {base64Decode, base64Encode} from '../../../common/utility';
-import {ShortTag} from '../../../tag-management/domain/tag';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {ScoreUser} from '../../../authentication/domain/auth';
-import {LogSummary} from '../../../log-management/domain/log';
+import { Definition, PageRequest, WhoAndWhen } from '../../../basis/basis';
+import { OagisComponentType, OagisComponentTypes } from '../../domain/core-component-node';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { HttpParams } from '@angular/common/http';
+import { ParamMap } from '@angular/router';
+import { base64Decode, base64Encode } from '../../../common/utility';
+import { ShortTag } from '../../../tag-management/domain/tag';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { ScoreUser } from '../../../authentication/domain/auth';
+import { LogSummary } from '../../../log-management/domain/log';
 
 export class CcListRequest {
   library: LibrarySummary = new LibrarySummary();
@@ -52,7 +52,7 @@ export class CcListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
     this.release = new ReleaseSummary();
     this.release.releaseId = Number(params.get('releaseId') || 0);
     this.page.sortActive = params.get('sortActive');
@@ -396,7 +396,7 @@ export class SummaryCcInfo {
   ccByUsersAndStates: Map<string, Map<string, number>>;
   myRecentCCs: CcListEntry[] = [];
   /** type (ACC, ASCCP, BCCP, BDT) -> username -> state -> count */
-  ccByTypesUsersAndStates: {[type: string]: {[username: string]: {[state: string]: number}}};
+  ccByTypesUsersAndStates: { [type: string]: { [username: string]: { [state: string]: number } } };
 }
 
 export class SummaryCcExt {
@@ -424,6 +424,7 @@ export class SummaryCcExtInfo {
   numberOfMyCcExtByStates: Map<string, number>;
   ccExtByUsersAndStates: Map<string, Map<string, number>>;
   myExtensionsUnusedInBIEs: SummaryCcExt[];
+  ccExtCountsByReleases: { releaseId: number, releaseNum: string, ownerUsername: string, state: string, count: number }[];
 }
 
 export class CcChangeResponse {

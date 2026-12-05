@@ -3,10 +3,10 @@ import {
   pathExists
 } from './search-eval';
 
-import type {CstNode, IToken} from 'chevrotain';
-import {Dot, Ident, NumberLit, ParseError, Star, StringLit, parsePredicate} from './search-grammar';
+import type { CstNode, IToken } from 'chevrotain';
+import { Dot, Ident, NumberLit, ParseError, Star, StringLit, parsePredicate, scanBrackets } from './search-grammar';
 
-export type {AttrLookup, AttrValue} from './search-eval';
+export type { AttrLookup, AttrValue } from './search-eval';
 
 /** A malformed search expression: what is wrong and where (an offset into the expression). */
 export interface SearchExpressionError {
@@ -91,19 +91,19 @@ export function parseSearchExpression(expr: string): SearchExpression {
   if (isPlain(expr, body)) {
     const steps = body.split('/').map(plainStep);
     steps[0].anywhere = !rooted;
-    return {rooted, anchored: rooted, steps, ancestorTests: [], needsContext: false};
+    return { rooted, anchored: rooted, steps, ancestorTests: [], needsContext: false };
   }
   const state = new CompileState();
   try {
-    const raw = splitSteps(body, offset).reduce(readSteps(state), {steps: [] as RawStep[], pending: '' as '' | '//'}).steps;
-    const {steps, anchored} = assemble(raw, rooted, state);
+    const raw = splitSteps(body, offset).reduce(readSteps(state), { steps: [] as RawStep[], pending: '' as '' | '//' }).steps;
+    const { steps, anchored } = assemble(raw, rooted, state);
     return {
       rooted, anchored, steps, ancestorTests: state.ancestorTests,
       needsContext: state.ancestorTests.length > 0 || steps.some(s => !s.local)
     };
   } catch (e) {
     if (e instanceof ParseError) {
-      return {rooted, anchored: false, steps: [], ancestorTests: [], needsContext: false, error: {message: e.message, position: e.position}};
+      return { rooted, anchored: false, steps: [], ancestorTests: [], needsContext: false, error: { message: e.message, position: e.position } };
     }
     throw e;
   }
@@ -119,11 +119,11 @@ function plainStep(text: string): CompiledStep {
 
 function nameTest(name: string): NameTest {
   const trimmed = name.trim().replace(/^(["'])(.*)\1$/, '$2');
-  return {token: splitCamelCase(trimmed), raw: trimmed, any: trimmed === '*' || trimmed === ''};
+  return { token: splitCamelCase(trimmed), raw: trimmed, any: trimmed === '*' || trimmed === '' };
 }
 
 function step(axis: Axis, anywhere: boolean, tests: NameTest[], predicates: CompiledPredicate[] = [], flags: Partial<CompiledStep> = {}): CompiledStep {
-  return {axis, anywhere, tests, predicates, positional: false, pure: true, ancestral: false, local: true, literals: [], ...flags};
+  return { axis, anywhere, tests, predicates, positional: false, pure: true, ancestral: false, local: true, literals: [], ...flags };
 }
 
 // ---- reading the steps of the path -----------------------------------------------------------------------------------
@@ -139,52 +139,29 @@ interface RawStep {
 }
 
 /** Cuts the expression at the `/` that are outside brackets and quotes (`//` leaves an empty piece between). */
-function splitSteps(body: string, offset: number): {text: string, position: number}[] {
-  const steps: {text: string, position: number}[] = [];
-  let depth = 0;
-  let quote = '';
+function splitSteps(body: string, offset: number): { text: string, position: number }[] {
+  const steps: { text: string, position: number }[] = [];
   let start = 0;
-  for (let i = 0; i < body.length; i++) {
-    const c = body[i];
-    if (quote) {
-      if (c === quote) {
-        quote = '';
-      }
-    } else if (depth > 0 && (c === '"' || c === '\'')) {
-      quote = c;
-    } else if (c === '[') {
-      depth++;
-    } else if (c === ']') {
-      if (--depth < 0) {
-        throw new ParseError('Unexpected ]', offset + i);
-      }
-    } else if (c === '/' && depth === 0) {
-      steps.push({text: body.substring(start, i), position: offset + start});
-      start = i + 1;
-    }
+  for (const slash of scanBrackets(body, offset).slashes) {
+    steps.push({ text: body.substring(start, slash), position: offset + start });
+    start = slash + 1;
   }
-  if (quote) {
-    throw new ParseError('Unterminated string', offset + body.length);
-  }
-  if (depth > 0) {
-    throw new ParseError('Missing ]', offset + body.length);
-  }
-  steps.push({text: body.substring(start), position: offset + start});
+  steps.push({ text: body.substring(start), position: offset + start });
   return steps;
 }
 
 /** Turns the pieces of the expression into raw steps, an empty piece being the `//` of the step after it. */
 function readSteps(state: CompileState) {
-  return (acc: {steps: RawStep[], pending: '' | '//'}, piece: {text: string, position: number}, i: number, all: unknown[]) => {
+  return (acc: { steps: RawStep[], pending: '' | '//' }, piece: { text: string, position: number }, i: number, all: unknown[]) => {
     const last = i === all.length - 1;
     if (piece.text.trim() === '' && !last) {
       if (acc.pending) {
         throw new ParseError('Unexpected /', piece.position);
       }
-      return {steps: acc.steps, pending: '//' as const};
+      return { steps: acc.steps, pending: '//' as const };
     }
     acc.steps.push(readStep(piece.text, piece.position, acc.pending ? '//' : '/', state));
-    return {steps: acc.steps, pending: '' as const};
+    return { steps: acc.steps, pending: '' as const };
   };
 }
 
@@ -207,25 +184,28 @@ function readStep(text: string, position: number, sep: '/' | '//', state: Compil
     axis = 'self';
     name = '*';
   }
-  const raw: RawStep = {sep, axis, test: nameTest(name), predicates: [], flags: stepFlags(), position};
+  const raw: RawStep = { sep, axis, test: nameTest(name), predicates: [], flags: stepFlags(), position };
   let at = open < 0 ? text.length : open;
-  while (at < text.length) {
-    const close = closingBracket(text, at);
-    const inner = text.substring(at + 1, close);
-    const base = position + at + 1;
-    const compiled = new PredicateCompiler(state, base).compile(parsePredicate(inner, base, position + close));
-    raw.predicates.push(compiled.predicate);
-    mergeFlags(raw.flags, compiled.flags);
-    at = close + 1;
-    if (at < text.length && text[at] !== '[') {
+  // the pieces come from `splitSteps`, which has already checked that their brackets are balanced
+  for (const bracket of scanBrackets(text, position).brackets) {
+    if (bracket.open !== at) {
       throw new ParseError('Expected [ or / after ]', position + at);
     }
+    const inner = text.substring(bracket.open + 1, bracket.close);
+    const base = position + bracket.open + 1;
+    const compiled = new PredicateCompiler(state, base).compile(parsePredicate(inner, base, position + bracket.close));
+    raw.predicates.push(compiled.predicate);
+    mergeFlags(raw.flags, compiled.flags);
+    at = bracket.close + 1;
+  }
+  if (at < text.length) {
+    throw new ParseError('Expected [ or / after ]', position + at);
   }
   return raw;
 }
 
 function stepFlags(): Partial<CompiledStep> {
-  return {positional: false, pure: true, ancestral: false, local: true, literals: []};
+  return { positional: false, pure: true, ancestral: false, local: true, literals: [] };
 }
 
 function mergeFlags(into: Partial<CompiledStep>, from: Partial<CompiledStep>) {
@@ -236,34 +216,13 @@ function mergeFlags(into: Partial<CompiledStep>, from: Partial<CompiledStep>) {
   into.literals = [...(into.literals ?? []), ...(from.literals ?? [])];
 }
 
-/** The `]` that closes the `[` at `open`, with nested brackets and quoted text skipped. */
-function closingBracket(text: string, open: number): number {
-  let quote = '';
-  let depth = 0;
-  for (let i = open; i < text.length; i++) {
-    const c = text[i];
-    if (quote) {
-      if (c === quote) {
-        quote = '';
-      }
-    } else if (c === '"' || c === '\'') {
-      quote = c;
-    } else if (c === '[') {
-      depth++;
-    } else if (c === ']' && --depth === 0) {
-      return i;
-    }
-  }
-  throw new ParseError('Missing ]', text.length);
-}
-
 // ---- turning raw steps into the steps the search runs ----------------------------------------------------------------
 
 function toStep(raw: RawStep, axis: Axis, anywhere: boolean): CompiledStep {
   return step(axis, anywhere, [raw.test], raw.predicates, raw.flags);
 }
 
-function assemble(raw: RawStep[], rooted: boolean, state: CompileState): {steps: CompiledStep[], anchored: boolean} {
+function assemble(raw: RawStep[], rooted: boolean, state: CompileState): { steps: CompiledStep[], anchored: boolean } {
   const out: CompiledStep[] = [];
   let anchored = false;
   raw.forEach((r, i) => {
@@ -298,7 +257,7 @@ function assemble(raw: RawStep[], rooted: boolean, state: CompileState): {steps:
   if (!anchored) {
     out[0].anywhere = true;
   }
-  return {steps: out, anchored};
+  return { steps: out, anchored };
 }
 
 /** `step/self::name[...]` is the step that is also that name and passes those predicates. */
@@ -324,7 +283,7 @@ function pathPredicate(steps: CompiledStep[], state: CompileState): CompiledPred
 }
 
 function pathOf(steps: CompiledStep[], state: CompileState): CompiledPath {
-  return {steps, pure: steps.every(s => s.pure && DOWNWARD_AXES.includes(s.axis)), id: state.pathId()};
+  return { steps, pure: steps.every(s => s.pure && DOWNWARD_AXES.includes(s.axis)), id: state.pathId() };
 }
 
 /**
@@ -347,7 +306,7 @@ function rewriteReverse(out: CompiledStep[], r: RawStep, axis: Axis, firstAnchor
     throw new ParseError('A condition on the ancestors cannot be moved into another condition', r.position);
   }
   const wasFirst = out.length === 0;
-  const asStep = (axisOfS: Axis): CompiledStep => ({...s, axis: axisOfS, anywhere: false});
+  const asStep = (axisOfS: Axis): CompiledStep => ({ ...s, axis: axisOfS, anywhere: false });
   /** The node the reverse step reaches: that name and those predicates, and the condition that stands for the step before. */
   const reached = (base: CompiledStep, condition: CompiledPredicate): CompiledStep => ({
     ...base,
@@ -475,7 +434,7 @@ class PredicateCompiler {
   }
 
   compile(body: CstNode): Compiled {
-    const before = {...this.state};
+    const before = { ...this.state };
     this.state.positional = false;
     this.state.impure = false;
     this.state.ancestral = false;
@@ -501,7 +460,7 @@ class PredicateCompiler {
     this.state.impure = before.impure || this.state.impure;
     this.state.ancestral = before.ancestral || this.state.ancestral;
     this.state.local = before.local && this.state.local;
-    return {predicate, flags};
+    return { predicate, flags };
   }
 
   private at(token: IToken): number {
@@ -558,16 +517,16 @@ class PredicateCompiler {
     if (op.image !== '=' && op.image !== '!=') {
       throw new ParseError('cardinality can be compared with = and != only; use cardinality_min and cardinality_max for the rest', this.at(op));
     }
-    const {min, max} = this.cardinalityRange(nodeOf(cst, 'cardinalityValue'));
+    const { min, max } = this.cardinalityRange(nodeOf(cst, 'cardinalityValue'));
     const equal = op.image === '=';
     return (f: Frame) => {
       const actualMin = f.ctx.attr('cardinality_min');
       const actualMax = f.ctx.attr('cardinality_max');
-      return actualMin !== undefined && actualMax !== undefined && ((actualMin === min && actualMax === max) === equal);
+      return actualMin != null && actualMax != null && ((actualMin === min && actualMax === max) === equal);
     };
   }
 
-  private cardinalityRange(cst: CstNode): {min: number, max: number} {
+  private cardinalityRange(cst: CstNode): { min: number, max: number } {
     const t = tokenOf(cst, 'value');
     const dots = tokenOf(cst, 'DotDot');
     const upper = tokenOf(cst, 'upper');
@@ -595,11 +554,11 @@ class PredicateCompiler {
       if (!m) {
         throw new ParseError('Unknown cardinality "' + text + '": write a range such as 0..1, or Optional, Required or Prohibited', this.at(t));
       }
-      return {min: Number(m[1]), max: /^\d+$/.test(m[2]) ? Number(m[2]) : Infinity};
+      return { min: Number(m[1]), max: /^\d+$/.test(m[2]) ? Number(m[2]) : Infinity };
     }
     if (dots && upper && (upper.tokenType === NumberLit || upper.tokenType === Star
       || upper.tokenType === Ident && /^(unbounded|∞)$/i.test(upper.image))) {
-      return {min: Number(t.image), max: upper.tokenType === NumberLit ? Number(upper.image) : Infinity};
+      return { min: Number(t.image), max: upper.tokenType === NumberLit ? Number(upper.image) : Infinity };
     }
     throw malformed;
   }
@@ -695,7 +654,8 @@ class PredicateCompiler {
     return (f, e) => {
       const a = nodes[0](f, e);
       const b = nodes[1](f, e);
-      return a !== undefined && b !== undefined && test(fold(a, e.caseSensitive), fold(b, e.caseSensitive));
+      return a != null && b != null
+        && anyValue(a, x => anyValue(b, y => test(fold(x, e.caseSensitive), fold(y, e.caseSensitive))));
     };
   }
 
@@ -708,7 +668,7 @@ class PredicateCompiler {
     this.state.local = false;
     const restrictedBefore = this.state.restricted;
     const steps: CompiledStep[] = [];
-    let ancestor: {step: CompiledStep, orSelf: boolean} | undefined;
+    let ancestor: { step: CompiledStep, orSelf: boolean } | undefined;
     const separators = (cst.children['sep'] ?? []) as IToken[];
     nodesOf(cst, 'pathStep').forEach((stepCst, i) => {
       const read = this.readPathStep(i === 0 ? '/' : separators[i - 1].image as '/' | '//', stepCst);
@@ -716,7 +676,7 @@ class PredicateCompiler {
         if (steps.length > 0 || ancestor || counting || this.state.depth > 0 || this.state.restricted) {
           throw new ParseError(read.axis + ':: can only start a path in a condition on the node itself', read.position);
         }
-        ancestor = {step: read.step, orSelf: read.axis === 'ancestor-or-self'};
+        ancestor = { step: read.step, orSelf: read.axis === 'ancestor-or-self' };
       } else {
         steps.push(read.step);
       }
@@ -742,7 +702,7 @@ class PredicateCompiler {
   }
 
   /** One step of a path inside a predicate; the predicates nested in it are compiled here. */
-  private readPathStep(sep: '/' | '//', cst: CstNode): {step: CompiledStep, axis: Axis, position: number} {
+  private readPathStep(sep: '/' | '//', cst: CstNode): { step: CompiledStep, axis: Axis, position: number } {
     const axisToken = tokenOf(cst, 'axis');
     let axis: Axis | undefined;
     if (axisToken) {
@@ -783,7 +743,7 @@ class PredicateCompiler {
     if (flags.ancestral) {
       throw new ParseError('A condition on the ancestors cannot be nested in another condition', this.at(nameToken));
     }
-    return {step: step(resolved, false, [test], predicates, flags), axis: resolved, position: this.at(nameToken)};
+    return { step: step(resolved, false, [test], predicates, flags), axis: resolved, position: this.at(nameToken) };
   }
 
   private descendantAxis(axis: Axis | undefined, at: IToken): Axis {
@@ -797,7 +757,7 @@ class PredicateCompiler {
   }
 
   /** `ancestor::Name[...]/rest`: the test is judged at each ancestor as the search passes it, and read from a flag. */
-  private ancestorNode(ancestor: {step: CompiledStep, orSelf: boolean}, rest: CompiledStep[]): Node {
+  private ancestorNode(ancestor: { step: CompiledStep, orSelf: boolean }, rest: CompiledStep[]): Node {
     const test: AncestorTest = {
       step: ancestor.step, orSelf: ancestor.orSelf, rest: rest.length > 0 ? pathOf(rest, this.state) : undefined
     };
@@ -817,17 +777,17 @@ class PredicateCompiler {
 
 /** Whether a node itself satisfies an ancestor test (what each ancestor is asked as the search passes it). */
 export function ancestorTestHolds(test: AncestorTest, ctx: NodeContext, env: Env): boolean {
-  if (!passesTests(ctx.names, test.step.tests, env) || !test.step.predicates.every(p => p({ctx, position: 1, size: 1}, env))) {
+  if (!passesTests(ctx.names, test.step.tests, env) || !test.step.predicates.every(p => p({ ctx, position: 1, size: 1 }, env))) {
     return false;
   }
   return !test.rest || pathExists(test.rest, ctx, env);
 }
 
-const CARDINALITY_NAMES: Record<string, {min: number, max: number}> = {
-  optional: {min: 0, max: 1}, required: {min: 1, max: 1}, prohibited: {min: 0, max: 0}
+const CARDINALITY_NAMES: Record<string, { min: number, max: number }> = {
+  optional: { min: 0, max: 1 }, required: { min: 1, max: 1 }, prohibited: { min: 0, max: 0 }
 };
 
-function namedCardinality(name: string): {min: number, max: number} | undefined {
+function namedCardinality(name: string): { min: number, max: number } | undefined {
   const key = name.toLowerCase();
   return Object.prototype.hasOwnProperty.call(CARDINALITY_NAMES, key) ? CARDINALITY_NAMES[key] : undefined;
 }
@@ -842,7 +802,22 @@ const TEXT_FUNCTIONS: Record<string, (a: string, b: string) => boolean> = {
 const UNBOUNDED = /^(\*|unbounded|∞|infinity)$/i;
 
 function truthy(value: AttrValue): boolean {
-  return value !== undefined && value !== false && value !== '' && value !== 0;
+  if (isList(value)) {
+    return value.length > 0;
+  }
+  return value != null && value !== false && value !== '' && value !== 0;
+}
+
+function isList(value: AttrValue): value is readonly string[] {
+  return Array.isArray(value);
+}
+
+/** Whether `test` holds for the value, or for any one of them when the attribute has several (an empty list has none). */
+function anyValue(value: AttrValue, test: (single: string | number | boolean) => boolean): boolean {
+  if (isList(value)) {
+    return value.some(v => test(v));
+  }
+  return value != null && test(value);
 }
 
 function fold(value: AttrValue, caseSensitive: boolean): string {
@@ -851,13 +826,21 @@ function fold(value: AttrValue, caseSensitive: boolean): string {
 }
 
 /**
- * Compares two values; a comparison with a missing value is false (so is `!=`: an attribute a node does not have
+ * Compares two values; a comparison with a missing value (undefined or null) is false (so is `!=`: an attribute a node does not have
  * is not "different"). Flags compare with `true`/`false`, numbers numerically, anything else as text.
  */
 function compare(op: string, a: AttrValue, b: AttrValue, caseSensitive: boolean): boolean {
-  if (a === undefined || b === undefined) {
+  // a NULL (what a JSON `null` says of an absent part, e.g. the qualifier of a data type) is as missing as an undefined
+  if (a == null || b == null) {
     return false;
   }
+  if (isList(a) || isList(b)) {
+    return anyValue(a, x => anyValue(b, y => compareSingle(op, x, y, caseSensitive)));
+  }
+  return compareSingle(op, a, b, caseSensitive);
+}
+
+function compareSingle(op: string, a: string | number | boolean, b: string | number | boolean, caseSensitive: boolean): boolean {
   let order: number;
   const x0 = typeof a === 'string' && UNBOUNDED.test(a) && typeof b === 'number' ? Infinity : a;
   const y0 = typeof b === 'string' && UNBOUNDED.test(b) && typeof a === 'number' ? Infinity : b;

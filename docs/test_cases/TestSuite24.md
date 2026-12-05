@@ -120,3 +120,49 @@ The new top-level BIE is owned by the end user invoking the creation.
 1. One end user prepares a top-level BIE whose details are later reused, and another end user opens a different top-level BIE in the same release for editing.
 2. Reuse the prepared descendant BIE under the second user’s top-level BIE, customize the association details on the reused node, and invoke `Create top-level BIE` from the ancestor descendant node.
 3. Open the newly created top-level BIE and verify that it exists in the same release branch, retains the reused subtree content, and is owned by the user who invoked the creation. (Assertion [#24.2.1](#test-assertion-2421))
+
+## Test Case 24.3
+
+**Search the text of a BIE**
+
+> The search bar of the BIE editor finds the nodes of a BIE by an expression. The text of the BIE (its definition, remark, and the like) is searched through the server, together with the attributes that the browser holds, and a text that is typed and not saved yet is judged by what is typed.
+
+Pre-condition: N/A
+
+
+### Test Assertion:
+
+#### Test Assertion #24.3.1
+In the search bar of the BIE editor, an expression on the text of a BIE that is typed and not saved yet (for example, its definition) finds the node by what is typed.
+
+#### Test Assertion #24.3.2
+After the BIE is saved, the same expression finds the node on the server, whatever the case of the text, and an expression whose text is nowhere finds nothing.
+
+#### Test Assertion #24.3.3
+An expression that mixes a condition on the text, which the server judges, with a condition on an attribute that the browser judges, finds the nodes that satisfy both; the node that does not satisfy the condition on the attribute is not found.
+
+### Test Step Pre-condition:
+1. An end-user account, a business context, and a top-level BIE of the end user in `WIP` state exist in release `10.8.8`, and the BIE has a node with a Code or Text property.
+
+### Test Step:
+1. The end user signs in, opens the BIE in the BIE editor, and types a unique text into the context definition of the top-level BIE without saving it.
+2. Search for the text with an expression on the definition, and verify that the search bar reports one match. (Assertion [#24.3.1](#test-assertion-2431))
+3. Save the BIE, reload the page, and search again with the same expression; verify one match. Search with an expression whose text is nowhere and verify no match. (Assertion [#24.3.2](#test-assertion-2432))
+4. Search with an expression that adds `used = true` to the condition on the text and verify one match, then with one that negates the condition on the text and asks for an ABIE node and verify no match. (Assertion [#24.3.3](#test-assertion-2433))
+
+
+## Test Case 24.4
+Copy a BIE
+### Test Assertion:
+#### Test Assertion #24.4.1
+When copying a BIE, assigned Business Terms (including the Preferred indicator and Type Code) on used `ASBIE` and `BBIE` nodes are copied to the new BIE while the source BIE retains its existing Business Term assignments.
+
+### Test Step Pre-condition:
+1. An end user owns a top-level BIE with a used `ASBIE` node and a used `BBIE` node, each having an assigned Business Term (with Preferred indicator and Type Code configured).
+2. At least one target Business Context exists for the copied BIE.
+
+### Test Step:
+1. The end user signs in, opens the source BIE in the BIE editor, and assigns distinct Business Terms (with Preferred indicator and Type Code) to a used `ASBIE` node and a used `BBIE` node.
+2. Navigate to Copy BIE, select the target Business Context and the source BIE, and execute the copy operation.
+3. Open the newly copied BIE in the BIE editor and verify that the assigned Business Terms, Preferred indicators, and Type Codes are present on the corresponding `ASBIE` and `BBIE` nodes. (Assertion [#24.4.1](#test-assertion-2441))
+4. Reopen the source BIE and verify that its assigned Business Terms, Preferred indicators, and Type Codes remain intact. (Assertion [#24.4.1](#test-assertion-2441))

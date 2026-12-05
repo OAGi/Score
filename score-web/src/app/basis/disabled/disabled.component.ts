@@ -1,13 +1,14 @@
-import {HttpClient} from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, Injectable, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {map} from 'rxjs/operators';
-import {environment} from '../../../environments/environment';
-import {AuthService} from '../../authentication/auth.service';
-import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
-import {Observable} from 'rxjs';
-import {UserToken} from '../../authentication/domain/auth';
+import { catchError, map } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../authentication/auth.service';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { UserToken } from '../../authentication/domain/auth';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class DisabledActivate implements CanActivate {
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -16,29 +17,35 @@ export class DisabledActivate implements CanActivate {
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot):
     Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    return this.http.get<UserToken>('/api/' + environment.statePath).pipe(map(res => {
-      if (!!res) {
-        this.auth.storeUserInfo(res);
-        const enabled = res.enabled;
-        if (!enabled) {
-          return true;
+    return this.http.get<UserToken>('/api/' + environment.statePath).pipe(
+      map(res => {
+        if (!!res) {
+          this.auth.storeUserInfo(res);
+          const enabled = res.enabled;
+          if (!enabled) {
+            return true;
+          } else {
+            return this.router.parseUrl('/');
+          }
         } else {
-          return this.router.parseUrl('/');
+          this.auth.logout();
+          return false;
         }
-      } else {
-        this.auth.logout();
-        return false;
-      }
-    }));
+      }),
+      catchError(() => {
+        this.auth.redirectToLogin();
+        return of(false);
+      })
+    );
   }
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-disabled',
-  templateUrl: './disabled.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./disabled.component.css']
+  imports: [AuthShellComponent],
+  selector: 'score-disabled',
+  styleUrl: './disabled.component.css',
+  templateUrl: './disabled.component.html'
 })
 export class DisabledComponent implements OnInit {
   auth = inject(AuthService);

@@ -4,30 +4,15 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.util.Collection;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.Identity;
-import org.jooq.Name;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.*;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.TextTemplateRecord;
+
+import java.util.Collection;
 
 
 /**
@@ -88,7 +73,7 @@ public class TextTemplate extends TableImpl<TextTemplateRecord> {
     }
 
     private TextTemplate(Name alias, Table<TextTemplateRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("This table stores named text templates, each with a subject, content type, and body containing placeholders that are substituted at rendering time. Templates are looked up by name to compose output such as email messages."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("This table stores named text templates, each with a subject, content type, and body containing placeholders that are substituted at rendering time. Templates are looked up by name to compose output such as email messages."), TableOptions.table(), where);
     }
 
     /**
@@ -139,7 +124,7 @@ public class TextTemplate extends TableImpl<TextTemplateRecord> {
 
     @Override
     public TextTemplate as(Table<?> alias) {
-        return new TextTemplate(alias.getQualifiedName(), this);
+        return new TextTemplate(alias.getUnqualifiedName(), this);
     }
 
     /**

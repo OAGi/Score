@@ -1,4 +1,4 @@
-<score-list-page>
+<score-list-page [actionsShown]="targetRelease !== undefined && selection.selected.length > 0">
   <ng-container ngProjectAs="[listTitle]">
     <score-title-with-library-selector [title]="title"
       [libraries]="libraryChoice.mappedLibraries"
@@ -11,7 +11,7 @@
     <div searchPrefix class="d-flex align-items-center" style="width: 22rem; padding: 0 0.5rem 0 1rem;">
       <mat-form-field appearance="outline">
         <mat-label>Source Branch</mat-label>
-        <mat-select [(ngModel)]="sourceRelease" (ngModelChange)="onSourceReleaseChange(sourceRelease)">
+        <mat-select [(ngModel)]="sourceRelease" (ngModelChange)="onSourceReleaseChange(sourceRelease)" placeholder="Source Branch">
           <mat-select-trigger class="d-flex">
             <span>{{ sourceRelease?.releaseNum }}</span>
           </mat-select-trigger>
@@ -32,7 +32,7 @@
       <mat-icon class="ms-3 me-3">arrow_forward</mat-icon>
       <mat-form-field appearance="outline">
         <mat-label>Target Branch</mat-label>
-        <mat-select [(ngModel)]="targetRelease">
+        <mat-select [(ngModel)]="targetRelease" placeholder="Target Branch">
           <mat-select-trigger class="d-flex">
             <span>{{ targetRelease?.releaseNum }}</span>
           </mat-select-trigger>

@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.*;
-import java.net.URI;
 import java.util.Collection;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -45,21 +44,23 @@ public class Zip {
     }
 
     public static File compressionHierarchy(File baseDirectory, Collection<File> targetFiles) throws IOException {
-        // If it's running on Mac OS X, target files are generated under '/private/var/folders'.
-        // But, the base directory is '/var/folders'. Since '/var' is a symlink of '/private/var' on Mac OS X,
-        // renaming the base directory impacts on nothing.
-        if (baseDirectory.getAbsolutePath().startsWith("/var/folders")) {
-            baseDirectory = new File("/private/" + baseDirectory.getAbsolutePath());
-        }
         File file = TempFiles.newFile("oagis.zip");
-        URI currentPath = baseDirectory.toURI();
         FileOutputStream dest = new FileOutputStream(file);
         try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(dest))) {
             logger.info("Compressing files in Zip format... " + file);
+            File canonicalBase = baseDirectory.getCanonicalFile();
             for (File targetFile : targetFiles) {
+                // A file outside of the base directory would be named by its server path in the zip.
+                if (!targetFile.getCanonicalFile().toPath().startsWith(canonicalBase.toPath())) {
+                    throw new IllegalArgumentException("The file '" + targetFile.getName() + "' is outside of the directory"
+                            + " that is compressed.");
+                }
                 logger.info("Adding: " + targetFile);
-                URI relativePath = currentPath.relativize(targetFile.toURI());
-                zipFile(targetFile, relativePath.toString(), out);
+                // Canonical on both sides: a base directory and its files may be named through a symbolic link
+                // (/var is one of /private/var on Mac OS X).
+                String relativePath = canonicalBase.toPath().relativize(targetFile.getCanonicalFile().toPath())
+                        .toString().replace(File.separatorChar, '/');
+                zipFile(targetFile, relativePath, out);
             }
         }
         return file;
@@ -70,16 +71,12 @@ public class Zip {
             return;
         }
         if (fileToZip.isDirectory()) {
-            if (fileName.endsWith("/")) {
-                zipOut.putNextEntry(new ZipEntry(fileName));
-                zipOut.closeEntry();
-            } else {
-                zipOut.putNextEntry(new ZipEntry(fileName + "/"));
-                zipOut.closeEntry();
-            }
+            String directoryName = fileName.endsWith("/") ? fileName : fileName + "/";
+            zipOut.putNextEntry(new ZipEntry(directoryName));
+            zipOut.closeEntry();
             File[] children = fileToZip.listFiles();
             for (File childFile : children) {
-                zipFile(childFile, fileName + "/" + childFile.getName(), zipOut);
+                zipFile(childFile, directoryName + childFile.getName(), zipOut);
             }
             return;
         }

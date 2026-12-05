@@ -1,4 +1,4 @@
-import {ExtensionDetailComponent} from './extension-detail.component';
+import { ExtensionDetailComponent } from './extension-detail.component';
 
 describe('ExtensionDetailComponent', () => {
   it('should be defined', () => {

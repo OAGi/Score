@@ -29,11 +29,14 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryBie;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
@@ -49,8 +52,6 @@ import java.util.stream.Collectors;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.bie_management.model.BieState.*;
 import static org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder.contains;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.END_USER;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Routines.levenshtein;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
@@ -74,6 +75,20 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
         int count = dslContext().fetchCount(where);
         List<BieListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
         return new ResultAndCount(result, count);
+    }
+
+    @Override
+    public List<String> getDistinctDisplayNameList() {
+        return dslContext().selectDistinct(ASBIEP.DISPLAY_NAME)
+                .from(TOP_LEVEL_ASBIEP)
+                .join(ASBIEP).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(ASBIEP.ASBIEP_ID))
+                .where(ASBIEP.DISPLAY_NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
+    @Override
+    public List<ReleaseCountRecord> getBieCountList(BieListFilterCriteria filterCriteria, boolean withBusinessTerm) {
+        return new BieListQueryBuilder(filterCriteria).countByRelease(withBusinessTerm);
     }
 
     private class BieListQueryBuilder {
@@ -120,6 +135,7 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                     TOP_LEVEL_ASBIEP.STATUS,
                     ASBIEP.BIZ_TERM,
                     ASBIEP.REMARK,
+                    ASBIEP.DEFINITION,
                     TOP_LEVEL_ASBIEP.STATE,
                     TOP_LEVEL_ASBIEP.IS_DEPRECATED,
                     TOP_LEVEL_ASBIEP.DEPRECATED_REASON,
@@ -147,14 +163,28 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                     RELEASE.as("based_release").STATE.as("based_top_level_asbiep_release_state"),
                     TOP_LEVEL_ASBIEP.as("based").LAST_UPDATE_TIMESTAMP));
             if (hasLength(filterCriteria.den())) {
-                fields.add(
-                        val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(ASCCP.PROPERTY_TERM), length(filterCriteria.den()))))
-                                .as("score")
-                );
+                fields.add(relevance(filterCriteria.den()).as("score"));
             }
 
-            return dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields()))
+            return joins(dslContext().selectDistinct(concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields())));
+        }
+
+        /**
+         * The score that orders the matches of a search. A BIE is found by the DEN of its ASCCP or by its display
+         * name, so the better of the two counts. A quoted query is matched as it is written, and its matches are
+         * ordered only by how close the property term is to it, and so are those of a plain text search.
+         */
+        private Field<?> relevance(String query) {
+            if (filterCriteria.plainTextSearch() || ContainsFilterBuilder.isQuoted(query.trim())) {
+                return val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(query.toLowerCase()))
+                        .div(greatest(length(ASCCP.PROPERTY_TERM), length(query))));
+            }
+            return NameMatchScore.bestOf(query, ASCCP_MANIFEST.DEN, ASCCP.PROPERTY_TERM, ASBIEP.DISPLAY_NAME);
+        }
+
+        /** The BIEs with the tables that the list shows and filters by. */
+        private <R extends org.jooq.Record> SelectOnConditionStep<R> joins(SelectSelectStep<R> select) {
+            return select
                     .from(TOP_LEVEL_ASBIEP)
                     .join(ASBIEP).on(and(
                             ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID),
@@ -184,6 +214,22 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                     .leftJoin(ASCCP_MANIFEST.as("based_asccp_manifest")).on(ASBIEP.as("based_asbiep").BASED_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.as("based_asccp_manifest").ASCCP_MANIFEST_ID));
         }
 
+        /** How many BIEs each release has among those that the criteria keep (leave the releases out of the criteria). */
+        List<ReleaseCountRecord> countByRelease(boolean withBusinessTerm) {
+            List<Condition> conditions = conditions();
+            if (withBusinessTerm) {
+                conditions.add(exists(selectOne().from(ASBIE).join(ASBIE_BIZTERM).on(ASBIE_BIZTERM.ASBIE_ID.eq(ASBIE.ASBIE_ID))
+                        .where(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID)))
+                        .or(exists(selectOne().from(BBIE).join(BBIE_BIZTERM).on(BBIE_BIZTERM.BBIE_ID.eq(BBIE.BBIE_ID))
+                                .where(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID)))));
+            }
+            var count = countDistinct(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID);
+            return joins(dslContext().select(releaseTable().RELEASE_NUM, count))
+                    .where(conditions)
+                    .groupBy(releaseTable().RELEASE_NUM)
+                    .fetch(r -> new ReleaseCountRecord(r.get(releaseTable().RELEASE_NUM), r.get(count)));
+        }
+
         List<Condition> conditions() {
             List<Condition> conditions = new ArrayList();
 
@@ -201,7 +247,11 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
 
             String den = filterCriteria.den();
             if (StringUtils.hasLength(den)) {
-                conditions.addAll(contains(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME));
+                conditions.addAll(filterCriteria.plainTextSearch()
+                        ? contains(den, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME)
+                        : ContainsFilterBuilder.withAlternatives(
+                                den, abbreviations(filterCriteria.libraryId(), filterCriteria.expandTerms()),
+                                q -> ContainsFilterBuilder.containsName(q, ASCCP_MANIFEST.DEN, ASBIEP.DISPLAY_NAME)));
             }
 
             if (StringUtils.hasLength(filterCriteria.propertyTerm())) {
@@ -294,6 +344,9 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
 
             if (filterCriteria.ownerLoginIdList() != null && !filterCriteria.ownerLoginIdList().isEmpty()) {
                 conditions.add(ownerTable().LOGIN_ID.in(filterCriteria.ownerLoginIdList()));
+            }
+            if (filterCriteria.ownedByDeveloper() != null) {
+                conditions.add(ownerTable().IS_DEVELOPER.eq((byte) (filterCriteria.ownedByDeveloper() ? 1 : 0)));
             }
             if (filterCriteria.updaterLoginIdList() != null && !filterCriteria.updaterLoginIdList().isEmpty()) {
                 conditions.add(updaterTable().LOGIN_ID.in(filterCriteria.updaterLoginIdList()));
@@ -460,6 +513,7 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
                         record.get(TOP_LEVEL_ASBIEP.STATUS),
                         record.get(ASBIEP.BIZ_TERM),
                         record.get(ASBIEP.REMARK),
+                        record.get(ASBIEP.DEFINITION),
                         bizCtxQuery.getBusinessContextSummaryList(topLevelAsbiepId),
                         state,
                         AccessPrivilege.toAccessPrivilege(requester(), owner.userId(), state),
@@ -606,6 +660,7 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
             bbie.setDefaultValue(record.get(BBIE.DEFAULT_VALUE));
             bbie.setFixedValue(record.get(BBIE.FIXED_VALUE));
             bbie.setNillable((byte) 1 == record.get(BBIE.IS_NILLABLE));
+            bbie.setNill(Byte.valueOf((byte) 1).equals(record.get(BBIE.IS_NULL)));
             bbie.setDeprecated((byte) 1 == record.get(BBIE.IS_DEPRECATED));
             bbie.setUsed((byte) 1 == record.get(BBIE.IS_USED));
             bbie.setDefinition(record.get(BBIE.DEFINITION));
@@ -804,7 +859,6 @@ public class JooqBieQueryRepository extends JooqBaseRepository implements BieQue
     }
     
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public BieSet getBieSet(TopLevelAsbiepId topLevelAsbiepId, boolean used) {
         var topLevelAsbiepQuery = repositoryFactory().topLevelAsbiepQueryRepository(requester());
         TopLevelAsbiepSummaryRecord topLevelAsbiep = topLevelAsbiepQuery.getTopLevelAsbiepSummary(topLevelAsbiepId);

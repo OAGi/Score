@@ -1,11 +1,11 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {vi} from 'vitest';
-import {PasskeyService} from './passkey.service';
-import {PasskeyCancelledError, PasskeySummary} from './passkey';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { vi } from 'vitest';
+import { PasskeyService } from './passkey.service';
+import { PasskeyCancelledError, PasskeySummary } from './passkey';
 
-const signInOptions = {challenge: 'AQI', rpId: 'localhost', allowCredentials: [], userVerification: 'required'};
+const signInOptions = { challenge: 'AQI', rpId: 'localhost', allowCredentials: [], userVerification: 'required' };
 const assertion = {
   id: 'abc', type: 'public-key', rawId: new Uint8Array([1, 2]).buffer, authenticatorAttachment: 'platform',
   getClientExtensionResults: () => ({}),
@@ -27,16 +27,16 @@ describe('PasskeyService', () => {
   let credentials: { get: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    credentials = {get: vi.fn(), create: vi.fn()};
+    credentials = { get: vi.fn(), create: vi.fn() };
     vi.stubGlobal('PublicKeyCredential', function () {
     });
-    Object.defineProperty(navigator, 'credentials', {value: credentials, configurable: true});
+    Object.defineProperty(navigator, 'credentials', { value: credentials, configurable: true });
 
     // The service logs why the browser did not complete a request; keep the tests' output clean.
     vi.spyOn(console, 'warn').mockImplementation(() => {
     });
 
-    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     service = TestBed.inject(PasskeyService);
     httpTesting = TestBed.inject(HttpTestingController);
   });
@@ -50,7 +50,7 @@ describe('PasskeyService', () => {
   it('reports whether passkey sign-in is enabled from the public info endpoint', () => {
     let enabled: boolean | undefined;
     service.getInfo().subscribe(info => enabled = info.enabled);
-    httpTesting.expectOne('/api/info/passkey').flush({enabled: true});
+    httpTesting.expectOne('/api/info/passkey').flush({ enabled: true });
     expect(enabled).toBe(true);
   });
 
@@ -84,7 +84,7 @@ describe('PasskeyService', () => {
       const login = await vi.waitFor(() => httpTesting.expectOne('/api/login/webauthn'));
       expect(login.request.body.credType).toBe('public-key');
       expect(login.request.body.rawId).toBe('AQI');
-      login.flush({username: 'alice', authentication: 'passkey', roles: ['developer']});
+      login.flush({ username: 'alice', authentication: 'passkey', roles: ['developer'] });
 
       expect((await result).authentication).toBe('passkey');
     });
@@ -155,12 +155,12 @@ describe('PasskeyService', () => {
 
   describe('register', () => {
     const creationOptions = {
-      challenge: 'AQI', rp: {id: 'localhost', name: 'x'}, user: {id: 'BQY', name: 'alice', displayName: 'alice'},
+      challenge: 'AQI', rp: { id: 'localhost', name: 'x' }, user: { id: 'BQY', name: 'alice', displayName: 'alice' },
       excludeCredentials: []
     };
     const attestation = {
       id: 'abc', type: 'public-key', rawId: new Uint8Array([1]).buffer, getClientExtensionResults: () => ({}),
-      response: {attestationObject: new Uint8Array([7]).buffer, clientDataJSON: new Uint8Array([8]).buffer}
+      response: { attestationObject: new Uint8Array([7]).buffer, clientDataJSON: new Uint8Array([8]).buffer }
     };
 
     it('creates a credential and posts it with the label', async () => {
@@ -170,7 +170,7 @@ describe('PasskeyService', () => {
       httpTesting.expectOne('/api/webauthn/register/options').flush(creationOptions);
       const post = await vi.waitFor(() => httpTesting.expectOne('/api/webauthn/register'));
       expect(post.request.body.publicKey.label).toBe('MacBook');
-      post.flush({success: true});
+      post.flush({ success: true });
 
       await expect(result).resolves.toBeUndefined();
     });
@@ -195,7 +195,7 @@ describe('PasskeyService', () => {
       service.rename('a/b', 'New').subscribe();
       const rename = httpTesting.expectOne('/api/passkeys/a%2Fb');
       expect(rename.request.method).toBe('PATCH');
-      expect(rename.request.body).toEqual({label: 'New'});
+      expect(rename.request.body).toEqual({ label: 'New' });
       rename.flush(null);
 
       service.remove('id1').subscribe();
@@ -210,16 +210,16 @@ describe('PasskeyService', () => {
       const signalAll = vi.fn().mockResolvedValue(undefined);
       (PublicKeyCredential as any).signalAllAcceptedCredentials = signalAll;
 
-      await service.signalAcceptedCredentials([passkey({id: 'a'}), passkey({id: 'b', usable: false})]);
+      await service.signalAcceptedCredentials([passkey({ id: 'a' }), passkey({ id: 'b', usable: false })]);
 
-      expect(signalAll).toHaveBeenCalledWith({rpId: 'localhost', userId: 'handle', allAcceptedCredentialIds: ['a']});
+      expect(signalAll).toHaveBeenCalledWith({ rpId: 'localhost', userId: 'handle', allAcceptedCredentialIds: ['a'] });
     });
 
     it('does nothing when there is nothing usable to report', async () => {
       const signalAll = vi.fn();
       (PublicKeyCredential as any).signalAllAcceptedCredentials = signalAll;
 
-      await service.signalAcceptedCredentials([passkey({usable: false})]);
+      await service.signalAcceptedCredentials([passkey({ usable: false })]);
 
       expect(signalAll).not.toHaveBeenCalled();
     });
@@ -228,9 +228,9 @@ describe('PasskeyService', () => {
       const signalUnknown = vi.fn().mockResolvedValue(undefined);
       (PublicKeyCredential as any).signalUnknownCredential = signalUnknown;
 
-      await service.signalUnknownCredential(passkey({id: 'gone'}));
+      await service.signalUnknownCredential(passkey({ id: 'gone' }));
 
-      expect(signalUnknown).toHaveBeenCalledWith({rpId: 'localhost', credentialId: 'gone'});
+      expect(signalUnknown).toHaveBeenCalledWith({ rpId: 'localhost', credentialId: 'gone' });
     });
 
     it('ignores browsers without the Signal API and swallows its failures', async () => {

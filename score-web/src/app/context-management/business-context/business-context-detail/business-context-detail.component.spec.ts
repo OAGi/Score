@@ -1,4 +1,4 @@
-import {BusinessContextDetailComponent} from './business-context-detail.component';
+import { BusinessContextDetailComponent } from './business-context-detail.component';
 
 describe('BusinessContextDetailComponent', () => {
   it('should be defined', () => {

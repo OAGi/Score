@@ -3,7 +3,6 @@ package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.UInteger;
-import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
@@ -20,7 +19,10 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSumma
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
-import org.oagi.score.gateway.http.common.model.*;
+import org.oagi.score.gateway.http.common.model.AccessPrivilege;
+import org.oagi.score.gateway.http.common.model.Guid;
+import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.WhoAndWhen;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -33,8 +35,6 @@ import java.util.List;
 
 import static org.jooq.impl.DSL.and;
 import static org.oagi.score.gateway.http.api.log_management.model.LogAction.Revised;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.END_USER;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 public class JooqAsccpQueryRepository extends JooqBaseRepository implements AsccpQueryRepository {
@@ -509,7 +509,6 @@ public class JooqAsccpQueryRepository extends JooqBaseRepository implements Ascc
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public AsccpSummaryRecord findNextAsccpManifest(
             TopLevelAsbiepId topLevelAsbiepId, ReleaseId nextReleaseId) {
 
@@ -526,7 +525,6 @@ public class JooqAsccpQueryRepository extends JooqBaseRepository implements Ascc
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public AsccpSummaryRecord findNextAsccpManifest(
             AsccpManifestId asccpManifestId, ReleaseId nextReleaseId) {
         if (asccpManifestId == null) {

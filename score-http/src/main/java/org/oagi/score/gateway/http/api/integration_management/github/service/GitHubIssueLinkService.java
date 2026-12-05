@@ -1,9 +1,5 @@
 package org.oagi.score.gateway.http.api.integration_management.github.service;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.CcType;
 import org.oagi.score.gateway.http.api.cc_management.model.ManifestId;
@@ -13,18 +9,12 @@ import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.integration_management.github.config.GitHubIntegrationProperties;
-import org.oagi.score.gateway.http.api.integration_management.github.model.ComponentOwnerState;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAccManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAsccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueBccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueCodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueDtManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueLinkRecord;
-import org.oagi.score.gateway.http.api.integration_management.github.model.IssueFetchResult;
+import org.oagi.score.gateway.http.api.integration_management.github.model.*;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.GitHubIssueLinkCommandRepository;
 import org.oagi.score.gateway.http.api.integration_management.github.repository.GitHubIssueLinkQueryRepository;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.common.model.PageRequest;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,10 +22,14 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.springframework.util.StringUtils.hasText;
 
@@ -56,6 +50,9 @@ import static org.springframework.util.StringUtils.hasText;
  */
 @Service
 public class GitHubIssueLinkService {
+
+    /** The largest page of library issues, the largest size that the paginator takes. */
+    private static final int MAX_PAGE_SIZE = 1000;
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -89,6 +86,20 @@ public class GitHubIssueLinkService {
                               Milestone milestone, List<Label> labels, List<Assignee> assignees) {
     }
 
+    /** A component of a library that an issue is linked to. */
+    public record LinkedComponent(String ccType, BigInteger manifestId, String name, String state,
+                                  String ownerLoginId, String releaseNum) {
+    }
+
+    /**
+     * An issue linked to components of a library. {@code linkedAt} is when it was linked last, to any of
+     * them. {@code defaultRepository} is whether the issue is of the default repository, whose issues a
+     * number alone names.
+     */
+    public record LibraryIssue(LinkedIssue issue, List<LinkedComponent> components, Date linkedAt,
+                               boolean defaultRepository) {
+    }
+
     /** Rejects unauthenticated callers — every user-facing operation requires a resolved user. */
     private void assertAuthenticated(ScoreUser requester) {
         if (requester == null || requester.userId() == null) {
@@ -105,6 +116,65 @@ public class GitHubIssueLinkService {
     }
 
     // ----- Read -----
+
+    /**
+     * The milestones of the issues linked to the components of a library; empty while the integration is
+     * not available. Like the issues, they come from the DB cache only, so every user sees them whether or
+     * not they have connected a GitHub account.
+     */
+    public List<GitHubIssueMilestoneRecord> getLibraryMilestones(ScoreUser requester, LibraryId libraryId) {
+        assertAuthenticated(requester);
+        if (!integrationService.isConfigured()) {
+            return List.of();
+        }
+        return query(requester).getLinkedMilestones(libraryId, connectedLogin(requester));
+    }
+
+    /**
+     * One page of the issues of a milestone, each with the components of the library that it is linked to;
+     * empty while the integration is not available.
+     */
+    public ResultAndCount<LibraryIssue> getLibraryIssues(ScoreUser requester, LibraryId libraryId, String milestone,
+                                                         boolean closed, boolean mine, PageRequest pageRequest) {
+        assertAuthenticated(requester);
+        if (pageRequest.pageIndex() < 0 || pageRequest.pageSize() < 1 || pageRequest.pageSize() > MAX_PAGE_SIZE) {
+            throw new IllegalArgumentException("The page index must be 0 or more, and the page size from 1 to "
+                    + MAX_PAGE_SIZE + ".");
+        }
+        if (!integrationService.isConfigured()) {
+            return new ResultAndCount<>(List.of(), 0);
+        }
+        ResultAndCount<GitHubIssueId> page = query(requester).getLinkedIssueIds(new GitHubLibraryIssueCriteria(
+                libraryId, milestone, closed, mine, connectedLogin(requester)), pageRequest);
+        Map<GitHubIssueId, List<GitHubIssueComponentRecord>> linksByIssue = query(requester)
+                .getLinkedComponents(libraryId, page.result())
+                .stream()
+                .collect(Collectors.groupingBy(GitHubIssueComponentRecord::issueId));
+        // An issue whose last link was removed after its page was read is left out.
+        return new ResultAndCount<>(page.result().stream()
+                .map(linksByIssue::get)
+                .filter(Objects::nonNull)
+                .map(this::toLibraryIssue)
+                .toList(), page.count());
+    }
+
+    private String connectedLogin(ScoreUser requester) {
+        return integrationService.isConnected(requester) ? integrationService.getLogin(requester) : null;
+    }
+
+    private LibraryIssue toLibraryIssue(List<GitHubIssueComponentRecord> links) {
+        GitHubIssueComponentRecord first = links.get(0);
+        return new LibraryIssue(
+                toLinkedIssue(null, first.repoOwner(), first.repoName(), first.issueNumber(), first.cachedMetadata()),
+                links.stream()
+                        .map(link -> new LinkedComponent(link.ccType().name(), link.manifestId().value(),
+                                link.name(), link.state(), link.ownerLoginId(), link.releaseNum()))
+                        .toList(),
+                links.stream().map(GitHubIssueComponentRecord::linkedAt).max(Comparator.naturalOrder()).orElseThrow(),
+                // GitHub takes owner and repository names in any case.
+                first.repoOwner().equalsIgnoreCase(properties.getDefaultRepoOwner())
+                        && first.repoName().equalsIgnoreCase(properties.getDefaultRepoName()));
+    }
 
     /**
      * Reads the linked GitHub issues from the DB cache only — never calls the GitHub API. Used by

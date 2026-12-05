@@ -1,9 +1,9 @@
 package org.oagi.score.gateway.http.api.cc_management.validator;
 
-import org.oagi.score.gateway.http.api.validation.ValidationRule;
-import org.oagi.score.gateway.http.api.validation.ValidationInputLoader;
 import org.oagi.score.gateway.http.api.validation.SubjectType;
 import org.oagi.score.gateway.http.api.validation.SubjectValidator;
+import org.oagi.score.gateway.http.api.validation.ValidationInputLoader;
+import org.oagi.score.gateway.http.api.validation.ValidationRule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 

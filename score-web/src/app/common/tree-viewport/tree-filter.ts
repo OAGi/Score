@@ -1,4 +1,4 @@
-import {Observable, Subject} from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 /**
  * How a feature takes rows out of a tree of any kind of node (core components, BIEs, ...): it answers, for a node,
@@ -73,7 +73,7 @@ export class TreeFilterSet<N> {
       return false;
     }
     filter.active = active;
-    this.changes.next({filter, active});
+    this.changes.next({ filter, active });
     return true;
   }
 

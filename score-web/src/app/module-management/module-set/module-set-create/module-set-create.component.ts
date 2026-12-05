@@ -1,27 +1,38 @@
-import {Location} from '@angular/common';
+import { Location, AsyncPipe } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
-import {finalize} from 'rxjs/operators';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {hashCode, initFilter, loadLibrary, saveLibrary} from '../../../common/utility';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {ModuleSet, ModuleSetReleaseListRequest, ModuleSetReleaseSummary} from '../../domain/module';
-import {ModuleService} from '../../domain/module.service';
-import {FormControl} from '@angular/forms';
-import {forkJoin, ReplaySubject} from 'rxjs';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {LibraryService} from '../../../library-management/domain/library.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs/operators';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { hashCode, initFilter, loadLibrary, saveLibrary, SeparatePipe } from '../../../common/utility';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { ModuleSet, ModuleSetReleaseListRequest, ModuleSetReleaseSummary } from '../../domain/module';
+import { moduleNameError } from '../../domain/module-name';
+import { ModuleService } from '../../domain/module.service';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { forkJoin, ReplaySubject } from 'rxjs';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { LibraryService } from '../../../library-management/domain/library.service';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-create',
-  templateUrl: './module-set-create.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-create.component.css']
+  imports: [DetailPageComponent, TitleWithLibrarySelector, DetailCardComponent, MatFormField, MatHint, MatLabel, MatInput, FormsModule, MatCheckbox, MatSelect, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatButton, AsyncPipe, SeparatePipe],
+  selector: 'score-module-set-create',
+  styleUrl: './module-set-create.component.css',
+  templateUrl: './module-set-create.component.html'
 })
 export class ModuleSetCreateComponent implements OnInit {
   private service = inject(ModuleService);
@@ -34,7 +45,6 @@ export class ModuleSetCreateComponent implements OnInit {
   private dialog = inject(MatDialog);
   private auth = inject(AuthService);
   private confirmDialogService = inject(ConfirmDialogService);
-
 
   title = 'Create Module Set';
   isUpdating: boolean;
@@ -65,7 +75,11 @@ export class ModuleSetCreateComponent implements OnInit {
       }
     }
 
-    return !!this.moduleSet.name && this.moduleSet.name.trim().length > 0;
+    return !!this.moduleSet.name && this.moduleSet.name.trim().length > 0 && !this.nameError;
+  }
+
+  get nameError(): string | null {
+    return moduleNameError(this.moduleSet?.name?.trim(), 'Module Set');
   }
 
   ngOnInit(): void {
@@ -116,7 +130,7 @@ export class ModuleSetCreateComponent implements OnInit {
         saveLibrary(this.auth.getUserToken(), this.request.library.libraryId);
       }
       this.mappedLibraries = this.libraries.map(e => {
-        return {library: e, selected: (this.request.library.libraryId === e.libraryId)};
+        return { library: e, selected: (this.request.library.libraryId === e.libraryId) };
       });
     }
   }

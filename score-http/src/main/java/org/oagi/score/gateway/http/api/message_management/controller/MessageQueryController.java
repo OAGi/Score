@@ -7,9 +7,9 @@ import org.oagi.score.gateway.http.api.message_management.model.MessageId;
 import org.oagi.score.gateway.http.api.message_management.model.MessageListEntryRecord;
 import org.oagi.score.gateway.http.api.message_management.repository.criteria.MessageListFilterCriteria;
 import org.oagi.score.gateway.http.api.message_management.service.MessageQueryService;
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -48,7 +48,7 @@ public class MessageQueryController {
     }
 
     @GetMapping()
-    public PageResponse<MessageListEntryRecord> getMessageList(
+    public CorrectedPageResponse<MessageListEntryRecord> getMessageList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "subject", required = false) String subject,
@@ -114,13 +114,8 @@ public class MessageQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = messageQueryService.getMessageList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = messageQueryService.getMessageListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<MessageListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 }

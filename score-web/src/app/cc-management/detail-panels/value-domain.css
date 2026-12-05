@@ -16,3 +16,36 @@
   justify-content: space-between;
   align-items: center;
 }
+
+:host ::ng-deep .mat-expansion-panel-header > .mat-content {
+  align-items: center;
+}
+
+:host ::ng-deep .mat-expansion-panel-header > .mat-expansion-indicator {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  line-height: 0;
+  --mat-expansion-header-indicator-display: none;
+  --mat-expansion-legacy-header-indicator-display: block;
+}
+
+:host ::ng-deep .mat-expansion-panel-header > .mat-expansion-indicator::after {
+  display: block;
+  margin-bottom: 4px;
+}
+
+:host ::ng-deep .mat-expansion-panel-header.mat-expanded > .mat-expansion-indicator {
+  margin-top: 4px;
+}
+
+:host ::ng-deep .mat-expansion-panel-header.mat-expanded > .mat-expansion-indicator::after {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .mat-expansion-panel-header > .mat-expansion-indicator svg {
+  display: none;
+}

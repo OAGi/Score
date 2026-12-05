@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.context_management.business_context.repository.jooq;
 
 import org.jooq.*;
+import org.jooq.impl.DSL;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.*;
 import org.oagi.score.gateway.http.api.context_management.business_context.repository.BusinessContextQueryRepository;
@@ -10,6 +11,8 @@ import org.oagi.score.gateway.http.api.context_management.context_category.model
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.ContextSchemeId;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.ContextSchemeValueId;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -53,6 +56,8 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
         return queryBuilder.select()
                 .join(BIZ_CTX_ASSIGNMENT).on(BIZ_CTX.BIZ_CTX_ID.eq(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID))
                 .where(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID.eq(valueOf(topLevelAsbiepId)))
+                // In the order that they were assigned to the BIE, as the BIE editor and Where Used show them.
+                .orderBy(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ASSIGNMENT_ID)
                 .fetch(queryBuilder.mapper());
     }
 
@@ -62,16 +67,17 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
 
         var queryBuilder = new GetBusinessContextSummaryQueryBuilder();
         var select = queryBuilder.select();
-        SelectConditionStep<?> where;
         if (filterCriteria != null && filterCriteria.topLevelAsbiepId() != null) {
-            where = select
+            // In the order that they were assigned to the BIE, as the BIE editor and Where Used show them.
+            return select
                     .join(BIZ_CTX_ASSIGNMENT).on(BIZ_CTX.BIZ_CTX_ID.eq(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID))
-                    .where(queryBuilder.conditions(filterCriteria));
-        } else {
-            where = select
-                    .where(queryBuilder.conditions(filterCriteria));
+                    .where(queryBuilder.conditions(filterCriteria))
+                    .orderBy(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ASSIGNMENT_ID)
+                    .fetch(queryBuilder.mapper());
         }
-        return where.fetch(queryBuilder.mapper());
+        return select
+                .where(queryBuilder.conditions(filterCriteria))
+                .fetch(queryBuilder.mapper());
     }
 
     private class GetBusinessContextSummaryQueryBuilder {
@@ -162,9 +168,11 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
     }
 
     private boolean isUsed(BusinessContextId businessContextId) {
-        return dslContext().selectCount().from(BIZ_CTX_ASSIGNMENT)
-                .where(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.eq(valueOf(businessContextId)))
-                .fetchOptionalInto(Integer.class).orElse(0) > 0;
+        // A business context is in use when a BIE is assigned to it or a Tenant includes it.
+        return dslContext().fetchExists(BIZ_CTX_ASSIGNMENT,
+                BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.eq(valueOf(businessContextId)))
+                || dslContext().fetchExists(TENANT_BUSINESS_CTX,
+                TENANT_BUSINESS_CTX.BIZ_CTX_ID.eq(valueOf(businessContextId)));
     }
 
     @Override
@@ -249,7 +257,8 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<BusinessContextListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<BusinessContextListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), BIZ_CTX.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -274,7 +283,7 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
             if (StringUtils.hasLength(filterCriteria.name())) {
                 conditions.add(or(Arrays.asList(filterCriteria.name().split(",")).stream().map(e -> e.trim())
                         .filter(e -> StringUtils.hasLength(e))
-                        .map(e -> and(contains(e, BIZ_CTX.NAME)))
+                        .map(e -> and(ContainsFilterBuilder.containsName(e, BIZ_CTX.NAME)))
                         .collect(Collectors.toList())));
             }
             if (filterCriteria.updaterLoginIdSet() != null && !filterCriteria.updaterLoginIdSet().isEmpty()) {
@@ -312,6 +321,14 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
                         field = BIZ_CTX.LAST_UPDATE_TIMESTAMP;
                         break;
 
+                    case "tenant":
+                        // By the first name of the connected tenants: a join would list a business context once per tenant.
+                        field = DSL.field(dslContext().select(DSL.min(TENANT.NAME))
+                                .from(TENANT_BUSINESS_CTX)
+                                .join(TENANT).on(TENANT_BUSINESS_CTX.TENANT_ID.eq(TENANT.TENANT_ID))
+                                .where(TENANT_BUSINESS_CTX.BIZ_CTX_ID.eq(BIZ_CTX.BIZ_CTX_ID)));
+                        break;
+
                     default:
                         continue;
                 }
@@ -326,8 +343,11 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
             return sortFields;
         }
 
-        List<BusinessContextListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        List<BusinessContextListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends org.jooq.Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -392,4 +412,13 @@ public class JooqBusinessContextQueryRepository extends JooqBaseRepository imple
 
         return conditions;
     }
+
+    @Override
+    public List<String> getDistinctBusinessContextNameList() {
+        return dslContext().selectDistinct(BIZ_CTX.NAME)
+                .from(BIZ_CTX)
+                .where(BIZ_CTX.NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
 }

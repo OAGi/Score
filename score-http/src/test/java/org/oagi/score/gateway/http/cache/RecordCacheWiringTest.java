@@ -1,19 +1,19 @@
 package org.oagi.score.gateway.http.cache;
 
-import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
-import org.oagi.score.gateway.http.change.ChangeLogReader;
-import org.oagi.score.gateway.http.change.RecordChangeWatchdog;
-import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
-import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListRecordKeys;
 import org.oagi.score.gateway.http.api.cc_management.model.CcRecordKeys;
+import org.oagi.score.gateway.http.api.cc_management.propagation.CcDependencyLookup;
+import org.oagi.score.gateway.http.api.cc_management.repository.AffectedRecordsRepository;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordKeys;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceRecordKeys;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordKeys;
-import org.oagi.score.gateway.http.api.cc_management.propagation.CcDependencyLookup;
+import org.oagi.score.gateway.http.change.ChangeLogReader;
+import org.oagi.score.gateway.http.change.RecordChangeWatchdog;
 import org.oagi.score.gateway.http.change.propagation.ChangePropagator;
 import org.oagi.score.gateway.http.change.propagation.PropagationConsumer;
+import org.oagi.score.gateway.http.change.repository.RecordChangeLogRepository;
+import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

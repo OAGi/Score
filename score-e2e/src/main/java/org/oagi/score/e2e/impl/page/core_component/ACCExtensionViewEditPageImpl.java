@@ -11,6 +11,7 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 
 import java.time.Duration;
+import java.util.List;
 
 import static java.time.Duration.ofMillis;
 import static java.time.Duration.ofSeconds;
@@ -22,6 +23,8 @@ public class ACCExtensionViewEditPageImpl extends BasePageImpl implements ACCExt
             By.xpath("//mat-dialog-container//span[contains(text(), \"Amend\")]//ancestor::button");
     public static final By CONTINUE_DELETE_BUTTON_IN_DIALOG_LOCATOR =
             By.xpath("//mat-dialog-container//span[contains(text(), \"Delete anyway\")]//ancestor::button");
+    public static final By CONTINUE_UPDATE_ANYWAY_BUTTON_IN_DIALOG_LOCATOR =
+            By.xpath("//mat-dialog-container//span[contains(text(), \"Update anyway\")]//ancestor::button");
     private static final By CORE_COMPONENT_FIELD_LOCATOR =
             By.xpath("//mat-label[contains(text(), \"Core Component\")]//ancestor::mat-form-field//input");
     private static final By RELEASE_FIELD_LOCATOR =
@@ -359,8 +362,21 @@ public class ACCExtensionViewEditPageImpl extends BasePageImpl implements ACCExt
     @Override
     public void hitUpdateButton() {
         retry(() -> click(getUpdateButton(true)));
-        invisibilityOfLoadingContainerElement(getDriver());
-        waitFor(ofMillis(1000L));
+        WebElement next = PageHelper.wait(getDriver(), ofSeconds(10L), ofMillis(100L)).until(driver -> {
+            List<WebElement> dialogButtons = driver.findElements(CONTINUE_UPDATE_ANYWAY_BUTTON_IN_DIALOG_LOCATOR);
+            if (!dialogButtons.isEmpty() && dialogButtons.get(0).isDisplayed() && dialogButtons.get(0).isEnabled()) {
+                return dialogButtons.get(0);
+            }
+            List<WebElement> snackBars = driver.findElements(By.xpath("//simple-snack-bar/div"));
+            if (!snackBars.isEmpty() && snackBars.get(0).isDisplayed()) {
+                return snackBars.get(0);
+            }
+            return null;
+        });
+        if (!"div".equalsIgnoreCase(next.getTagName())) {
+            click(next);
+            invisibilityOfLoadingContainerElement(getDriver());
+        }
         assert "Updated".equals(getSnackBarMessage(getDriver()));
     }
 

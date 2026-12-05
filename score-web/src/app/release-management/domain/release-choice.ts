@@ -1,6 +1,6 @@
-import {AuthService} from '../../authentication/auth.service';
-import {loadBranch, saveBranch} from '../../common/utility';
-import {ReleaseSummary} from './release';
+import { AuthService } from '../../authentication/auth.service';
+import { loadBranch, saveBranch } from '../../common/utility';
+import { ReleaseSummary } from './release';
 
 /**
  * The branch (release) that a list of a library shows: the one in the URL, or the one the user last chose (remembered per user),
@@ -20,7 +20,7 @@ export class ReleaseChoice {
    */
   init(releases: ReleaseSummary[], requestedReleaseId?: number) {
     if (requestedReleaseId !== undefined) {
-      this.release = Object.assign(new ReleaseSummary(), {releaseId: requestedReleaseId});
+      this.release = Object.assign(new ReleaseSummary(), { releaseId: requestedReleaseId });
     }
     this.releases = [...releases];
     if (this.releases.length > 0) {

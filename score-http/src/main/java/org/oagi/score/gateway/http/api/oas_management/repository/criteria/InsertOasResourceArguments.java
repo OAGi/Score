@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.oas_management.repository.criteria;
 
-import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocId;
 import org.oagi.score.gateway.http.api.oas_management.model.OasResourceId;

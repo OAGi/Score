@@ -11,6 +11,8 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceListE
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.repository.NamespaceQueryRepository;
 import org.oagi.score.gateway.http.api.namespace_management.repository.criteria.NamespaceListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -93,7 +95,8 @@ public class JooqNamespaceQueryRepository extends JooqBaseRepository implements 
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<NamespaceListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<NamespaceListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.uri(), NAMESPACE.URI));
         return new ResultAndCount(result, count);
     }
 
@@ -116,7 +119,7 @@ public class JooqNamespaceQueryRepository extends JooqBaseRepository implements 
             List<Condition> conditions = new ArrayList();
             conditions.add(LIBRARY.LIBRARY_ID.eq(valueOf(filterCriteria.libraryId())));
             if (StringUtils.hasLength(filterCriteria.uri())) {
-                conditions.add(NAMESPACE.URI.containsIgnoreCase(filterCriteria.uri()));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.uri(), NAMESPACE.URI));
             }
             if (StringUtils.hasLength(filterCriteria.prefix())) {
                 conditions.add(NAMESPACE.PREFIX.containsIgnoreCase(filterCriteria.prefix()));
@@ -191,8 +194,11 @@ public class JooqNamespaceQueryRepository extends JooqBaseRepository implements 
             return sortFields;
         }
 
-        public List<NamespaceListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<NamespaceListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -346,6 +352,14 @@ public class JooqNamespaceQueryRepository extends JooqBaseRepository implements 
                                 or(NAMESPACE.PREFIX.isNull(), length(NAMESPACE.PREFIX).eq(0))
                 ))
                 .fetchOptionalInto(Integer.class).orElse(0) > 0;
+    }
+
+    @Override
+    public List<String> getDistinctNamespaceUriList() {
+        return dslContext().selectDistinct(NAMESPACE.URI)
+                .from(NAMESPACE)
+                .where(NAMESPACE.URI.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

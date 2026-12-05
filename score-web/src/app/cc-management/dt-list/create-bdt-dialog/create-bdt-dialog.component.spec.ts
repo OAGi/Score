@@ -1,4 +1,4 @@
-import {CreateBdtDialogComponent} from './create-bdt-dialog.component';
+import { CreateBdtDialogComponent } from './create-bdt-dialog.component';
 
 describe('CreateBdtDialogComponent', () => {
   it('should be defined', () => {

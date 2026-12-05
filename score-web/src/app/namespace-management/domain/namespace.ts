@@ -1,6 +1,6 @@
-import {WhoAndWhen} from '../../basis/basis';
+import { WhoAndWhen } from '../../basis/basis';
 
-import {ScoreUser} from '../../authentication/domain/auth';
+import { ScoreUser } from '../../authentication/domain/auth';
 
 export class NamespaceDetails {
   namespaceId: number;

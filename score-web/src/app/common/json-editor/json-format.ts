@@ -11,12 +11,12 @@ export interface JsonFormatResult {
  */
 export function formatJson(text: string, indent = 2): JsonFormatResult {
   if (!text || !text.trim()) {
-    return {text: ''};
+    return { text: '' };
   }
   try {
-    return {text: JSON.stringify(JSON.parse(text), null, indent)};
+    return { text: JSON.stringify(JSON.parse(text), null, indent) };
   } catch (e) {
-    return {error: (e as Error).message};
+    return { error: (e as Error).message };
   }
 }
 

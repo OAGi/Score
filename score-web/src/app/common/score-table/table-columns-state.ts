@@ -1,8 +1,8 @@
-import {computed, inject, Signal, signal, WritableSignal} from '@angular/core';
-import {AuthService} from '../../authentication/auth.service';
-import {UserToken} from '../../authentication/domain/auth';
-import {loadProperty, saveProperty} from '../utility';
-import {TableColumnId, TableDef, TableFixedColumnId} from './table-def';
+import { computed, inject, Signal, signal, WritableSignal } from '@angular/core';
+import { AuthService } from '../../authentication/auth.service';
+import { UserToken } from '../../authentication/domain/auth';
+import { loadProperty, saveProperty } from '../utility';
+import { TableColumnId, TableDef, TableFixedColumnId } from './table-def';
 
 /** The shape that is persisted: the same as `TableColumnsProperty`. */
 interface StoredColumn {
@@ -84,7 +84,7 @@ export class TableColumnsState<D extends TableDef = TableDef> {
     if (!label || !this.stored().some(c => c.name === label)) {
       return;
     }
-    this.persist(this.stored().map(c => c.name === label ? {...c, width} : c));
+    this.persist(this.stored().map(c => c.name === label ? { ...c, width } : c));
   }
 
   private idOfLabel(label: string): string | undefined {
@@ -92,7 +92,7 @@ export class TableColumnsState<D extends TableDef = TableDef> {
   }
 
   private defaultColumns(): StoredColumn[] {
-    return this.def.columns.map(c => ({name: c.label, selected: c.selected ?? true, width: c.width}));
+    return this.def.columns.map(c => ({ name: c.label, selected: c.selected ?? true, width: c.width }));
   }
 
   private load(): StoredColumn[] {
@@ -101,8 +101,10 @@ export class TableColumnsState<D extends TableDef = TableDef> {
       return defaults;
     }
     const stored: StoredColumn[] = JSON.parse(loadProperty(this.userToken, this.def.storageKey, JSON.stringify(defaults)));
-    // The same rule as before: stored settings of a different column count are dropped.
-    return stored.length === defaults.length ? stored : defaults;
+    // Stored settings of a different column count, or of a column that is not (or no longer) in the table (one that was
+    // renamed), are dropped: its new column would be in neither list and never shown.
+    const labels = new Set(defaults.map(c => c.name));
+    return stored.length === defaults.length && stored.every(c => labels.has(c.name)) ? stored : defaults;
   }
 
   private persist(columns: StoredColumn[]) {

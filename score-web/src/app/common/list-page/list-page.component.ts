@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {MatCardModule} from '@angular/material/card';
-import {BasePageComponent} from '../base-page/base-page.component';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, signal, ViewChild } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { BasePageComponent } from '../base-page/base-page.component';
 
 /**
  * Common shell of a list screen, derived from `BasePageComponent` (title + action buttons) around a `score-table-view`, which brings
@@ -14,15 +14,25 @@ import {BasePageComponent} from '../base-page/base-page.component';
  *  - `[listExtra]`     anything rendered after the table view (e.g. context menus)
  *  - `[listFooter]`    content below the card, inside the section
  *  - `[listActionBar]` buttons of the action group below the card (e.g. Back / Next of a wizard step); the group is hidden when empty
+ *
+ * `actionsShown`: for a list screen whose main action needs a selection. When the bottom of the page is already visible,
+ * the action bar stays in place; when scrolled above the bottom and `actionsShown` is true, it sticks to the bottom of the
+ * viewport with a shadow, and lands back in place once scrolled to the end. Leave it `null` (default) for the plain bar.
  */
 @Component({
-  selector: 'score-list-page',
-  templateUrl: './list-page.component.html',
-  styleUrl: './list-page.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [BasePageComponent, MatCardModule]
+  host: {
+    '[class.actions-conditional]': 'actionsShown !== null',
+    '[class.actions-shown]': 'actionsShown === true',
+    '[class.actions-floating]': 'floating()',
+    '[class.actions-entering]': 'actionsEntering'
+  },
+  imports: [BasePageComponent, MatCardModule],
+  selector: 'score-list-page',
+  styleUrl: './list-page.component.css',
+  templateUrl: './list-page.component.html'
 })
-export class ListPageComponent {
+export class ListPageComponent implements AfterViewInit, OnDestroy {
   /** Plain title; leave it `null` when the title is given through `[listTitle]`. */
   @Input() title: string | null = null;
   @Input() subtitle = '';
@@ -30,8 +40,39 @@ export class ListPageComponent {
   @Input() toolbarClass = 'bg-white';
   /** Pushes `[listActions]` to the right of the title. */
   @Input() spacer = true;
+  /** Whether the action bar is shown on a screen narrower than a desktop (see above); `null`: always shown. */
+  @Input()
+  get actionsShown(): boolean | null {
+    return this._actionsShown;
+  }
+  set actionsShown(value: boolean | null) {
+    if (value === true && this._actionsShown !== true && this.floating()) {
+      this.actionsEntering = true;
+    } else if (value !== true) {
+      this.actionsEntering = false;
+    }
+    this._actionsShown = value;
+  }
+  private _actionsShown: boolean | null = null;
 
-  get effectiveToolbarClass(): string {
-    return this.subtitle ? `${this.toolbarClass} d-flex flex-column align-items-start` : this.toolbarClass;
+  /** Plays the slide-up entrance only when `actionsShown` becomes true while the bottom of the page is off-screen. */
+  actionsEntering = false;
+
+  /** The bar floats over the content (its own place is below the visible area), so it casts a shadow; once the end of the content is reached, where the sentinel after the bar is, it does not. */
+  readonly floating = signal(false);
+
+  @ViewChild('sentinel', { static: true }) private sentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+
+  ngAfterViewInit(): void {
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    this.observer = new IntersectionObserver(([entry]) => this.floating.set(!entry.isIntersecting));
+    this.observer.observe(this.sentinel.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
   }
 }

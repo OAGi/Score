@@ -1,18 +1,26 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {SettingsAccountService} from './domain/settings-account.service';
-import {AccountListService} from '../../account-management/domain/account-list.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {AuthService} from '../../authentication/auth.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AbstractControl, FormControl, NgForm, ValidatorFn, Validators} from '@angular/forms';
-import {UserToken} from '../../authentication/domain/auth';
+import { SettingsAccountService } from './domain/settings-account.service';
+import { AccountListService } from '../../account-management/domain/account-list.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../authentication/auth.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AbstractControl, FormControl, NgForm, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UserToken } from '../../authentication/domain/auth';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import { SettingsMenuComponent } from '../settings-menu/settings-menu.component';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import { SettingsPasskeysComponent } from '../settings-passkeys/settings-passkeys.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-settings-account',
-  templateUrl: './settings-account.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-account.component.css']
+  imports: [BasePageComponent, SettingsMenuComponent, MatCard, MatToolbar, MatCardContent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatButton, SettingsPasskeysComponent],
+  selector: 'score-settings-account',
+  styleUrl: './settings-account.component.css',
+  templateUrl: './settings-account.component.html'
 })
 export class SettingsAccountComponent implements OnInit {
   private service = inject(SettingsAccountService);
@@ -21,7 +29,6 @@ export class SettingsAccountComponent implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-
 
   loading: boolean;
 
@@ -44,7 +51,7 @@ export class SettingsAccountComponent implements OnInit {
 
   /** The entry of the settings menu that belongs to the page. */
   get menuItem(): string {
-    return {'personal-info': 'PersonalInfo', 'password': 'Password', 'passkeys': 'Passkeys'}[this.section];
+    return { 'personal-info': 'PersonalInfo', 'password': 'Password', 'passkeys': 'Passkeys' }[this.section];
   }
 
   /** Passkeys belong to local accounts and exist only while passkey sign-in is configured. */
@@ -93,8 +100,6 @@ export class SettingsAccountComponent implements OnInit {
 
     this.service.updatePersonalInfo({
       email: this.emailFormControl.value
-    }, {
-      email_validation_link: window.location.href.replace(/\/settings\/account.*$/, '/settings/email_validation')
     }).subscribe(_ => {
       if (this.emailFormControl.valid) {
         this.emailVerified = false;
@@ -115,8 +120,6 @@ export class SettingsAccountComponent implements OnInit {
 
     this.service.resendEmailValidationRequest({
       email: this.originalEmail
-    }, {
-      email_validation_link: window.location.href.replace(/\/settings\/account.*$/, '/settings/email_validation')
     }).subscribe(_ => {
       this.snackBar.open('Resent', '', {
         duration: 3000,
@@ -131,7 +134,7 @@ export class SettingsAccountComponent implements OnInit {
   equals(anotherControl: AbstractControl): ValidatorFn {
     return (control: AbstractControl) => {
       if (control.value !== anotherControl.value) {
-        return {equals: true};
+        return { equals: true };
       }
       return null;
     };

@@ -1,14 +1,19 @@
 package org.oagi.score.gateway.http.api.application_management.service;
 
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import org.oagi.score.gateway.http.api.application_management.controller.payload.ApplicationConfigurationChangeRequest;
 import org.oagi.score.gateway.http.api.application_management.model.ApplicationSettingsInfo;
 import org.oagi.score.gateway.http.api.application_management.model.SMTPSettingsInfo;
+import org.oagi.score.gateway.http.api.application_management.repository.ConfigurationCommandRepository;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.filename.FilenameExpressionValidationService;
+import org.oagi.score.gateway.http.api.mail.service.SmtpOAuth2TokenClient;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
+import org.oagi.score.gateway.http.security.secret.ConfigurationSecretCodec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +38,9 @@ public class ApplicationConfigurationCommandService {
 
     @Autowired
     private FilenameExpressionValidationService filenameExpressionValidationService;
+
+    @Autowired
+    private ConfigurationSecretCodec secretCodec;
 
     /**
      * Applies boolean and key-value configuration changes contained in the request.
@@ -84,6 +92,53 @@ public class ApplicationConfigurationCommandService {
         }
     }
 
+    private static void validateSmtpSettings(SMTPSettingsInfo smtp) {
+        if (!trimToEmpty(smtp.getFromAddress()).isEmpty()) {
+            try {
+                new InternetAddress(smtp.getFromAddress().trim(), true);
+            } catch (AddressException e) {
+                throw new IllegalArgumentException("The from address is not a valid e-mail address.", e);
+            }
+        }
+        if (smtp.isAuth() && "OAuth2".equals(smtp.getAuthMethod())) {
+            SmtpOAuth2TokenClient.requireHttpsUrl(smtp.getOauth2TokenUrl());
+            if (!trimToEmpty(smtp.getOauth2AuthorizationUrl()).isEmpty()) {
+                SmtpOAuth2TokenClient.requireHttpsUrl(smtp.getOauth2AuthorizationUrl());
+            }
+        }
+        if (!trimToEmpty(smtp.getHost()).isEmpty() && (smtp.getPort() < 1 || smtp.getPort() > 65535)) {
+            throw new IllegalArgumentException("The port must be from 1 to 65535.");
+        }
+        for (String protocol : trimToEmpty(smtp.getSslProtocols()).split("\\s+")) {
+            if (!protocol.isEmpty() && !protocol.matches("TLSv1(\\.[0-3])?")) {
+                throw new IllegalArgumentException("Unknown TLS protocol: " + protocol);
+            }
+        }
+        if (smtp.getConnectionTimeout() < 0 || smtp.getReadTimeout() < 0 || smtp.getWriteTimeout() < 0) {
+            throw new IllegalArgumentException("A timeout cannot be negative.");
+        }
+    }
+
+    private static String trimToEmpty(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    /** Absent keeps the stored secret; empty clears it; otherwise it is replaced. */
+    private void upsertSecret(ConfigurationCommandRepository command, String key, String value) {
+        if (value != null) {
+            command.upsertConfiguration(key, secretCodec.seal(key, value));
+        }
+    }
+
+    /** Stores the refresh token that the provider issued when the administrator authorized the SMTP OAuth2 access. */
+    public void updateSmtpOAuth2RefreshToken(ScoreUser requester, String refreshToken) {
+        if (!requester.hasRole(ScoreRole.ADMINISTRATOR)) {
+            throw new AccessControlException(requester);
+        }
+        upsertSecret(repositoryFactory.configurationCommandRepository(requester),
+                "score.mail.smtp.oauth2.refresh-token", refreshToken);
+    }
+
     /**
      * Persists application settings after validating access and filename-expression inputs.
      *
@@ -98,6 +153,7 @@ public class ApplicationConfigurationCommandService {
         var command = repositoryFactory.configurationCommandRepository(requester);
         SMTPSettingsInfo smtpSettingsInfo = applicationSettingsInfo.getSmtpSettingsInfo();
         if (smtpSettingsInfo != null) {
+            validateSmtpSettings(smtpSettingsInfo);
             command.upsertConfiguration("score.mail.smtp.host", smtpSettingsInfo.getHost());
             command.upsertIntConfiguration("score.mail.smtp.port", smtpSettingsInfo.getPort());
             command.upsertBooleanConfiguration("score.mail.smtp.auth", smtpSettingsInfo.isAuth());
@@ -105,11 +161,25 @@ public class ApplicationConfigurationCommandService {
             command.upsertBooleanConfiguration("score.mail.smtp.starttls.enable", smtpSettingsInfo.isStartTlsEnable());
             command.upsertConfiguration("score.mail.smtp.auth.method", smtpSettingsInfo.getAuthMethod());
             command.upsertConfiguration("score.mail.smtp.auth.username", smtpSettingsInfo.getAuthUsername());
-            // The password is never returned, so an update that does not send it keeps the stored one.
-            // An empty password clears it, which an authentication method without a password needs.
-            if (smtpSettingsInfo.getAuthPassword() != null) {
-                command.upsertConfiguration("score.mail.smtp.auth.password", smtpSettingsInfo.getAuthPassword());
-            }
+            // A secret is never returned, so an update that does not send it keeps the stored one.
+            // An empty one clears it, which an authentication method without that secret needs.
+            upsertSecret(command, "score.mail.smtp.auth.password", smtpSettingsInfo.getAuthPassword());
+            upsertSecret(command, "score.mail.smtp.oauth2.client-secret", smtpSettingsInfo.getOauth2ClientSecret());
+            upsertSecret(command, "score.mail.smtp.oauth2.refresh-token", smtpSettingsInfo.getOauth2RefreshToken());
+
+            command.upsertConfiguration("score.mail.smtp.from", trimToEmpty(smtpSettingsInfo.getFromAddress()));
+            command.upsertIntConfiguration("score.mail.smtp.connection-timeout", smtpSettingsInfo.getConnectionTimeout());
+            command.upsertIntConfiguration("score.mail.smtp.read-timeout", smtpSettingsInfo.getReadTimeout());
+            command.upsertIntConfiguration("score.mail.smtp.write-timeout", smtpSettingsInfo.getWriteTimeout());
+            command.upsertConfiguration("score.mail.smtp.ssl.protocols", trimToEmpty(smtpSettingsInfo.getSslProtocols()));
+            command.upsertConfiguration("score.mail.smtp.ssl.trust", trimToEmpty(smtpSettingsInfo.getSslTrust()));
+            command.upsertBooleanConfiguration("score.mail.smtp.ssl.check-server-identity",
+                    smtpSettingsInfo.isCheckServerIdentity());
+            command.upsertConfiguration("score.mail.smtp.oauth2.authorization-url",
+                    trimToEmpty(smtpSettingsInfo.getOauth2AuthorizationUrl()));
+            command.upsertConfiguration("score.mail.smtp.oauth2.token-url", trimToEmpty(smtpSettingsInfo.getOauth2TokenUrl()));
+            command.upsertConfiguration("score.mail.smtp.oauth2.client-id", trimToEmpty(smtpSettingsInfo.getOauth2ClientId()));
+            command.upsertConfiguration("score.mail.smtp.oauth2.scope", trimToEmpty(smtpSettingsInfo.getOauth2Scope()));
         }
 
         if (applicationSettingsInfo.getBieSchemaFilenameExpression() != null) {

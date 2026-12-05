@@ -1,11 +1,27 @@
 <score-sidenav-page [commentControl]="commentControl" [currentUser]="currentUser" [progress]="isUpdating" [showToolbar]="false">
   <score-tree-detail #treeDetail [ready]="!!searcher && !!dataSource" [heightOffset]="180 + validation.openPanelHeight" [searcher]="searcher" [selectedNode]="selectedNode"
                      [tree]="tree" (nodeSelect)="onClick($event)">
+    <ng-container treeDetailSettings>
+      @if (searcher && dataSource) {
+        <score-tree-settings-button [menu]="settingsContextMenu" buttonId="cc-settings"></score-tree-settings-button>
+        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
+          <button mat-menu-item [id]="'cc-settings-hide-cardinality'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
+              <span>Hide cardinality</span>
+            </mat-checkbox>
+          </button>
+          <button mat-menu-item [id]="'bie-settings-hide-unused'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="hideProhibited">
+              <span>Hide Prohibited SCs</span>
+            </mat-checkbox>
+          </button>
+        </mat-menu>
+      }
+    </ng-container>
     <ng-container treeDetailActions>
       @if (searcher && dataSource) {
         @if (isWorkingRelease()) {
           <div class="actions ms-auto">
-            <score-tree-settings-button [menu]="settingsContextMenu" buttonId="cc-settings"></score-tree-settings-button>
             @if (state === 'WIP' && access === 'CanEdit') {
               <button mat-raised-button color="primary" (click)="updateDetails()"
                 [disabled]="updateDisabled">
@@ -61,7 +77,6 @@
         }
         @if (!isWorkingRelease()) {
           <div class="actions ms-auto">
-            <score-tree-settings-button [menu]="settingsContextMenu" buttonId="cc-settings"></score-tree-settings-button>
             @if (state === 'WIP' && access === 'CanEdit') {
               <button mat-raised-button color="primary" (click)="updateDetails()"
                 [disabled]="!isChanged">
@@ -110,18 +125,6 @@
             }
           </div>
         }
-        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
-          <button mat-menu-item [id]="'cc-settings-hide-cardinality'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
-              <span>Hide cardinality</span>
-            </mat-checkbox>
-          </button>
-          <button mat-menu-item [id]="'bie-settings-hide-unused'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="hideProhibited">
-              <span>Hide Prohibited SCs</span>
-            </mat-checkbox>
-          </button>
-        </mat-menu>
       }
     </ng-container>
     <ng-container treeDetailTree>
@@ -212,7 +215,7 @@
           <score-cc-value-domain [detail]="asBdtDetail()" kind="dt" [dataSource]="restrictionDataSource"
             [editable]="isEditable()" [hasToken]="hasTokenPrimitive(asBdtDetail())" [selected]="selectedValueDomain"
             [filteredCodeLists]="filteredCodeLists" [filteredAgencyIdLists]="filteredAgencyIdLists"
-            (add)="addValueDomain(asBdtDetail())" (discard)="deleteValueDomain(asBdtDetail())" (toggle)="toggleValueDomain($event)"
+            (add)="addValueDomain(asBdtDetail())" (discard)="deleteValueDomain(asBdtDetail())" (toggled)="toggleValueDomain($event)"
             (valueDomainChange)="onChangeValueDomain(asBdtDetail())"></score-cc-value-domain>
         </score-cc-bdt-panel>
       }
@@ -228,7 +231,7 @@
           <score-cc-value-domain [detail]="asDtScDetail()" kind="dtSc" [dataSource]="restrictionDataSource"
             [editable]="isEditable()" [hasToken]="hasTokenPrimitive(asDtScDetail())" [selected]="selectedValueDomain"
             [filteredCodeLists]="filteredCodeLists" [filteredAgencyIdLists]="filteredAgencyIdLists"
-            (add)="addValueDomain(asDtScDetail())" (discard)="deleteValueDomain(asDtScDetail())" (toggle)="toggleValueDomain($event)"
+            (add)="addValueDomain(asDtScDetail())" (discard)="deleteValueDomain(asDtScDetail())" (toggled)="toggleValueDomain($event)"
             (valueDomainChange)="onChangeValueDomain(asDtScDetail())"></score-cc-value-domain>
         </score-cc-bdt-sc-panel>
       }

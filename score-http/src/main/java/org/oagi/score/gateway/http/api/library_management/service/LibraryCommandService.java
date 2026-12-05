@@ -10,11 +10,7 @@ import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRe
 import org.oagi.score.gateway.http.api.library_management.repository.LibraryCommandRepository;
 import org.oagi.score.gateway.http.api.library_management.repository.LibraryQueryRepository;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseDependencySummaryRecord;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseDetailsRecord;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
+import org.oagi.score.gateway.http.api.release_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseCommandRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -23,13 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.oagi.score.gateway.http.common.model.ScoreRole.ADMINISTRATOR;
@@ -220,12 +210,24 @@ public class LibraryCommandService {
         Map<ReleaseId, ReleaseDetailsRecord> releaseDetailsCache = new LinkedHashMap<>();
         List<String> errors = new ArrayList<>();
 
+        // Components may refer to any release that is included, directly or through another dependency.
+        Set<ReleaseId> includedBefore = releaseQuery(requester).getIncludedReleaseSummaryList(workingRelease.releaseId())
+                .stream().map(ReleaseSummaryRecord::releaseId).collect(Collectors.toSet());
+        Set<ReleaseId> includedAfter = new HashSet<>(Set.of(workingRelease.releaseId()));
+        for (ReleaseSummaryRecord selectedDependency : selectedDependencies) {
+            releaseQuery(requester).getIncludedReleaseSummaryList(selectedDependency.releaseId())
+                    .forEach(release -> includedAfter.add(release.releaseId()));
+        }
+
         for (Map.Entry<LibraryId, ReleaseDependencySummaryRecord> entry : currentByLibrary.entrySet()) {
             LibraryId dependencyLibraryId = entry.getKey();
             ReleaseDependencySummaryRecord currentDependency = entry.getValue();
             ReleaseSummaryRecord selectedDependency = selectedByLibrary.get(dependencyLibraryId);
 
             if (selectedDependency == null) {
+                if (includedAfter.contains(currentDependency.releaseId())) {
+                    continue;  // still included through another dependency, so its references stay valid
+                }
                 Map<String, Integer> referenceCounts =
                         ccCommand.getCrossReleaseReferenceCounts(workingRelease.releaseId(), currentDependency.releaseId());
                 if (sumCounts(referenceCounts) > 0) {
@@ -279,6 +281,25 @@ public class LibraryCommandService {
                 errors.add(buildUpgradeGapErrorMessage(
                         currentDependency, selectedDependency, libraryNameMap,
                         referenceCounts, remainingReferenceCounts, remainingReferenceDetails));
+            }
+        }
+
+        // The releases that are included only through a dependency that is removed or changed are not remapped.
+        Set<ReleaseId> directReleaseIds = currentDependencies.stream()
+                .map(ReleaseDependencySummaryRecord::releaseId).collect(Collectors.toSet());
+        for (ReleaseSummaryRecord lost : releaseQuery(requester).getReleaseSummaryList(includedBefore)) {
+            if (includedAfter.contains(lost.releaseId()) || directReleaseIds.contains(lost.releaseId())) {
+                continue;
+            }
+            Map<String, Integer> referenceCounts =
+                    ccCommand.getCrossReleaseReferenceCounts(workingRelease.releaseId(), lost.releaseId());
+            if (sumCounts(referenceCounts) > 0) {
+                Map<String, List<String>> referenceDetails =
+                        ccCommand.getCrossReleaseReferenceDetails(workingRelease.releaseId(), lost.releaseId());
+                errors.add("The update would leave Working release references to "
+                        + dependencyLabel(lost, libraryNameMap)
+                        + ", which the Working release would no longer include.\n"
+                        + formatReferenceBreakdown(referenceCounts, referenceDetails));
             }
         }
 
@@ -534,6 +555,16 @@ public class LibraryCommandService {
                 .collect(Collectors.toList());
         if (!dependingReleases.isEmpty()) {
             return "This library cannot be discarded because other releases depend on it. Unlink the release dependencies first.";
+        }
+
+        // The discard does not delete the components themselves, with their namespaces and tags.
+        Map<String, Integer> components = query(requester).countComponents(workingRelease.releaseId());
+        if (!components.isEmpty()) {
+            String remaining = components.entrySet().stream()
+                    .map(e -> e.getValue() + " " + e.getKey() + (e.getValue() > 1 ? "s" : ""))
+                    .collect(Collectors.joining(", "));
+            return "This library cannot be discarded because its Working branch still has " + remaining + ". " +
+                    "They have to be purged first: moving them to the 'Deleted' state is not enough.";
         }
 
         return null;

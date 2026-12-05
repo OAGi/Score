@@ -2,11 +2,7 @@ package org.oagi.score.gateway.http.api.cc_management.validator.rules;
 
 import org.oagi.score.gateway.http.api.cc_management.validator.AccValidationInput;
 import org.oagi.score.gateway.http.api.cc_management.validator.AccValidationInput.Property;
-import org.oagi.score.gateway.http.api.validation.Location;
-import org.oagi.score.gateway.http.api.validation.ValidationRule;
-import org.oagi.score.gateway.http.api.validation.ValidationTrigger;
-import org.oagi.score.gateway.http.api.validation.Severity;
-import org.oagi.score.gateway.http.api.validation.Violation;
+import org.oagi.score.gateway.http.api.validation.*;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,5 +1,5 @@
-import {TreeNodeDecoration} from '../../../common/tree-viewport/tree-decorator';
-import {HideableDecorator, HidePreference} from '../../../common/tree-viewport/hideable-decorator';
+import { TreeNodeDecoration } from '../../../common/tree-viewport/tree-decorator';
+import { HideableDecorator, HidePreference } from '../../../common/tree-viewport/hideable-decorator';
 
 /**
  * Issue #1638: a sibling with a custom order weight shows it as a small badge after its name. Whether it is shown
@@ -18,6 +18,6 @@ export class OrderWeightDecorator<N> extends HideableDecorator<N> {
     if (weight === undefined || weight === null) {
       return [];
     }
-    return [{text: String(weight), cssClass: 'order-weight-badge ms-4', tooltip: 'Order weight'}];
+    return [{ text: String(weight), cssClass: 'order-weight-badge ms-4', tooltip: 'Order weight' }];
   }
 }

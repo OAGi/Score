@@ -1,27 +1,36 @@
 import { Component, ElementRef, HostListener, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {HttpErrorResponse} from '@angular/common/http';
-import {FormControl, Validators} from '@angular/forms';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {Location} from '@angular/common';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {AuthService} from '../../authentication/auth.service';
-import {switchMap} from 'rxjs/operators';
-import {LibraryDetails, LibraryReleaseDependency, LibraryReleaseDependenciesResponse} from '../domain/library';
-import {LibraryService} from '../domain/library.service';
-import {hashCode} from '../../common/utility';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {forkJoin, Observable} from 'rxjs';
-import {map, startWith} from 'rxjs/operators';
-import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { Location, AsyncPipe } from '@angular/common';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { AuthService } from '../../authentication/auth.service';
+import { switchMap } from 'rxjs/operators';
+import { LibraryDetails, LibraryReleaseDependency, LibraryReleaseDependenciesResponse } from '../domain/library';
+import { LibraryService } from '../domain/library.service';
+import { hashCode } from '../../common/utility';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { forkJoin, Observable } from 'rxjs';
+import { map, startWith } from 'rxjs/operators';
+import { MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatAutocomplete, MatOption } from '@angular/material/autocomplete';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatChipGrid, MatChipRow, MatChipRemove, MatChipInput } from '@angular/material/chips';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { LibraryListComponent } from '../library-list/library-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-library-detail',
-  templateUrl: './library-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './library-detail.component.css'
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, ReactiveFormsModule, MatError, MatCheckbox, MatChipGrid, MatChipRow, MatChipRemove, MatIcon, MatAutocompleteTrigger, MatChipInput, MatAutocomplete, MatOption, MatButton, AsyncPipe],
+  selector: 'score-library-detail',
+  styleUrl: './library-detail.component.css',
+  templateUrl: './library-detail.component.html'
 })
 export class LibraryDetailComponent {
   @ViewChild('dependencyInput') dependencyInput: ElementRef<HTMLInputElement>;
@@ -35,7 +44,6 @@ export class LibraryDetailComponent {
   private auth = inject(AuthService);
   private titleService = inject(Title);
 
-
   title = 'Library Detail';
   loading = false;
   library: LibraryDetails;
@@ -44,10 +52,10 @@ export class LibraryDetailComponent {
   removedDependencies: LibraryReleaseDependency[] = [];
   selectedDependencyReleaseIds: number[] = [];
   dependencyHash = '';
-  dependencyCtrl = new FormControl({value: '', disabled: !this.isAdmin});
+  dependencyCtrl = new FormControl({ value: '', disabled: !this.isAdmin });
   filteredDependencyOptions: Observable<LibraryReleaseDependency[]> = this.dependencyCtrl.valueChanges.pipe(
-      startWith(''),
-      map(value => this.filterDependencyOptions(value)));
+    startWith(''),
+    map(value => this.filterDependencyOptions(value)));
 
   uriForm = new FormControl('');
   hashCode;
@@ -58,13 +66,13 @@ export class LibraryDetailComponent {
 
     // load library
     this.route.paramMap.pipe(
-        switchMap((params: ParamMap) => {
-          const libraryId = Number(params.get('id'));
-          return forkJoin({
-            library: this.service.getLibraryById(libraryId),
-            dependencies: this.service.getReleaseDependencies(libraryId)
-          });
-        })
+      switchMap((params: ParamMap) => {
+        const libraryId = Number(params.get('id'));
+        return forkJoin({
+          library: this.service.getLibraryById(libraryId),
+          dependencies: this.service.getReleaseDependencies(libraryId)
+        });
+      })
     ).subscribe(resp => {
       if (!resp?.library) {
         this.redirectToLibraryList();
@@ -74,7 +82,7 @@ export class LibraryDetailComponent {
       this.library = resp.library;
       this.resetDependencyState(resp.dependencies);
       setAppTitleIfPresent(this.titleService, this.library.name, 'Library');
-      this.uriForm = new FormControl({value: this.library.link, disabled: !this.isAdmin},
+      this.uriForm = new FormControl({ value: this.library.link, disabled: !this.isAdmin },
           Validators.pattern('\\w+:(\\/?\\/?)[^\\s]+'));
       this.hashCode = hashCode(resp.library);
       this.loading = false;
@@ -355,8 +363,8 @@ export class LibraryDetailComponent {
   }
 
   private resetDependencyState(
-      response: LibraryReleaseDependenciesResponse,
-      preferredOrder?: number[]) {
+    response: LibraryReleaseDependenciesResponse,
+    preferredOrder?: number[]) {
     this.persistedReleaseDependencies = this.sortCurrentDependencies(response.currentDependencies, preferredOrder);
     this.availableReleaseDependencies = response.availableDependencies;
     this.removedDependencies = [];
@@ -366,8 +374,8 @@ export class LibraryDetailComponent {
   }
 
   private sortCurrentDependencies(
-      currentDependencies: LibraryReleaseDependency[],
-      preferredOrder?: number[]): LibraryReleaseDependency[] {
+    currentDependencies: LibraryReleaseDependency[],
+    preferredOrder?: number[]): LibraryReleaseDependency[] {
     const sortedDependencies = [...currentDependencies];
     if (preferredOrder && preferredOrder.length > 0) {
       const preferredOrderIndex = new Map(preferredOrder.map((releaseId, index) => [releaseId, index]));

@@ -124,7 +124,7 @@
                       [value]="asAssociation(assoc.before).den || ' '"
                       [disabled]="true">
                   </mat-form-field>
-                  @if (assoc.component === 'BCC') {
+                  @if ((assoc.component | uppercase) === 'BCC') {
                     <mat-form-field>
                       <mat-label>Entity Type</mat-label>
                       <input matInput placeholder="Entity Type" maxlength="200"
@@ -168,7 +168,7 @@
                       </div>
                     </div>
                   </div>
-                  @if (assoc.component === 'BCC') {
+                  @if ((assoc.component | uppercase) === 'BCC') {
                     <mat-form-field>
                       <mat-label>Default Value</mat-label>
                       <input matInput placeholder="Default Value" maxlength="200"
@@ -178,7 +178,7 @@
                         [disabled]="true">
                     </mat-form-field>
                   }
-                  @if (assoc.component === 'BCC') {
+                  @if ((assoc.component | uppercase) === 'BCC') {
                     <mat-form-field>
                       <mat-label>Fixed Value</mat-label>
                       <input matInput placeholder="Fixed Value" maxlength="200"
@@ -329,7 +329,7 @@
                       [value]="assoc.after.den || ' '"
                       [disabled]="true">
                   </mat-form-field>
-                  @if (assoc.component === 'BCC') {
+                  @if ((assoc.component | uppercase) === 'BCC') {
                     <mat-form-field>
                       <mat-label>Entity Type</mat-label>
                       <input matInput placeholder="Entity Type" maxlength="200"
@@ -373,7 +373,7 @@
                       </div>
                     </div>
                   </div>
-                  @if (assoc.component === 'BCC') {
+                  @if ((assoc.component | uppercase) === 'BCC') {
                     <mat-form-field>
                       <mat-label>Default Value</mat-label>
                       <input matInput placeholder="Default Value" maxlength="200"
@@ -383,7 +383,7 @@
                         [disabled]="true">
                     </mat-form-field>
                   }
-                  @if (assoc.component === 'BCC') {
+                  @if ((assoc.component | uppercase) === 'BCC') {
                     <mat-form-field>
                       <mat-label>Fixed Value</mat-label>
                       <input matInput placeholder="Fixed Value" maxlength="200"
@@ -948,7 +948,7 @@
                     <mat-label>Property Term</mat-label>
                     <input matInput placeholder="Property Term" maxlength="100"
                        [class]="asDtSc(assoc.before).color !== 'Modified' ? asDtSc(assoc.before).color :
-                        diffClass(asDtSc(before).propertyTerm, asDtSc(after).propertyTerm)"
+                        diffClass(asDtSc(assoc.before).propertyTerm, asDtSc(assoc.after).propertyTerm)"
                       [value]="asDtSc(assoc.before).propertyTerm || ' '"
                       [disabled]="true">
                   </mat-form-field>

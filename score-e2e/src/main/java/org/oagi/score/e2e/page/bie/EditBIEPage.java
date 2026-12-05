@@ -407,6 +407,13 @@ public interface EditBIEPage extends Page {
         void setVersion(String version);
 
         /**
+         * Return the UI element of the synchronization hint below the 'Version' field.
+         *
+         * @return the UI element of the version sync {@code mat-hint}
+         */
+        WebElement getVersionSyncHint();
+
+        /**
          * Return the UI element of the 'Status' field.
          *
          * @return the UI element of the 'Status' field

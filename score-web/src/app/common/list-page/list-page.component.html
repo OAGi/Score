@@ -1,4 +1,4 @@
-<score-base-page [title]="title" [subtitle]="subtitle" [toolbarClass]="effectiveToolbarClass" [spacer]="spacer">
+<score-base-page [title]="title" [subtitle]="subtitle" [toolbarClass]="toolbarClass" [spacer]="spacer">
   <ng-container ngProjectAs="[baseTitle]">
     <ng-content select="[listTitle]"></ng-content>
   </ng-container>
@@ -21,4 +21,5 @@
       </div>
     </div>
   </div>
+  <div class="actions-sentinel" #sentinel></div>
 </score-base-page>

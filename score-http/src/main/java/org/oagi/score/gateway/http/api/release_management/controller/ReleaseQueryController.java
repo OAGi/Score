@@ -15,10 +15,7 @@ import org.oagi.score.gateway.http.api.release_management.controller.payload.Gen
 import org.oagi.score.gateway.http.api.release_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.repository.criteria.ReleaseListFilterCriteria;
 import org.oagi.score.gateway.http.api.release_management.service.ReleaseQueryService;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,7 +106,7 @@ public class ReleaseQueryController {
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
     @GetMapping()
-    public PageResponse<ReleaseListEntryRecord> getReleaseList(
+    public CorrectedPageResponse<ReleaseListEntryRecord> getReleaseList(
             @AuthenticationPrincipal
             AuthenticatedPrincipal user,
 
@@ -229,14 +226,9 @@ public class ReleaseQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = releaseQueryService.getReleaseList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = releaseQueryService.getReleaseListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<ReleaseListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @Operation(summary = "Get Release Details", description = "Retrieves details of a specific release.")

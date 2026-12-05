@@ -1,8 +1,9 @@
 package org.oagi.score.gateway.http.api.cc_management.service;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import jakarta.annotation.Nullable;
+import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
+import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.acc.AccCreateRequest;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.acc.AccUpdateRequest;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.ascc.AsccCreateRequest;
@@ -25,6 +26,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRec
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpType;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpSummaryRecord;
@@ -35,12 +37,13 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.repository.AccQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.repository.DtQueryRepository;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.graph.model.CoreComponentGraphContext;
 import org.oagi.score.gateway.http.api.graph.model.Node;
 import org.oagi.score.gateway.http.api.graph.repository.GraphContextRepository;
 import org.oagi.score.gateway.http.api.log_management.model.LogAction;
-import org.oagi.score.gateway.http.api.log_management.model.LogNotFoundException;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
+import org.oagi.score.gateway.http.api.log_management.model.LogNotFoundException;
 import org.oagi.score.gateway.http.api.log_management.model.LogUtils;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
@@ -49,9 +52,11 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRe
 import org.oagi.score.gateway.http.api.tag_management.model.TagSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
-import org.oagi.score.gateway.http.common.util.StringUtils;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.Utility;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -70,6 +75,8 @@ import static org.springframework.util.StringUtils.hasLength;
 @Service
 @Transactional
 public class CcCommandService {
+
+    private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -160,16 +167,28 @@ public class CcCommandService {
             return;
         }
 
+        // The lists the user picks from hold the releases included directly or through other dependencies.
         boolean allowed = repositoryFactory.releaseQueryRepository(requester)
-                .getReleaseDependencySummaryList(targetRelease.releaseId()).stream()
-                .anyMatch(dependency -> dependency.releaseId().equals(referencedRelease.releaseId()));
+                .getIncludedReleaseSummaryList(targetRelease.releaseId()).stream()
+                .anyMatch(included -> included.releaseId().equals(referencedRelease.releaseId()));
         if (!allowed) {
             throw new IllegalArgumentException(
-                    referencedLabel + " must come from a release dependency of " + targetLabel
-                            + " when the components are in different libraries. "
+                    referencedLabel + " must come from a release that " + targetLabel
+                            + " depends on, directly or through another dependency, "
+                            + "when the components are in different libraries. "
                             + "Please choose " + selectionPhrase
-                            + " from one of the target release dependencies and try again.");
+                            + " from one of the releases the target release includes and try again.");
         }
+    }
+
+    /**
+     * The value constraint requested by a BCC/BCCP update. A request that carries neither a Default nor a Fixed Value
+     * yields an empty constraint (not null), so that the stored values are cleared instead of left untouched.
+     */
+    static ValueConstraint valueConstraintOf(String defaultValue, String fixedValue) {
+        return hasLength(fixedValue) ?
+                new ValueConstraint(null, fixedValue) :
+                new ValueConstraint(hasLength(defaultValue) ? defaultValue : null, null);
     }
 
     private void makeLog(ScoreUser requester, AccManifestId accManifestId, LogAction action) {
@@ -568,6 +587,7 @@ public class CcCommandService {
                 "The target BDT",
                 "the target release",
                 "a BDT");
+        assertIsBdt(bdt);
 
         var command = repositoryFactory.bccpCommandRepository(requester);
 
@@ -752,8 +772,7 @@ public class CcCommandService {
                 request.isAbstract(),
                 request.deprecated(),
                 request.namespaceId(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, request.accManifestId(), LogAction.Modified);
 
@@ -850,8 +869,7 @@ public class CcCommandService {
                 (request.cardinalityMin() != null || request.cardinalityMax() != null) ?
                         new Cardinality(request.cardinalityMin(), request.cardinalityMax()) : null,
                 request.deprecated(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, acc.accManifestId(), LogAction.Modified);
         }
@@ -881,6 +899,16 @@ public class CcCommandService {
             throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
         }
 
+        // A non-reusable ASCCP may be referenced by one ASCC at most, so it cannot become one while more refer to it.
+        if (asccp.reusable() && Boolean.FALSE.equals(request.reusable())) {
+            int numOfReferences = repositoryFactory.accQueryRepository(requester)
+                    .getAsccSummaryList(request.asccpManifestId()).size();
+            if (numOfReferences > 1) {
+                throw new IllegalArgumentException("The ASCCP '" + asccp.den() + "' cannot be set to non-reusable "
+                        + "because it has " + numOfReferences + " ASCC reference(s).");
+            }
+        }
+
         var command = repositoryFactory.asccpCommandRepository(requester);
         boolean updated = command.update(request.asccpManifestId(),
                 request.propertyTerm(),
@@ -888,8 +916,7 @@ public class CcCommandService {
                 request.deprecated(),
                 request.nillable(),
                 request.namespaceId(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, asccp.asccpManifestId(), LogAction.Modified);
 
@@ -958,11 +985,8 @@ public class CcCommandService {
                         new Cardinality(request.cardinalityMin(), request.cardinalityMax()) : null,
                 request.deprecated(),
                 request.nillable(),
-                hasLength(request.fixedValue()) ?
-                        new ValueConstraint(null, request.fixedValue()) :
-                        (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                valueConstraintOf(request.defaultValue(), request.fixedValue()),
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, acc.accManifestId(), LogAction.Modified);
         }
@@ -1023,11 +1047,8 @@ public class CcCommandService {
                 request.nillable(),
                 request.deprecated(),
                 request.namespaceId(),
-                hasLength(request.fixedValue()) ?
-                        new ValueConstraint(null, request.fixedValue()) :
-                        (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                valueConstraintOf(request.defaultValue(), request.fixedValue()),
+                new Definition(request.definition(), request.definitionSource()));
         if (updated) {
             makeLog(requester, bccp.bccpManifestId(), LogAction.Modified);
 
@@ -1096,6 +1117,8 @@ public class CcCommandService {
             throw new IllegalArgumentException("At least one primitive value must be set as default.");
         }
 
+        List<DtAwdPriSummaryRecord> awdPriListBefore = query.getDtAwdPriSummaryList(dt.dtManifestId());
+
         var command = repositoryFactory.dtCommandRepository(requester);
         boolean updated = command.update(request.dtManifestId(),
                 request.qualifier(),
@@ -1103,12 +1126,10 @@ public class CcCommandService {
                 request.deprecated(),
                 request.namespaceId(),
                 request.contentComponentDefinition(),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
 
         // Fetch existing values as a map
-        Map<DtAwdPriId, DtAwdPriSummaryRecord> existingValues = query
-                .getDtAwdPriSummaryList(dt.dtManifestId())
+        Map<DtAwdPriId, DtAwdPriSummaryRecord> existingValues = awdPriListBefore
                 .stream()
                 .collect(Collectors.toMap(DtAwdPriSummaryRecord::dtAwdPriId, Function.identity()));
 
@@ -1142,35 +1163,85 @@ public class CcCommandService {
         if (updated) {
             makeLog(requester, dt.dtManifestId(), LogAction.Modified);
 
-            // propagate
-            for (DtSummaryRecord inheritedDt : query.getInheritedDtSummaryList(dt.dtManifestId())) {
-
-                DtUpdateRequest.Builder builder = DtUpdateRequest.builder(inheritedDt.dtManifestId())
-                        .qualifier(inheritedDt.qualifier())
-                        .sixDigitId(inheritedDt.sixDigitId())
-                        .deprecated(!inheritedDt.deprecated() ? request.deprecated() : null)
-                        .namespaceId(request.namespaceId())
-                        .dtAwdPriList(request.dtAwdPriList());
-                if (StringUtils.equals(dt.contentComponentDefinition(), inheritedDt.contentComponentDefinition())) {
-                    builder = builder.contentComponentDefinition(request.contentComponentDefinition());
-                }
-                if (dt.definition() != null && inheritedDt.definition() != null) {
-                    if (StringUtils.equals(dt.definition().content(), inheritedDt.definition().content())) {
-                        builder = builder.definition(request.definition());
-                    }
-                    if (StringUtils.equals(dt.definition().source(), inheritedDt.definition().source())) {
-                        builder = builder.definitionSource(request.definitionSource());
-                    }
-                } else {
-                    builder = builder.definition(request.definition())
-                            .definitionSource(request.definitionSource());
-                }
-
-                updateDt(requester, builder.build(), true);
-            }
+            propagateToInheritedDts(requester, query, dt, awdPriListBefore);
         }
 
         return updated;
+    }
+
+    /**
+     * Passes what the save changed on a Data Type on to the Data Types that are based on it. A Data Type that is not in WIP
+     * state cannot be edited. If the change reaches only what it can still decide itself (Namespace, Deprecated, the
+     * definitions), it is skipped together with the Data Types below it. If the change reaches its value domains, the save is
+     * refused, because the derived Data Type would otherwise not follow its base.
+     */
+    private void propagateToInheritedDts(ScoreUser requester, DtQueryRepository query,
+                                         DtSummaryRecord before, List<DtAwdPriSummaryRecord> awdPriListBefore) {
+
+        DtSummaryRecord after = query.getDtSummary(before.dtManifestId());
+        List<DtAwdPriSummaryRecord> awdPriListAfter = query.getDtAwdPriSummaryList(before.dtManifestId());
+
+        DtDerivedChanges.ListIdentity lists = listIdentity(requester);
+        for (DtSummaryRecord inheritedDt : query.getInheritedDtSummaryList(before.dtManifestId())) {
+            List<DtAwdPriSummaryRecord> inheritedPris = query.getDtAwdPriSummaryList(inheritedDt.dtManifestId());
+            if (CcState.WIP != inheritedDt.state()) {
+                List<String> blocking = DtDerivedChanges.blockingForDt(awdPriListBefore, awdPriListAfter, inheritedPris, lists);
+                if (!blocking.isEmpty()) {
+                    throw new IllegalArgumentException("The DT '" + before.den() + "' cannot be saved because the change of its "
+                            + String.join(", ", blocking) + " must be passed on to the DT '" + inheritedDt.den()
+                            + "', which is in the '" + inheritedDt.state() + "' state. Only DTs in the 'WIP' state can be updated.");
+                }
+                logger.info("The change of the DT '{}' was not passed on to the DT '{}' (and the DTs below it) " +
+                        "because it is in the '{}' state and the change does not reach what it must follow.",
+                        before.den(), inheritedDt.den(), inheritedDt.state());
+                continue;
+            }
+
+            DtDerivedChanges.forDt(before, awdPriListBefore, after, awdPriListAfter, inheritedDt, inheritedPris, lists)
+                    .ifPresent(inheritedRequest -> updateDt(requester, inheritedRequest, true));
+        }
+    }
+
+    /** Tells the Code Lists and the Agency ID Lists of value domains apart by their GUIDs, which a list has in every release. */
+    private DtDerivedChanges.ListIdentity listIdentity(ScoreUser requester) {
+        Map<CodeListManifestId, Object> codeLists = new HashMap<>();
+        Map<AgencyIdListManifestId, Object> agencyIdLists = new HashMap<>();
+        return new DtDerivedChanges.ListIdentity(
+                id -> codeLists.computeIfAbsent(id, key ->
+                        repositoryFactory.codeListQueryRepository(requester).getCodeListSummary(key).guid()),
+                id -> agencyIdLists.computeIfAbsent(id, key ->
+                        repositoryFactory.agencyIdListQueryRepository(requester).getAgencyIdListSummary(key).guid()));
+    }
+
+    /** See {@link #propagateToInheritedDts}; the owner Data Type of a supplementary component is the one that must be in WIP state. */
+    private void propagateToInheritedDtScs(ScoreUser requester, DtQueryRepository query,
+                                           DtScSummaryRecord before, List<DtScAwdPriSummaryRecord> awdPriListBefore) {
+
+        DtScSummaryRecord after = query.getDtScSummary(before.dtScManifestId());
+        List<DtScAwdPriSummaryRecord> awdPriListAfter = query.getDtScAwdPriSummaryList(before.dtScManifestId());
+
+        DtDerivedChanges.ListIdentity lists = listIdentity(requester);
+        for (DtScSummaryRecord inheritedDtSc : query.getInheritedDtScSummaryList(before.dtScManifestId())) {
+            List<DtScAwdPriSummaryRecord> inheritedPris = query.getDtScAwdPriSummaryList(inheritedDtSc.dtScManifestId());
+            DtSummaryRecord ownerDt = query.getDtSummary(inheritedDtSc.ownerDtManifestId());
+            if (ownerDt != null && CcState.WIP != ownerDt.state()) {
+                List<String> blocking = DtDerivedChanges.blockingForDtSc(
+                        before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris, lists);
+                if (!blocking.isEmpty()) {
+                    throw new IllegalArgumentException("The supplementary component '" + before.den() + "' cannot be saved because "
+                            + "the change of its " + String.join(", ", blocking) + " must be passed on to '" + inheritedDtSc.den()
+                            + "' of the DT '" + ownerDt.den() + "', which is in the '" + ownerDt.state()
+                            + "' state. Only DTs in the 'WIP' state can be updated.");
+                }
+                logger.info("The change of the supplementary component '{}' was not passed on to '{}' of the DT '{}' " +
+                        "(and the DTs below it) because that DT is in the '{}' state and the change does not reach what it must follow.",
+                        before.den(), inheritedDtSc.den(), ownerDt.den(), ownerDt.state());
+                continue;
+            }
+
+            DtDerivedChanges.forDtSc(before, awdPriListBefore, after, awdPriListAfter, inheritedDtSc, inheritedPris, lists)
+                    .ifPresent(inheritedRequest -> updateDtSc(requester, inheritedRequest, true));
+        }
     }
 
     public List<DtScManifestId> updateDtScList(ScoreUser requester, List<DtScUpdateRequest> requestList) {
@@ -1231,12 +1302,19 @@ public class CcCommandService {
         }
 
         // Issue #1240
-        ensureUniquenessOfPropertyTerm(requester, dtSc, request.propertyTerm());
+        // Only a Property Term that is given to the component is checked. Several components of a Data Type may already
+        // share one (List. Identifier and List. Name of a Code based Data Type), and editing something else of them,
+        // such as the Definition, must not be refused for it. The DEN check below catches an identical component.
+        if (!Objects.equals(request.propertyTerm(), dtSc.propertyTerm())) {
+            ensureUniquenessOfPropertyTerm(requester, dtSc, request.propertyTerm());
+        }
 
         ensureUniquenessOfDen(requester, dtSc,
                 dtSc.objectClassTerm(),
                 request.propertyTerm(),
                 request.representationTerm());
+
+        List<DtScAwdPriSummaryRecord> awdPriListBefore = query.getDtScAwdPriSummaryList(dtSc.dtScManifestId());
 
         var command = repositoryFactory.dtCommandRepository(requester);
         boolean updated = command.updateDtSc(request.dtScManifestId(),
@@ -1248,13 +1326,11 @@ public class CcCommandService {
                 hasLength(request.fixedValue()) ?
                         new ValueConstraint(null, request.fixedValue()) :
                         (hasLength(request.defaultValue()) ? new ValueConstraint(request.defaultValue(), null) : null),
-                (hasLength(request.definition()) || hasLength(request.definitionSource())) ?
-                        new Definition(request.definition(), request.definitionSource()) : null);
+                new Definition(request.definition(), request.definitionSource()));
 
 
         // Fetch existing values as a map
-        Map<DtScAwdPriId, DtScAwdPriSummaryRecord> existingValues = query
-                .getDtScAwdPriSummaryList(dtSc.dtScManifestId())
+        Map<DtScAwdPriId, DtScAwdPriSummaryRecord> existingValues = awdPriListBefore
                 .stream()
                 .collect(Collectors.toMap(DtScAwdPriSummaryRecord::dtScAwdPriId, Function.identity()));
 
@@ -1288,21 +1364,7 @@ public class CcCommandService {
         if (updated) {
             makeLog(requester, dt.dtManifestId(), LogAction.Modified);
 
-            for (DtScSummaryRecord inheritedDtSc : query.getInheritedDtScSummaryList(dtSc.dtScManifestId())) {
-                updateDtSc(requester, DtScUpdateRequest.builder(inheritedDtSc.dtScManifestId())
-                        .objectClassTerm(request.objectClassTerm())
-                        .propertyTerm(request.propertyTerm())
-                        .representationTerm(request.representationTerm())
-                        .cardinalityMin(request.cardinalityMin())
-                        .cardinalityMax(request.cardinalityMax())
-                        .definition(request.definition())
-                        .definitionSource(request.definitionSource())
-                        .deprecated(request.deprecated())
-                        .defaultValue(request.defaultValue())
-                        .fixedValue(request.fixedValue())
-                        .dtScAwdPriList(request.dtScAwdPriList())
-                        .build(), true);
-            }
+            propagateToInheritedDtScs(requester, query, dtSc, awdPriListBefore);
         }
 
         return updated;
@@ -1370,7 +1432,11 @@ public class CcCommandService {
         }
 
         var command = repositoryFactory.accCommandRepository(requester);
-        return command.updateBasedAccManifestId(accManifestId, basedAccManifestId);
+        boolean updated = command.updateBasedAccManifestId(accManifestId, basedAccManifestId);
+        if (updated) {
+            makeLog(requester, accManifestId, LogAction.Modified);
+        }
+        return updated;
     }
 
     /**
@@ -1582,6 +1648,13 @@ public class CcCommandService {
         return updated;
     }
 
+    /** The data type of a BCCP is a BDT: one that is based on another data type, which a CDT is not. */
+    private static void assertIsBdt(DtSummaryRecord dt) {
+        if (dt.basedDtManifestId() == null) {
+            throw new IllegalArgumentException("A BCCP cannot use a CDT as its data type; choose a BDT.");
+        }
+    }
+
     public boolean updateBccpDt(ScoreUser requester, BccpManifestId bccpManifestId, DtManifestId dtManifestId) {
 
         if (requester == null) {
@@ -1618,6 +1691,7 @@ public class CcCommandService {
                 "The target BDT",
                 "the target BCCP",
                 "a BDT");
+        assertIsBdt(bdt);
 
         boolean updated = repositoryFactory.bccpCommandRepository(requester).updateDt(bccpManifestId, dtManifestId);
         if (updated) {
@@ -2592,6 +2666,32 @@ public class CcCommandService {
                 CcType.DT, dtManifestId, CcState.WIP, revertedTo, requester.userId(), comment, projectFieldOptionOverride);
     }
 
+    /**
+     * The rules of the transfer of a core component, the same for an ACC, an ASCCP, a BCCP and a DT: only a core component in the 'WIP'
+     * state, and only by its owner (an administrator can for anybody's). The transfer and the request to take over a core component
+     * both come here.
+     */
+    private void assertTransferable(ScoreUser requester, String type, String den, CcState state, UserId ownerId) {
+        if (CcState.WIP != state) {
+            throw new IllegalArgumentException("The " + type + " '" + den + "' cannot be transferred " +
+                    "because it is in the '" + state + "' state. "
+                    + "Only " + type + "s in the 'WIP' state can be transferred.");
+        }
+
+        if (!requester.isAdministrator() && !ownerId.equals(requester.userId())) {
+            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
+        }
+    }
+
+    /**
+     * Checks that the owner could transfer the core component, as a request to take it over needs: the rules of the transfer.
+     *
+     * @throws IllegalArgumentException with the reason, when the owner could not
+     */
+    public void assertOwnershipTransferable(ScoreUser owner, CcOwnershipSubject cc) {
+        assertTransferable(owner, cc.type(), cc.den(), cc.state(), cc.owner().userId());
+    }
+
     public void transferOwnership(
             ScoreUser requester, ScoreUser targetUser, AccManifestId accManifestId) {
 
@@ -2613,15 +2713,7 @@ public class CcCommandService {
             throw new IllegalStateException("ACC not found.");
         }
 
-        if (CcState.WIP != acc.state()) {
-            throw new IllegalArgumentException("The ACC '" + acc.den() + "' cannot be transferred " +
-                    "because it is in the '" + acc.state() + "' state. "
-                    + "Only ACCs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !acc.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "ACC", acc.den(), acc.state(), acc.owner().userId());
 
         var command = repositoryFactory.accCommandRepository(requester);
 
@@ -2656,15 +2748,7 @@ public class CcCommandService {
             throw new IllegalStateException("ASCCP not found.");
         }
 
-        if (CcState.WIP != asccp.state()) {
-            throw new IllegalArgumentException("The ASCCP '" + asccp.den() + "' cannot be transferred " +
-                    "because it is in the '" + asccp.state() + "' state. "
-                    + "Only ASCCPs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !asccp.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "ASCCP", asccp.den(), asccp.state(), asccp.owner().userId());
 
         var command = repositoryFactory.asccpCommandRepository(requester);
 
@@ -2699,15 +2783,7 @@ public class CcCommandService {
             throw new IllegalStateException("BCCP not found.");
         }
 
-        if (CcState.WIP != bccp.state()) {
-            throw new IllegalArgumentException("The BCCP '" + bccp.den() + "' cannot be transferred " +
-                    "because it is in the '" + bccp.state() + "' state. "
-                    + "Only BCCPs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !bccp.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "BCCP", bccp.den(), bccp.state(), bccp.owner().userId());
 
         var command = repositoryFactory.bccpCommandRepository(requester);
 
@@ -2742,15 +2818,7 @@ public class CcCommandService {
             throw new IllegalStateException("DT not found.");
         }
 
-        if (CcState.WIP != dt.state()) {
-            throw new IllegalArgumentException("The DT '" + dt.den() + "' cannot be transferred " +
-                    "because it is in the '" + dt.state() + "' state. "
-                    + "Only DTs in the 'WIP' state can be transferred.");
-        }
-
-        if (!requester.isAdministrator() && !dt.owner().userId().equals(requester.userId())) {
-            throw new IllegalArgumentException("It only allows to modify the core component by the owner.");
-        }
+        assertTransferable(requester, "DT", dt.den(), dt.state(), dt.owner().userId());
 
         var command = repositoryFactory.dtCommandRepository(requester);
 
@@ -3017,7 +3085,7 @@ public class CcCommandService {
                 targetBcc.cardinality()), LogAction.Refactored, hash, false);
     }
 
-    public void ungroup(ScoreUser requester, AccManifestId accManifestId, AsccManifestId asccManifestId, int pos) {
+    public void ungroup(ScoreUser requester, AccManifestId accManifestId, AsccManifestId asccManifestId) {
 
         var accQuery = repositoryFactory.accQueryRepository(requester);
         AccSummaryRecord acc = accQuery.getAccSummary(accManifestId);
@@ -3046,6 +3114,14 @@ public class CcCommandService {
 
         var accCommand = repositoryFactory.accCommandRepository(requester);
 
+        // Record the group association's position in the sequence before discarding it,
+        // so the ungrouped properties take its exact place.
+        int pos = positionOf(accQuery.getAssociationSummaryList(accManifestId), asccManifestId);
+
+        // The group association goes first: while it exists it is a reference to every non-reusable ASCCP
+        // below the group, and appending those to this ACC would be refused.
+        discard(requester, asccManifestId, false, LogAction.Ungrouped, logHash);
+
         while (!accManifestRecordStack.isEmpty()) {
             roleOfAcc = accManifestRecordStack.pop();
 
@@ -3058,19 +3134,41 @@ public class CcCommandService {
                 if (child.getType() == Node.NodeType.ASCC) {
                     AsccSummaryRecord asccChild = accQuery.getAsccSummary((AsccManifestId) child.getManifestId());
 
-                    createAscc(requester, AsccCreateRequest.builder(accManifestId, asccChild.toAsccpManifestId())
-                            .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    AsccManifestId movedAsccManifestId = createAscc(requester,
+                            AsccCreateRequest.builder(accManifestId, asccChild.toAsccpManifestId())
+                                    .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    accCommand.update(movedAsccManifestId,
+                            asccChild.cardinality(), asccChild.deprecated(), asccChild.definition());
                 } else if (child.getType() == Node.NodeType.BCC) {
                     BccSummaryRecord bccChild = accQuery.getBccSummary((BccManifestId) child.getManifestId());
 
-                    createBcc(requester, BccCreateRequest.builder(accManifestId, bccChild.toBccpManifestId())
-                            .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    BccManifestId movedBccManifestId = createBcc(requester,
+                            BccCreateRequest.builder(accManifestId, bccChild.toBccpManifestId())
+                                    .pos(pos).build(), LogAction.IGNORE, logHash, true);
+                    if (bccChild.entityType() == EntityType.Attribute) {
+                        // This resets the cardinality, so it comes before the other settings.
+                        accCommand.update(movedBccManifestId,
+                                EntityType.Attribute, null, null, null, null, null);
+                    }
+                    accCommand.update(movedBccManifestId, null,
+                            bccChild.cardinality(), bccChild.deprecated(), bccChild.nillable(),
+                            bccChild.valueConstraint(), bccChild.definition());
                 }
 
-                pos++;
+                // -1 appends every property at the end, which already keeps their order.
+                if (pos >= 0) {
+                    pos++;
+                }
             }
         }
+    }
 
-        discard(requester, asccManifestId, false, LogAction.Ungrouped, logHash);
+    private static int positionOf(List<CcAssociation> associations, AsccManifestId asccManifestId) {
+        for (int index = 0; index < associations.size(); index++) {
+            if (associations.get(index) instanceof AsccSummaryRecord ascc && asccManifestId.equals(ascc.asccManifestId())) {
+                return index;
+            }
+        }
+        return -1;
     }
 }

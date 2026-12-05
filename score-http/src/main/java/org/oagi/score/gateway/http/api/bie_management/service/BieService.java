@@ -4,7 +4,9 @@ import org.jooq.*;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.BieTransferOwnershipListRequest;
 import org.oagi.score.gateway.http.api.bie_management.model.BieEvent;
+import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -37,6 +39,16 @@ public class BieService {
 
     @Autowired
     private SimpMessagingTemplate simpMessagingTemplate;
+
+    /** The summary of a BIE, which holds its name and its owner. */
+    public TopLevelAsbiepSummaryRecord getTopLevelAsbiepSummary(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId) {
+        TopLevelAsbiepSummaryRecord summary = repositoryFactory.topLevelAsbiepQueryRepository(requester)
+                .getTopLevelAsbiepSummary(topLevelAsbiepId);
+        if (summary == null) {
+            throw new IllegalArgumentException("Not found a BIE.");
+        }
+        return summary;
+    }
 
     public BusinessContextSummaryRecord findBizCtxByAbieId(ScoreUser requester, AbieId abieId) {
         var abieQuery = repositoryFactory.abieQueryRepository(requester);
@@ -269,6 +281,26 @@ public class BieService {
                 .where(cond);
     }
 
+    /**
+     * The rule of the transfer of a BIE: only a BIE in the 'WIP' state, an administrator can in any state. This is what the BIE list
+     * offers (the transfer of one BIE, of several, and the page of the link of a request to take over a BIE), kept here as well so that
+     * the transfer does not depend on the list. The transfer and the request to take over a BIE both go through it.
+     */
+    private void assertTransferable(ScoreUser requester, TopLevelAsbiepSummaryRecord bie) {
+        if (!requester.hasRole(ADMINISTRATOR) && BieState.WIP != bie.state()) {
+            throw new IllegalArgumentException("Only the BIE in 'WIP' state can be modified.");
+        }
+    }
+
+    /**
+     * Checks that the owner could transfer the BIE, as a request to take it over needs: the rule of the transfer.
+     *
+     * @throws IllegalArgumentException with the reason, when the owner could not
+     */
+    public void assertOwnershipTransferable(ScoreUser owner, TopLevelAsbiepSummaryRecord bie) {
+        assertTransferable(owner, bie);
+    }
+
     @Transactional
     public void transferOwnership(ScoreUser requester, TopLevelAsbiepId topLevelAsbiepId, String targetLoginId) {
         long ownerAppUserId;
@@ -306,6 +338,8 @@ public class BieService {
                 .fetchOptionalInto(Integer.class).orElse(0) == 0) {
             throw new IllegalArgumentException("This BIE is not owned by the current user.");
         }
+
+        assertTransferable(requester, getTopLevelAsbiepSummary(requester, topLevelAsbiepId));
 
         dslContext.update(TOP_LEVEL_ASBIEP)
                 .set(TOP_LEVEL_ASBIEP.OWNER_USER_ID, ULong.valueOf(targetAppUserId))

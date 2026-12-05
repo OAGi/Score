@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.integration_management.github.handler;
 
-import tools.jackson.databind.JsonNode;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Map;

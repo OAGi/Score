@@ -1,17 +1,23 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {FindUsagesDialogService} from './domain/find-usages-dialog.service';
-import {AsccpFlatNode, BccpFlatNode, CcFlatNode, CcFlatNodeDatabase, CcFlatNodeDataSource, DtFlatNode} from '../domain/cc-flat-tree';
-import {getKey, next} from '../../common/flat-tree';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {forkJoin} from 'rxjs';
-import {finalize} from 'rxjs/operators';
-import {CcGraph, CcGraphNode} from '../domain/core-component-node';
-import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {AuthService} from '../../authentication/auth.service';
-
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { FindUsagesDialogService } from './domain/find-usages-dialog.service';
+import { AsccpFlatNode, BccpFlatNode, CcFlatNode, CcFlatNodeDatabase, CcFlatNodeDataSource, DtFlatNode } from '../domain/cc-flat-tree';
+import { getKey, next } from '../../common/flat-tree';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { forkJoin } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+import { CcGraph, CcGraphNode } from '../domain/core-component-node';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { AuthService } from '../../authentication/auth.service';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf } from '@angular/cdk/overlay';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 export class FindUsagesCcFlatNodeDatabase<T extends CcFlatNode> extends CcFlatNodeDatabase<T> {
   toAsccpNode(asccpNode: CcGraphNode, parent: CcFlatNode) {
@@ -90,11 +96,11 @@ export class FindUsagesCcFlatNodeDatabase<T extends CcFlatNode> extends CcFlatNo
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-find-usages-dialog',
-  templateUrl: './find-usages-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./find-usages-dialog.component.css']
+  imports: [DialogPageComponent, MatProgressSpinner, MatCard, MatCardContent, ɵɵCdkVirtualScrollViewport, ɵɵCdkFixedSizeVirtualScroll, ɵɵCdkVirtualForOf, MatTooltip, MatIconButton, MatIcon],
+  selector: 'score-find-usages-dialog',
+  styleUrl: './find-usages-dialog.component.css',
+  templateUrl: './find-usages-dialog.component.html'
 })
 export class FindUsagesDialogComponent implements OnInit {
   private dialogRef = inject<MatDialogRef<FindUsagesDialogComponent>>(MatDialogRef);
@@ -103,7 +109,6 @@ export class FindUsagesDialogComponent implements OnInit {
   private auth = inject(AuthService);
   private preferencesService = inject(SettingsPreferencesService);
   data = inject(MAT_DIALOG_DATA);
-
 
   title: string;
   _innerHeight: number = window.innerHeight;
@@ -119,7 +124,7 @@ export class FindUsagesDialogComponent implements OnInit {
 
   hasBasedAcc: boolean;
 
-  @ViewChild('virtualScroll', {static: true}) public virtualScroll: CdkVirtualScrollViewport;
+  @ViewChild('virtualScroll', { static: true }) public virtualScroll: CdkVirtualScrollViewport;
   virtualScrollItemSize = 33;
 
   get minBufferPx(): number {
@@ -175,6 +180,7 @@ export class FindUsagesDialogComponent implements OnInit {
   }
 
   onClick(node: CcFlatNode, $event?: MouseEvent) {
+    this.cursorNode = node;
     if (!!$event) {
       $event.preventDefault();
       $event.stopPropagation();
@@ -190,11 +196,23 @@ export class FindUsagesDialogComponent implements OnInit {
     this.dataSource.toggle(node);
   }
 
-  keyNavigation($event: KeyboardEvent) {
-    if ($event.key === 'ArrowLeft' || $event.key === 'ArrowRight') {
-      this.dataSource.toggle(this.cursorNode);
+  /**
+   * Right expands the row and Left collapses it. The other keys, such as Tab and Escape, are left to the browser and the
+   * dialog, and the keys of the expand button are left to the button.
+   */
+  keyNavigation($event: KeyboardEvent, node: CcFlatNode) {
+    if ($event.target !== $event.currentTarget) {
+      return;
+    }
+    if ($event.key === 'ArrowRight' || $event.key === 'ArrowLeft') {
+      const expand = $event.key === 'ArrowRight';
+      if (this.dataSource.isExpandable(node) && this.dataSource.isExpanded(node) !== expand) {
+        this.dataSource.toggle(node);
+      }
     } else if ($event.key === 'Enter') {
-      this.onClick(this.cursorNode);
+      this.onClick(node);
+    } else {
+      return;
     }
     $event.preventDefault();
     $event.stopPropagation();

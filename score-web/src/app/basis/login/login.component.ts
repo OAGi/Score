@@ -1,30 +1,34 @@
 import { Component, inject, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {AuthService} from '../../authentication/auth.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {OAuth2AppInfo, UserToken} from '../../authentication/domain/auth';
-import {PasskeyService} from '../../authentication/passkey/passkey.service';
-import {PasskeyCancelledError} from '../../authentication/passkey/passkey';
-import {PasskeyOfferService} from '../passkey-offer/passkey-offer.service';
-import {map, Observable, shareReplay} from 'rxjs';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {WebPageInfo} from '../about/domain/about';
-import {WebPageInfoService} from '../basis.service';
-import {projectVersion} from '../../../environments/version';
+import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../../authentication/auth.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { OAuth2AppInfo, UserToken } from '../../authentication/domain/auth';
+import { PasskeyService } from '../../authentication/passkey/passkey.service';
+import { PasskeyCancelledError } from '../../authentication/passkey/passkey';
+import { PasskeyOfferService } from '../passkey-offer/passkey-offer.service';
+import { catchError, Observable, of, shareReplay } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { WebPageInfo } from '../about/domain/about';
+import { WebPageInfoService } from '../basis.service';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
+import { FormsModule } from '@angular/forms';
+import { MatIcon } from '@angular/material/icon';
+import { MarkdownComponent } from 'ngx-markdown';
+import { MARKDOWN_PROVIDERS } from '../../common/markdown-providers';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  standalone: false,
-  selector: 'score-login',
-  templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./login.component.css']
+  imports: [AuthShellComponent, FormsModule, MatIcon, MarkdownComponent, AsyncPipe],
+  providers: [MARKDOWN_PROVIDERS],
+  selector: 'score-login',
+  styleUrl: './login.component.css',
+  templateUrl: './login.component.html'
 })
 export class LoginComponent implements OnDestroy {
   auth = inject(AuthService);
   private webPageInfoService = inject(WebPageInfoService);
   private snackBar = inject(MatSnackBar);
-  private sanitizer = inject(DomSanitizer);
   private http = inject(HttpClient);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -32,10 +36,7 @@ export class LoginComponent implements OnDestroy {
   private passkeyOffer = inject(PasskeyOfferService);
   private changeDetectorRef = inject(ChangeDetectorRef);
 
-
-  version = projectVersion;
-
-  credentials = {username: '', password: ''};
+  credentials = { username: '', password: '' };
   next = '';
   err = undefined;
 
@@ -53,8 +54,6 @@ export class LoginComponent implements OnDestroy {
 
   oauth2AppInfos: Observable<OAuth2AppInfo[]>;
   webPageInfo: Observable<WebPageInfo>;
-  /** The administrator's brand logo (SVG markup); trusted like the navbar's, as only administrators can set it. */
-  brand: Observable<SafeHtml | undefined>;
 
   constructor() {
     this.route.queryParams.subscribe(params => {
@@ -69,8 +68,6 @@ export class LoginComponent implements OnDestroy {
 
     this.oauth2AppInfos = this.auth.getOAuth2AppInfos();
     this.webPageInfo = this.webPageInfoService.load().pipe(shareReplay(1));
-    this.brand = this.webPageInfo.pipe(
-      map(info => info?.brand ? this.sanitizer.bypassSecurityTrustHtml(info.brand) : undefined));
 
     if (this.passkey.supported) {
       this.passkey.getInfo().subscribe(info => {
@@ -102,6 +99,16 @@ export class LoginComponent implements OnDestroy {
       this.credentials.password = '';
     }
     this.changeDetectorRef.markForCheck();
+  }
+
+  /** With the password field shown, Enter in the username moves on to the password instead of submitting the form. */
+  onUsernameEnter(event: Event) {
+    const form = (event.target as HTMLInputElement).form;
+    const passwordField = form?.elements.namedItem('password') as HTMLInputElement | null;
+    if (this.showPasswordFields && passwordField && !this.credentials.password) {
+      event.preventDefault();
+      passwordField.focus();
+    }
   }
 
   /** Whether the password field and the Sign in button are shown. */
@@ -203,11 +210,15 @@ export class LoginComponent implements OnDestroy {
     this.snackBar.open('Signed in as \'' + resp.username + '\' (' + role + ')', '', {
       duration: 3000,
     });
-    this.router.navigateByUrl(this.next).then(() => {
-      // After a password sign-in, offer a passkey to a user who has none (see PasskeyOfferService).
-      if (method === 'password') {
-        this.passkeyOffer.offerAfterPasswordSignIn(resp.username);
-      }
+    // The sign-in response lacks some fields of the stored token (e.g. `enabled`, which shows the navigation bar and
+    // lets the route guards through), so the token is completed from the session before the first page opens.
+    this.auth.reloadUserToken().pipe(catchError(() => of(undefined))).subscribe(() => {
+      this.router.navigateByUrl(this.next).then(() => {
+        // After a password sign-in, offer a passkey to a user who has none (see PasskeyOfferService).
+        if (method === 'password') {
+          this.passkeyOffer.offerAfterPasswordSignIn(resp.username);
+        }
+      });
     });
   }
 

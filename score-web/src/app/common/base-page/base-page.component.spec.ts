@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {BasePageComponent} from './base-page.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BasePageComponent } from './base-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -82,6 +82,14 @@ describe('BasePageComponent', () => {
     const toolbar = el('mat-toolbar')!;
     expect(toolbar.classList.contains('d-flex')).toBe(true);
     expect(toolbar.classList.contains('flex-column')).toBe(true);
+  });
+
+  it('stacks the subtitle under the title, and leaves the toolbar as it is without one', () => {
+    detect();
+    expect(el('mat-toolbar')!.classList.contains('flex-column')).toBe(false);
+    host.subtitle = 'Step 1';
+    detect();
+    expect(el('mat-toolbar')!.classList.contains('flex-column')).toBe(true);
   });
 
   it('hides the toolbar when showToolbar is off', () => {

@@ -1,4 +1,4 @@
-import {EditedRows} from './edited-rows';
+import { EditedRows } from './edited-rows';
 
 interface Row {
   id: number;
@@ -7,7 +7,7 @@ interface Row {
 }
 
 describe('EditedRows', () => {
-  const row = (id: number, edited = false): Row => ({id, name: 'row ' + id, edited});
+  const row = (id: number, edited = false): Row => ({ id, name: 'row ' + id, edited });
   let edits: EditedRows<Row>;
 
   beforeEach(() => edits = new EditedRows<Row>(r => '' + r.id, r => r.edited));

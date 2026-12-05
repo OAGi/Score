@@ -1,14 +1,14 @@
-import {describe, expect, it} from 'vitest';
-import {Injector} from '@angular/core';
-import {DomSanitizer} from '@angular/platform-browser';
-import {HighlightSearch} from './utility';
+import { describe, expect, it } from 'vitest';
+import { Injector } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { HighlightSearch } from './utility';
 
 describe('HighlightSearch', () => {
-  const sanitizer = {bypassSecurityTrustHtml: (html: string) => html};
+  const sanitizer = { bypassSecurityTrustHtml: (html: string) => html };
   const pipe = Injector.create({
     providers: [
-      {provide: DomSanitizer, useValue: sanitizer},
-      {provide: HighlightSearch, useClass: HighlightSearch, deps: []},
+      { provide: DomSanitizer, useValue: sanitizer },
+      { provide: HighlightSearch, useClass: HighlightSearch, deps: [] },
     ],
   }).get(HighlightSearch);
 

@@ -1,16 +1,7 @@
 package org.oagi.score.gateway.http.api.log_management.repository;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.JsonNodeFactory;
-import tools.jackson.databind.node.ObjectNode;
 import com.google.gson.JsonObject;
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.jooq.JSON;
-import org.jooq.RecordMapper;
-import org.jooq.SortField;
+import org.jooq.*;
 import org.jooq.impl.DSL;
 import org.jooq.types.UInteger;
 import org.jooq.types.ULong;
@@ -26,6 +17,10 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -63,6 +58,8 @@ public class LogRepository {
         PageResponse response = new PageResponse<Log>();
         List<Condition> conditions = new ArrayList();
         conditions.add(LOG.REFERENCE.eq(request.getReference()));
+        // Rows that only keep the log chain together are not changes of their own, so the history leaves them out.
+        conditions.add(LOG.LOG_ACTION.ne(LogAction.IGNORE.name()));
 
         int length = dslContext.selectCount()
                 .from(LOG)
@@ -99,6 +96,8 @@ public class LogRepository {
     /**
      * Maps the sort properties requested by the History list (issue #5) to their LOG/APP_USER columns,
      * defaulting to {@code LOG_ID desc} when no sort, or only unknown columns, were requested.
+     * {@code LOG_ID desc} is also the last key of a requested sort: many rows share a revision, action or user, and
+     * without a unique key the pages of such a sort can repeat some rows and leave out others.
      */
     List<SortField<?>> orderFields(PageRequest pageRequest) {
         List<SortField<?>> orderFields = new ArrayList<>();
@@ -130,11 +129,13 @@ public class LogRepository {
             }
 
             orderFields.add((sort.direction() == DESC) ? field.desc() : field.asc());
+            if (field == LOG.REVISION_NUM) {
+                orderFields.add((sort.direction() == DESC) ?
+                        LOG.REVISION_TRACKING_NUM.desc() : LOG.REVISION_TRACKING_NUM.asc());
+            }
         }
 
-        if (orderFields.isEmpty()) {
-            orderFields.add(LOG.LOG_ID.desc());
-        }
+        orderFields.add(LOG.LOG_ID.desc());
         return orderFields;
     }
 

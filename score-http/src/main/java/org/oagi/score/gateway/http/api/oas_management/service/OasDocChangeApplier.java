@@ -1,27 +1,18 @@
 package org.oagi.score.gateway.http.api.oas_management.service;
 
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.AddBieForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.AddOperationForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.DeleteBieForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.GetOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.UpdateBieForOasDocRequest;
-import org.oagi.score.gateway.http.api.oas_management.controller.payload.UpdateOasDocRequest;
+import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolation.Scope;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocCommandRepository;
-import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Applies a change set to an OpenAPI Document in one transaction: the document, then its operations (which register the
@@ -104,7 +95,7 @@ public class OasDocChangeApplier {
                 }
             }
             OasDocCommandRepository command = repositoryFactory.oasDocCommandRepository(requester);
-            headers = command.applyHeaderChanges(oasDocId, changeSet.headersOrNone());
+            headers = command.applyHeaderChanges(oasDocId, savableHeaderChanges(changeSet.headersOrNone(), violations));
             // the entries of an operation that this change set creates are the page's after it is saved: what it reads then has them
             headers = headers.stream().filter(h -> h.getOasOperationId() == null
                     || !createdOperations.containsKey(h.getOasOperationId())).toList();
@@ -351,6 +342,28 @@ public class OasDocChangeApplier {
         if (!violations.isEmpty()) {
             throw new OasDocViolationException(violations);
         }
+    }
+
+    /**
+     * The changes of the entries as they are to be saved: each added or changed entry is normalized first, so that what is
+     * kept is what is checked and merged. An entry without a schema cannot be saved, so it is left out and said here.
+     */
+    private static OasDocChangeSet.HeaderChanges savableHeaderChanges(OasDocChangeSet.HeaderChanges changes,
+                                                                      List<OasDocViolation> violations) {
+        List<OasDocHttpHeader> upserts = new ArrayList<>();
+        for (OasDocHttpHeader header : changes.upsertsOrEmpty()) {
+            if (header == null || header.getDirection() == null) {
+                continue;
+            }
+            OasDocHttpHeaderPolicy.normalize(header);
+            if (header.getSchema() == null) {
+                violations.add(new OasDocViolation(Scope.HEADER, header.getOasOperationId(), null, "name",
+                        OasDocHttpHeaderPolicy.schemaRequired(header.getName())));
+                continue;
+            }
+            upserts.add(header);
+        }
+        return new OasDocChangeSet.HeaderChanges(upserts, changes.removedOrEmpty());
     }
 
     /**

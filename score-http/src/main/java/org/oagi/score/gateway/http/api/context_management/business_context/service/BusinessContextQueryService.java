@@ -2,14 +2,17 @@ package org.oagi.score.gateway.http.api.context_management.business_context.serv
 
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.*;
 import org.oagi.score.gateway.http.api.context_management.business_context.repository.BusinessContextQueryRepository;
 import org.oagi.score.gateway.http.api.context_management.business_context.repository.criteria.BusinessContextListFilterCriteria;
 import org.oagi.score.gateway.http.api.context_management.business_context.repository.criteria.BusinessContextSummaryListFilterCriteria;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +32,11 @@ import static java.util.stream.Collectors.toList;
 @Service
 @Transactional(readOnly = true)
 public class BusinessContextQueryService {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -155,5 +163,19 @@ public class BusinessContextQueryService {
         }
 
         return resultAndCount;
+    }
+
+    /**
+     * Like {@link #getBusinessContextList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BusinessContextListEntryRecord> getBusinessContextListCorrectingSpelling(
+            ScoreUser requester, BusinessContextListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getBusinessContextList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getBusinessContextList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctBusinessContextNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 }

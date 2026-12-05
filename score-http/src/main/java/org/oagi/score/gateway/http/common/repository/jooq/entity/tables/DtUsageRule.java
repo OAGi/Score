@@ -4,32 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -37,6 +15,10 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Dt.DtPat
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtSc.DtScPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.UsageRule.UsageRulePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.DtUsageRuleRecord;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -95,7 +77,7 @@ public class DtUsageRule extends TableImpl<DtUsageRuleRecord> {
     }
 
     private DtUsageRule(Name alias, Table<DtUsageRuleRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("This is an intersection table. Per CCTS, a usage rule may be reused. This table allows m-m relationships between the usage rule and the DT content component and usage rules and DT supplementary component. In a particular record, either a TARGET_DT_ID or TARGET_DT_SC_ID must be present but not both."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("This is an intersection table. Per CCTS, a usage rule may be reused. This table allows m-m relationships between the usage rule and the DT content component and usage rules and DT supplementary component. In a particular record, either a TARGET_DT_ID or TARGET_DT_SC_ID must be present but not both."), TableOptions.table(), where);
     }
 
     /**
@@ -148,7 +130,7 @@ public class DtUsageRule extends TableImpl<DtUsageRuleRecord> {
 
         @Override
         public DtUsageRulePath as(Table<?> alias) {
-            return new DtUsageRulePath(alias.getQualifiedName(), this);
+            return new DtUsageRulePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -220,7 +202,7 @@ public class DtUsageRule extends TableImpl<DtUsageRuleRecord> {
 
     @Override
     public DtUsageRule as(Table<?> alias) {
-        return new DtUsageRule(alias.getQualifiedName(), this);
+        return new DtUsageRule(alias.getUnqualifiedName(), this);
     }
 
     /**

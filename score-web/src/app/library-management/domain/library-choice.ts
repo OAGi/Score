@@ -1,6 +1,6 @@
-import {AuthService} from '../../authentication/auth.service';
-import {loadLibrary, saveLibrary} from '../../common/utility';
-import {LibrarySummary} from './library';
+import { AuthService } from '../../authentication/auth.service';
+import { loadLibrary, saveLibrary } from '../../common/utility';
+import { LibrarySummary } from './library';
 
 /**
  * The library that a list of a library (modules, namespaces, BIEs, ...) shows: the one the user last chose (remembered per user),
@@ -28,7 +28,7 @@ export class LibraryChoice {
         saveLibrary(this.auth.getUserToken(), this.library.libraryId);
       }
       this.mappedLibraries = this.libraries.map(e => {
-        return {library: e, selected: (this.library.libraryId === e.libraryId)};
+        return { library: e, selected: (this.library.libraryId === e.libraryId) };
       });
     }
   }

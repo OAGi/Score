@@ -1,8 +1,5 @@
 package org.oagi.score.gateway.http.change.repository;
 
-import org.oagi.score.gateway.http.change.ChangeLogEntry;
-import org.oagi.score.gateway.http.change.RecordType;
-
 import org.jooq.DSLContext;
 import org.jooq.DatePart;
 import org.jooq.Field;
@@ -11,13 +8,15 @@ import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.types.ULong;
+import org.oagi.score.gateway.http.change.ChangeLogEntry;
+import org.oagi.score.gateway.http.change.RecordType;
 
 import java.math.BigInteger;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.RECORD_CHANGE_LOG;
 
 public class JooqRecordChangeLogRepository implements RecordChangeLogRepository {
 

@@ -1,0 +1,28 @@
+/* The body of a dialog page has no side padding of its own (a table brings it); a tree does not. */
+.bt-usage {
+  padding: 0 var(--score-dialog-padding);
+}
+
+/* The title stays where it is; only the body of the dialog scrolls. */
+score-business-term-where-used-dialog score-dialog-page.bt-usage-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+score-business-term-where-used-dialog score-dialog-page.bt-usage-dialog .dialog-body.mat-mdc-dialog-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Left space of the advanced search, matching the branch selector above it, as in score-table-view. */
+.bt-usage-advanced-search {
+  padding-left: 14.5rem;
+}
+
+@media (max-width: 600px) {
+  .bt-usage-advanced-search {
+    padding-left: 0;
+  }
+}

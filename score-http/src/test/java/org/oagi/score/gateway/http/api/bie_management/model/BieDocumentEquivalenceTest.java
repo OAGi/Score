@@ -1,12 +1,12 @@
 package org.oagi.score.gateway.http.api.bie_management.model;
 
-import org.oagi.score.gateway.http.common.TestDataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.Abie;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.Asbie;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.Asbiep;
@@ -17,23 +17,21 @@ import org.oagi.score.gateway.http.api.bie_management.service.BieDocument;
 import org.oagi.score.gateway.http.api.bie_management.service.BieVisitContext;
 import org.oagi.score.gateway.http.api.bie_management.service.BieVisitResult;
 import org.oagi.score.gateway.http.api.bie_management.service.BieVisitor;
-import org.oagi.score.gateway.http.cache.RedisRecordCache;
-import org.oagi.score.gateway.http.cache.CaffeineRecordCache;
 import org.oagi.score.gateway.http.api.cc_management.model.CachedCcDocument;
 import org.oagi.score.gateway.http.api.cc_management.model.CcDocumentImpl;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-
-
+import org.oagi.score.gateway.http.cache.CaffeineRecordCache;
+import org.oagi.score.gateway.http.cache.RedisRecordCache;
+import org.oagi.score.gateway.http.common.TestDataSource;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
-import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
-import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.math.BigInteger;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

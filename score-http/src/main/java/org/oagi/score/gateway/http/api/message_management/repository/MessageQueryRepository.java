@@ -9,6 +9,7 @@ import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 
 import java.util.Collection;
+import java.util.List;
 
 public interface MessageQueryRepository {
 
@@ -19,5 +20,8 @@ public interface MessageQueryRepository {
     ResultAndCount<MessageListEntryRecord> getMessageList(UserId requesterId,
                                                           MessageListFilterCriteria filterCriteria,
                                                           PageRequest pageRequest);
+
+    /** The subjects of the list, for correcting the spelling of a search. */
+    List<String> getDistinctMessageSubjectList();
 
 }

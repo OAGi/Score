@@ -1,9 +1,9 @@
-import {Injectable, inject} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {Router} from '@angular/router';
-import {firstValueFrom} from 'rxjs';
-import {PasskeyService} from '../../authentication/passkey/passkey.service';
-import {PasskeyOfferAnswer, PasskeyOfferDialogComponent} from './passkey-offer-dialog.component';
+import { Injectable, inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { PasskeyService } from '../../authentication/passkey/passkey.service';
+import { PasskeyOfferAnswer, PasskeyOfferDialogComponent } from './passkey-offer-dialog.component';
 
 /** How long "Not now" keeps the offer away. */
 export const PASSKEY_OFFER_COOLDOWN_DAYS = 30;
@@ -19,7 +19,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * {@link PASSKEY_OFFER_COOLDOWN_DAYS} days and "Don't ask again" for good. Both are remembered per account in this
  * browser. Anyone can always add a passkey from Settings.
  */
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class PasskeyOfferService {
   private passkeyService = inject(PasskeyService);
   private dialog = inject(MatDialog);
@@ -33,7 +33,7 @@ export class PasskeyOfferService {
       }
 
       const answer = await firstValueFrom(this.dialog.open<PasskeyOfferDialogComponent, void, PasskeyOfferAnswer>(
-        PasskeyOfferDialogComponent, {width: '480px', autoFocus: 'first-tabbable', panelClass: 'passkey-offer'}
+        PasskeyOfferDialogComponent, { width: '480px', autoFocus: 'first-tabbable', panelClass: 'passkey-offer' }
       ).afterClosed());
 
       this.remember(username, answer ?? 'later');
@@ -82,9 +82,9 @@ export class PasskeyOfferService {
   private remember(username: string, answer: PasskeyOfferAnswer, now = Date.now()) {
     let value: object | undefined;
     if (answer === 'never') {
-      value = {never: true};
+      value = { never: true };
     } else if (answer === 'later') {
-      value = {until: now + PASSKEY_OFFER_COOLDOWN_DAYS * DAY_MS};
+      value = { until: now + PASSKEY_OFFER_COOLDOWN_DAYS * DAY_MS };
     }
     // 'created' and 'manage' need no memory: an account with a passkey is not offered one again.
     if (!value) {

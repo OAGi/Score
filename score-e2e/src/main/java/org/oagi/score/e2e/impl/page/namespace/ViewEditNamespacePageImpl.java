@@ -1,6 +1,5 @@
 package org.oagi.score.e2e.impl.page.namespace;
 
-import org.oagi.score.e2e.impl.page.BasePageImpl;
 import org.oagi.score.e2e.impl.page.BaseSearchBarPageImpl;
 import org.oagi.score.e2e.obj.LibraryObject;
 import org.oagi.score.e2e.obj.NamespaceObject;

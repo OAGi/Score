@@ -1,5 +1,5 @@
-import {ScoreUser} from '../../authentication/domain/auth';
-import {WhoAndWhen} from '../../basis/basis';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { WhoAndWhen } from '../../basis/basis';
 
 export class CountOfUnreadMessages {
   countOfUnreadMessages: number;

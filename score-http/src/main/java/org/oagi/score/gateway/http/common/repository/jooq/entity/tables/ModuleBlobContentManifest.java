@@ -4,34 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.Index;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Indexes;
@@ -41,6 +17,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BlobCont
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Module.ModulePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleSetRelease.ModuleSetReleasePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.ModuleBlobContentManifestRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -124,7 +105,7 @@ public class ModuleBlobContentManifest extends TableImpl<ModuleBlobContentManife
     }
 
     private ModuleBlobContentManifest(Name alias, Table<ModuleBlobContentManifestRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("This table assigns BLOB_CONTENT_MANIFEST records to a MODULE within a MODULE_SET_RELEASE, associating each imported whole-schema blob with the physical file into which it is emitted during schema generation and export."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("This table assigns BLOB_CONTENT_MANIFEST records to a MODULE within a MODULE_SET_RELEASE, associating each imported whole-schema blob with the physical file into which it is emitted during schema generation and export."), TableOptions.table(), where);
     }
 
     /**
@@ -179,7 +160,7 @@ public class ModuleBlobContentManifest extends TableImpl<ModuleBlobContentManife
 
         @Override
         public ModuleBlobContentManifestPath as(Table<?> alias) {
-            return new ModuleBlobContentManifestPath(alias.getQualifiedName(), this);
+            return new ModuleBlobContentManifestPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -283,7 +264,7 @@ public class ModuleBlobContentManifest extends TableImpl<ModuleBlobContentManife
 
     @Override
     public ModuleBlobContentManifest as(Table<?> alias) {
-        return new ModuleBlobContentManifest(alias.getQualifiedName(), this);
+        return new ModuleBlobContentManifest(alias.getUnqualifiedName(), this);
     }
 
     /**

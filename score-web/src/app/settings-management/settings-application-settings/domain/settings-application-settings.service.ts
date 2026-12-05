@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpContext} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {ApplicationSettingsInfo} from './application-settings';
-import {SUPPRESS_ERROR_ALERT} from '../../../authentication/auth.service';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApplicationSettingsInfo } from './application-settings';
+import { SUPPRESS_ERROR_ALERT } from '../../../authentication/auth.service';
 
 /** Replace `[from, to)` of the text with `insert`; the caret then goes `caretBack` characters before the end of it. */
 export interface FilenameExpressionSuggestions {
@@ -11,7 +11,7 @@ export interface FilenameExpressionSuggestions {
   items: { label: string, insert: string, detail: string, caretBack: number }[];
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class SettingsApplicationSettingsService {
   private http = inject(HttpClient);
 
@@ -28,6 +28,16 @@ export class SettingsApplicationSettingsService {
       bieSchemaFilenameDuplicateHandlerExpression: applicationSettingsInfo.bieSchemaFilenameDuplicateHandlerExpression,
       biePackageSchemaFilenameDuplicateHandlerExpression: applicationSettingsInfo.biePackageSchemaFilenameDuplicateHandlerExpression
     });
+  }
+
+  /** Starts the sign-in at the mail provider, with the saved SMTP settings; the answer is the page to go to. */
+  authorizeSmtpOAuth2(redirectUri: string): Observable<{ authorizationUrl: string }> {
+    return this.http.post<{ authorizationUrl: string }>('/api/application/settings/smtp/oauth2/authorize', { redirectUri });
+  }
+
+  /** What the provider sent back to the page; the server trades the code for the refresh token and stores it. */
+  completeSmtpOAuth2(code: string, state: string): Observable<any> {
+    return this.http.post('/api/application/settings/smtp/oauth2/callback', { code, state });
   }
 
   validateEmail(q: string): Observable<any> {

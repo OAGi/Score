@@ -12,6 +12,7 @@ import org.oagi.score.gateway.http.api.log_management.model.LogAction;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
 import org.oagi.score.gateway.http.api.log_management.model.LogNotFoundException;
 import org.oagi.score.gateway.http.api.log_management.repository.LogCommandRepository;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +55,24 @@ public class AgencyIdListCommandService {
     public AgencyIdListManifestId create(ScoreUser requester, CreateAgencyIdListRequest request) {
 
         var command = command(requester);
+
+        // A developer makes a list in the Working release, and an end user in another release.
+        ReleaseId releaseId = (request.basedAgencyIdListManifestId() != null)
+                ? query(requester).getAgencyIdListReleaseId(request.basedAgencyIdListManifestId())
+                : request.releaseId();
+        boolean working = repositoryFactory.releaseQueryRepository(requester).getReleaseSummary(releaseId).isWorkingRelease();
+        if (requester.isDeveloper() && !working) {
+            throw new IllegalArgumentException("Developers can only create an Agency ID List in the Working release.");
+        }
+        if (!requester.isDeveloper() && working) {
+            throw new IllegalArgumentException("End users cannot create an Agency ID List in the Working release.");
+        }
+
+        // A developer has one Agency ID List in a release, as when a deleted one is restored.
+        if (requester.isDeveloper() && request.basedAgencyIdListManifestId() == null
+                && query(requester).countActiveAgencyIdLists(releaseId) > 0) {
+            throw new IllegalArgumentException("Another active Agency ID List has been found. Only one Agency ID List for developers is allowed.");
+        }
 
         AgencyIdListManifestId agencyIdListManifestId =
                 command.create(request.releaseId(), request.basedAgencyIdListManifestId());
@@ -101,6 +120,12 @@ public class AgencyIdListCommandService {
                     throw new IllegalArgumentException("Agency ID list value meaning cannot be empty.");
                 }
             }
+        }
+
+        if (request.agencyIdListValueManifestId() != null && request.valueList() != null
+                && request.valueList().stream().noneMatch(value ->
+                request.agencyIdListValueManifestId().equals(value.agencyIdListValueManifestId()))) {
+            throw new IllegalArgumentException("The chosen Agency ID List Value is not one of the values of the list.");
         }
 
         var command = command(requester);
@@ -227,6 +252,17 @@ public class AgencyIdListCommandService {
 
         if (!restore && nextState != Deleted && agencyIdListSummary.namespaceId() == null) {
             throw new IllegalArgumentException("Namespace is required before changing the Agency ID List state.");
+        }
+
+        if (nextState == Deleted) {
+            // A Code List, or another Agency ID List, that is no longer in WIP cannot be edited to drop the reference,
+            // so the list it uses has to stay. One in WIP can still be changed, and is told that the list is deleted.
+            java.util.List<String> users = query.getComponentsBeyondWipUsingValuesOf(agencyIdListManifestId);
+            if (!users.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "The Agency ID List cannot be deleted while its values are in use by " +
+                                namesOf(users) + ", which are not in WIP state.");
+            }
         }
 
         var command = command(requester);
@@ -366,6 +402,12 @@ public class AgencyIdListCommandService {
         return updateState(requester, agencyIdListManifestId, Deleted);
     }
 
+    /** The first ten of the names, and how many are left out. */
+    private static String namesOf(java.util.List<String> users) {
+        return String.join(", ", users.subList(0, Math.min(users.size(), 10))) +
+                ((users.size() > 10) ? " and " + (users.size() - 10) + " more" : "");
+    }
+
     public boolean purge(ScoreUser requester, AgencyIdListManifestId agencyIdListManifestId) {
 
         AgencyIdListSummaryRecord agencyIdListSummary =
@@ -380,6 +422,11 @@ public class AgencyIdListCommandService {
             } else {
                 throw new IllegalArgumentException("Only end-users can purge this Agency ID List.");
             }
+        }
+        java.util.List<String> users = query(requester).getComponentsUsingValuesOf(agencyIdListManifestId);
+        if (!users.isEmpty()) {
+            throw new IllegalArgumentException("The Agency ID List cannot be purged while its values are in use by " +
+                    namesOf(users) + ".");
         }
 
         boolean result = command(requester).delete(agencyIdListManifestId);

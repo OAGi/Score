@@ -1,12 +1,12 @@
 import { Injectable, OnInit, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {ContextCategoryDetails, ContextCategoryListEntry, ContextCategorySummary} from './context-category';
-import {ContextScheme} from '../../context-scheme/domain/context-scheme';
-import {PageResponse} from '../../../basis/basis';
-import {map} from 'rxjs/operators';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ContextCategoryDetails, ContextCategoryListEntry, ContextCategorySummary } from './context-category';
+import { ContextScheme } from '../../context-scheme/domain/context-scheme';
+import { PageResponse } from '../../../basis/basis';
+import { map } from 'rxjs/operators';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ContextCategoryService implements OnInit {
   private http = inject(HttpClient);
 
@@ -19,21 +19,21 @@ export class ContextCategoryService implements OnInit {
   }
 
   getContextCategoryList(params: HttpParams): Observable<PageResponse<ContextCategoryListEntry>> {
-    return this.http.get<PageResponse<ContextCategoryListEntry>>('/api/context-categories', {params}).pipe(
-        map((res: PageResponse<ContextCategoryListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<ContextCategoryListEntry>>('/api/context-categories', { params }).pipe(
+      map((res: PageResponse<ContextCategoryListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 

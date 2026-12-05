@@ -1,8 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.oagi.score.gateway.http.cache.RecordCacheProperties;
-
-
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.TableField;
@@ -18,16 +15,13 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.propagation.CcDependencyLookup;
 import org.oagi.score.gateway.http.api.cc_management.propagation.Dependent;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.cache.RecordCacheProperties;
 import org.oagi.score.gateway.http.common.model.Id;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.math.BigInteger;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;

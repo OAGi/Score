@@ -7,12 +7,12 @@ import org.oagi.score.gateway.http.api.bie_management.controller.payload.UpliftB
 import org.oagi.score.gateway.http.api.bie_management.controller.payload.UpliftValidationRequest;
 import org.oagi.score.gateway.http.api.bie_management.model.BieUpliftingMapping;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.cc_management.service.CcMatchingService;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

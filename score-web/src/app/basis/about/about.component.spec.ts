@@ -1,4 +1,4 @@
-import {AboutComponent} from './about.component';
+import { AboutComponent } from './about.component';
 
 describe('AboutComponent', () => {
   it('should be defined', () => {

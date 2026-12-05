@@ -10,13 +10,13 @@ import {
   HttpParams,
   HttpRequest
 } from '@angular/common/http';
-import {environment} from '../../environments/environment';
-import {decodeUnicodeBase64, encodeUnicodeBase64} from '../common/utility';
-import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
-import {catchError, map} from 'rxjs/operators';
-import {Observable, of, throwError} from 'rxjs';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatDialog} from '@angular/material/dialog';
+import { environment } from '../../environments/environment';
+import { decodeUnicodeBase64, encodeUnicodeBase64 } from '../common/utility';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { catchError, map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import {
   BIEProperties,
   BrowseStandardModeProperties,
@@ -27,9 +27,11 @@ import {
   TenantProperties,
   UserToken
 } from './domain/auth';
-import {MultiActionsSnackBarComponent} from '../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {RxStompService} from '../common/score-rx-stomp';
+import { ROLE } from './domain/role';
+import { MultiActionsSnackBarComponent } from '../common/multi-actions-snack-bar/multi-actions-snack-bar.component';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { RxStompService } from '../common/score-rx-stomp';
+import { GithubIntegrationService } from '../cc-management/domain/github-integration.service';
 
 @Injectable()
 export class AuthService implements OnInit, CanActivate {
@@ -42,9 +44,9 @@ export class AuthService implements OnInit, CanActivate {
 
   RESTRICTED_NEXT_PARAMS = ['login', 'pending', 'reject'];
   USER_INFO_KEY = 'X-Score-UserInfo';
-  ROLE_DEVELOPER = 'developer';
-  ROLE_END_USER = 'end-user';
-  ROLE_ADMIN = 'admin';
+  ROLE_DEVELOPER = ROLE.DEVELOPER;
+  ROLE_END_USER = ROLE.END_USER;
+  ROLE_ADMIN = ROLE.ADMIN;
 
   ngOnInit() {
   }
@@ -54,7 +56,7 @@ export class AuthService implements OnInit, CanActivate {
       return false;
     }
 
-    if ([0, 503, 504].includes(error.status)) {
+    if ([0, 502, 503, 504].includes(error.status)) {
       return true;
     }
 
@@ -82,7 +84,7 @@ export class AuthService implements OnInit, CanActivate {
         if (roles.includes('pending')) {
           return this.router.parseUrl('/pending');
         } else if (roles.includes('reject')) {
-          this.logout(getResolvedUrl(route));
+          this.logout(state.url);
           return false;
         }
         if (!res.enabled) {
@@ -92,7 +94,7 @@ export class AuthService implements OnInit, CanActivate {
         this.injector.get(RxStompService).activate();
         return true;
       } else {
-        this.logout(getResolvedUrl(route));
+        this.logout(state.url);
         return false;
       }
     }), catchError(err => {
@@ -101,7 +103,7 @@ export class AuthService implements OnInit, CanActivate {
           queryParams: this.serviceUnavailableQueryParams(err)
         }));
       }
-      this.logout(getResolvedUrl(route));
+      this.logout(state.url);
       return of(false);
     }));
   }
@@ -119,7 +121,7 @@ export class AuthService implements OnInit, CanActivate {
     const params = new HttpParams()
       .set('username', credentials.username)
       .set('password', credentials.password);
-    const headers = new HttpHeaders({'Content-Type': 'application/x-www-form-urlencoded'});
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     this.http.post<UserToken>('/api/' + environment.loginPath, params, {
       headers
     }).subscribe(res => {
@@ -243,6 +245,8 @@ export class AuthService implements OnInit, CanActivate {
   logout(url?) {
     this.logoutInProgress = true;
     localStorage.removeItem(this.USER_INFO_KEY);
+    // The next user may sign in without a page load: nothing cached of this one is kept.
+    this.injector.get(GithubIntegrationService).clearStatus();
     this.injector.get(RxStompService).deactivate();
 
     this.http.post('/api/' + environment.logoutPath, null)
@@ -291,8 +295,10 @@ export class AuthService implements OnInit, CanActivate {
     if (!next || next.length === 0 || next === '/') {
       return undefined;
     }
+    // Only the path names a page: a token or a filter in the query string may contain these words by chance.
+    const path = next.split(/[?#]/)[0];
     for (const param of this.RESTRICTED_NEXT_PARAMS) {
-      if (next.indexOf(param) !== -1) {
+      if (path.indexOf(param) !== -1) {
         return undefined;
       }
     }
@@ -349,8 +355,13 @@ export class ErrorAlertInterceptor implements HttpInterceptor {
           }
 
           switch (error.status) {
-            case 400:
             case 403:
+              // A refused password sign-in (a disabled account) is reported by the sign-in page itself.
+              if (req.url === '/api/' + environment.loginPath) {
+                break;
+              }
+            // falls through
+            case 400:
             case 409:
             case 500:
               const errorMessageId = error.headers.get('x-error-message-id');
@@ -393,7 +404,7 @@ export class ErrorAlertInterceptor implements HttpInterceptor {
                   duration: 3000,
                 });
 
-                this.auth.logout(window.location.pathname);
+                this.auth.logout(this.router.url);
               }
 
               break;
@@ -414,81 +425,4 @@ export class ErrorAlertInterceptor implements HttpInterceptor {
         return throwError(error);
       }));
   }
-}
-
-function getResolvedUrl(route: ActivatedRouteSnapshot): string {
-  return route.pathFromRoot
-    .map(v => v.url.map(segment => segment.toString()).join('/'))
-    .join('/');
-}
-
-@Injectable()
-export class CanActivateDeveloper implements CanActivate {
-  private authService = inject(AuthService);
-
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot):
-    Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-
-    const userToken = this.authService.getUserToken();
-    if (userToken.roles.includes(this.authService.ROLE_DEVELOPER)) {
-      return true;
-    }
-
-    this.authService.logout(getResolvedUrl(route));
-    return false;
-  }
-
-}
-
-@Injectable()
-export class CanActivateAdmin implements CanActivate {
-  private authService = inject(AuthService);
-
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot):
-    Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-
-    const userToken = this.authService.getUserToken();
-    if (userToken.roles.includes(this.authService.ROLE_ADMIN)) {
-      return true;
-    }
-
-    this.authService.logout(getResolvedUrl(route));
-    return false;
-  }
-
-}
-
-@Injectable()
-export class CanActivateUser implements CanActivate {
-  private authService = inject(AuthService);
-
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot):
-    Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-
-    const userToken = this.authService.getUserToken();
-    if (this.authService.isAuthenticated()) {
-      return true;
-    }
-
-    this.authService.logout(getResolvedUrl(route));
-    return false;
-  }
-
-}
-
-@Injectable()
-export class CanActivateTenantInstance implements CanActivate {
-  private authService = inject(AuthService);
-
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot):
-    Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-
-    const userToken = this.authService.getUserToken();
-    return userToken.tenant.enabled;
-  }
-
 }

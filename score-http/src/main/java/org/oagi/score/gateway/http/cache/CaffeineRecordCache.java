@@ -1,10 +1,10 @@
 package org.oagi.score.gateway.http.cache;
 
-import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import org.oagi.score.gateway.http.change.ChangeLogSwitch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.oagi.score.gateway.http.change.ChangeLogSwitch;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;

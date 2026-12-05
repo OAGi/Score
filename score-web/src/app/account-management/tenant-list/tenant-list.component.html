@@ -3,7 +3,7 @@
     <score-responsive-button label="New Tenant" link="create"/>
   </ng-container>
 
-  <score-table-view emptyMessage="No Tenant" [table]="columns" [load]="load">
+  <score-table-view searchClearsSort emptyMessage="No Tenant" [table]="columns" [load]="load">
 
     <ng-container scoreColumnDef="name">
       <td score-cell *scoreCellDef="let element">
@@ -33,8 +33,8 @@
     <!-- A narrow screen: the record as one block, not the columns squeezed. -->
     <ng-container *scoreCompactDef="let element">
       <score-record-compact-row [record]="compactRecord(element)">
-          <button actions mat-raised-button color="primary" routerLink="/tenant/users/{{ element.tenantId }}">Manage Users</button>
-          <button actions mat-raised-button color="primary" routerLink="/tenant/bis-ctx/{{ element.tenantId }}">Manage Business Context</button>
+        <button actions mat-raised-button color="primary" routerLink="/tenant/users/{{ element.tenantId }}">Manage Users</button>
+        <button actions mat-raised-button color="primary" routerLink="/tenant/bis-ctx/{{ element.tenantId }}">Manage Business Context</button>
       </score-record-compact-row>
     </ng-container>
   </score-table-view>

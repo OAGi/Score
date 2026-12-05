@@ -1,11 +1,11 @@
-import {CcTreeValidation, CcTreeValidationHost} from './cc-tree-validation';
-import {StructureChangeReport, ValidationReport, Violation} from '../../validation/validation';
+import { CcTreeValidation, CcTreeValidationHost } from './cc-tree-validation';
+import { StructureChangeReport, ValidationReport, Violation } from '../../validation/validation';
 
 function violation(accId: string): Violation {
   return {
-    ruleId: 'DUP-002', severity: 'ERROR', message: 'Duplicate', params: {propertyTerm: 'Amount'},
-    locations: [{label: 'Amount', path: [{type: 'ACC', manifestId: accId}, {type: 'BCC', manifestId: '7'}]}],
-    subject: {type: 'ACC', id: accId, label: 'ACC ' + accId}
+    ruleId: 'DUP-002', severity: 'ERROR', message: 'Duplicate', params: { propertyTerm: 'Amount' },
+    locations: [{ label: 'Amount', path: [{ type: 'ACC', manifestId: accId }, { type: 'BCC', manifestId: '7' }] }],
+    subject: { type: 'ACC', id: accId, label: 'ACC ' + accId }
   };
 }
 
@@ -13,7 +13,7 @@ function change(...violations: Violation[]): StructureChangeReport {
   return {
     checkedCount: 305,
     report: {
-      subject: {type: 'ACC', id: '1'}, validatedAt: '', violations,
+      subject: { type: 'ACC', id: '1' }, validatedAt: '', violations,
       status: violations.length ? 'HAS_ERRORS' : 'VALID'
     }
   };
@@ -26,10 +26,10 @@ describe('CcTreeValidation', () => {
 
   beforeEach(() => {
     host = {
-      type: 'ACC', manifestId: 1, dataSource: {data: []} as any,
+      type: 'ACC', manifestId: 1, dataSource: { data: [] } as any,
       onClick: vi.fn(), scrollToNode: vi.fn(), element: document.createElement('div')
     };
-    snackBar = {open: vi.fn()};
+    snackBar = { open: vi.fn() };
     validation = new CcTreeValidation(host, {} as any, snackBar as any);
   });
 
@@ -98,18 +98,18 @@ describe('CcTreeValidation', () => {
   });
 
   describe('what the tree shows of it', () => {
-    const rootNode: any = {path: 'ACC-1', level: 0};
-    const bcc: any = {path: 'ACC-1>BCC-7', level: 1};
-    const other: any = {path: 'ACC-1>BCC-8', level: 1};
+    const rootNode: any = { path: 'ACC-1', level: 0 };
+    const bcc: any = { path: 'ACC-1>BCC-7', level: 1 };
+    const other: any = { path: 'ACC-1>BCC-8', level: 1 };
 
     function reportOf(...violations: Violation[]): ValidationReport {
-      return {subject: {type: 'ACC', id: '1'}, validatedAt: '', violations, status: 'HAS_ERRORS'};
+      return { subject: { type: 'ACC', id: '1' }, validatedAt: '', violations, status: 'HAS_ERRORS' };
     }
 
     function onBcc(severity: 'ERROR' | 'WARNING' | 'INFO', message: string): Violation {
       return {
         ruleId: 'R', severity, message, params: {},
-        locations: [{label: 'Amount', path: [{type: 'ACC', manifestId: '1'}, {type: 'BCC', manifestId: '7'}]}]
+        locations: [{ label: 'Amount', path: [{ type: 'ACC', manifestId: '1' }, { type: 'BCC', manifestId: '7' }] }]
       };
     }
 
@@ -159,7 +159,7 @@ describe('CcTreeValidation', () => {
       validation.apply(reportOf(onBcc('ERROR', 'Twice')));
       validation.close();
 
-      validation.decorationsFor(bcc)[0].onClick();
+      validation.decorationsFor(bcc)[0].onClick(new MouseEvent('click'));
 
       expect(validation.panelOpen).toBe(true);
       expect(validation.focusAddress).toBe('ACC-1>BCC-7');
@@ -175,7 +175,7 @@ describe('CcTreeValidation', () => {
       expect(buttons[0].id).toBe('cc-validation-show');
       expect(buttons[0].icon).toBe('error');
       expect(buttons[0].tooltip).toBe('Show validation results');
-      buttons[0].onClick();
+      buttons[0].onClick(new MouseEvent('click'));
       expect(validation.panelOpen).toBe(true);
       expect(validation.focusAddress).toBeNull();
     });
@@ -222,22 +222,22 @@ describe('CcTreeValidation', () => {
     });
 
     describe('in the tree of the page', () => {
-      const root: any = {path: 'ACC-1', parent: undefined, children: []};
-      const base: any = {path: 'ACC-1>ACC-2', parent: root, children: []};
-      const property: any = {path: 'ACC-1>ACC-2>BCC-7', parent: base, children: []};
+      const root: any = { path: 'ACC-1', parent: undefined, children: [] };
+      const base: any = { path: 'ACC-1>ACC-2', parent: root, children: [] };
+      const property: any = { path: 'ACC-1>ACC-2>BCC-7', parent: base, children: [] };
       let dataSource: any;
 
       function at(address: string) {
         return {
           label: address,
-          path: address.split('>').map(part => ({type: part.split('-')[0], manifestId: part.split('-')[1]}))
+          path: address.split('>').map(part => ({ type: part.split('-')[0], manifestId: part.split('-')[1] }))
         };
       }
 
       beforeEach(() => {
         root.children = [base];
         base.children = [property];
-        dataSource = {data: [root], database: {loadChildren: vi.fn()}, expandTo: vi.fn()};
+        dataSource = { data: [root], database: { loadChildren: vi.fn() }, expandTo: vi.fn() };
         (host as any).dataSource = dataSource;
       });
 
@@ -265,7 +265,7 @@ describe('CcTreeValidation', () => {
         const went = validation.navigateTo(at('ACC-1>ACC-2>BCC-99'));
 
         expect(went).toBe(false);
-        expect(snackBar.open).toHaveBeenCalledWith('That node is no longer in the tree — re-validate', '', {duration: 4000});
+        expect(snackBar.open).toHaveBeenCalledWith('That node is no longer in the tree — re-validate', '', { duration: 4000 });
         expect(validation.stale).toBe(true);
         expect(host.onClick).not.toHaveBeenCalled();
         expect(host.scrollToNode).not.toHaveBeenCalled();

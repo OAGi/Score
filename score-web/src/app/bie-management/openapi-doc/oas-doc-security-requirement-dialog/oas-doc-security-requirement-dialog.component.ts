@@ -1,11 +1,22 @@
-import {Component, Inject, ChangeDetectionStrategy} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
   OasSecurityRequirement,
   OasSecurityRequirementScheme,
   OasSecurityScheme
 } from '../domain/openapi-doc';
-import {scopeNameError} from '../domain/oas-security-names';
+import { scopeNameError } from '../domain/oas-security-names';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
+import { FormsModule } from '@angular/forms';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatInput } from '@angular/material/input';
 
 export interface OasDocSecurityRequirementDialogData {
   title: string;
@@ -23,11 +34,11 @@ export interface OasDocSecurityRequirementDialogData {
  * apiKey/http carry no scopes (emitted as []).
  */
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-security-requirement-dialog',
-  templateUrl: './oas-doc-security-requirement-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-security-requirement-dialog.component.css']
+  imports: [DialogPageComponent, MatRadioGroup, FormsModule, MatRadioButton, MatCheckbox, MatIconButton, MatTooltip, MatIcon, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatButton],
+  selector: 'score-oas-doc-security-requirement-dialog',
+  styleUrl: './oas-doc-security-requirement-dialog.component.css',
+  templateUrl: './oas-doc-security-requirement-dialog.component.html'
 })
 export class OasDocSecurityRequirementDialogComponent {
 
@@ -72,7 +83,7 @@ export class OasDocSecurityRequirementDialogComponent {
     const distinct = this.securitySchemes.find(s => !usedSole.has(s.schemeName));
     const schemeName = distinct ? distinct.schemeName
       : (this.securitySchemes[0] ? this.securitySchemes[0].schemeName : undefined);
-    this.requirements.push({anonymous: false, schemes: [this.newSchemeEntry(schemeName)]});
+    this.requirements.push({ anonymous: false, schemes: [this.newSchemeEntry(schemeName)] });
   }
 
   // A normalized signature of a requirement so identical OR alternatives can be detected regardless of
@@ -137,7 +148,7 @@ export class OasDocSecurityRequirementDialogComponent {
     const name = schemeName !== undefined
       ? schemeName
       : (this.securitySchemes[0] ? this.securitySchemes[0].schemeName : undefined);
-    return {schemeName: name, scopes: []};
+    return { schemeName: name, scopes: [] };
   }
 
   // Scheme names already used by other AND entries of this requirement. A Security Requirement Object is
@@ -259,17 +270,17 @@ export class OasDocSecurityRequirementDialogComponent {
 
   apply(): void {
     if (this.mode === 'inherit') {
-      this.dialogRef.close({securityOverridden: false, securityRequirements: []});
+      this.dialogRef.close({ securityOverridden: false, securityRequirements: [] });
       return;
     }
     if (this.mode === 'none') {
-      this.dialogRef.close({securityOverridden: true, securityRequirements: []});
+      this.dialogRef.close({ securityOverridden: true, securityRequirements: [] });
       return;
     }
     const securityRequirements: OasSecurityRequirement[] = this.requirements
       .map(req => {
         if (req.anonymous) {
-          return {anonymous: true, schemes: []};
+          return { anonymous: true, schemes: [] };
         }
         return {
           anonymous: false,
@@ -282,7 +293,7 @@ export class OasDocSecurityRequirementDialogComponent {
         };
       })
       .filter(req => req.anonymous || req.schemes.length > 0);
-    this.dialogRef.close({securityOverridden: true, securityRequirements});
+    this.dialogRef.close({ securityOverridden: true, securityRequirements });
   }
 
   cancel(): void {

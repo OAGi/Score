@@ -5,6 +5,7 @@ import org.oagi.score.gateway.http.api.module_management.controller.payload.Crea
 import org.oagi.score.gateway.http.api.module_management.controller.payload.UpdateModuleSetReleaseRequest;
 import org.oagi.score.gateway.http.api.module_management.model.ModuleSetReleaseDetailsRecord;
 import org.oagi.score.gateway.http.api.module_management.model.ModuleSetReleaseId;
+import org.oagi.score.gateway.http.api.module_management.model.ModuleSummaryRecord;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleManifestCommandRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleSetReleaseCommandRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleSetReleaseQueryRepository;
@@ -13,6 +14,10 @@ import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.oagi.score.gateway.http.api.module_management.service.ModuleManagementPermission.requireDeveloper;
 import static org.springframework.util.StringUtils.hasText;
@@ -40,6 +45,10 @@ public class ModuleSetReleaseCommandService {
 
         requireDeveloper(requester);
 
+        if (request.baseModuleSetReleaseId() != null) {
+            requireModulePathsOfCcAssignment(requester, request);
+        }
+
         var command = command(requester);
 
         if (request.isDefault()) {
@@ -63,6 +72,29 @@ public class ModuleSetReleaseCommandService {
         }
 
         return moduleSetReleaseId;
+    }
+
+    /**
+     * The assignment of a Core Component copies the module that it is assigned to by its path, so the Module Set has to
+     * have each path. A path that it lacks would be copied as no module, which the database refuses, so the creation is
+     * refused here, with the paths.
+     */
+    private void requireModulePathsOfCcAssignment(ScoreUser requester, CreateModuleSetReleaseRequest request) {
+        Set<String> modulePaths = repositoryFactory.moduleQueryRepository(requester)
+                .getModuleSummaryList(request.moduleSetId()).stream()
+                .map(ModuleSummaryRecord::path)
+                .collect(Collectors.toSet());
+        List<String> missing = moduleManifestCommand(requester)
+                .getModulePathsToCopy(request.baseModuleSetReleaseId(), request.releaseId()).stream()
+                .filter(path -> !modulePaths.contains(path))
+                .toList();
+        if (!missing.isEmpty()) {
+            throw new IllegalArgumentException("The CC assignment cannot be copied: the Module Set does not have " +
+                    missing.size() + " of the module paths that the Module Set Release to copy from assigns " +
+                    "Core Components to: " + String.join(", ", missing.subList(0, Math.min(missing.size(), 10))) +
+                    ((missing.size() > 10) ? " and " + (missing.size() - 10) + " more" : "") +
+                    ". Add them to the Module Set, or create the Module Set Release without copying the assignment.");
+        }
     }
 
     public boolean update(ScoreUser requester, UpdateModuleSetReleaseRequest request) {

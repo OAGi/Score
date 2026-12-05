@@ -13,7 +13,6 @@ import org.oagi.score.e2e.page.core_component.BCCPViewEditPage;
 import org.oagi.score.e2e.page.core_component.DTViewEditPage;
 import org.oagi.score.e2e.page.core_component.ViewEditCoreComponentPage;
 import org.oagi.score.e2e.page.core_component.ViewEditDataTypePage;
-import org.openqa.selenium.WebElement;
 
 import java.time.Duration;
 import java.util.ArrayList;

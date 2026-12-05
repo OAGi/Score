@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {Observable} from 'rxjs';
-import {map, switchMap} from 'rxjs/operators';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
+import { MatDialog } from '@angular/material/dialog';
+import { Observable } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
 import {
   BieStateDependencyDialogComponent,
   BieStateDependencyDialogData
 } from '../bie-state-dependency-dialog/bie-state-dependency-dialog.component';
-import {StateDependencySelection, StateDependencyTarget} from './state-dependency-target';
+import { StateDependencySelection, StateDependencyTarget } from './state-dependency-target';
 
 /**
  * Request contract for the shared state transition dialog workflow.
@@ -84,7 +84,7 @@ export class BieStateTransitionFlowService {
    */
   private openSimpleConfirmation(
     request: BieStateTransitionFlowRequest,
-    selection: StateDependencySelection = {topLevelAsbiepIds: [], codeListManifestIds: []}
+    selection: StateDependencySelection = { topLevelAsbiepIds: [], codeListManifestIds: [] }
   ): Observable<StateDependencySelection | undefined> {
     const dialogConfig = this.confirmDialogService.newConfig();
     dialogConfig.data.header = request.confirmationHeader || this.confirmationHeader(request.state);

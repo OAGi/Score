@@ -1,10 +1,5 @@
 package org.oagi.score.gateway.http.api.release_management.service;
 
-import java.util.Objects;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
-import org.oagi.score.gateway.http.cache.RecordCache;
-import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceDetailsRecord;
-import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.jooq.DSLContext;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
@@ -17,21 +12,25 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.service.CcCommandService;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.service.CodeListCommandService;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.module_management.model.ModuleSetReleaseSummaryRecord;
+import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceDetailsRecord;
+import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
-import org.oagi.score.gateway.http.api.release_management.repository.ReleaseProgressRepository;
 import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseCleanupEvent;
 import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseCreateRequestEvent;
 import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseInitializeEvent;
+import org.oagi.score.gateway.http.api.release_management.repository.ReleaseProgressRepository;
 import org.oagi.score.gateway.http.api.tag_management.model.AccManifestTagSummaryRecord;
 import org.oagi.score.gateway.http.api.tag_management.model.AsccpManifestTagSummaryRecord;
 import org.oagi.score.gateway.http.api.tag_management.model.BccpManifestTagSummaryRecord;
 import org.oagi.score.gateway.http.api.tag_management.model.DtManifestTagSummaryRecord;
+import org.oagi.score.gateway.http.cache.RecordCache;
+import org.oagi.score.gateway.http.common.async.*;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
-import org.oagi.score.gateway.http.common.async.AsyncJobPublisher;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.slf4j.Logger;
@@ -42,10 +41,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
-import org.oagi.score.gateway.http.common.async.AsyncJob;
-import org.oagi.score.gateway.http.common.async.AsyncJobEvents;
-import org.oagi.score.gateway.http.common.async.AsyncJobRunner;
-import org.oagi.score.gateway.http.common.async.IdempotencyGuard;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
@@ -54,6 +49,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static org.oagi.score.gateway.http.api.cc_management.model.CcState.Candidate;
@@ -138,13 +134,14 @@ public class ReleaseCommandService implements InitializingBean {
             throw new IllegalArgumentException("Only users with the '" + DEVELOPER + "' role can create a release.");
         }
 
-        if (!StringUtils.hasText(request.releaseNum())) {
+        String releaseNum = (request.releaseNum() == null) ? null : request.releaseNum().trim();
+        if (!StringUtils.hasText(releaseNum)) {
             throw new IllegalArgumentException("'releaseNum' must not be blank.");
         }
 
         var query = repositoryFactory.releaseQueryRepository(requester);
-        if (query.hasDuplicateReleaseNumber(request.libraryId(), request.releaseNum())) {
-            throw new IllegalArgumentException("'" + request.releaseNum() + "' already exists.");
+        if (query.hasDuplicateReleaseNumber(request.libraryId(), releaseNum)) {
+            throw new IllegalArgumentException("'" + releaseNum + "' already exists.");
         }
 
         requireNamespaceOfLibrary(requester, request.namespaceId(), request.libraryId());
@@ -153,7 +150,7 @@ public class ReleaseCommandService implements InitializingBean {
         ReleaseId created = command.create(
                 request.libraryId(),
                 request.namespaceId(),
-                request.releaseNum(),
+                releaseNum,
                 request.releaseNote(),
                 request.releaseLicense());
         changeNotifier.changed(request.libraryId(), created);
@@ -178,7 +175,8 @@ public class ReleaseCommandService implements InitializingBean {
         if (!requester.hasRole(DEVELOPER)) {
             throw new IllegalArgumentException("Only users with the '" + DEVELOPER + "' role can update a release.");
         }
-        if (!StringUtils.hasText(request.releaseNum())) {
+        String releaseNum = (request.releaseNum() == null) ? null : request.releaseNum().trim();
+        if (!StringUtils.hasText(releaseNum)) {
             throw new IllegalArgumentException("'releaseNum' must not be blank.");
         }
 
@@ -192,11 +190,11 @@ public class ReleaseCommandService implements InitializingBean {
                 || releaseSummary.state().inProgress()) {
             throw new IllegalArgumentException("The release in '" + releaseSummary.state() + "' state cannot be updated.");
         }
-        if (releaseSummary.isWorkingRelease() && !releaseSummary.releaseNum().equals(request.releaseNum())) {
+        if (releaseSummary.isWorkingRelease() && !releaseSummary.releaseNum().equals(releaseNum)) {
             throw new IllegalArgumentException("'" + releaseSummary.releaseNum() + "' release number cannot be changed.");
         }
-        if (query.hasDuplicateReleaseNumberExcludingCurrent(request.releaseId(), request.releaseNum())) {
-            throw new IllegalArgumentException("'" + request.releaseNum() + "' already exists.");
+        if (query.hasDuplicateReleaseNumberExcludingCurrent(request.releaseId(), releaseNum)) {
+            throw new IllegalArgumentException("'" + releaseNum + "' already exists.");
         }
 
         requireNamespaceOfLibrary(requester, request.namespaceId(), releaseSummary.libraryId());
@@ -205,7 +203,7 @@ public class ReleaseCommandService implements InitializingBean {
         command.update(
                 request.releaseId(),
                 request.namespaceId(),
-                request.releaseNum(),
+                releaseNum,
                 request.releaseNote(),
                 request.releaseLicense());
         changeNotifier.changed(releaseSummary.libraryId(), request.releaseId());

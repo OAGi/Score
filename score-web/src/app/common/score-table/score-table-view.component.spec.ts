@@ -1,31 +1,34 @@
-import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {provideRouter} from '@angular/router';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {of} from 'rxjs';
-import {By} from '@angular/platform-browser';
-import {Location} from '@angular/common';
-import {ChangeDetectorRef, signal} from '@angular/core';
-import {AccountListService} from '../../account-management/domain/account-list.service';
-import {ListPageComponent} from '../list-page/list-page.component';
-import {ScoreTableViewComponent} from './score-table-view.component';
-import {SCORE_TABLE} from './score-table';
-import {TableColumnsState} from './table-columns-state';
-import {defineTable} from './table-def';
-import {UserToken} from '../../authentication/domain/auth';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { Location } from '@angular/common';
+import { base64Decode } from '../utility';
+import { provideLocationMocks } from '@angular/common/testing';
+import { ChangeDetectorRef } from '@angular/core';
+import { AccountListService } from '../../account-management/domain/account-list.service';
+import { ListPageComponent } from '../list-page/list-page.component';
+import { ScoreTableViewComponent } from './score-table-view.component';
+import { SCORE_TABLE } from './score-table';
+import { MatPaginator } from '@angular/material/paginator';
+import { TableColumnsState } from './table-columns-state';
+import { defineTable } from './table-def';
+import { UserToken } from '../../authentication/domain/auth';
 
 const TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'size', label: 'Size', width: 80},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'size', label: 'Size', width: 80 },
   ],
-  defaultSort: {active: 'name', direction: 'asc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'name', direction: 'asc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
 });
 
 const cells = `
@@ -38,11 +41,11 @@ const cells = `
   </ng-container>`;
 
 abstract class Base {
-  columns = new TableColumnsState(TABLE, {username: 'view-spec'} as UserToken);
+  columns: TableColumnsState<any> = new TableColumnsState(TABLE, { username: 'view-spec' } as UserToken);
   requests: string[] = [];
   load = (params: HttpParams) => {
     this.requests.push(params.toString());
-    return of({length: 1, list: [{name: 'a', size: 1}]} as any);
+    return of({ length: 1, list: [{ name: 'a', size: 1 }] } as any);
   };
 }
 
@@ -64,10 +67,10 @@ class ListPageHostComponent extends Base {}
 const MULTI_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecMultiPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'size', label: 'Size', width: 80, sortable: true},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'size', label: 'Size', width: 80, sortable: true },
   ],
-  defaultSort: [{active: 'name', direction: 'asc'}],
+  defaultSort: [{ active: 'name', direction: 'asc' }],
 });
 
 const multiCells = `
@@ -80,7 +83,7 @@ const multiCells = `
   template: `<score-table-view [table]="columns" [load]="load" multiSort>${multiCells}</score-table-view>`
 })
 class MultiSortHostComponent extends Base {
-  override columns = new TableColumnsState(MULTI_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(MULTI_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 @Component({
@@ -89,20 +92,20 @@ class MultiSortHostComponent extends Base {
   template: `<score-table-view [table]="columns" [load]="load" multiSort [multiSortSettings]="false">${multiCells}</score-table-view>`
 })
 class MultiSortWithoutChipsHostComponent extends Base {
-  override columns = new TableColumnsState(MULTI_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(MULTI_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 const ROWS_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecRowsPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0},
-    {id: 'size', label: 'Size', width: 80},
+    { id: 'name', label: 'Name', width: 0 },
+    { id: 'size', label: 'Size', width: 80 },
   ],
   fixed: [
-    {id: 'icon', position: 'start', width: 40},
-    {id: 'more', position: 'end', header: 'Menu', width: 60},
+    { id: 'icon', position: 'start', width: 40 },
+    { id: 'more', position: 'end', header: 'Menu', width: 60 },
   ],
-  defaultSort: {active: 'name', direction: 'asc'},
+  defaultSort: { active: 'name', direction: 'asc' },
 });
 
 @Component({
@@ -125,7 +128,7 @@ const ROWS_TABLE = defineTable({
     </score-table-view>`
 })
 class RowsHostComponent extends Base {
-  override columns = new TableColumnsState(ROWS_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(ROWS_TABLE, { username: 'view-spec' } as UserToken);
   selection = new SelectionModel<string>(true, []);
   rowKey = (row: { name: string }) => row.name;
   rowClass = (row: { name: string }) => row.name === 'a' ? ['first', 'invalid-row'] : null;
@@ -152,8 +155,8 @@ class CompactHostComponent extends Base {
 
 const COMPACT_FIXED_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecCompactFixedPage',
-  columns: [{id: 'name', label: 'Name', width: 0}],
-  fixed: [{id: 'more', position: 'end', width: 40}],
+  columns: [{ id: 'name', label: 'Name', width: 0 }],
+  fixed: [{ id: 'more', position: 'end', width: 40 }],
 });
 
 /** A compact row beside a fixed column. */
@@ -168,7 +171,7 @@ const COMPACT_FIXED_TABLE = defineTable({
     </score-table-view>`
 })
 class CompactFixedHostComponent extends Base {
-  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, { username: 'view-spec' } as UserToken);
   selection = new SelectionModel<any>(true, []);
 }
 
@@ -184,7 +187,7 @@ class CompactFixedHostComponent extends Base {
     </score-table-view>`
 })
 class CompactHiddenFixedHostComponent extends Base {
-  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(COMPACT_FIXED_TABLE, { username: 'view-spec' } as UserToken);
 }
 
 /** A cell with control flow in it: the query for the header cell of its column then runs again with every row. */
@@ -211,14 +214,14 @@ class ControlFlowCellHostComponent extends Base {}
 const DIALOG_TABLE = defineTable({
   storageKey: 'TableColumns-ViewSpecDialogPage',
   columns: [
-    {id: 'name', label: 'Name', width: 0, sortable: true},
-    {id: 'size', label: 'Size', width: 80},
+    { id: 'name', label: 'Name', width: 0, sortable: true },
+    { id: 'size', label: 'Size', width: 80 },
   ],
-  defaultSort: {active: 'name', direction: 'asc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'name', direction: 'asc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
   filters: [
-    {type: 'updater', key: 'ownerLoginIdList', label: 'Owner'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
+    { type: 'updater', key: 'ownerLoginIdList', label: 'Owner' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
   ],
 });
 
@@ -236,14 +239,63 @@ const DIALOG_TABLE = defineTable({
     </score-table-view>`
 })
 class DialogHostComponent extends Base {
-  override columns = new TableColumnsState(DIALOG_TABLE, {username: 'view-spec'} as UserToken);
+  override columns = new TableColumnsState(DIALOG_TABLE, { username: 'view-spec' } as UserToken);
   selection = new SelectionModel<{ name: string }>(true, []);
   ready = signal(false);
-  extra = signal<Record<string, string | null>>({libraryId: '1', releaseId: '7', states: 'Published,Production', skipped: null});
+  extra = signal<Record<string, string | null>>({ libraryId: '1', releaseId: '7', states: 'Published,Production', skipped: null });
   override load = (params: HttpParams) => {
     this.requests.push(params.toString());
-    return of({length: 2, list: [{name: 'a', size: 1}, {name: 'b', size: 2}]} as any);
+    return of({ length: 2, list: [{ name: 'a', size: 1 }, { name: 'b', size: 2 }] } as any);
   };
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SCORE_TABLE],
+  template: `<score-table-view [table]="columns" [load]="load" searchClearsSort>${cells}</score-table-view>`
+})
+class SearchClearsSortHostComponent extends Base {}
+
+const MULTI_SEARCH_TABLE = defineTable({
+  ...MULTI_TABLE,
+  storageKey: 'TableColumns-ViewSpecMultiSearchPage',
+  search: { key: 'name', placeholder: 'Search by Name' },
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SCORE_TABLE],
+  template: `<score-table-view [table]="columns" [load]="load" multiSort searchClearsSort>${multiCells}</score-table-view>`
+})
+class MultiSortSearchClearsSortHostComponent extends Base {
+  override columns = new TableColumnsState(MULTI_SEARCH_TABLE, { username: 'view-spec' } as UserToken);
+}
+
+/** An endpoint that corrects the spelling of one search term. */
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SCORE_TABLE],
+  template: `<score-table-view [table]="columns" [load]="load">${cells}</score-table-view>`
+})
+class CorrectingHostComponent extends Base {
+  override load = (params: HttpParams) => {
+    this.requests.push(params.toString());
+    const correctedQuery = params.get('name') === 'idnetifier' ? 'Identifier'
+      : params.get('name') === 'bil of materal' && params.get('expandTerms') !== 'false' ? 'Bill of Material' : undefined;
+    const alsoSearchedAs = params.get('expandTerms') === 'false' ? undefined
+      : params.get('name') === 'bil of materal' ? [{ query: 'BOM', type: 'ABBREVIATION' }]
+      : params.get('name') === 'bill of material' ? [{ query: 'BOM', type: 'ABBREVIATION' }]
+      : params.get('name') === 'wgs84' ? [{ query: 'WGS 84', type: 'ALIAS' }, { query: 'WGS', type: 'ALIAS' }, { query: 'EPSG:4326', type: 'ALIAS' }]
+      : params.get('name') === 'epsg' ? [{ query: 'European Petroleum Survey Group', type: 'FULL_FORM' }, { query: 'WGS84', type: 'ALIAS' },
+        { query: 'WGS 84', type: 'ALIAS' }, { query: 'Well Known Text', type: 'RELATED' }, { query: 'Geometry', type: 'RELATED' }]
+      : undefined;
+    return of({ length: 1, list: [{ name: 'a', size: 1 }], correctedQuery, alsoSearchedAs } as any);
+  };
+}
+
+/** The paginator is private to the view, which the tests read to see what the view sets on it. */
+function paginatorOf(view: ScoreTableViewComponent): MatPaginator {
+  return (view as unknown as { paginator(): MatPaginator }).paginator();
 }
 
 describe('ScoreTableViewComponent', () => {
@@ -251,7 +303,7 @@ describe('ScoreTableViewComponent', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([]), provideLocationMocks(), provideHttpClient(), provideHttpClientTesting()]
     });
   });
 
@@ -266,6 +318,36 @@ describe('ScoreTableViewComponent', () => {
     expect(Array.from(el.querySelectorAll('th')).map(t => t.textContent.trim())).toEqual(['Name', 'Custom size']);
     expect(el.querySelector('td b.n').textContent).toBe('a');
     expect(fixture.componentInstance.requests).toEqual(['pageIndex=0&pageSize=10&orderBy=%2Bname']);
+  });
+
+  it('loads the last page that is left when the page it asks for is gone', () => {
+    const fixture = TestBed.createComponent(PlainHostComponent);
+    let length = 12;
+    fixture.componentInstance.load = (params: HttpParams) => {
+      fixture.componentInstance.requests.push(params.toString());
+      const list = Number(params.get('pageIndex')) * 10 < length ? [{ name: 'a', size: 1 }] : [];
+      return of({ length, list } as any);
+    };
+    fixture.detectChanges();
+    const view = fixture.debugElement.query(By.directive(ScoreTableViewComponent)).componentInstance as ScoreTableViewComponent;
+    paginatorOf(view).pageIndex = 1;
+    view.reload();
+    fixture.componentInstance.requests.length = 0;
+
+    length = 10;
+    view.reload();
+
+    expect(fixture.componentInstance.requests.map(r => new HttpParams({ fromString: r }).get('pageIndex'))).toEqual(['1', '0']);
+    expect(paginatorOf(view).pageIndex).toBe(0);
+    expect(paginatorOf(view).length).toBe(10);
+    expect(view.dataSource.data.length).toBe(1);
+
+    paginatorOf(view).pageIndex = 1;
+    length = 0;
+    view.reload();
+
+    expect(paginatorOf(view).pageIndex).toBe(0);
+    expect(view.dataSource.data).toEqual([]);
   });
 
   it('is shown by score-list-page in place of its own table region', () => {
@@ -392,7 +474,7 @@ describe('ScoreTableViewComponent', () => {
 
     it('says that there is no data when the compact layout has no rows, and only then (the columns have their headers)', () => {
       const fixture = TestBed.createComponent(CompactHostComponent);
-      fixture.componentInstance.load = () => of({length: 0, list: []} as any);
+      fixture.componentInstance.load = () => of({ length: 0, list: [] } as any);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
       const message = () => el.querySelector('.no-data') as HTMLElement;
@@ -536,19 +618,19 @@ describe('ScoreTableViewComponent', () => {
     expect(headers()).toEqual(['Name', 'Size']);
 
     const columns = fixture.componentInstance.columns;
-    columns.update([{name: 'Size', selected: true}, {name: 'Name', selected: true}]);
+    columns.update([{ name: 'Size', selected: true }, { name: 'Name', selected: true }]);
     fixture.detectChanges();
     expect(headers()).toEqual(['Size', 'Name']);
 
-    columns.update([{name: 'Size', selected: true}, {name: 'Name', selected: false}]);
+    columns.update([{ name: 'Size', selected: true }, { name: 'Name', selected: false }]);
     fixture.detectChanges();
     expect(headers()).toEqual(['Size']);
   });
 
   describe('in a dialog', () => {
     beforeEach(() => {
-      TestBed.overrideProvider(AccountListService, {useValue: {getAccountNames: () => of(['x', 'y'])}});
-      TestBed.configureTestingModule({providers: [{provide: AccountListService, useValue: {getAccountNames: () => of(['x', 'y'])}}]});
+      TestBed.overrideProvider(AccountListService, { useValue: { getAccountNames: () => of(['x', 'y']) } });
+      TestBed.configureTestingModule({ providers: [{ provide: AccountListService, useValue: { getAccountNames: () => of(['x', 'y']) } }] });
     });
     const render = () => {
       const fixture = TestBed.createComponent(DialogHostComponent);
@@ -577,7 +659,7 @@ describe('ScoreTableViewComponent', () => {
       host.ready.set(true);
       fixture.detectChanges();
 
-      host.extra.set({libraryId: '1', releaseId: '9', states: 'Published'});
+      host.extra.set({ libraryId: '1', releaseId: '9', states: 'Published' });
       fixture.detectChanges();
       expect(host.requests).toHaveLength(2);
       expect(host.requests.at(-1)).toBe('pageIndex=0&pageSize=10&orderBy=%2Bname&libraryId=1&releaseId=9&states=Published');
@@ -644,6 +726,226 @@ describe('ScoreTableViewComponent', () => {
     });
   });
 
+  describe('searchClearsSort', () => {
+    function open() {
+      const fixture = TestBed.createComponent(SearchClearsSortHostComponent);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+      return {
+        sortOfHeader: () => el.querySelector('th').getAttribute('aria-sort'),
+        header: () => el.querySelector('th') as HTMLElement,
+        async type(text: string) {
+          await fixture.whenStable();
+          input.value = text;
+          input.dispatchEvent(new Event('input'));
+          fixture.detectChanges();
+        },
+        search() {
+          input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+          fixture.detectChanges();
+          const requests = fixture.componentInstance.requests;
+          return new HttpParams({ fromString: requests[requests.length - 1] });
+        }
+      };
+    }
+
+    it('leaves the table unsorted for a text, and brings the default sort back when the text is erased', async () => {
+      const page = open();
+      expect(page.sortOfHeader()).toBe('ascending');
+
+      await page.type('a');
+      expect(page.search().get('orderBy')).toBeNull();
+      expect(page.sortOfHeader()).toBe('none');
+
+      await page.type('');
+      expect(page.search().get('orderBy')).toBe('+name');
+      expect(page.sortOfHeader()).toBe('ascending');
+    });
+
+    it('clears every sort of a multiSort table for a text, with its chips, and brings the default sorts back', async () => {
+      const fixture = TestBed.createComponent(MultiSortSearchClearsSortHostComponent);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+      const requests = fixture.componentInstance.requests;
+      const chips = () => el.querySelectorAll('mat-chip-row').length;
+      const type = async (text: string) => {
+        await fixture.whenStable();
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+      };
+      const search = () => {
+        input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+        fixture.detectChanges();
+        return new HttpParams({ fromString: requests[requests.length - 1] });
+      };
+      await fixture.whenStable();
+      const count = requests.length;
+
+      await type('a');
+      expect(requests.length).toBe(count);
+      expect(chips()).toBe(0);
+      expect(search().get('orderBy')).toBeNull();
+
+      await type('');
+      expect(chips()).toBe(1);
+      expect(search().get('orderBy')).toBe('+name');
+    });
+
+    it('keeps a column that was chosen after the search when the text is erased', async () => {
+      const page = open();
+      await page.type('a');
+      page.search();
+      page.header().click();
+
+      const chosen = page.search().get('orderBy');
+      await page.type('');
+      expect(chosen).not.toBeNull();
+      expect(page.search().get('orderBy')).toBe(chosen);
+    });
+  });
+
+  it('tells that the list is of a corrected search term, until a search that needed no correction', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const search = async (text: string) => {
+      await fixture.whenStable();
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+      fixture.detectChanges();
+    };
+    const notice = () => el.querySelector('.corrected-query')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    expect(notice()).toBeNull();
+
+    await search('idnetifier');
+    expect(notice()).toBe('No results for “idnetifier”. Showing results for “Identifier”.');
+
+    await search('Identifier');
+    expect(notice()).toBeNull();
+  });
+
+  it('tells that an abbreviation was searched as well, and searches only the term as written on request', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'bill of material';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “BOM”. Search only for “bill of material”');
+
+    (el.querySelector('.also-searched button.search-only') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(notice()).toBeNull();
+    expect(fixture.componentInstance.requests.at(-1)).toContain('expandTerms=false');
+  });
+
+  it('searches the corrected term as it is written when "Search only for" names it', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'bil of materal';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “BOM”. Search only for “Bill of Material”');
+
+    (el.querySelector('.also-searched button.search-only') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const request = new URLSearchParams(fixture.componentInstance.requests.at(-1));
+    expect(request.get('name')).toBe('Bill of Material');
+    expect(request.get('expandTerms')).toBe('false');
+    expect(input.value).toBe('Bill of Material');
+    expect(notice()).toBeNull();
+  });
+
+  it('names the terms that were searched as well only when asked', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'epsg';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “European Petroleum Survey Group” and 4 more. Search only for “epsg”');
+
+    (el.querySelector('.also-searched button[aria-expanded="false"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results with related terms (hide). Search only for “epsg” Full form: “European Petroleum Survey Group”Same meaning: “WGS84”, “WGS 84”Related components: “Well Known Text”, “Geometry”');
+    expect(Array.from(el.querySelectorAll('.related-terms li')).map(li => li.textContent.trim())).toEqual([
+      'Full form: “European Petroleum Survey Group”', 'Same meaning: “WGS84”, “WGS 84”', 'Related components: “Well Known Text”, “Geometry”']);
+
+    (el.querySelector('.also-searched button[aria-expanded="true"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “European Petroleum Survey Group” and 4 more. Search only for “epsg”');
+  });
+
+  it('names the first term and counts the others', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'wgs84';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(notice()).toBe('Including results for “WGS 84” and 2 more. Search only for “wgs84”');
+
+    (el.querySelector('.also-searched button[aria-expanded="false"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(notice()).toContain('(hide)');
+    expect(el.querySelector('.related-terms li')?.textContent.trim()).toBe('Same meaning: “WGS 84”, “WGS”, “EPSG:4326”');
+  });
+
+  it('goes back to the list with the abbreviation after searching only the term as written', async () => {
+    const fixture = TestBed.createComponent(CorrectingHostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const location = TestBed.inject(Location);
+    const go = vi.spyOn(location, 'go');
+    const input = el.querySelector('score-search-bar input') as HTMLInputElement;
+    const notice = () => el.querySelector('.also-searched')?.textContent.trim().replace(/\s+/g, ' ') ?? null;
+    await fixture.whenStable();
+    input.value = 'bill of material';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(notice()).not.toBeNull();
+    // A search replaces the entry of the history; only the choice of the term as written adds one.
+    expect(go).not.toHaveBeenCalled();
+
+    (el.querySelector('.also-searched button.search-only') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(notice()).toBeNull();
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(base64Decode(new URLSearchParams(go.mock.calls[0][1]).get('q'))).toContain('expandTerms=false');
+
+    location.back();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(notice()).not.toBeNull();
+    expect(fixture.componentInstance.requests.at(-1)).not.toContain('expandTerms');
+  });
+
   it('marks the screen to be checked on every event in it, even one that is not let through to the view', () => {
     const fixture = TestBed.createComponent(RowsHostComponent);
     fixture.detectChanges();
@@ -656,7 +958,7 @@ describe('ScoreTableViewComponent', () => {
     button.click();
     expect(markForCheck).toHaveBeenCalled();
     markForCheck.mockClear();
-    el.querySelector('tr.element-row mat-checkbox input').dispatchEvent(new Event('change', {bubbles: true}));
+    el.querySelector('tr.element-row mat-checkbox input').dispatchEvent(new Event('change', { bubbles: true }));
     expect(markForCheck).toHaveBeenCalled();
     markForCheck.mockRestore();
   });

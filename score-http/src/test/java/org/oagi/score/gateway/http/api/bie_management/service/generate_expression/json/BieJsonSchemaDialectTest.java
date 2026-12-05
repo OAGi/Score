@@ -2,17 +2,9 @@ package org.oagi.score.gateway.http.api.bie_management.service.generate_expressi
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class BieJsonSchemaDialectTest {
 
@@ -25,6 +17,34 @@ class BieJsonSchemaDialectTest {
             map.put((String) kv[i], kv[i + 1]);
         }
         return map;
+    }
+
+    @Test
+    void fixedAndDefaultValuesTakeTheTypeOfTheReferencedDefinition() {
+        Map<String, Object> definitions = schema(
+                "integer", schema("type", "integer"),
+                "boolean", schema("type", "boolean"),
+                "string", schema("type", "string"));
+
+        Map<String, Object> fixed = schema("const", "5");
+        D2020.adaptToReference(fixed, "#/$defs/integer", definitions);
+        assertEquals(new java.math.BigInteger("5"), fixed.get("const"));
+
+        Map<String, Object> defaulted = schema("default", "TRUE");
+        D2020.adaptToReference(defaulted, "#/$defs/boolean", definitions);
+        assertEquals(true, defaulted.get("default"));
+
+        Map<String, Object> draft04 = schema("enum", List.of("5"));
+        D04.adaptToReference(draft04, "#/definitions/integer", definitions);
+        assertEquals(List.of(new java.math.BigInteger("5")), draft04.get("enum"));
+
+        Map<String, Object> text = schema("const", "5");
+        D2020.adaptToReference(text, "#/$defs/string", definitions);
+        assertEquals("5", text.get("const"));
+
+        Map<String, Object> unreadable = schema("const", "five");
+        D2020.adaptToReference(unreadable, "#/$defs/integer", definitions);
+        assertEquals("five", unreadable.get("const"));
     }
 
     /** A future version overrides only the hooks it expresses differently. */

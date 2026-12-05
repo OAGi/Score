@@ -1,15 +1,15 @@
-import {Injectable, inject} from '@angular/core';
-import {HttpClient, HttpContext} from '@angular/common/http';
-import {catchError, firstValueFrom, map, Observable, of} from 'rxjs';
-import {PasskeyCancelledError, PasskeyInfo, PasskeySummary} from './passkey';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { catchError, firstValueFrom, map, Observable, of } from 'rxjs';
+import { PasskeyCancelledError, PasskeyInfo, PasskeySummary } from './passkey';
 import {
   decodeCreationOptions,
   decodeRequestOptions,
   encodeAssertion,
   encodeAttestation
 } from './webauthn-codec';
-import {SUPPRESS_ERROR_ALERT} from '../auth.service';
-import {UserToken} from '../domain/auth';
+import { SUPPRESS_ERROR_ALERT } from '../auth.service';
+import { UserToken } from '../domain/auth';
 
 /**
  * Passkey (WebAuthn) sign-in and management.
@@ -18,7 +18,7 @@ import {UserToken} from '../domain/auth';
  * party settings; {@link getInfo} reports whether it is on. Only one browser ceremony can be pending at a time, so
  * starting a new one cancels the previous one.
  */
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class PasskeyService {
   private http = inject(HttpClient);
 
@@ -57,7 +57,7 @@ export class PasskeyService {
 
   /** Whether passkey sign-in is enabled on this instance. Public: used by the login page. */
   getInfo(): Observable<PasskeyInfo> {
-    return this.http.get<PasskeyInfo>('/api/info/passkey', {context: this.suppressErrorAlert()});
+    return this.http.get<PasskeyInfo>('/api/info/passkey', { context: this.suppressErrorAlert() });
   }
 
   /**
@@ -65,8 +65,8 @@ export class PasskeyService {
    * failed request counts as "no", so the user falls back to the password.
    */
   hasPasskey(username: string): Observable<boolean> {
-    return this.http.post<{ passkey: boolean }>('/api/info/passkey/lookup', {username},
-      {context: this.suppressErrorAlert()}).pipe(
+    return this.http.post<{ passkey: boolean }>('/api/info/passkey/lookup', { username },
+      { context: this.suppressErrorAlert() }).pipe(
       map(response => !!response?.passkey),
       catchError(() => of(false)));
   }
@@ -88,7 +88,7 @@ export class PasskeyService {
    */
   async signIn(conditional: boolean): Promise<UserToken> {
     const options = await firstValueFrom(this.http.post<any>('/api/webauthn/authenticate/options', null,
-      {context: this.suppressErrorAlert()}));
+      { context: this.suppressErrorAlert() }));
 
     this.cancelPending();
     const controller = new AbortController();
@@ -99,7 +99,7 @@ export class PasskeyService {
       credential = await navigator.credentials.get({
         publicKey: decodeRequestOptions(options),
         signal: controller.signal,
-        ...(conditional ? {mediation: 'conditional' as CredentialMediationRequirement} : {})
+        ...(conditional ? { mediation: 'conditional' as CredentialMediationRequirement } : {})
       });
     } catch (e) {
       throw this.asCancelledIfDismissed(e);
@@ -113,13 +113,13 @@ export class PasskeyService {
     }
 
     return firstValueFrom(this.http.post<UserToken>('/api/login/webauthn',
-      encodeAssertion(credential as PublicKeyCredential), {context: this.suppressErrorAlert()}));
+      encodeAssertion(credential as PublicKeyCredential), { context: this.suppressErrorAlert() }));
   }
 
   /** Registers a new passkey for the signed-in account. */
   async register(label: string): Promise<void> {
     const options = await firstValueFrom(this.http.post<any>('/api/webauthn/register/options', null,
-      {context: this.suppressErrorAlert()}));
+      { context: this.suppressErrorAlert() }));
 
     this.cancelPending();
     const controller = new AbortController();
@@ -143,16 +143,16 @@ export class PasskeyService {
     }
 
     await firstValueFrom(this.http.post('/api/webauthn/register',
-      encodeAttestation(credential as PublicKeyCredential, label), {context: this.suppressErrorAlert()}));
+      encodeAttestation(credential as PublicKeyCredential, label), { context: this.suppressErrorAlert() }));
   }
 
   list(suppressErrorAlert = false): Observable<PasskeySummary[]> {
     return this.http.get<PasskeySummary[]>('/api/passkeys',
-      suppressErrorAlert ? {context: this.suppressErrorAlert()} : {});
+      suppressErrorAlert ? { context: this.suppressErrorAlert() } : {});
   }
 
   rename(id: string, label: string): Observable<any> {
-    return this.http.patch('/api/passkeys/' + encodeURIComponent(id), {label});
+    return this.http.patch('/api/passkeys/' + encodeURIComponent(id), { label });
   }
 
   remove(id: string): Observable<any> {
@@ -187,7 +187,7 @@ export class PasskeyService {
     try {
       const api: any = PublicKeyCredential;
       if (typeof api.signalUnknownCredential === 'function') {
-        await api.signalUnknownCredential({rpId: passkey.rpId, credentialId: passkey.id});
+        await api.signalUnknownCredential({ rpId: passkey.rpId, credentialId: passkey.id });
       }
     } catch (ignore) {
       // A hint only.

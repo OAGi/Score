@@ -23,9 +23,30 @@ score-tree-detail .tree-detail-search {
   min-width: 0;
 }
 
+score-tree-detail .tree-detail-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  /* The same space above and below the actions, wrapped under the search or not (no breakpoint: the row does not grow when they wrap
+     except by the line they take). */
+  margin: 5px 0 5px auto;
+  min-width: 0;
+}
+
+score-tree-detail .tree-detail-settings {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+score-tree-detail .tree-detail-settings:empty {
+  display: none;
+}
+
 score-tree-detail .tree-detail-actions {
   flex: 0 1 auto;
-  margin-left: auto;
+  margin: 0;
   min-width: 0;
 }
 
@@ -35,33 +56,178 @@ score-tree-detail .tree-detail-actions .actions {
   row-gap: 4px;
 }
 
-/* A small screen: the tree sits above the detail pane and the page scrolls. */
+score-tree-detail .tree-detail-sheet-body {
+  display: contents;
+}
+
+/* Narrow (mobile) layout: the tree fills the screen, settings stays on the right of the top search bar,
+   action buttons stay pinned to the bottom bar, and the detail pane slides up as a bottom sheet above them. */
 score-tree-detail.narrow .search-box-container {
   position: static !important;
 }
 
-/* angular-split lays its areas out as a grid: put both areas in one column. */
+score-tree-detail.narrow .tree-detail-header-row {
+  flex-wrap: nowrap;
+  gap: 0 8px;
+}
+
+score-tree-detail.narrow .tree-detail-search {
+  flex: 1 1 auto;
+  max-width: none;
+  min-width: 0;
+}
+
+score-tree-detail.narrow .tree-detail-header-controls {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+score-tree-detail.narrow .tree-detail-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 801;
+  margin: 0;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background-color: #fff;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+}
+
+score-tree-detail.narrow .tree-detail-actions:empty,
+score-tree-detail.narrow .tree-detail-actions:not(:has(button)) {
+  display: none;
+}
+
+score-tree-detail.narrow .tree-detail-actions .actions {
+  width: 100%;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+/* angular-split lays its areas out as a grid: give the tree the single column. */
 score-tree-detail.narrow as-split.tree-detail-stacked {
   grid-template: auto / 100% !important;
   height: auto !important;
   overflow: visible !important;
 }
 
-score-tree-detail.narrow as-split.tree-detail-stacked > as-split-area {
-  grid-column: 1 !important;
-  height: auto !important;
-}
-
 score-tree-detail.narrow as-split.tree-detail-stacked > as-split-area.left-panel {
+  grid-column: 1 !important;
   grid-row: 1 !important;
-}
-
-score-tree-detail.narrow as-split.tree-detail-stacked > as-split-area.right-panel {
-  grid-row: 2 !important;
+  height: auto !important;
+  padding-bottom: calc(56px + var(--tree-detail-actions-height, 0px));
 }
 
 score-tree-detail.narrow as-split.tree-detail-stacked > as-split-gutter {
   display: none !important;
+}
+
+score-tree-detail.narrow .tree-detail-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 799;
+  background: rgba(0, 0, 0, 0.28);
+  touch-action: none;
+  animation: tree-detail-backdrop-fade 200ms ease-out;
+}
+
+@keyframes tree-detail-backdrop-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+score-tree-detail.narrow as-split.tree-detail-stacked > as-split-area.right-panel {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: var(--tree-detail-actions-height, 0px) !important;
+  z-index: 800;
+  display: flex !important;
+  flex-direction: column;
+  width: 100% !important;
+  height: min(82vh, calc(100vh - 104px - var(--tree-detail-actions-height, 0px))) !important;
+  height: min(82dvh, calc(100dvh - 104px - var(--tree-detail-actions-height, 0px))) !important;
+  background-color: #fff;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.16);
+  overflow: hidden !important;
+  transform: translateY(calc(100% - 52px));
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+
+score-tree-detail.narrow as-split.tree-detail-stacked > as-split-area.right-panel.detail-sheet-expanded {
+  transform: translateY(0);
+}
+
+score-tree-detail.narrow as-split.tree-detail-stacked > as-split-area.right-panel.detail-sheet-dragging {
+  transition: none;
+}
+
+score-tree-detail.narrow .tree-detail-sheet-header {
+  flex: 0 0 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 16px 8px;
+  background-color: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+score-tree-detail.narrow .tree-detail-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(0, 0, 0, 0.22);
+  margin: 0 auto 6px;
+}
+
+score-tree-detail.narrow .tree-detail-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+score-tree-detail.narrow .tree-detail-sheet-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.87);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+score-tree-detail.narrow .tree-detail-sheet-chevron {
+  flex: 0 0 auto;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+score-tree-detail.narrow .tree-detail-sheet-body {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+score-tree-detail.narrow .tree-detail-sheet-body.tree-detail-sheet-body-collapsed {
+  pointer-events: none;
+}
+
+score-tree-detail.narrow .tree-detail-panel {
+  padding: 4px 8px 16px;
 }
 
 score-tree-detail .tree-panel {
@@ -92,4 +258,48 @@ score-tree-detail .tree-detail-container {
 
 score-tree-detail .tree-detail-container div.checkbox {
   padding-bottom: 1.25em;
+}
+
+/* Action buttons on Definition textareas (Copy to Definition, Generate, Undo):
+   align on the right end of the mat-label row so they never overlap textarea content. */
+score-tree-detail mat-form-field:has(.textarea-container button) .mat-mdc-text-field-wrapper {
+  overflow: visible !important;
+}
+
+score-tree-detail .textarea-container {
+  position: relative;
+}
+
+score-tree-detail .textarea-container textarea {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding-right: 0;
+}
+
+score-tree-detail .textarea-container button {
+  position: absolute;
+  top: -14px;
+  right: 0;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+score-tree-detail .textarea-container button:hover {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+score-tree-detail .textarea-container button.mat-mdc-icon-button > .mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
 }

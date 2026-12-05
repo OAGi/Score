@@ -1,6 +1,6 @@
-import {vi} from 'vitest';
-import {of, Subject, throwError} from 'rxjs';
-import {SettingsApplicationSettingsComponent} from './settings-application-settings.component';
+import { vi } from 'vitest';
+import { of, Subject, throwError } from 'rxjs';
+import { SettingsApplicationSettingsComponent } from './settings-application-settings.component';
 
 describe('SettingsApplicationSettingsComponent filename samples', () => {
   const proto = SettingsApplicationSettingsComponent.prototype as any;
@@ -21,9 +21,10 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
       biePackageSchemaValidationMessage: '',
       bieSchemaFilenameExpressionError: '',
       biePackageSchemaFilenameExpressionError: '',
-      bieSchemaPreview$: {next: vi.fn()},
-      biePackageSchemaPreview$: {next: vi.fn()},
-      settingsService: {validateFilenameExpression: vi.fn()},
+      sampleResetCount: 0,
+      bieSchemaPreview$: { next: vi.fn() },
+      biePackageSchemaPreview$: { next: vi.fn() },
+      settingsService: { validateFilenameExpression: vi.fn() },
       ...overrides
     };
     for (const name of ['samplesOf', 'sampleKeysOf', 'queuePreview', 'queueBieSchemaFilenamePreview',
@@ -36,7 +37,7 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
     return c;
   }
 
-  const samples = () => ({values: {'BIE ID': '1', 'BIE Property Term': 'Item Master'}, businessContextNames: ['A', 'B']});
+  const samples = () => ({ values: { 'BIE ID': '1', 'BIE Property Term': 'Item Master' }, businessContextNames: ['A', 'B'] });
 
   it('offers the package placeholders only for the package expression', () => {
     const c = ctx();
@@ -50,27 +51,27 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
 
     expect(c.getBieSchemaFilenamePreviewRequest()).toEqual({
       expression: '{BIE ID}', duplicateHandlerExpression: '-{Incremental}',
-      sampleValues: undefined, sampleBusinessContextNames: undefined
+      sampleValues: undefined, sampleBusinessContextNames: undefined, sampleResetCount: 0
     });
   });
 
   it('sends the edited samples with the preview request', () => {
-    const c = ctx({biePackageSchemaSamples: samples()});
+    const c = ctx({ biePackageSchemaSamples: samples() });
 
     expect(c.getBiePackageSchemaFilenamePreviewRequest()).toMatchObject({
-      expression: '{BIE Package Name}', sampleValues: {'BIE ID': '1', 'BIE Property Term': 'Item Master'},
+      expression: '{BIE Package Name}', sampleValues: { 'BIE ID': '1', 'BIE Property Term': 'Item Master' },
       sampleBusinessContextNames: ['A', 'B']
     });
   });
 
   it('previews again when a sample value changes', () => {
-    const c = ctx({bieSchemaSamples: samples()});
+    const c = ctx({ bieSchemaSamples: samples() });
 
     c.setSampleValue('bie-schema', 'BIE Property Term', 'Order Line');
 
     expect(c.bieSchemaSamples.values['BIE Property Term']).toBe('Order Line');
     expect(c.bieSchemaPreview$.next).toHaveBeenCalledWith(expect.objectContaining({
-      sampleValues: expect.objectContaining({'BIE Property Term': 'Order Line'})
+      sampleValues: expect.objectContaining({ 'BIE Property Term': 'Order Line' })
     }));
     expect(c.biePackageSchemaPreview$.next).not.toHaveBeenCalled();
   });
@@ -85,7 +86,7 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
       const c = ctx({
         bieSchemaSamples: samples(), bieSchemaPreview$: preview$, biePackageSchemaPreview$: new Subject<any>(),
         destroy$: new Subject<void>(), setFilenamePreview: vi.fn(),
-        settingsService: {previewFilenameExpression}
+        settingsService: { previewFilenameExpression }
       });
       c.initializeFilenamePreviewStreams = proto.initializeFilenamePreviewStreams;
       c.initializeFilenamePreviewStreams();
@@ -103,7 +104,7 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
   });
 
   it('edits, adds and removes business context names', () => {
-    const c = ctx({biePackageSchemaSamples: samples()});
+    const c = ctx({ biePackageSchemaSamples: samples() });
 
     c.setSampleBusinessContextName('bie-package-schema', 1, 'Changed');
     c.addSampleBusinessContextName('bie-package-schema');
@@ -115,7 +116,7 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
   });
 
   it('allows removing every business context name', () => {
-    const c = ctx({bieSchemaSamples: samples()});
+    const c = ctx({ bieSchemaSamples: samples() });
 
     c.removeSampleBusinessContextName('bie-schema', 0);
     c.removeSampleBusinessContextName('bie-schema', 0);
@@ -124,16 +125,45 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
   });
 
   it('returns to the defaults by forgetting the samples and previewing without them', () => {
-    const c = ctx({bieSchemaSamples: samples()});
+    const c = ctx({ bieSchemaSamples: samples() });
 
     c.resetSamples('bie-schema');
 
     expect(c.bieSchemaSamples).toBeNull();
-    expect(c.bieSchemaPreview$.next).toHaveBeenCalledWith(expect.objectContaining({sampleValues: undefined}));
+    expect(c.bieSchemaPreview$.next).toHaveBeenCalledWith(expect.objectContaining({ sampleValues: undefined }));
+  });
+
+  it('previews again after every reset, so that the default samples come back', () => {
+    vi.useFakeTimers();
+    try {
+      const preview$ = new Subject<any>();
+      const previewFilenameExpression = vi.fn().mockReturnValue(of({
+        sampleFilename: 'x', sampleDuplicateFilename: 'x-1', sampleValues: samples().values, sampleBusinessContextNames: ['A']
+      }));
+      const c = ctx({
+        bieSchemaSamples: null, bieSchemaPreview$: preview$, biePackageSchemaPreview$: new Subject<any>(),
+        destroy$: new Subject<void>(), settingsService: { previewFilenameExpression }
+      });
+      for (const name of ['initializeFilenamePreviewStreams', 'setFilenamePreview']) {
+        c[name] = proto[name];
+      }
+      c.initializeFilenamePreviewStreams();
+      // The first load previews without samples, as the preview after a reset does.
+      c.queuePreview('bie-schema');
+      vi.advanceTimersByTime(300);
+
+      c.resetSamples('bie-schema');
+      vi.advanceTimersByTime(300);
+
+      expect(previewFilenameExpression).toHaveBeenCalledTimes(2);
+      expect(c.bieSchemaSamples).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('clears the validation message and the error when the expression changes', () => {
-    const c = ctx({bieSchemaValidationMessage: 'The expression is valid.', bieSchemaFilenameExpressionError: 'bad'});
+    const c = ctx({ bieSchemaValidationMessage: 'The expression is valid.', bieSchemaFilenameExpressionError: 'bad' });
 
     c.queueBieSchemaFilenamePreview();
 
@@ -153,9 +183,9 @@ describe('SettingsApplicationSettingsComponent filename samples', () => {
   });
 
   it('shows the backend message when the expression is not valid', () => {
-    const c = ctx({bieSchemaValidationMessage: 'The expression is valid.'});
+    const c = ctx({ bieSchemaValidationMessage: 'The expression is valid.' });
     c.settingsService.validateFilenameExpression.mockReturnValue(
-      throwError(() => ({headers: {get: () => 'Unknown filename placeholder: {Nope}'}})));
+      throwError(() => ({ headers: { get: () => 'Unknown filename placeholder: {Nope}' } })));
 
     c.validateExpression('bie-schema');
 

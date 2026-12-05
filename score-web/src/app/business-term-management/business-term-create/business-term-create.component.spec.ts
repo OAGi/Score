@@ -1,6 +1,6 @@
-import {vi} from 'vitest';
-import {of} from 'rxjs';
-import {BusinessTermCreateComponent} from './business-term-create.component';
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { BusinessTermCreateComponent } from './business-term-create.component';
 
 /**
  * #1754: the create form is the client half of the catalog-uniqueness contract (the server now
@@ -14,17 +14,17 @@ describe('BusinessTermCreateComponent (#1754 uniqueness gating)', () => {
 
   function createCtx(): any {
     const ctx: any = {
-      businessTerm: {businessTerm: 'Ship To', externalReferenceUri: 'http://ref/1'},
+      businessTerm: { businessTerm: 'Ship To', externalReferenceUri: 'http://ref/1' },
       service: {
         // No checkNameUniqueness — create() must not call it (name alone is not a uniqueness key).
         checkUniqueness: vi.fn().mockReturnValue(of(true)),
         create: vi.fn().mockReturnValue(of({})),
       },
-      snackBar: {open: vi.fn()},
-      router: {navigateByUrl: vi.fn()},
+      snackBar: { open: vi.fn() },
+      router: { navigateByUrl: vi.fn() },
       confirmDialogService: {
-        newConfig: vi.fn().mockImplementation(() => ({data: {}})),
-        open: vi.fn().mockReturnValue({afterClosed: () => of(undefined)}),
+        newConfig: vi.fn().mockImplementation(() => ({ data: {} })),
+        open: vi.fn().mockReturnValue({ afterClosed: () => of(undefined) }),
       },
     };
     const proto = BusinessTermCreateComponent.prototype as any;

@@ -13,8 +13,10 @@ public class DefaultExportContext implements ExportContext {
     private Map<String, SchemaModule> schemaModules = new HashMap();
 
     public void addSchemaModule(SchemaModule schemaModule) {
-        if (!schemaModules.containsKey(schemaModule.getPath())) {
-            schemaModules.put(schemaModule.getPath(), schemaModule);
+        SchemaModule existing = schemaModules.putIfAbsent(schemaModule.getPath(), schemaModule);
+        if (existing != null && existing != schemaModule) {
+            throw new IllegalStateException(
+                    "More than one schema module has the file path '" + schemaModule.getPath() + "'.");
         }
     }
 

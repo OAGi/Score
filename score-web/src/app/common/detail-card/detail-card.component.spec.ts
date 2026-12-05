@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {DetailCardComponent} from './detail-card.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DetailCardComponent } from './detail-card.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,

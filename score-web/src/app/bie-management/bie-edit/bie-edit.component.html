@@ -124,10 +124,26 @@
   </ng-template>
   <score-tree-detail #treeDetail [ready]="!!searcher && !!dataSource" [searcher]="searcher" [selectedNode]="selectedNode" [heightOffset]="200" [splitScroll]="true"
                      [tree]="tree" (nodeSelect)="onClick($event)">
+    <ng-container treeDetailSettings>
+      @if (searcher && dataSource) {
+        <score-tree-settings-button [menu]="settingsContextMenu" buttonId="bie-settings"></score-tree-settings-button>
+        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
+          <button mat-menu-item [id]="'bie-settings-hide-cardinality'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
+              <span>Hide cardinality</span>
+            </mat-checkbox>
+          </button>
+          <button mat-menu-item [id]="'bie-settings-hide-unused'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="hideUnused">
+              <span>Hide unused</span>
+            </mat-checkbox>
+          </button>
+        </mat-menu>
+      }
+    </ng-container>
     <ng-container treeDetailActions>
       @if (searcher && dataSource) {
         <div class="actions ms-auto">
-          <score-tree-settings-button [menu]="settingsContextMenu" buttonId="bie-settings"></score-tree-settings-button>
           <!-- Issue #1312: Update commits content edits, so it is owner-only — a non-owner (incl. an
                admin) views a WIP BIE read-only and has nothing to commit. (Move to QA / Discard below
                are state transitions, not content edits, so an admin keeps them; see Issue #1576.) -->
@@ -169,25 +185,13 @@
             </button>
           }
         </div>
-        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
-          <button mat-menu-item [id]="'bie-settings-hide-cardinality'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
-              <span>Hide cardinality</span>
-            </mat-checkbox>
-          </button>
-          <button mat-menu-item [id]="'bie-settings-hide-unused'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="hideUnused">
-              <span>Hide unused</span>
-            </mat-checkbox>
-          </button>
-        </mat-menu>
       }
     </ng-container>
     <ng-container treeDetailTree>
       <score-bie-tree-viewport #tree [dataSource]="dataSource" [decorators]="decorators" [searcher]="searcher" [host]="this" [(cursorNode)]="cursorNode"
                                [height]="treeDetail.treeHeight" [contextMenu]="contextMenu"
                                (nodeClick)="onClick($event)" (nodeKey)="onTreeKey($event)"
-                               (copyLink)="copyLink($event)" (contextMenuOpen)="contextMenuItem = $event">
+                               (copyLink)="copyLink($event)" (contextMenuOpen)="onContextMenuOpen($event)">
       </score-bie-tree-viewport>
 
       <!-- Context Menu Area -->
@@ -249,7 +253,7 @@
             <span class="context-menu-item">Find Reuses</span>
           </button>
         }
-        @if (canEdit && canRemoveReusedBIE(contextMenuItem) && !contextMenuItem.inherited) {
+        @if (canEdit && canRemoveReusedBIE(contextMenuItem) && (!contextMenuItem.inherited || contextMenuBaseReuses === false)) {
           <button mat-menu-item (click)="removeReusedBIE(contextMenuItem)">
             <span class="context-menu-item">Remove Reused BIE</span>
           </button>
@@ -259,12 +263,12 @@
             <span class="context-menu-item">Retain Reused BIE</span>
           </button>
         }
-        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem)) {
+        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem) && contextMenuBaseReuses !== false) {
           <button mat-menu-item (click)="overrideBaseReusedBIE(contextMenuItem)">
             <span class="context-menu-item">Override Base Reused BIE</span>
           </button>
         }
-        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem)) {
+        @if (canEdit && canOverrideBaseReusedBIE(contextMenuItem) && contextMenuBaseReuses !== false) {
           <button mat-menu-item (click)="removeOverrideReusedBIE(contextMenuItem)">
             <span class="context-menu-item">Remove Override Reused BIE</span>
           </button>
@@ -324,42 +328,41 @@
       <!-- ABIE -->
       @if (isAbieDetail() && asAbieDetail().isLoaded) {
         <div class="tree-detail-panel scroll">
+          <div class="bie-tab-header-wrap" [class.has-reset]="state === 'WIP'">
+            @if (state === 'WIP') {
+              <button mat-icon-button class="bie-tab-reset-btn" (click)="resetDetail(selectedNode)"
+                matTooltip="Reset detail"
+                [disabled]="isUpdating || access !== 'CanEdit'">
+                <mat-icon>refresh</mat-icon>
+              </button>
+            }
           <mat-tab-group mat-align-tabs="start">
             <mat-tab label="{{ ((selectedNode.displayName && selectedNode.displayName !== selectedNode.name) ? (selectedNode.displayName + ' (' + selectedNode.name + ')') : selectedNode.name) }}">
               <div class="tree-detail-container">
                 <div class="row">
-                  <div class="col-3">
+                  <div class="col-6 col-md-3">
                     <mat-form-field>
                       <mat-label>Library</mat-label>
                       <input matInput placeholder="Library" [(ngModel)]="rootNode.libraryName" [disabled]="true">
                     </mat-form-field>
                   </div>
-                  <div class="col-3">
+                  <div class="col-6 col-md-3">
                     <mat-form-field>
                       <mat-label>Release</mat-label>
                       <input matInput placeholder="Release" [(ngModel)]="rootNode.releaseNum" [disabled]="true">
                     </mat-form-field>
                   </div>
-                  <div class="col-3">
+                  <div class="col-6 col-md-3">
                     <mat-form-field>
                       <mat-label>State</mat-label>
                       <input matInput placeholder="State" [(ngModel)]="rootNode.topLevelAsbiepState" [disabled]="true">
                     </mat-form-field>
                   </div>
-                  <div class="col-2">
+                  <div class="col-6 col-md-3">
                     <mat-form-field>
                       <mat-label>Owner</mat-label>
                       <input matInput placeholder="Owner" [(ngModel)]="rootNode.loginId" [disabled]="true">
                     </mat-form-field>
-                  </div>
-                  <div class="col-1">
-                    @if (state === 'WIP') {
-                      <button mat-icon-button (click)="resetDetail(selectedNode)"
-                        matTooltip="Reset detail"
-                        [disabled]="isUpdating || access !== 'CanEdit'">
-                        <mat-icon>refresh</mat-icon>
-                      </button>
-                    }
                   </div>
                 </div>
                 <div class="row">
@@ -446,6 +449,9 @@
                       <input matInput placeholder="Version" maxlength="45"
                         [(ngModel)]="rootNode.version"
                         [disabled]="!isEditable(selectedNode)">
+                      @if (versionSyncHint) {
+                        <mat-hint>{{ versionSyncHint }}</mat-hint>
+                      }
                     </mat-form-field>
                   </div>
                   <div class="col-md-6 col-sm-12">
@@ -464,8 +470,8 @@
                     <div class="col-12">
                       <mat-expansion-panel #oasInfoPanel [expanded]="hasOasDocInformation()">
                         <mat-expansion-panel-header class="info-panel-header">
-                          <mat-panel-title style="flex-grow: 0.5;">OpenAPI Document Information</mat-panel-title>
-                          <mat-panel-description class="d-block text-truncate align-content-center" style="flex-grow: 1.5;">
+                          <mat-panel-title style="flex: 0 0 auto; white-space: nowrap;">OpenAPI Document Information</mat-panel-title>
+                          <mat-panel-description class="d-block text-truncate align-content-center" style="flex: 1 1 0; min-width: 0;">
                             @if (!oasInfoPanel.expanded && hasOasDocInformation()) {
                               <span [matTooltip]="oasDocBindingTooltip()">{{ oasDocBindingSummary() }}</span>
                             }
@@ -659,8 +665,8 @@
                     <mat-expansion-panel #supportDoc
                       [expanded]="asAbieDetail().asbiep.supportDocList?.length > 0">
                       <mat-expansion-panel-header class="info-panel-header">
-                        <mat-panel-title style="flex-grow: 0.5;">Supporting Documentation</mat-panel-title>
-                        <mat-panel-description class="d-block text-truncate align-content-center" style="flex-grow: 1.5;">
+                        <mat-panel-title style="flex: 0 0 auto; white-space: nowrap;">Supporting Documentation</mat-panel-title>
+                        <mat-panel-description class="d-block text-truncate align-content-center" style="flex: 1 1 0; min-width: 0;">
                           @if (!supportDoc.expanded && asAbieDetail().asbiep.supportDocList?.length > 0) {
                             <span>
                               {{ asAbieDetail().asbiep.supportDocList[0].description }}
@@ -680,15 +686,15 @@
                       <div class="container-fluid p-0">
                         @for (supportDoc of asAbieDetail().asbiep.supportDocList; track supportDoc) {
                           <div class="d-flex align-items-center pb-2" style="gap: 10px;">
-                            <div style="flex: 1;">
-                              <mat-form-field class="w-100 no-subscript">
+                            <div style="flex: 1; min-width: 0;">
+                              <mat-form-field class="w-100 no-subscript support-doc-uri-field">
                                 <mat-label>URI</mat-label>
                                 <input matInput placeholder="Enter a valid URI (e.g., https://... or file://...)."
                                   [(ngModel)]="supportDoc.content"
                                   [disabled]="!isEditable(selectedNode)">
                                 <!-- Clickable link icon -->
                                 @if (isClickableUrl(supportDoc.content)) {
-                                  <button mat-icon-button matSuffix
+                                  <button mat-icon-button matSuffix class="support-doc-icon-btn"
                                     (click)="openLink(supportDoc.content)"
                                     type="button">
                                     <mat-icon>open_in_new</mat-icon>
@@ -696,7 +702,7 @@
                                 }
                               </mat-form-field>
                             </div>
-                            <div style="flex: 2;">
+                            <div style="flex: 2; min-width: 0;">
                               <mat-form-field class="w-100 no-subscript">
                                 <mat-label>Description</mat-label>
                                 <input matInput placeholder="Enter description for the supporting documentation."
@@ -704,9 +710,9 @@
                                   [disabled]="!isEditable(selectedNode)">
                               </mat-form-field>
                             </div>
-                            <div style="flex: 0 0 40px; text-align: center;">
+                            <div class="support-doc-remove-cell">
                               @if (isEditable(selectedNode)) {
-                                <button mat-icon-button
+                                <button mat-icon-button class="support-doc-remove-btn"
                                   matTooltip="Remove this supporting documentation"
                                   (click)="removeAsbiepSupportDoc(asAbieDetail().asbiep, supportDoc)">
                                   <mat-icon>remove</mat-icon>
@@ -933,62 +939,49 @@
               </mat-tab>
             }
           </mat-tab-group>
+          </div>
         </div>
       }
 
       <!-- ASBIEP -->
       @if (isAsbiepDetail()) {
         <div class="tree-detail-panel scroll">
+          <div class="bie-tab-header-wrap" [class.has-reset]="state === 'WIP'">
+            @if (state === 'WIP') {
+              <button mat-icon-button class="bie-tab-reset-btn" (click)="resetDetail(selectedNode)"
+                matTooltip="Reset detail"
+                [disabled]="isUpdating || access !== 'CanEdit' || !selectedNode.used">
+                <mat-icon>refresh</mat-icon>
+              </button>
+            }
           <mat-tab-group mat-align-tabs="start">
             <mat-tab label="{{ ((selectedNode.displayName && selectedNode.displayName !== selectedNode.name) ? (selectedNode.displayName + ' (' + selectedNode.name + ')') : selectedNode.name) }}">
               <div class="tree-detail-container">
-                <div class="row align-items-center">
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        #detailUsedCheckbox="matCheckbox"
-                        [disabled]="!isUsable(selectedNode)"
-                        [checked]="used(selectedNode)"
-                        (click)="toggleDetailUsed(selectedNode, $event, detailUsedCheckbox)"
-                        matTooltip="This component is required."
-                        [matTooltipDisabled]="!selectedNode.required">
-                        Used
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        [(ngModel)]="asAsbiepDetail().asbie.deprecated"
-                        [matTooltip]="selectedNode.ccDeprecated ? 'Core Component is deprecated.' : ''"
-                                  [disabled]="!isEditable(selectedNode) || selectedNode.ccDeprecated ||
-                                  (selectedNode.inherited && asAsbiepDetail().base.asbie.deprecated)">
-                        Deprecated
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        [(ngModel)]="asAsbiepDetail().asbie.nillable"
-                        matTooltip="This property cannot change since the Core Component is not nillable."
-                        [matTooltipDisabled]="asAsbiepDetail().asccp.nillable"
-                                  [disabled]="!isEditable(selectedNode) || !asAsbiepDetail().asccp.nillable ||
-                                  (selectedNode.inherited && asAsbiepDetail().base.asbie.nillable)">
-                        Nillable
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-2"></div>
-                  <div class="col-1">
-                    @if (state === 'WIP') {
-                      <button mat-icon-button (click)="resetDetail(selectedNode)"
-                        matTooltip="Reset detail"
-                        [disabled]="isUpdating || access !== 'CanEdit' || !selectedNode.used">
-                        <mat-icon>refresh</mat-icon>
-                      </button>
-                    }
-                  </div>
+                <div class="bie-checkbox-row">
+                  <mat-checkbox color="primary"
+                    #detailUsedCheckbox="matCheckbox"
+                    [disabled]="!isUsable(selectedNode)"
+                    [checked]="used(selectedNode)"
+                    (click)="toggleDetailUsed(selectedNode, $event, detailUsedCheckbox)"
+                    matTooltip="This component is required."
+                    [matTooltipDisabled]="!selectedNode.required">
+                    Used
+                  </mat-checkbox>
+                  <mat-checkbox color="primary"
+                    [(ngModel)]="asAsbiepDetail().asbie.deprecated"
+                    [matTooltip]="selectedNode.ccDeprecated ? 'Core Component is deprecated.' : ''"
+                    [disabled]="!isEditable(selectedNode) || selectedNode.ccDeprecated ||
+                                (selectedNode.inherited && asAsbiepDetail().base.asbie.deprecated)">
+                    Deprecated
+                  </mat-checkbox>
+                  <mat-checkbox color="primary"
+                    [(ngModel)]="asAsbiepDetail().asbie.nillable"
+                    matTooltip="This property cannot change since the Core Component is not nillable."
+                    [matTooltipDisabled]="asAsbiepDetail().asccp.nillable"
+                    [disabled]="!isEditable(selectedNode) || !asAsbiepDetail().asccp.nillable ||
+                                (selectedNode.inherited && asAsbiepDetail().base.asbie.nillable)">
+                    Nillable
+                  </mat-checkbox>
                 </div>
                 <div class="row">
                   <div class="col-6">
@@ -1058,7 +1051,7 @@
                 @if (selectedNode && !selectedNode.reused && !reusedNode) {
                   <div class="row">
                     <div class="col-md-6 col-sm-12">
-                      @if (isBusinessTermEnabled && !isDeveloper) {
+                      @if (isBusinessTermEnabled) {
                         <ng-container [ngTemplateOutlet]="businessTermBadges"
                           [ngTemplateOutletContext]="{id: asAsbiepDetail().asbie.asbieId, bieType: 'ASBIE', enabled: selectedNode.used, editable: isBusinessTermEditable(selectedNode)}"></ng-container>
                       } @else {
@@ -1344,7 +1337,7 @@
                   @if (selectedNode.inherited && !selectedNode.reused && !reusedBaseNode) {
                     <div class="row">
                       <div class="col-md-6 col-sm-12">
-                        @if (isBusinessTermEnabled && !isDeveloper) {
+                        @if (isBusinessTermEnabled) {
                           <ng-container [ngTemplateOutlet]="businessTermBadges"
                             [ngTemplateOutletContext]="{id: asAsbiepDetail().base.asbie.asbieId, bieType: 'ASBIE', enabled: false, editable: false}"></ng-container>
                         } @else {
@@ -1537,62 +1530,49 @@
               </mat-tab>
             }
           </mat-tab-group>
+          </div>
         </div>
       }
 
       <!-- BBIEP -->
       @if (isBbiepDetail()) {
         <div class="tree-detail-panel scroll">
+          <div class="bie-tab-header-wrap" [class.has-reset]="state === 'WIP'">
+            @if (state === 'WIP') {
+              <button mat-icon-button class="bie-tab-reset-btn" (click)="resetDetail(selectedNode)"
+                matTooltip="Reset detail"
+                [disabled]="isUpdating || access !== 'CanEdit' || !selectedNode.used">
+                <mat-icon>refresh</mat-icon>
+              </button>
+            }
           <mat-tab-group mat-align-tabs="start">
             <mat-tab label="{{ ((selectedNode.displayName && selectedNode.displayName !== selectedNode.name) ? (selectedNode.displayName + ' (' + selectedNode.name + ')') : selectedNode.name) }}">
               <div class="tree-detail-container">
-                <div class="row align-items-center">
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        #detailUsedCheckbox="matCheckbox"
-                        [checked]="used(selectedNode)"
-                        (click)="toggleDetailUsed(selectedNode, $event, detailUsedCheckbox)"
-                        [disabled]="!isUsable(selectedNode)"
-                        matTooltip="This component is required."
-                        [matTooltipDisabled]="!selectedNode.required">
-                        Used
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        [(ngModel)]="asBbiepDetail().bbie.deprecated"
-                        [matTooltip]="selectedNode.ccDeprecated ? 'Core Component is deprecated.' : ''"
-                                  [disabled]="!isEditable(selectedNode) || selectedNode.ccDeprecated ||
-                                  (selectedNode.inherited && asBbiepDetail().base.bbie.deprecated)">
-                        Deprecated
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        [(ngModel)]="asBbiepDetail().bbie.nillable"
-                        matTooltip="This property cannot change since the Core Component is not nillable."
-                        [matTooltipDisabled]="asBbiepDetail().bccp.nillable"
-                                  [disabled]="!isEditable(selectedNode)|| !asBbiepDetail().bccp.nillable ||
-                                  (selectedNode.inherited && asBbiepDetail().base.bbie.nillable)">
-                        Nillable
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-2"></div>
-                  <div class="col-1">
-                    @if (state === 'WIP') {
-                      <button mat-icon-button (click)="resetDetail(selectedNode)"
-                        matTooltip="Reset detail"
-                        [disabled]="isUpdating || access !== 'CanEdit' || !selectedNode.used">
-                        <mat-icon>refresh</mat-icon>
-                      </button>
-                    }
-                  </div>
+                <div class="bie-checkbox-row">
+                  <mat-checkbox color="primary"
+                    #detailUsedCheckbox="matCheckbox"
+                    [checked]="used(selectedNode)"
+                    (click)="toggleDetailUsed(selectedNode, $event, detailUsedCheckbox)"
+                    [disabled]="!isUsable(selectedNode)"
+                    matTooltip="This component is required."
+                    [matTooltipDisabled]="!selectedNode.required">
+                    Used
+                  </mat-checkbox>
+                  <mat-checkbox color="primary"
+                    [(ngModel)]="asBbiepDetail().bbie.deprecated"
+                    [matTooltip]="selectedNode.ccDeprecated ? 'Core Component is deprecated.' : ''"
+                    [disabled]="!isEditable(selectedNode) || selectedNode.ccDeprecated ||
+                                (selectedNode.inherited && asBbiepDetail().base.bbie.deprecated)">
+                    Deprecated
+                  </mat-checkbox>
+                  <mat-checkbox color="primary"
+                    [(ngModel)]="asBbiepDetail().bbie.nillable"
+                    matTooltip="This property cannot change since the Core Component is not nillable."
+                    [matTooltipDisabled]="asBbiepDetail().bccp.nillable"
+                    [disabled]="!isEditable(selectedNode)|| !asBbiepDetail().bccp.nillable ||
+                                (selectedNode.inherited && asBbiepDetail().base.bbie.nillable)">
+                    Nillable
+                  </mat-checkbox>
                 </div>
                 <div class="row">
                   <div class="col-6">
@@ -1661,7 +1641,7 @@
                 </div>
                 <div class="row">
                   <div class="col-md-6 col-sm-12">
-                    @if (isBusinessTermEnabled && !isDeveloper) {
+                    @if (isBusinessTermEnabled) {
                       <ng-container [ngTemplateOutlet]="businessTermBadges"
                         [ngTemplateOutletContext]="{id: asBbiepDetail().bbie.bbieId, bieType: 'BBIE', enabled: selectedNode.used, editable: isBusinessTermEditable(selectedNode)}"></ng-container>
                     } @else {
@@ -1700,11 +1680,12 @@
                         [matTooltipDisabled]="!isReflectValue() && !(asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')">
                         <mat-form-field>
                           <mat-label>Value Constraint</mat-label>
-                          <mat-select [(ngModel)]="asBbiepDetail().bbie.fixedOrDefault"
+                          <mat-select #bbieFixedOrDefaultSelect
+                                    [ngModel]="asBbiepDetail().bbie.fixedOrDefault"
                                     [disabled]="!isEditable(selectedNode) ||
                                                 isReflectValue() ||
                                                 (asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')"
-                            (ngModelChange)="onChangeFixedOrDefault(asBbiepDetail().bbie.fixedOrDefault)">
+                            (ngModelChange)="onChangeFixedOrDefault($event, bbieFixedOrDefaultSelect)">
                             <mat-option value="none">None</mat-option>
                             <mat-option value="fixed">Fixed Value</mat-option>
                             <mat-option value="default">Default Value</mat-option>
@@ -1720,8 +1701,9 @@
                         @if (asBbiepDetail().bbie.fixedOrDefault == 'fixed') {
                           <mat-form-field>
                             <mat-label>Fixed Value</mat-label>
-                            <input matInput placeholder="Fixed Value"
-                              [(ngModel)]="asBbiepDetail().bbie.fixedValue"
+                            <input matInput #bbieFixedValueInput placeholder="Fixed Value"
+                              [ngModel]="asBbiepDetail().bbie.fixedValue"
+                              (ngModelChange)="onChangeFixedValue($event, bbieFixedValueInput)"
                                [disabled]="!isEditable(selectedNode) ||
                                            isReflectValue() ||
                                            (asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')">
@@ -1733,7 +1715,6 @@
                             <input matInput placeholder="Default Value"
                               [(ngModel)]="asBbiepDetail().bbie.defaultValue"
                                [disabled]="!isEditable(selectedNode) ||
-                                           !!(isVersionIdNode(selectedNode) && rootNode.version) ||
                                            isReflectValue() ||
                                            (asBbiepDetail().base && asBbiepDetail().base.bbie.fixedOrDefault == 'fixed')">
                           </mat-form-field>
@@ -1808,7 +1789,7 @@
                                     [matTooltipDisabled]="isValidState(codeList.state) && codeList.state !== 'Deleted'">
                                     <span>{{ codeList.name }}</span>
                                     <span class="f12 ms-auto pe-2"> ({{ codeList.versionId }}@if (codeList.deprecated) {
-                                        <span>, Deprecated</span>
+                                      <span>, Deprecated</span>
                                       }@if (codeList.state === 'Deleted') {
                                         <span>, Deleted</span>
                                       })</span>
@@ -1843,7 +1824,7 @@
                                     [matTooltipDisabled]="isValidState(agency.state) && agency.state !== 'Deleted'">
                                     <span>{{ agency.name }}</span>
                                     <span class="f12 ms-auto pe-2"> ({{ agency.versionId }}@if (agency.deprecated) {
-                                        <span>, Deprecated</span>
+                                      <span>, Deprecated</span>
                                       }@if (agency.state === 'Deleted') {
                                         <span>, Deleted</span>
                                       })</span>
@@ -2059,7 +2040,7 @@
                   </div>
                   <div class="row">
                     <div class="col-md-6 col-sm-12">
-                      @if (isBusinessTermEnabled && !isDeveloper) {
+                      @if (isBusinessTermEnabled) {
                         <ng-container [ngTemplateOutlet]="businessTermBadges"
                           [ngTemplateOutletContext]="{id: asBbiepDetail().base.bbie.bbieId, bieType: 'BBIE', enabled: false, editable: false}"></ng-container>
                       } @else {
@@ -2180,7 +2161,7 @@
                                       [matTooltipDisabled]="isValidState(codeList.state) && codeList.state !== 'Deleted'">
                                       <span>{{ codeList.name }}</span>
                                       <span class="f12 ms-auto pe-2"> ({{ codeList.versionId }}@if (codeList.deprecated) {
-                                          <span>, Deprecated</span>
+                                        <span>, Deprecated</span>
                                         }@if (codeList.state === 'Deleted') {
                                           <span>, Deleted</span>
                                         })</span>
@@ -2208,7 +2189,7 @@
                                       [matTooltipDisabled]="isValidState(agency.state) && agency.state !== 'Deleted'">
                                       <span>{{ agency.name }}</span>
                                       <span class="f12 ms-auto pe-2"> ({{ agency.versionId }}@if (agency.deprecated) {
-                                          <span>, Deprecated</span>
+                                        <span>, Deprecated</span>
                                         }@if (agency.state === 'Deleted') {
                                           <span>, Deleted</span>
                                         })</span>
@@ -2299,51 +2280,41 @@
               </mat-tab>
             }
           </mat-tab-group>
+          </div>
         </div>
       }
 
       <!-- BBIE_SC -->
       @if (isBbieScDetail()) {
         <div class="tree-detail-panel scroll">
+          <div class="bie-tab-header-wrap" [class.has-reset]="state === 'WIP'">
+            @if (state === 'WIP') {
+              <button mat-icon-button class="bie-tab-reset-btn" (click)="resetDetail(selectedNode)"
+                matTooltip="Reset detail"
+                [disabled]="isUpdating || access !== 'CanEdit' || !selectedNode.used">
+                <mat-icon>refresh</mat-icon>
+              </button>
+            }
           <mat-tab-group mat-align-tabs="start">
             <mat-tab label="{{ ((selectedNode.displayName && selectedNode.displayName !== selectedNode.name) ? (selectedNode.displayName + ' (' + selectedNode.name + ')') : selectedNode.name) }}">
               <div class="tree-detail-container">
-                <div class="row align-items-center">
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        #detailUsedCheckbox="matCheckbox"
-                        [checked]="used(selectedNode)"
-                        (click)="toggleDetailUsed(selectedNode, $event, detailUsedCheckbox)"
-                        [disabled]="!isUsable(selectedNode)"
-                        matTooltip="This component is required."
-                        [matTooltipDisabled]="!selectedNode.required">
-                        Used
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-3">
-                    <div class="checkbox">
-                      <mat-checkbox color="primary"
-                        [(ngModel)]="asBbieScDetail().bbieSc.deprecated"
-                        [matTooltip]="selectedNode.ccDeprecated ? 'Core Component is deprecated.' : ''"
-                                  [disabled]="!isEditable(selectedNode) || selectedNode.ccDeprecated ||
-                                  (selectedNode.inherited && asBbieScDetail().base.bbieSc.deprecated)">
-                        Deprecated
-                      </mat-checkbox>
-                    </div>
-                  </div>
-                  <div class="col-3"></div>
-                  <div class="col-2"></div>
-                  <div class="col-1">
-                    @if (state === 'WIP') {
-                      <button mat-icon-button (click)="resetDetail(selectedNode)"
-                        matTooltip="Reset detail"
-                        [disabled]="isUpdating || access !== 'CanEdit' || !selectedNode.used">
-                        <mat-icon>refresh</mat-icon>
-                      </button>
-                    }
-                  </div>
+                <div class="bie-checkbox-row">
+                  <mat-checkbox color="primary"
+                    #detailUsedCheckbox="matCheckbox"
+                    [checked]="used(selectedNode)"
+                    (click)="toggleDetailUsed(selectedNode, $event, detailUsedCheckbox)"
+                    [disabled]="!isUsable(selectedNode)"
+                    matTooltip="This component is required."
+                    [matTooltipDisabled]="!selectedNode.required">
+                    Used
+                  </mat-checkbox>
+                  <mat-checkbox color="primary"
+                    [(ngModel)]="asBbieScDetail().bbieSc.deprecated"
+                    [matTooltip]="selectedNode.ccDeprecated ? 'Core Component is deprecated.' : ''"
+                    [disabled]="!isEditable(selectedNode) || selectedNode.ccDeprecated ||
+                                (selectedNode.inherited && asBbieScDetail().base.bbieSc.deprecated)">
+                    Deprecated
+                  </mat-checkbox>
                 </div>
                 <div class="row">
                   <div class="col-6">
@@ -2553,7 +2524,7 @@
                                     [matTooltipDisabled]="isValidState(codeList.state) && codeList.state !== 'Deleted'">
                                     <span>{{ codeList.name }}</span>
                                     <span class="f12 ms-auto pe-2"> ({{ codeList.versionId }}@if (codeList.deprecated) {
-                                        <span>, Deprecated</span>
+                                      <span>, Deprecated</span>
                                       }@if (codeList.state === 'Deleted') {
                                         <span>, Deleted</span>
                                       })</span>
@@ -2588,7 +2559,7 @@
                                     [matTooltipDisabled]="isValidState(agency.state) && agency.state !== 'Deleted'">
                                     <span>{{ agency.name }}</span>
                                     <span class="f12 ms-auto pe-2"> ({{ agency.versionId }}@if (agency.deprecated) {
-                                        <span>, Deprecated</span>
+                                      <span>, Deprecated</span>
                                       }@if (agency.state === 'Deleted') {
                                         <span>, Deleted</span>
                                       })</span>
@@ -2886,7 +2857,7 @@
                                       [matTooltipDisabled]="isValidState(codeList.state) && codeList.state !== 'Deleted'">
                                       <span>{{ codeList.name }}</span>
                                       <span class="f12 ms-auto pe-2"> ({{ codeList.versionId }}@if (codeList.deprecated) {
-                                          <span>, Deprecated</span>
+                                        <span>, Deprecated</span>
                                         }@if (codeList.state === 'Deleted') {
                                           <span>, Deleted</span>
                                         })</span>
@@ -2914,7 +2885,7 @@
                                       [matTooltipDisabled]="isValidState(agency.state) && agency.state !== 'Deleted'">
                                       <span>{{ agency.name }}</span>
                                       <span class="f12 ms-auto pe-2"> ({{ agency.versionId }}@if (agency.deprecated) {
-                                          <span>, Deprecated</span>
+                                        <span>, Deprecated</span>
                                         }@if (agency.state === 'Deleted') {
                                           <span>, Deleted</span>
                                         })</span>
@@ -2992,6 +2963,7 @@
               </mat-tab>
             }
           </mat-tab-group>
+          </div>
         </div>
       }
     </ng-container>

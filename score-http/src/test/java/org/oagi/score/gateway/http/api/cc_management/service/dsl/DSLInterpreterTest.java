@@ -67,4 +67,25 @@ public class DSLInterpreterTest {
     public void fourTermsMixed() {
         assertTruthTable(A + " and " + B + " or " + C + " and " + A, (a, b, c) -> (a && b) || (c && a));
     }
+
+    private static final String KEYWORDS_AND_OR = "\"aaa\" and \"bbb\" or \"ccc\"";
+    private static final String KEYWORDS_OR_AND = "\"aaa\" or \"bbb\" and \"ccc\"";
+
+    @Test
+    public void containsKeywordListAndThenOr() {
+        assertTruthTable("contains(" + KEYWORDS_AND_OR + ")", (a, b, c) -> (a && b) || c);
+    }
+
+    @Test
+    public void containsKeywordListOrThenAnd() {
+        assertTruthTable("contains(" + KEYWORDS_OR_AND + ")", (a, b, c) -> a || (b && c));
+    }
+
+    @Test
+    public void notContainsKeywordListNegatesTheCombinedResult() {
+        assertTruthTable("not contains(\"aaa\" or \"bbb\")", (a, b, c) -> !(a || b));
+        assertTruthTable("not contains(\"aaa\" and \"bbb\")", (a, b, c) -> !(a && b));
+        assertTruthTable("not contains(" + KEYWORDS_AND_OR + ")", (a, b, c) -> !((a && b) || c));
+        assertTruthTable("not contains(" + KEYWORDS_OR_AND + ")", (a, b, c) -> !(a || (b && c)));
+    }
 }

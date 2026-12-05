@@ -1,6 +1,8 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
-import org.jooq.*;
+import org.jooq.DSLContext;
+import org.jooq.Record2;
+import org.jooq.SelectOnConditionStep;
 import org.jooq.tools.StringUtils;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
@@ -12,19 +14,19 @@ import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbiep.BbiepId;
+import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DefaultAwdPriRule;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.dt.DefaultAwdPriRule;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.common.model.Id;
-import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.*;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +34,10 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
@@ -268,11 +273,17 @@ public class BieRepository {
     }
 
     public List<BieReuseReport> getBieReuseReport(TopLevelAsbiepId reusedTopLevelAsbiepId) {
+        // The groups are left out of the path, as the BIE tree does not show them.
         List<Record2<String, String>> propertyTermList = dslContext.select(
                 concat("ASCCP-", ASCCP_MANIFEST.ASCCP_MANIFEST_ID.cast(String.class)),
                 ASCCP.PROPERTY_TERM)
                 .from(ASCCP_MANIFEST)
                 .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
+                .join(ACC_MANIFEST).on(ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
+                .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
+                .where(ACC.OAGIS_COMPONENT_TYPE.notIn(
+                        OagisComponentType.SemanticGroup.getValue(),
+                        OagisComponentType.UserExtensionGroup.getValue()))
                 .fetch();
         Map<String, String> propertyTermMap = new HashMap<>();
         for (Record2<String, String> item : propertyTermList) {
@@ -288,7 +299,7 @@ public class BieRepository {
                 ASCCP.as("reusing_asccp").PROPERTY_TERM.as("reusingPropertyTerm"),
                 ASBIEP.as("reusing_asbiep").DISPLAY_NAME.as("reusingDisplayName"),
                 ASCCP_MANIFEST.as("reusing_asccp_manifest").DEN.as("reusingDen"),
-                ABIE.as("reusing_abie").GUID.as("reusingGuid"),
+                ASBIEP.as("reusing_asbiep").GUID.as("reusingGuid"),
                 APP_USER.as("reusing_app_user").LOGIN_ID.as("reusingOwner"),
                 TOP_LEVEL_ASBIEP.VERSION.as("reusingVersion"),
                 TOP_LEVEL_ASBIEP.STATUS.as("reusingStatus"),
@@ -303,7 +314,7 @@ public class BieRepository {
                 ASCCP.as("reused_asccp").PROPERTY_TERM.as("reusedPropertyTerm"),
                 ASBIEP.DISPLAY_NAME.as("reusedDisplayName"),
                 ASCCP_MANIFEST.as("reused_asccp_manifest").DEN.as("reusedDen"),
-                ABIE.as("reused_abie").GUID.as("reusedGuid"),
+                ASBIEP.GUID.as("reusedGuid"),
                 APP_USER.as("reused_app_user").LOGIN_ID.as("reusedOwner"),
                 TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").VERSION.as("reusedVersion"),
                 TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").STATUS.as("reusedStatus"),
@@ -317,12 +328,10 @@ public class BieRepository {
                 .join(TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep")).on(TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").TOP_LEVEL_ASBIEP_ID.eq(ASBIEP.OWNER_TOP_LEVEL_ASBIEP_ID))
 
                 .join(ASBIEP.as("reusing_asbiep")).on(TOP_LEVEL_ASBIEP.ASBIEP_ID.eq(ASBIEP.as("reusing_asbiep").ASBIEP_ID))
-                .join(ABIE.as("reusing_abie")).on(ASBIEP.as("reusing_asbiep").ROLE_OF_ABIE_ID.eq(ABIE.as("reusing_abie").ABIE_ID))
                 .join(ASCCP_MANIFEST.as("reusing_asccp_manifest")).on(ASBIEP.as("reusing_asbiep").BASED_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.as("reusing_asccp_manifest").ASCCP_MANIFEST_ID))
                 .join(ASCCP.as("reusing_asccp")).on(ASCCP_MANIFEST.as("reusing_asccp_manifest").ASCCP_ID.eq(ASCCP.as("reusing_asccp").ASCCP_ID))
                 .join(APP_USER.as("reusing_app_user")).on(TOP_LEVEL_ASBIEP.OWNER_USER_ID.eq(APP_USER.as("reusing_app_user").APP_USER_ID))
 
-                .join(ABIE.as("reused_abie")).on(ASBIEP.ROLE_OF_ABIE_ID.eq(ABIE.as("reused_abie").ABIE_ID))
                 .join(ASCCP_MANIFEST.as("reused_asccp_manifest")).on(ASBIEP.BASED_ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.as("reused_asccp_manifest").ASCCP_MANIFEST_ID))
                 .join(ASCCP.as("reused_asccp")).on(ASCCP_MANIFEST.as("reused_asccp_manifest").ASCCP_ID.eq(ASCCP.as("reused_asccp").ASCCP_ID))
                 .join(APP_USER.as("reused_app_user")).on(TOP_LEVEL_ASBIEP.as("reused_top_level_asbiep").OWNER_USER_ID.eq(APP_USER.as("reused_app_user").APP_USER_ID))
@@ -348,11 +357,12 @@ public class BieRepository {
         return reports;
     }
 
-    private String pathToDisplay(BieReuseReport report, Map<String, String> nameMap) {
+    /** The path of the reused BIE in the BIE tree; `nameMap` has the names of the ASCCPs that the tree shows. */
+    static String pathToDisplay(BieReuseReport report, Map<String, String> nameMap) {
         List<String> tokens = Arrays.stream(report.getPath().split(">")).filter(e -> e.startsWith("ASCCP-")).collect(Collectors.toList());
         StringBuilder displays = new StringBuilder();
         for (String token : tokens) {
-            if (nameMap.get(token) != null && !nameMap.get(token).contains("Group")) {
+            if (nameMap.get(token) != null) {
                 displays.append("/").append(nameMap.get(token)).append(" ");
             }
         }

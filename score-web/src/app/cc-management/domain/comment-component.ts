@@ -1,12 +1,35 @@
-import {MatSidenav} from '@angular/material/sidenav';
-import {CcAccNodeInfo, CcAsccpNodeInfo, CcBccpNodeInfo, CcDtNodeInfo, CcDtScNodeInfo, CcNodeInfo, Comment} from './core-component-node';
-import {CcNodeService} from './core-component-node.service';
+import { MatSidenav } from '@angular/material/sidenav';
+import { Observable, Subscription } from 'rxjs';
+import { CcAccNodeInfo, CcAsccpNodeInfo, CcBccpNodeInfo, CcDtNodeInfo, CcDtScNodeInfo, CcNodeInfo, Comment } from './core-component-node';
+import { CcNodeService } from './core-component-node.service';
+import { receiveCommentEvent } from './receive-comment-event';
+
+/** What a comment panel needs to show the comments that others post to a thread that its page does not listen to. */
+export interface CommentTopics {
+  /** Listens to a WebSocket destination until the subscription is dropped. */
+  watch(destination: string): Observable<{ body: string }>;
+  /** The destination that the page itself listens to: its events are already handled by the page. */
+  pageTopic(): string;
+  currentUser(): string;
+}
+
+/** The WebSocket destination that the server sends the events of a comment reference to, e.g. `/topic/bccp/12`. */
+export function commentTopic(reference: string): string {
+  const parts = reference.split(/(?<=\D)-(?=\d)/);
+  return '/topic/' + parts[0].toLowerCase() + '/' + parts[1];
+}
 
 export class CommentControl {
+  private threadSubscription: Subscription;
+
   constructor(
     private sidenav: MatSidenav,
     private service: CcNodeService,
-  ) {}
+    private topics?: CommentTopics,
+  ) {
+    // An outside click closes the drawer without closeCommentSlide().
+    sidenav.closedStart?.subscribe(() => this.stopWatching());
+  }
 
   comments: Comment[] = [];
   commentMessage: string = null;
@@ -89,6 +112,9 @@ export class CommentControl {
     if (this.sidenav.opened) {
       this.closeCommentSlide();
     } else {
+      // An outside click closes the drawer without closeCommentSlide(), so a reply or a draft may be left over.
+      this.resetInputs();
+      this.watchThread(this.commentReference);
       this.service.getComments(this.commentReference).subscribe(comments => {
         this.comments = comments;
         this.sidenav.open();
@@ -101,14 +127,42 @@ export class CommentControl {
       return;
     }
 
+    this.stopWatching();
     this.comments = [];
-    this.commentMessage = null;
     this.commentReference = null;
+    this.resetInputs();
+
+    this.sidenav.close();
+  }
+
+  /**
+   * Shows the comments that other users post to the open thread. The page listens to the thread of its root component,
+   * so the thread of another node needs a subscription of its own, for as long as the panel is open.
+   */
+  private watchThread(reference: string) {
+    this.stopWatching();
+    if (!this.topics || commentTopic(reference).toLowerCase() === this.topics.pageTopic().toLowerCase()) {
+      return;
+    }
+    this.threadSubscription = this.topics.watch(commentTopic(reference)).subscribe(message => {
+      const data = JSON.parse(message.body);
+      if (data.action === 'AddComment' && data.properties.actor !== this.topics.currentUser()) {
+        receiveCommentEvent(this, data);
+      }
+    });
+  }
+
+  /** Stops listening to the thread of a node, when the panel is closed or the page is left. */
+  stopWatching() {
+    this.threadSubscription?.unsubscribe();
+    this.threadSubscription = undefined;
+  }
+
+  private resetInputs() {
+    this.commentMessage = null;
     this.replyCommentId = null;
     this.replyMessage = null;
     this.replyOpened = false;
-
-    this.sidenav.close();
   }
 
   openReply(comment: Comment) {

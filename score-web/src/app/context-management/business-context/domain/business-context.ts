@@ -1,8 +1,8 @@
-import {PageRequest, WhoAndWhen} from '../../../basis/basis';
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../../../common/utility';
-import {ScoreUser} from '../../../authentication/domain/auth';
+import { PageRequest, WhoAndWhen } from '../../../basis/basis';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../../../common/utility';
+import { ScoreUser } from '../../../authentication/domain/auth';
 
 export class BusinessContextListRequest {
   filters: {
@@ -20,7 +20,7 @@ export class BusinessContextListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.page.sortActive = params.get('sortActive');
     if (!this.page.sortActive) {

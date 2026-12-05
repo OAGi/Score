@@ -1,10 +1,10 @@
-import {HttpContext, HttpParams} from '@angular/common/http';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MonoTypeOperatorFunction, Observable, throwError} from 'rxjs';
-import {catchError, switchMap} from 'rxjs/operators';
-import {LOG_NOT_FOUND_HANDLED} from '../../authentication/auth.service';
-import {ConfirmDialogComponent} from '../confirm-dialog/confirm-dialog.component';
-import {ConfirmDialogConfig} from '../confirm-dialog/confirm-dialog.domain';
+import { HttpContext, HttpParams } from '@angular/common/http';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MonoTypeOperatorFunction, Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import { LOG_NOT_FOUND_HANDLED } from '../../authentication/auth.service';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogConfig } from '../confirm-dialog/confirm-dialog.domain';
 
 /**
  * The history (log) a revision goes on from, or a cancel goes back to, can be missing, which only happens when it was

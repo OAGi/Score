@@ -32,7 +32,7 @@ This tab provides analytics about core components and comprises the following pa
 -  "My core components by states".
    This panel displays the number of core components owned by the current user by state.
 
--  "Core components by users and states".
+-  "Core components by users".
    This panel displays the number of core components by user and by state.
    It includes a "User" filter.
    To narrow the results, click the "User" field and select one or more users.
@@ -58,7 +58,7 @@ The "BIEs" tab provides analytics about BIEs and comprises the following panels:
 -  "My BIEs by states".
    This panel displays the number of BIEs owned by the current user by state for the selected branch.
 
--  "BIEs by users and states".
+-  "BIEs by users".
    This panel displays the number of BIEs by user and by state.
    It also includes a "User" filter.
    To narrow the results, click the "User" field and select one or more users.
@@ -88,7 +88,7 @@ This tab comprises the following panels:
    This panel displays the number of user extensions owned by the current user by state for the selected branch.
    This panel is displayed only to end users.
 
--  "User Extensions by users and states".
+-  "User Extensions by users".
    This panel displays the number of user extensions by user and by state.
    It includes a "User" filter.
    To narrow the results, click the "User" field and select one or more users.

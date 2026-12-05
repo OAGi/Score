@@ -1,12 +1,7 @@
 package org.oagi.score.gateway.http.api.bie_management.model;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
 

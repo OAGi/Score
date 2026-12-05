@@ -185,6 +185,11 @@ public class GenerationContext implements InitializingBean, CcDocument {
     }
 
     @Override
+    public List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return ccDocument.getXbtListByBuiltInType(builtInType);
+    }
+
+    @Override
     public List<AccSummaryRecord> getAccListByBasedAccManifestId(AccManifestId basedAccManifestId) {
         return ccDocument.getAccListByBasedAccManifestId(basedAccManifestId);
     }
@@ -491,6 +496,16 @@ public class GenerationContext implements InitializingBean, CcDocument {
     public XbtSummaryRecord findXbtByName(String name) {
         if (name != null) {
             List<XbtSummaryRecord> xbtList = getXbtListByName(name);
+            if (xbtList != null && !xbtList.isEmpty()) {
+                return xbtList.get(0);
+            }
+        }
+        return null;
+    }
+
+    public XbtSummaryRecord findXbtByBuiltInType(String builtInType) {
+        if (builtInType != null) {
+            List<XbtSummaryRecord> xbtList = getXbtListByBuiltInType(builtInType);
             if (xbtList != null && !xbtList.isEmpty()) {
                 return xbtList.get(0);
             }

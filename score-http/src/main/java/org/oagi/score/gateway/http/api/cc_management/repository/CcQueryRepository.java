@@ -9,6 +9,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.repository.criteria.CcListFilterCriteria;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryCc;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExt;
+import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExtCount;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.common.model.PageRequest;
@@ -22,11 +23,18 @@ public interface CcQueryRepository {
     ResultAndCount<CcListEntryRecord> getCcList(
             CcListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    /**
+     * The distinct DENs of the components of every release, whose words are what a component can be searched by.
+     */
+    List<String> getDistinctDenList();
+
     List<CcListEntryRecord> getBaseAccList(AccManifestId accManifestId);
 
     List<SummaryCc> getSummaryCcList(LibraryId libraryId);
 
     List<SummaryCcExt> getSummaryCcExtList(LibraryId libraryId, ReleaseId releaseId);
+
+    List<SummaryCcExtCount> getSummaryCcExtCounts(LibraryId libraryId);
 
     Collection<CcChangesResponse.CcChange> getCcChanges(ReleaseId releaseId);
 

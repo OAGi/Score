@@ -1,4 +1,4 @@
-<score-list-page [title]="'BIE_COPY.TITLE' | translate" [subtitle]="subtitle">
+<score-list-page [title]="'BIE_COPY.TITLE' | translate" [subtitle]="subtitle" [actionsShown]="selection.selected.length > 0">
   <score-table-view emptyMessage="No Business Context" #tableView [table]="columns" [load]="load" [extraParams]="extraParams"
     [selection]="selection" [rowKey]="rowKey" searchClearsSort rowHover>
 

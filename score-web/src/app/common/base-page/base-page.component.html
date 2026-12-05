@@ -6,7 +6,7 @@
   }
   @if (showToolbar) {
     <div class="ps-2 pe-2">
-      <mat-toolbar [class]="toolbarClass">
+      <mat-toolbar [class]="effectiveToolbarClass">
         @if (title !== null) {
           <span class="title">{{ title }}</span>
         }

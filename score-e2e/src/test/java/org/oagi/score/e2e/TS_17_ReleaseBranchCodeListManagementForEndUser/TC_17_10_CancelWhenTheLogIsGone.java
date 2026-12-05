@@ -17,9 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.oagi.score.e2e.impl.PageHelper.getSnackBarMessage;
-import static org.oagi.score.e2e.impl.PageHelper.getText;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfLoadingContainerElement;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * The history (log) that a cancel goes back to is gone from the database: the end user is asked whether a new history may be
@@ -59,7 +57,7 @@ public class TC_17_10_CancelWhenTheLogIsGone extends BaseTest {
         LogNotFoundDialog.awaitOpened(getDriver());
         // the user does not let a new log be written: nothing is changed
         LogNotFoundDialog.decline(getDriver());
-        getDriver().navigate().refresh();
+        editCodeListPage.openPage();
         assertEquals("WIP", getText(editCodeListPage.getStateField()));
 
         // the user lets it be written
@@ -70,8 +68,7 @@ public class TC_17_10_CancelWhenTheLogIsGone extends BaseTest {
         invisibilityOfLoadingContainerElement(getDriver());
         assertEquals("Canceled", getSnackBarMessage(getDriver()));
 
-        getDriver().navigate().refresh();
-        org.oagi.score.e2e.impl.PageHelper.waitFor(java.time.Duration.ofSeconds(3));
+        editCodeListPage.openPage();
         assertEquals("Production", getText(editCodeListPage.getStateField()));
         assertEquals("1", getText(editCodeListPage.getRevisionField()));
     }

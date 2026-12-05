@@ -1,11 +1,11 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-not-found',
-  templateUrl: './not-found.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./not-found.component.css']
+  imports: [AuthShellComponent],
+  selector: 'score-not-found',
+  templateUrl: './not-found.component.html'
 })
 export class NotFoundComponent {
 }

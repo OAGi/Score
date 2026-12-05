@@ -1,38 +1,56 @@
-import {ChangeDetectionStrategy, Component, HostListener, inject, OnInit, viewChild} from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {CodelistListDialogComponent} from '../codelist-list-dialog/codelist-list-dialog.component';
-import {ContextSchemeService} from '../domain/context-scheme.service';
-import {ContextSchemeSummary, ContextSchemeUpdateRequest, ContextSchemeValue} from '../domain/context-scheme';
-import {BusinessContextService} from '../../business-context/domain/business-context.service';
-import {MatCheckboxChange} from '@angular/material/checkbox';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ContextSchemeValueDialogComponent} from '../context-scheme-value-dialog/context-scheme-value-dialog.component';
-import {SelectionModel} from '@angular/cdk/collections';
-import {CONTEXT_SCHEME_VALUE_TABLE, contextSchemeValueMatches} from '../domain/context-scheme-value.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
-import {hashCode} from '../../../common/utility';
-import {CodeList, CodeListDetails, CodeListListEntry, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
-import {forkJoin, ReplaySubject} from 'rxjs';
-import {v4 as uuid} from 'uuid';
-import {FormControl} from '@angular/forms';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {ContextCategoryService} from '../../context-category/domain/context-category.service';
-import {ContextCategorySummary} from '../../context-category/domain/context-category';
-import {CodeListService} from '../../../code-list-management/domain/code-list.service';
-import {finalize, switchMap} from 'rxjs/operators';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
-import {resolveCodeListLoad} from '../domain/context-scheme-code-list-load';
+import { ChangeDetectionStrategy, Component, HostListener, inject, OnInit, viewChild } from '@angular/core';
+import { Location, AsyncPipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CodelistListDialogComponent } from '../codelist-list-dialog/codelist-list-dialog.component';
+import { ContextSchemeService } from '../domain/context-scheme.service';
+import { ContextSchemeSummary, ContextSchemeUpdateRequest, ContextSchemeValue } from '../domain/context-scheme';
+import { BusinessContextService } from '../../business-context/domain/business-context.service';
+import { MatCheckboxChange } from '@angular/material/checkbox';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ContextSchemeValueDialogComponent } from '../context-scheme-value-dialog/context-scheme-value-dialog.component';
+import { SelectionModel } from '@angular/cdk/collections';
+import { CONTEXT_SCHEME_VALUE_SEARCH, CONTEXT_SCHEME_VALUE_TABLE } from '../domain/context-scheme-value.table';
+import { createTableColumns, ScoreTableViewComponent } from '../../../common/score-table';
+import { searchRows, searchedInMemoryLoad } from '../../../common/list-search/searched-in-memory-load';
+import { SpellingCorrectionService } from '../../../common/list-search/spelling-correction';
+import { hashCode, HighlightSearch } from '../../../common/utility';
+import { CodeList, CodeListDetails, CodeListListEntry, CodeListValueDetails } from '../../../code-list-management/domain/code-list';
+import { forkJoin, ReplaySubject } from 'rxjs';
+import { v4 as uuid } from 'uuid';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { ContextCategoryService } from '../../context-category/domain/context-category.service';
+import { ContextCategorySummary } from '../../context-category/domain/context-category';
+import { CodeListService } from '../../../code-list-management/domain/code-list.service';
+import { finalize, switchMap } from 'rxjs/operators';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../../common/app-title.strategy';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
+import { resolveCodeListLoad } from '../domain/context-scheme-code-list-load';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../../common/detail-card/detail-card.component';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { MatCardActions } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
+import { ContextSchemeListComponent } from '../context-scheme-list/context-scheme-list.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-context-scheme-detail',
-  templateUrl: './context-scheme-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./context-scheme-detail.component.css']
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, MatCardActions, MatIcon, AsyncPipe, HighlightSearch],
+  selector: 'score-context-scheme-detail',
+  styleUrl: './context-scheme-detail.component.css',
+  templateUrl: './context-scheme-detail.component.html'
 })
 export class ContextSchemeDetailComponent implements OnInit {
   private service = inject(ContextSchemeService);
@@ -46,7 +64,6 @@ export class ContextSchemeDetailComponent implements OnInit {
   private dialog = inject(MatDialog);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title = 'Edit Context Scheme';
   isUpdating: boolean;
@@ -81,9 +98,10 @@ export class ContextSchemeDetailComponent implements OnInit {
 
   /** The values that the table lists. */
   values: ContextSchemeValue[] = [];
-  readonly load = inMemoryLoad(CONTEXT_SCHEME_VALUE_TABLE, (): ContextSchemeValue[] => this.values, {},
-    (row, params) => contextSchemeValueMatches(row, params.get('search')));
-  readonly allRows = () => this.values;
+  readonly load = searchedInMemoryLoad(CONTEXT_SCHEME_VALUE_TABLE, (): ContextSchemeValue[] => this.values, undefined,
+    CONTEXT_SCHEME_VALUE_SEARCH, inject(SpellingCorrectionService));
+  /** What the header checkbox selects: the values that the search finds, not the ones that it hides. */
+  readonly allRows = () => searchRows<ContextSchemeValue>(this.view().shownSearchTerm(), this.values, CONTEXT_SCHEME_VALUE_SEARCH);
   readonly rowKey = (row: ContextSchemeValue) => row.guid;
   readonly rowSelectable = (row: ContextSchemeValue) => !row.used;
 
@@ -254,7 +272,6 @@ export class ContextSchemeDetailComponent implements OnInit {
       });
   }
 
-
   _updateDataSource(data: ContextSchemeValue[]) {
     this.values = data;
     this.contextSchemeUpdateRequest.contextSchemeValueList = data;
@@ -325,9 +342,15 @@ export class ContextSchemeDetailComponent implements OnInit {
   doUpdate() {
     this.isUpdating = true;
 
-    this.service.update(this.contextSchemeUpdateRequest).pipe(finalize(() => {
-      this.isUpdating = false;
-    })).subscribe(_ => {
+    this.service.update(this.contextSchemeUpdateRequest).pipe(
+      // The server gives the new values their IDs: without them, the next update would replace those values.
+      switchMap(_ => this.service.getContextSchemeValues(this.contextSchemeUpdateRequest.contextSchemeId)),
+      finalize(() => {
+        this.isUpdating = false;
+      })
+    ).subscribe(values => {
+      this.selection.clear();
+      this._updateDataSource(values);
       this.hashCode = hashCode(this.contextSchemeUpdateRequest);
       setAppTitleIfPresent(this.titleService, this.contextSchemeUpdateRequest.schemeName, 'Context Scheme');
       this.snackBar.open('Updated', '', {

@@ -1,8 +1,8 @@
-import {HttpClient, HttpParams} from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {Observable} from 'rxjs';
-import {askToWriteNewLog, logOptions} from '../../common/log-not-found/log-not-found';
+import { MatDialog } from '@angular/material/dialog';
+import { Observable } from 'rxjs';
+import { askToWriteNewLog, logOptions } from '../../common/log-not-found/log-not-found';
 import {
   AgencyIdListCreateResponse,
   AgencyIdListDetails,
@@ -11,70 +11,70 @@ import {
   AgencyIdListValueSummary,
   withDefaultFlags
 } from './agency-id-list';
-import {PageResponse} from '../../basis/basis';
-import {Comment} from '../../cc-management/domain/core-component-node';
-import {map} from 'rxjs/operators';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
+import { CorrectedPageResponse } from '../../basis/basis';
+import { Comment } from '../../cc-management/domain/core-component-node';
+import { map } from 'rxjs/operators';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AgencyIdListService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
 
-  getAgencyIdListListPage(params: HttpParams): Observable<PageResponse<AgencyIdListListEntry>> {
-    return this.http.get<PageResponse<AgencyIdListListEntry>>('/api/agency-id-lists', {params}).pipe(
-        map((res: PageResponse<AgencyIdListListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+  getAgencyIdListListPage(params: HttpParams): Observable<CorrectedPageResponse<AgencyIdListListEntry>> {
+    return this.http.get<CorrectedPageResponse<AgencyIdListListEntry>>('/api/agency-id-lists', { params }).pipe(
+      map((res: CorrectedPageResponse<AgencyIdListListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
   getAgencyIdListDetails(manifestId): Observable<AgencyIdListDetails> {
     return this.http.get<AgencyIdListDetails>('/api/agency-id-lists/' + manifestId).pipe(
-        map((elm: AgencyIdListDetails) => ({
-          ...elm,
-          valueList: (elm.valueList || []).map(withDefaultFlags),
-          agencyIdListValue: elm.agencyIdListValue || new AgencyIdListValueSummary(),
-          namespace: elm.namespace || new NamespaceSummary(),
-          created: {
-            ...elm.created,
-            when: new Date(elm.created.when),
-          },
-          lastUpdated: {
-            ...elm.lastUpdated,
-            when: new Date(elm.lastUpdated.when),
-          }
-        }))
+      map((elm: AgencyIdListDetails) => ({
+        ...elm,
+        valueList: (elm.valueList || []).map(withDefaultFlags),
+        agencyIdListValue: elm.agencyIdListValue || new AgencyIdListValueSummary(),
+        namespace: elm.namespace || new NamespaceSummary(),
+        created: {
+          ...elm.created,
+          when: new Date(elm.created.when),
+        },
+        lastUpdated: {
+          ...elm.lastUpdated,
+          when: new Date(elm.lastUpdated.when),
+        }
+      }))
     );
   }
 
   getPrevAgencyIdListDetails(manifestId): Observable<AgencyIdListDetails> {
     return this.http.get<AgencyIdListDetails>('/api/agency-id-lists/' + manifestId + '/prev').pipe(
-        map((elm: AgencyIdListDetails) => ({
-          ...elm,
-          valueList: (elm.valueList || []).map(withDefaultFlags),
-          agencyIdListValue: elm.agencyIdListValue || new AgencyIdListValueSummary(),
-          namespace: elm.namespace || new NamespaceSummary(),
-          created: {
-            ...elm.created,
-            when: new Date(elm.created.when),
-          },
-          lastUpdated: {
-            ...elm.lastUpdated,
-            when: new Date(elm.lastUpdated.when),
-          }
-        }))
+      map((elm: AgencyIdListDetails) => ({
+        ...elm,
+        valueList: (elm.valueList || []).map(withDefaultFlags),
+        agencyIdListValue: elm.agencyIdListValue || new AgencyIdListValueSummary(),
+        namespace: elm.namespace || new NamespaceSummary(),
+        created: {
+          ...elm.created,
+          when: new Date(elm.created.when),
+        },
+        lastUpdated: {
+          ...elm.lastUpdated,
+          when: new Date(elm.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -82,7 +82,7 @@ export class AgencyIdListService {
     const params = new HttpParams()
         .set('releaseId', releaseId.toString());
 
-    return this.http.get<AgencyIdListSummary[]>('/api/agency-id-lists/summaries', {params});
+    return this.http.get<AgencyIdListSummary[]>('/api/agency-id-lists/summaries', { params });
   }
 
   create(releaseId: number, basedAgencyIdListManifestId?: number): Observable<AgencyIdListCreateResponse> {
@@ -153,6 +153,11 @@ export class AgencyIdListService {
     });
   }
 
+  /** Whether the branch has an Agency ID List that is not deleted, whatever the list page is filtered by. */
+  hasActiveAgencyIdList(releaseId: number): Observable<boolean> {
+    return this.http.get<boolean>('/api/agency-id-lists/has-active', { params: new HttpParams().set('releaseId', '' + releaseId) });
+  }
+
   checkUniqueness(agencyIdList: AgencyIdListDetails): Observable<boolean> {
     let params = new HttpParams()
         .set('releaseId', '' + agencyIdList.release.releaseId)
@@ -165,7 +170,7 @@ export class AgencyIdListService {
       params = params.set('agencyIdListManifestId', '' + agencyIdList.agencyIdListManifestId);
     }
 
-    return this.http.get<boolean>('/api/agency-id-lists/check-uniqueness', {params});
+    return this.http.get<boolean>('/api/agency-id-lists/check-uniqueness', { params });
   }
 
   checkNameUniqueness(agencyIdList: AgencyIdListDetails): Observable<boolean> {
@@ -176,7 +181,7 @@ export class AgencyIdListService {
       params = params.set('agencyIdListManifestId', '' + agencyIdList.agencyIdListManifestId);
     }
 
-    return this.http.get<boolean>('/api/agency-id-lists/check-name-uniqueness', {params});
+    return this.http.get<boolean>('/api/agency-id-lists/check-name-uniqueness', { params });
   }
 
   makeNewRevision(agencyIdList: AgencyIdListDetails, recreateLog = false): Observable<any> {

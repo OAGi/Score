@@ -1,11 +1,10 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  standalone: false,
-  selector: 'score-footer',
-  templateUrl: './footer.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./footer.component.css']
+  selector: 'score-footer',
+  styleUrl: './footer.component.css',
+  templateUrl: './footer.component.html'
 })
 export class FooterComponent implements OnInit {
 

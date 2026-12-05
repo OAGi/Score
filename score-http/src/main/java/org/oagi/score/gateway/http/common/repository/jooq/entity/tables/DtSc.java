@@ -4,34 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.Index;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Indexes;
@@ -43,12 +19,17 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtScMani
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtUsageRule.DtUsageRulePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.DtScRecord;
 
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+
 
 /**
  * This table represents the supplementary component (SC) of a DT. Revision is
  * not tracked at the supplementary component. It is considered intrinsic part
  * of the DT. In other words, when a new revision of a DT is created a new set
- * of supplementary components is created along with it. 
+ * of supplementary components is created along with it.
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class DtSc extends TableImpl<DtScRecord> {
@@ -172,7 +153,7 @@ public class DtSc extends TableImpl<DtScRecord> {
      * The column <code>dt_sc.owner_user_id</code>. Foreign key to the APP_USER
      * table. This is the user who owns the entity, is allowed to edit the
      * entity, and who can transfer the ownership to another user.
-     * 
+     *
      * The ownership can change throughout the history, but undoing shouldn't
      * rollback the ownership.
      */
@@ -214,7 +195,7 @@ public class DtSc extends TableImpl<DtScRecord> {
     }
 
     private DtSc(Name alias, Table<DtScRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("This table represents the supplementary component (SC) of a DT. Revision is not tracked at the supplementary component. It is considered intrinsic part of the DT. In other words, when a new revision of a DT is created a new set of supplementary components is created along with it. "), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("This table represents the supplementary component (SC) of a DT. Revision is not tracked at the supplementary component. It is considered intrinsic part of the DT. In other words, when a new revision of a DT is created a new set of supplementary components is created along with it. "), TableOptions.table(), where);
     }
 
     /**
@@ -267,7 +248,7 @@ public class DtSc extends TableImpl<DtScRecord> {
 
         @Override
         public DtScPath as(Table<?> alias) {
-            return new DtScPath(alias.getQualifiedName(), this);
+            return new DtScPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -450,7 +431,7 @@ public class DtSc extends TableImpl<DtScRecord> {
 
     @Override
     public DtSc as(Table<?> alias) {
-        return new DtSc(alias.getQualifiedName(), this);
+        return new DtSc(alias.getUnqualifiedName(), this);
     }
 
     /**

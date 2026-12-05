@@ -15,6 +15,7 @@ export class BIEProperties {
 
 export class FunctionsRequiringEmailTransmissionProperties {
   enabled: boolean;
+  webBaseUrlConfigured: boolean;
 }
 
 export class BrowseStandardModeProperties {
@@ -61,6 +62,7 @@ export class UserToken {
 
     this.functionsRequiringEmailTransmission = new FunctionsRequiringEmailTransmissionProperties();
     this.functionsRequiringEmailTransmission.enabled = false;
+    this.functionsRequiringEmailTransmission.webBaseUrlConfigured = true;
 
     this.browseStandardMode = new BrowseStandardModeProperties();
     this.browseStandardMode.enabled = false;

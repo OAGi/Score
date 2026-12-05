@@ -1,8 +1,8 @@
-import {vi} from 'vitest';
-import {of} from 'rxjs';
-import {FormControl} from '@angular/forms';
-import {httpUrlValidator, optionalEmailValidator} from '../oas-doc-url.validator';
-import {OasDocCreateComponent} from './oas-doc-create.component';
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { FormControl } from '@angular/forms';
+import { httpUrlValidator, optionalEmailValidator } from '../oas-doc-url.validator';
+import { OasDocCreateComponent } from './oas-doc-create.component';
 
 /**
  * Issue #1610 / #1760: a newly created OpenAPI document defaults to the OpenAPI 3.1 family
@@ -35,8 +35,8 @@ describe('OasDocCreateComponent', () => {
 describe('OasDocCreateComponent.create duplicate check', () => {
   function ctx(unique: boolean): any {
     const c: any = {
-      oasDoc: {title: 'dup title', openAPIVersion: '3.1', version: '1.0', licenseName: 'MIT'},
-      openAPIService: {checkUniqueness: vi.fn(() => of(unique))},
+      oasDoc: { title: 'dup title', openAPIVersion: '3.1', version: '1.0', licenseName: 'MIT' },
+      openAPIService: { checkUniqueness: vi.fn(() => of(unique)) },
       doCreate: vi.fn(),
       openDialogOasDocCreate: vi.fn(),
     };
@@ -60,9 +60,9 @@ describe('OasDocCreateComponent.create duplicate check', () => {
   });
 
   it('opens a dialog that does not mention the License Name', () => {
-    const dialogConfig: any = {data: {}};
-    const open = vi.fn(() => ({afterClosed: () => of(undefined)}));
-    const c: any = {confirmDialogService: {newConfig: () => dialogConfig, open}};
+    const dialogConfig: any = { data: {} };
+    const open = vi.fn(() => ({ afterClosed: () => of(undefined) }));
+    const c: any = { confirmDialogService: { newConfig: () => dialogConfig, open } };
     OasDocCreateComponent.prototype.openDialogOasDocCreate.call(c);
     expect(open).toHaveBeenCalledWith(dialogConfig);
     expect(dialogConfig.data.content[0]).not.toMatch(/license/i);
@@ -77,7 +77,7 @@ describe('OasDocCreateComponent.isDisabled with invalid URL / email fields', () 
   function ctx(): any {
     return {
       disabled: false,
-      oasDoc: {title: 't', openAPIVersion: '3.1', version: '1.0'},
+      oasDoc: { title: 't', openAPIVersion: '3.1', version: '1.0' },
       contactUrl: new FormControl('', [httpUrlValidator]),
       contactEmail: new FormControl('', [optionalEmailValidator]),
       licenseUrl: new FormControl('', [httpUrlValidator]),

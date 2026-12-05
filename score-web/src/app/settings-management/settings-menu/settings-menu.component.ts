@@ -1,18 +1,21 @@
 import { Component, OnInit, Input, inject, ChangeDetectionStrategy } from '@angular/core';
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
+import { MatList, MatListItem } from '@angular/material/list';
+import { RouterLink } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
+import { MatLine } from '@angular/material/grid-list';
 
 @Component({
-  standalone: false,
-  selector: 'score-settings-menu',
-  templateUrl: './settings-menu.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-menu.component.css']
+  imports: [MatList, MatListItem, RouterLink, MatIcon, MatLine],
+  selector: 'score-settings-menu',
+  styleUrl: './settings-menu.component.css',
+  templateUrl: './settings-menu.component.html'
 })
 export class SettingsMenuComponent implements OnInit {
   /** The highlighted entry: Account's pages (PersonalInfo, Password, Passkeys), Preferences or an ApplicationSettings:<section> page. */
   @Input() active: string | null = null;
   private auth = inject(AuthService);
-
 
   ngOnInit(): void {
   }
@@ -22,11 +25,12 @@ export class SettingsMenuComponent implements OnInit {
     return ['PersonalInfo', 'Password', 'Passkeys'].includes(this.active);
   }
 
-  readonly applicationSettingsItems = [
-    {key: 'features', label: 'Application Features'},
-    {key: 'smtp', label: 'SMTP Settings'},
-    {key: 'filename-expressions', label: 'Filename Expressions'},
-    {key: 'web-page', label: 'Web Page Settings'}
+  readonly applicationSettingsItems: { key: string, label: string, indent?: boolean }[] = [
+    { key: 'features', label: 'Application Features' },
+    { key: 'smtp', label: 'SMTP Settings' },
+    { key: 'mail-templates', label: 'Mail Templates', indent: true },
+    { key: 'filename-expressions', label: 'Filename Expressions' },
+    { key: 'web-page', label: 'Web Page Settings' }
   ];
 
   /** Application settings is highlighted on all of its pages. */

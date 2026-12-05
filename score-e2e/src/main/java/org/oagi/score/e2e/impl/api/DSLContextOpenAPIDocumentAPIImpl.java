@@ -4,13 +4,7 @@ import org.jooq.DSLContext;
 import org.jooq.types.ULong;
 import org.oagi.score.e2e.api.APIFactory;
 import org.oagi.score.e2e.api.OpenAPIDocumentAPI;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasDocRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasMessageBodyRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasOperationRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasRequestRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasResourceRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasResponseRecord;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.OasServerRecord;
+import org.oagi.score.e2e.impl.api.jooq.entity.tables.records.*;
 import org.oagi.score.e2e.obj.AppUserObject;
 import org.oagi.score.e2e.obj.OpenAPIDocumentObject;
 import org.oagi.score.e2e.obj.TopLevelASBIEPObject;
@@ -19,13 +13,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_DOC;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_MESSAGE_BODY;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_OPERATION;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_REQUEST;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_RESOURCE;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_RESPONSE;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.OAS_SERVER;
+import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.*;
 
 public class DSLContextOpenAPIDocumentAPIImpl implements OpenAPIDocumentAPI {
 

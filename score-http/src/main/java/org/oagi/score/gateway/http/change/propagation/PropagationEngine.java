@@ -2,14 +2,7 @@ package org.oagi.score.gateway.http.change.propagation;
 
 import org.oagi.score.gateway.http.change.ChangeEvent;
 
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Runs the handlers until nothing new is derived. The events a handler derives stay in the engine: the whole cascade is computed

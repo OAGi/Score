@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.integration_management.github.controller;
 
-import tools.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
@@ -12,9 +11,14 @@ import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.integration_management.github.handler.GitHubWebhookEventDispatcher;
+import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueMilestoneRecord;
 import org.oagi.score.gateway.http.api.integration_management.github.model.ProjectFieldOptions;
 import org.oagi.score.gateway.http.api.integration_management.github.service.GitHubIntegrationService;
 import org.oagi.score.gateway.http.api.integration_management.github.service.GitHubIssueLinkService;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.common.model.PageRequest;
+import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,21 +27,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
+import static org.oagi.score.gateway.http.common.util.ControllerUtils.pageRequest;
 import static org.springframework.util.StringUtils.hasText;
 
 /**
  * Per-user GitHub connection endpoints (issue #1533).
  * Reached by the SPA as /api/integration/github/* (the dev proxy / gateway strips the /api prefix).
- * The /callback endpoint is permitAll (see SecurityConfiguration) and protected by the OAuth state token.
+ * The /callback endpoint is permitAll (see SecurityConfiguration) and only issues a short-lived
+ * single-use handoff token to the SPA; the authenticated /complete endpoint verifies the signed-in
+ * user matches the initiating user before exchanging the OAuth code.
  */
 @RestController
 @Tag(name = "Integration - GitHub", description = "Per-user GitHub account connection")
@@ -95,6 +99,12 @@ public class GitHubIntegrationController {
 
     public record IssueLookupResponseItem(String ccType, BigInteger manifestId,
                                           List<GitHubIssueLinkService.LinkedIssue> issues) {
+    }
+
+    public record CompleteConnectRequest(String handoff) {
+    }
+
+    public record CompleteConnectResponse(String returnUrl) {
     }
 
     /** Parses a request component type into a supported {@link CcType}; the type is required. */
@@ -173,6 +183,33 @@ public class GitHubIntegrationController {
         return new ProjectFieldResponse(field.projectTitle(), field.name(), options);
     }
 
+    /** The milestones of the GitHub issues linked to the components of a library, for the Home page. */
+    @GetMapping("/library-issues/milestones")
+    public List<GitHubIssueMilestoneRecord> libraryMilestones(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId) {
+        return issueLinkService.getLibraryMilestones(sessionService.asScoreUser(user), libraryId);
+    }
+
+    /** One page of the GitHub issues of a milestone that are linked to the components of a library. */
+    @GetMapping("/library-issues")
+    public PageResponse<GitHubIssueLinkService.LibraryIssue> libraryIssues(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "milestone") String milestone,
+            @RequestParam(name = "state", defaultValue = "open") String state,
+            @RequestParam(name = "mine", defaultValue = "false") boolean mine,
+            @RequestParam(name = "sortActive", defaultValue = "linkedAt") String sortActive,
+            @RequestParam(name = "sortDirection", defaultValue = "desc") String sortDirection,
+            @RequestParam(name = "pageIndex", defaultValue = "0") Integer pageIndex,
+            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        PageRequest pageRequest = pageRequest(pageIndex, pageSize, sortActive, sortDirection);
+        ResultAndCount<GitHubIssueLinkService.LibraryIssue> issues = issueLinkService.getLibraryIssues(
+                sessionService.asScoreUser(user), libraryId, milestone, "closed".equalsIgnoreCase(state), mine,
+                pageRequest);
+        return new PageResponse<>(issues.result(), pageRequest.pageIndex(), pageRequest.pageSize(), issues.count());
+    }
+
     /** Starts the OAuth authorization-code flow (full-page redirect to GitHub). */
     @GetMapping("/connect")
     public void connect(@AuthenticationPrincipal AuthenticatedPrincipal user,
@@ -186,16 +223,39 @@ public class GitHubIntegrationController {
         response.sendRedirect(service.beginConnect(requester, returnUrl));
     }
 
-    /** OAuth callback: exchanges the code for a token, persists it, and returns the user to the SPA. */
+    /**
+     * OAuth callback (permitAll): validates that {@code state} exists in Redis, stores a short-lived
+     * single-use handoff token, and redirects the browser to the SPA callback route without exchanging
+     * the authorization code or exposing {@code code}/{@code state} in the SPA URL.
+     */
     @GetMapping("/callback")
     public void callback(@RequestParam(name = "code", required = false) String code,
                          @RequestParam(name = "state", required = false) String state,
                          HttpServletResponse response) throws IOException {
-        String returnUrl = null;
+        String redirectUrl = null;
         if (hasText(code) && hasText(state)) {
-            returnUrl = service.completeCallback(code, state);
+            redirectUrl = service.createCallbackHandoff(code, state);
         }
-        response.sendRedirect(hasText(returnUrl) ? returnUrl : service.getWebBaseUrl());
+        response.sendRedirect(hasText(redirectUrl) ? redirectUrl : service.getWebBaseUrl());
+    }
+
+    /**
+     * Completes the OAuth connection for the authenticated user by consuming the single-use handoff token
+     * issued by {@link #callback}, verifying that the authenticated user matches the initiating user
+     * before exchanging the OAuth code, and returning the validated {@code returnUrl}.
+     */
+    @PostMapping("/complete")
+    public ResponseEntity<CompleteConnectResponse> complete(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestBody(required = false) CompleteConnectRequest request) {
+        ScoreUser requester = sessionService.asScoreUser(user);
+        String handoff = (request == null) ? null : request.handoff();
+        GitHubIntegrationService.CompleteConnectResult result = service.completeConnect(requester, handoff);
+        return switch (result.status()) {
+            case SUCCESS -> ResponseEntity.ok(new CompleteConnectResponse(result.returnUrl()));
+            case USER_MISMATCH -> ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            case INVALID_HANDOFF, TOKEN_EXCHANGE_FAILED -> ResponseEntity.badRequest().build();
+        };
     }
 
     /** Disconnects the current user's GitHub account. */

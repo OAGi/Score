@@ -1,0 +1,149 @@
+.settings-layout {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: auto 0 minmax(0, calc(100% - 296px - 24px));
+  grid-gap: 24px;
+  padding: 8px;
+}
+
+.layout-main {
+  grid-column: 2/span 2;
+}
+
+.template-intro {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.template-error {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.placeholders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+}
+
+.placeholders-label {
+  color: #6b7785;
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.placeholder {
+  background: #f1f4f8;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  color: #243447;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 1px 6px;
+}
+
+.placeholder:hover {
+  background: #e4eaf1;
+}
+
+/* The content and the preview are side by side and as high as each other; the preview can be folded away. */
+.mail-panes {
+  display: flex;
+  gap: 24px;
+}
+
+.pane {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mail-panes.preview-closed .pane-preview {
+  display: none;
+}
+
+.pane-header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.pane-header .subsubhead-heading {
+  margin: 0;
+}
+
+.pane-status {
+  color: #6b7785;
+  font-size: 12px;
+}
+
+.pane-status.error {
+  color: #f44336;
+}
+
+.pane-body {
+  height: 680px;
+}
+
+/* The email in a frame that has no script, as large as the box of the pane. */
+.mail-preview {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  box-sizing: border-box;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.mail-preview-text {
+  margin: 0;
+  overflow: auto;
+  padding: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pane-tabs {
+  display: none;
+}
+
+/* On a narrow screen there is room for one of them: they are tabs, and the names of the panes and the fold button are not needed. */
+@media (max-width: 1199.98px) {
+  .pane-tabs {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .mail-panes {
+    display: block;
+  }
+
+  .pane {
+    display: none;
+  }
+
+  .mail-panes.show-content .pane-content,
+  .mail-panes.show-preview .pane-preview {
+    display: flex;
+  }
+
+  .pane-title,
+  .pane-toggle {
+    display: none;
+  }
+
+  .pane-header {
+    min-height: 28px;
+  }
+}
+
+.library-divider {
+  color: #cccccc;
+}

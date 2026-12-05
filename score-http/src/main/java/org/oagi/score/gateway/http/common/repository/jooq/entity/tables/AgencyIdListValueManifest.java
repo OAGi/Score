@@ -4,32 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -38,6 +16,10 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AgencyId
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeListManifest.CodeListManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Release.ReleasePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AgencyIdListValueManifestRecord;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -137,7 +119,7 @@ public class AgencyIdListValueManifest extends TableImpl<AgencyIdListValueManife
     }
 
     private AgencyIdListValueManifest(Name alias, Table<AgencyIdListValueManifestRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("A release-specific handle to an AGENCY_ID_LIST_VALUE record, pinning a value within an agency identification list to a RELEASE and to its owning AGENCY_ID_LIST_MANIFEST. It carries the revision chain, referencing the corresponding AGENCY_ID_LIST_VALUE_MANIFEST records in the previous and next releases."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("A release-specific handle to an AGENCY_ID_LIST_VALUE record, pinning a value within an agency identification list to a RELEASE and to its owning AGENCY_ID_LIST_MANIFEST. It carries the revision chain, referencing the corresponding AGENCY_ID_LIST_VALUE_MANIFEST records in the previous and next releases."), TableOptions.table(), where);
     }
 
     /**
@@ -192,7 +174,7 @@ public class AgencyIdListValueManifest extends TableImpl<AgencyIdListValueManife
 
         @Override
         public AgencyIdListValueManifestPath as(Table<?> alias) {
-            return new AgencyIdListValueManifestPath(alias.getQualifiedName(), this);
+            return new AgencyIdListValueManifestPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -339,7 +321,7 @@ public class AgencyIdListValueManifest extends TableImpl<AgencyIdListValueManife
 
     @Override
     public AgencyIdListValueManifest as(Table<?> alias) {
-        return new AgencyIdListValueManifest(alias.getQualifiedName(), this);
+        return new AgencyIdListValueManifest(alias.getUnqualifiedName(), this);
     }
 
     /**

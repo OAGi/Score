@@ -16,10 +16,7 @@ import org.oagi.score.gateway.http.api.context_management.context_category.repos
 import org.oagi.score.gateway.http.api.context_management.context_category.service.ContextCategoryQueryService;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.model.ContextSchemeSummaryRecord;
 import org.oagi.score.gateway.http.api.context_management.context_scheme.service.ContextSchemeQueryService;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -96,7 +93,7 @@ public class ContextCategoryQueryController {
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
     @GetMapping()
-    public PageResponse<ContextCategoryListEntryRecord> getContextCategoryList(
+    public CorrectedPageResponse<ContextCategoryListEntryRecord> getContextCategoryList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "name", required = false)
@@ -170,14 +167,9 @@ public class ContextCategoryQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = contextCategoryQueryService.getContextCategoryList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = contextCategoryQueryService.getContextCategoryListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<ContextCategoryListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @Operation(summary = "Retrieve context scheme summaries", description = "Fetches summaries of context schemes for a given context category ID.")

@@ -5,7 +5,7 @@ import {
   TargetField,
   UriMode,
 } from './business-term-import.model';
-import {isValidUri} from './business-term-import.validation';
+import { hasAllowedUriScheme, isValidUri } from './business-term-import.validation';
 
 /**
  * Header aliases used to auto-map common Enterprise Data Platform exports onto connectCenter fields.
@@ -49,7 +49,7 @@ function normalizeHeader(header: string): string {
  * column is present the strategy defaults to SYNTHESIZE (base URL + id column).
  */
 export function autoDetect(headers: string[]): { format: DetectedFormat; mapping: ColumnMapping } {
-  const norm = headers.map(h => ({raw: h, n: normalizeHeader(h)}));
+  const norm = headers.map(h => ({ raw: h, n: normalizeHeader(h) }));
 
   // Walk the aliases in priority order; the first alias that matches exactly one column wins. This
   // both prefers the canonical header over looser synonyms and auto-maps even when a less-specific
@@ -106,7 +106,7 @@ export function autoDetect(headers: string[]): { format: DetectedFormat; mapping
     format = 'GENERIC';
   }
 
-  return {format, mapping};
+  return { format, mapping };
 }
 
 /** Build a URI from a base URL + id (used when the source has no URI column). */
@@ -152,5 +152,5 @@ export function isMappingComplete(mapping: ColumnMapping | null): boolean {
   if (mapping.uriMode === 'COLUMN') {
     return !!mapping.uriColumn;
   }
-  return !!(mapping.uriBase && mapping.uriBase.trim()) && isValidUri(mapping.uriBase.trim()) && !!mapping.uriIdColumn;
+  return !!(mapping.uriBase && mapping.uriBase.trim()) && isValidUri(mapping.uriBase.trim()) && hasAllowedUriScheme(mapping.uriBase.trim()) && !!mapping.uriIdColumn;
 }

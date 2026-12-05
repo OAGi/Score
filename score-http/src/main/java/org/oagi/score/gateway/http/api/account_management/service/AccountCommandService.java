@@ -1,20 +1,14 @@
 package org.oagi.score.gateway.http.api.account_management.service;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.binary.Hex;
 import org.oagi.score.gateway.http.api.DataAccessForbiddenException;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.AccountCreateRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateAccountRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdateEmailRequest;
 import org.oagi.score.gateway.http.api.account_management.controller.payload.UpdatePasswordRequest;
 import org.oagi.score.gateway.http.api.account_management.model.AccountDetailsRecord;
-import org.oagi.score.gateway.http.api.account_management.model.EmailValidationInfo;
 import org.oagi.score.gateway.http.api.account_management.model.OAuth2UserRecord;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
-import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
 import org.oagi.score.gateway.http.api.mail.service.MailService;
 import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
@@ -24,19 +18,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.SpringSecurityMessageSource;
-import org.springframework.security.crypto.encrypt.AesBytesEncryptor;
-import org.springframework.security.crypto.encrypt.BytesEncryptor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.Date;
+import java.time.Duration;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 import static org.springframework.util.StringUtils.hasLength;
 
@@ -44,7 +32,7 @@ import static org.springframework.util.StringUtils.hasLength;
 @Transactional
 public class AccountCommandService {
 
-    private static long EMAIL_VALIDATION_EXPIRATION_TIME_IN_MINUTES = 10;
+    private static final Duration EMAIL_VALIDATION_VALIDITY = Duration.ofMinutes(10);
 
     private final MessageSourceAccessor messages = SpringSecurityMessageSource.getAccessor();
 
@@ -63,9 +51,15 @@ public class AccountCommandService {
     @Autowired
     private MailService mailService;
 
+    @Autowired
+    private EmailValidationTokenStore emailValidationTokens;
+
     public UserId create(ScoreUser requester, AccountCreateRequest request) {
         if (!requester.isAdministrator()) {
             throw new DataAccessForbiddenException("Only admin user can create a new account.");
+        }
+        if (!StringUtils.hasText(request.loginId())) {
+            throw new IllegalArgumentException("Login ID must not be blank.");
         }
 
         var command = repositoryFactory.accountCommandRepository(requester, passwordEncoder);
@@ -99,6 +93,10 @@ public class AccountCommandService {
         // A password of one's own account must be changed through updatePassword, which verifies the old password.
         if (requester.userId().equals(request.userId()) && hasLength(request.newPassword())) {
             throw new DataAccessForbiddenException("The password of your own account can only be changed with the current password.");
+        }
+
+        if (request.loginId() != null && !StringUtils.hasText(request.loginId())) {
+            throw new IllegalArgumentException("Login ID must not be blank.");
         }
 
         var command = repositoryFactory.accountCommandRepository(requester, passwordEncoder);
@@ -151,96 +149,54 @@ public class AccountCommandService {
             // reload
             requester = sessionService.getScoreUserByUserId(requester.userId());
 
-            try {
-                sendEmailValidationRequest(requester, request);
-            } catch (IllegalStateException ignore) {
-            }
+            sendEmailValidationAsBestEffort(requester, request);
         }
 
         return updated;
     }
 
+    /**
+     * Sends the link that verifies the new address, without failing the change of the address when it cannot be sent (the user can
+     * ask for the link again). The failure must not cross the {@link MailService}: a failure that leaves a transactional bean marks
+     * the transaction of the change as rollback-only, even when it is caught here, and the commit then fails and undoes the change.
+     */
+    private void sendEmailValidationAsBestEffort(ScoreUser requester, UpdateEmailRequest request) {
+        if (!configService.isFunctionsRequiringEmailTransmissionEnabled(requester)) {
+            return;
+        }
+        String q = emailValidationTokens.issue(requester.userId(), request.email(), EMAIL_VALIDATION_VALIDITY);
+        mailService.sendNotification(requester,
+                () -> mailService.emailValidation(requester, q, EMAIL_VALIDATION_VALIDITY));
+    }
+
     public void sendEmailValidationRequest(ScoreUser requester, UpdateEmailRequest request) {
         if (!configService.isFunctionsRequiringEmailTransmissionEnabled(requester)) {
-            throw new IllegalStateException("The 'Functions requiring email transmission' feature is disabled. Please check the 'Application Settings'.");
+            throw new IllegalStateException("The 'Email-Based Workflows' feature is disabled. Please enable it in the 'Application Settings'.");
         }
 
         var query = repositoryFactory.accountQueryRepository(requester);
         AccountDetailsRecord accountDetails = query.getAccountDetails(requester.userId());
-        OAuth2UserRecord oAuth2User = query.getOAuth2User(accountDetails.userId());
 
-        SendMailRequest sendMailRequest = new SendMailRequest();
-        sendMailRequest.setTemplateName("email-validation");
-        sendMailRequest.setRecipient(requester);
-        sendMailRequest.setParameters(request.parameters());
+        // A random token that only the server knows, for any account: it has no password to key a link with, or has one that the user
+        // could know of (the login ID is not a secret either).
+        String q = emailValidationTokens.issue(accountDetails.userId(), request.email(), EMAIL_VALIDATION_VALIDITY);
 
-        EmailValidationInfo validationInfo = new EmailValidationInfo(
-                accountDetails.userId(), request.email(), new Date());
-
-        byte[] bytes;
-        try {
-            bytes = JsonMapper.builder().build().writeValueAsBytes(validationInfo);
-        } catch (JacksonException e) {
-            throw new IllegalStateException("Failed to write an email validation info.", e);
-        }
-
-        BytesEncryptor encryptor = new AesBytesEncryptor(
-                (oAuth2User != null) ? oAuth2User.sub() : query.getEncodedPassword(accountDetails.userId()),
-                Hex.encodeHexString(accountDetails.loginId().getBytes()));
-        byte[] encryptedObj = encryptor.encrypt(bytes);
-        String q = Base64.encodeBase64String(encryptedObj);
-
-        String emailValidationLink = (String) sendMailRequest.getParameters().get("email_validation_link");
-        sendMailRequest.getParameters().put("email_validation_link",
-                emailValidationLink + "?q=" + URLEncoder.encode(q, StandardCharsets.UTF_8));
-        mailService.sendMail(requester, sendMailRequest);
+        // The link in the mail is built from the application's own address, not taken from the request.
+        mailService.sendEmailValidation(requester, q, EMAIL_VALIDATION_VALIDITY);
     }
 
     public void verifyEmailValidation(ScoreUser requester, String q) {
 
         var query = repositoryFactory.accountQueryRepository(requester);
         AccountDetailsRecord accountDetails = query.getAccountDetails(requester.userId());
-        OAuth2UserRecord oAuth2User = query.getOAuth2User(accountDetails.userId());
-
-        byte[] decryptedObj;
-        try {
-            BytesEncryptor encryptor = new AesBytesEncryptor(
-                    (oAuth2User != null) ? oAuth2User.sub() : query.getEncodedPassword(accountDetails.userId()),
-                    Hex.encodeHexString(accountDetails.loginId().getBytes()));
-            byte[] decQ = Base64.decodeBase64(q);
-            decryptedObj = encryptor.decrypt(decQ);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("The request does not seem to be intended for the current user or contains incorrect information.", e);
-        }
-
-        EmailValidationInfo emailValidationInfo;
-        try {
-            emailValidationInfo = JsonMapper.builder().build().readValue(decryptedObj, EmailValidationInfo.class);
-        } catch (JacksonException e) {
-            throw new IllegalStateException("Failed to read an email validation info.", e);
-        }
-
-        if (!Objects.equals(emailValidationInfo.userId(), accountDetails.userId())) {
-            throw new IllegalArgumentException("This request is not for the current user.");
-        }
-
-        if (!Objects.equals(emailValidationInfo.email(), accountDetails.email())) {
-            throw new IllegalArgumentException("This request contains an invalid email.");
-        }
-
-        Date now = new Date();
-        if (emailValidationInfo.timestamp().after(now)) {
-            throw new IllegalArgumentException("This request is invalid.");
-        }
-
-        long diff = now.getTime() - emailValidationInfo.timestamp().getTime();
-        long minutes = TimeUnit.MILLISECONDS.toMinutes(diff);
-        if (minutes > EMAIL_VALIDATION_EXPIRATION_TIME_IN_MINUTES) {
-            throw new IllegalArgumentException("This request has been expired.");
-        }
 
         if (accountDetails.emailVerified()) {
             throw new IllegalArgumentException("The email address has already been verified.");
+        }
+
+        if (!emailValidationTokens.consume(accountDetails.userId(), accountDetails.email(), q)) {
+            throw new IllegalArgumentException("The request does not seem to be intended for the current user, contains "
+                    + "incorrect information, has been used, or has expired.");
         }
 
         var command = repositoryFactory.accountCommandRepository(requester, passwordEncoder);
@@ -261,6 +217,11 @@ public class AccountCommandService {
 
         if (!requester.isAdministrator()) {
             throw new AccessControlException(requester);
+        }
+        // Checked before anything is removed: some references have no foreign key, and would be left dangling.
+        if (repositoryFactory.accountQueryRepository(requester).hasData(userId)) {
+            throw new IllegalArgumentException("The account cannot be removed, because there is data that it created, " +
+                    "updated or owns, or a message that it sent. Disable the account instead.");
         }
 
         // app_webauthn_user refers to app_user, and registering starts creating it before any passkey exists.

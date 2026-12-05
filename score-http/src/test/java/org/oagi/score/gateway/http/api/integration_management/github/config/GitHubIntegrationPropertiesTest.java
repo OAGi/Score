@@ -72,6 +72,7 @@ class GitHubIntegrationPropertiesTest {
         ReflectionTestUtils.setField(p, "enabled", true);
         ReflectionTestUtils.setField(p, "clientId", "id");
         ReflectionTestUtils.setField(p, "clientSecret", "secret");
+        ReflectionTestUtils.setField(p, "webBaseUrl", "https://score.example.com");
         ReflectionTestUtils.setField(p, "projectEnabled", true);
         ReflectionTestUtils.setField(p, "projectUrl", "https://github.com/orgs/OAGi/projects/8");
         // Board writes use the connected user's token, so no separate credential is required.
@@ -111,6 +112,36 @@ class GitHubIntegrationPropertiesTest {
         assertThat(effectiveScope("repo,read:project", true)).isEqualTo("repo,read:project,project,read:org");
         assertThat(effectiveScope("", true)).isEqualTo("project,read:org");
         assertThat(effectiveScope(null, true)).isEqualTo("project,read:org");
+    }
+
+    @Test
+    void webBaseUrlIsTheGitHubSettingWhenBothAreSetAndTheOneThatIsSetWhenOnlyOneIs() {
+        assertThat(webBaseUrl("https://github.example.com", "https://score.example.com"))
+                .isEqualTo("https://github.example.com");
+        assertThat(webBaseUrl("", "https://score.example.com")).isEqualTo("https://score.example.com");
+        assertThat(webBaseUrl("https://github.example.com", "")).isEqualTo("https://github.example.com");
+        assertThat(webBaseUrl("", "")).isEmpty();
+    }
+
+    @Test
+    void isNotConfiguredWithoutTheAddressOfTheWebApplication() {
+        GitHubIntegrationProperties p = new GitHubIntegrationProperties();
+        ReflectionTestUtils.setField(p, "enabled", true);
+        ReflectionTestUtils.setField(p, "clientId", "id");
+        ReflectionTestUtils.setField(p, "clientSecret", "secret");
+        ReflectionTestUtils.setField(p, "webBaseUrl", "");
+        ReflectionTestUtils.setField(p, "applicationWebBaseUrl", "");
+        assertThat(p.isConfigured()).isFalse();
+
+        ReflectionTestUtils.setField(p, "applicationWebBaseUrl", "https://score.example.com");
+        assertThat(p.isConfigured()).isTrue();
+    }
+
+    private static String webBaseUrl(String github, String application) {
+        GitHubIntegrationProperties p = new GitHubIntegrationProperties();
+        ReflectionTestUtils.setField(p, "webBaseUrl", github);
+        ReflectionTestUtils.setField(p, "applicationWebBaseUrl", application);
+        return p.getWebBaseUrl();
     }
 
     private static String effectiveScope(String scope, boolean projectEnabled) {

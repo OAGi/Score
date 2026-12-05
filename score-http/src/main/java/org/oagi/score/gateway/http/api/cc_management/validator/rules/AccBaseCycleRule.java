@@ -2,8 +2,8 @@ package org.oagi.score.gateway.http.api.cc_management.validator.rules;
 
 import org.oagi.score.gateway.http.api.cc_management.validator.AccValidationInput;
 import org.oagi.score.gateway.http.api.validation.Location;
-import org.oagi.score.gateway.http.api.validation.ValidationRule;
 import org.oagi.score.gateway.http.api.validation.Severity;
+import org.oagi.score.gateway.http.api.validation.ValidationRule;
 import org.oagi.score.gateway.http.api.validation.Violation;
 import org.springframework.stereotype.Component;
 

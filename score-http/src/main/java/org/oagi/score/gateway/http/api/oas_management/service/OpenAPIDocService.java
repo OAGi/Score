@@ -2,6 +2,8 @@ package org.oagi.score.gateway.http.api.oas_management.service;
 
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
+import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.context_management.business_context.service.BusinessContextQueryService;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
@@ -10,9 +12,8 @@ import org.oagi.score.gateway.http.api.oas_management.repository.BieForOasDocQue
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocCommandRepository;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocQueryRepository;
 import org.oagi.score.gateway.http.api.oas_management.repository.criteria.*;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,15 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigInteger;
+import java.util.*;
 import java.util.regex.Pattern;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasDoc.OAS_DOC;
@@ -62,6 +56,15 @@ public class OpenAPIDocService {
     @Autowired
     private RepositoryFactory repositoryFactory;
 
+    private final SpellingCorrectingSearch documentSpellingCorrectingSearch = new SpellingCorrectingSearch();
+    private final SpellingCorrectingSearch bieSpellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
+
+    @Autowired
+    private BieQueryService bieQueryService;
+
     private OasDocCommandRepository command(ScoreUser requester) {
         return repositoryFactory.oasDocCommandRepository(requester);
     };
@@ -89,6 +92,28 @@ public class OpenAPIDocService {
     public GetOasDocListResponse getOasDocList(ScoreUser requester, GetOasDocListRequest request) {
         GetOasDocListResponse response = query(requester).getOasDocList(request);
         return response;
+    }
+
+    /**
+     * Like {@link #getOasDocList}, but when the title search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<OasDoc> getOasDocListCorrectingSpelling(
+            ScoreUser requester, GetOasDocListRequest request) {
+
+        return documentSpellingCorrectingSearch.search(
+                oasDocsOf(requester, request), request.getTitle(),
+                term -> {
+                    request.setTitle(term);
+                    return oasDocsOf(requester, request);
+                },
+                () -> query(requester).getDistinctOasDocTitleList(),
+                () -> componentWordDictionary.get(requester));
+    }
+
+    private ResultAndCount<OasDoc> oasDocsOf(ScoreUser requester, GetOasDocListRequest request) {
+        GetOasDocListResponse response = getOasDocList(requester, request);
+        return new ResultAndCount<>(response.getResults(), response.getLength());
     }
 
     @Transactional
@@ -190,6 +215,27 @@ public class OpenAPIDocService {
         response.setSize(pageRequest.pageSize());
         response.setLength(result.getLength());
         return response;
+    }
+
+    /**
+     * Like {@link #selectBieForOasDoc}, but when the DEN search finds nothing, the BIEs are searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<BieForOasDoc> selectBieForOasDocCorrectingSpelling(
+            ScoreUser requester, BieForOasDocListRequest request) {
+
+        return bieSpellingCorrectingSearch.search(
+                selectableBiesOf(requester, request), request.getDen(),
+                term -> {
+                    request.setDen(term);
+                    return selectableBiesOf(requester, request);
+                },
+                () -> bieQueryService.getBieSearchNameList(requester));
+    }
+
+    private ResultAndCount<BieForOasDoc> selectableBiesOf(ScoreUser requester, BieForOasDocListRequest request) {
+        PageResponse<BieForOasDoc> page = selectBieForOasDoc(requester, request);
+        return new ResultAndCount<>(page.getList(), page.getLength());
     }
 
     @Transactional
@@ -538,6 +584,61 @@ public class OpenAPIDocService {
                         row.getOasOperationId() == null ? null : row.getOasOperationId().value(), row.getMessageBody(),
                         "messageBody", "This endpoint already has a " + row.getMessageBody() + " body."));
             }
+        }
+        return violations;
+    }
+
+    /**
+     * A verb or a Resource Name that is changed must not make an operation share its path and verb with another one: the
+     * document would hold two operations for one endpoint, each with its own Operation ID, Tag, Error Response and
+     * Security, of which only one can take effect. (Adding a Request or a Response to an endpoint shares its operation.)
+     * An endpoint that already has several operations, as an older or an imported document may, can still be saved: only
+     * an operation whose path or verb is changed here is refused, and only for the endpoint it moves to. An operation is
+     * refused once, for both of its rows (the violation has no Message Body).
+     *
+     * @param stored the operations of the document as they are saved
+     * @param rows   the rows being saved
+     */
+    static List<OasDocViolation> newSplitViolations(List<OasOperationEndpoint> stored, List<BieForOasDoc> rows) {
+        List<OasDocViolation> violations = new ArrayList<>();
+        if (stored == null || stored.isEmpty() || rows == null || rows.isEmpty()) {
+            return violations;
+        }
+        Map<OasOperationId, Endpoint> before = new LinkedHashMap<>();
+        for (OasOperationEndpoint operation : stored) {
+            Endpoint endpoint = Endpoint.of(operation.path(), operation.verb());
+            if (operation.oasOperationId() != null && endpoint != null) {
+                before.put(new OasOperationId(operation.oasOperationId()), endpoint);
+            }
+        }
+        // the Request row and the Response row of an operation may say different ones when only one was edited: the edit is the
+        // one that differs from what is saved
+        Map<OasOperationId, Endpoint> after = new LinkedHashMap<>(before);
+        for (BieForOasDoc row : rows) {
+            Endpoint endpoint = (row == null || row.getOasOperationId() == null)
+                    ? null : Endpoint.of(row.getResourceName(), row.getVerb());
+            if (endpoint != null && before.containsKey(row.getOasOperationId())
+                    && !endpoint.equals(before.get(row.getOasOperationId()))) {
+                after.put(row.getOasOperationId(), endpoint);
+            }
+        }
+        Map<Endpoint, Long> operationsAt = after.values().stream()
+                .collect(java.util.stream.Collectors.groupingBy(e -> e, java.util.stream.Collectors.counting()));
+        Set<OasOperationId> reported = new HashSet<>();
+        for (BieForOasDoc row : rows) {
+            if (row == null || row.getOasOperationId() == null || !before.containsKey(row.getOasOperationId())) {
+                continue;
+            }
+            Endpoint moved = after.get(row.getOasOperationId());
+            Endpoint from = before.get(row.getOasOperationId());
+            if (moved.equals(from) || operationsAt.get(moved) < 2 || !reported.add(row.getOasOperationId())) {
+                continue;
+            }
+            String field = moved.verb().equals(from.verb()) ? "resourceName" : "verb";
+            violations.add(new OasDocViolation(OasDocViolation.Scope.OPERATION, row.getOasOperationId().value(),
+                    null, field, "This Resource Name already has a " + moved.verb()
+                    + " operation. An endpoint has one operation, with one Operation ID, Tag, Error Response and Security: "
+                    + "delete or move the other one first."));
         }
         return violations;
     }
@@ -915,6 +1016,18 @@ public class OpenAPIDocService {
         // Every rule that the rows break is said at once, each with the row it is about.
         List<OasDocViolation> violations = new ArrayList<>();
 
+        // The Request row and the Response row of an operation say its Tag, verb and Operation ID once each: they are
+        // made to agree before the rows are checked and saved, or the row that is saved last would write back what the
+        // other one edited.
+        if (request.getBieForOasDocList() != null) {
+            Set<OasOperationId> operationsWithSeveralRows =
+                    OasOperationRowAgreement.operationsWithSeveralRows(request.getBieForOasDocList());
+            if (!operationsWithSeveralRows.isEmpty()) {
+                violations.addAll(OasOperationRowAgreement.reconcile(request.getBieForOasDocList(),
+                        command(requester).findOperationProperties(request.getOasDocId(), operationsWithSeveralRows)));
+            }
+        }
+
         // Issue #1729: per-operation security overrides are persisted through this path (not the OasDoc
         // create/update path), so validate them against the document's declared schemes the same way the
         // document-level requirements are validated (scheme must exist; scope rules per scheme type).
@@ -943,6 +1056,8 @@ public class OpenAPIDocService {
         violations.addAll(operationIdViolations(command(requester), request.getOasDocId(), submittedOperationIds(request),
                 submittedEndpoints(request)));
         violations.addAll(bodySlotViolations(command(requester), request.getOasDocId(), request));
+        violations.addAll(newSplitViolations(command(requester).findOperationEndpoints(request.getOasDocId()),
+                request.getBieForOasDocList()));
         if (!violations.isEmpty()) {
             throw new OasDocViolationException(violations);
         }

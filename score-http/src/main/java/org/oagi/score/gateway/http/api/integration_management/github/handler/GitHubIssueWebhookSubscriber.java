@@ -1,7 +1,5 @@
 package org.oagi.score.gateway.http.api.integration_management.github.handler;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import org.oagi.score.gateway.http.api.integration_management.github.model.event.GitHubIssueWebhookEvent;
 import org.oagi.score.gateway.http.api.integration_management.github.service.GitHubIssueLinkService;
 import org.oagi.score.gateway.http.common.model.event.EventListenerContainer;
@@ -9,6 +7,8 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Redis subscriber that processes {@link GitHubIssueWebhookEvent}s off the webhook request thread:

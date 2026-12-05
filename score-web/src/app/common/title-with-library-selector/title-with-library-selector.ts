@@ -1,18 +1,18 @@
-import {Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/core';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {ColumnSelectorModule} from '../column-selector/column-selector.module';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { LibrarySummary } from '../../library-management/domain/library';
+
+import { ColumnSelectorComponent } from '../column-selector/column-selector.component';
 
 
 @Component({
-  selector: 'score-title-with-library-selector',
-  templateUrl: './title-with-library-selector.html',
-  styleUrls: ['./title-with-library-selector.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
   imports: [
-    ColumnSelectorModule
+    ColumnSelectorComponent
 ],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: true
+  selector: 'score-title-with-library-selector',
+  styleUrl: './title-with-library-selector.css',
+  templateUrl: './title-with-library-selector.html',
 })
 export class TitleWithLibrarySelector implements OnInit, OnChanges {
 

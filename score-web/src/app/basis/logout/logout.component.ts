@@ -1,12 +1,12 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {AuthService} from '../../authentication/auth.service';
+import { AuthService } from '../../authentication/auth.service';
 
 @Component({
-  standalone: false,
-  selector: 'score-logout',
-  templateUrl: './logout.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./logout.component.css']
+  selector: 'score-logout',
+  standalone: false,
+  styleUrl: './logout.component.css',
+  templateUrl: './logout.component.html'
 })
 export class LogoutComponent implements OnInit {
   auth = inject(AuthService);

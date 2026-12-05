@@ -2,6 +2,7 @@ package org.oagi.score.e2e.impl.page.release;
 
 import org.oagi.score.e2e.impl.PageHelper;
 import org.oagi.score.e2e.impl.page.BasePageImpl;
+import org.oagi.score.e2e.impl.page.SearchBarPageImpl;
 import org.oagi.score.e2e.obj.ReleaseObject;
 import org.oagi.score.e2e.page.BasePage;
 import org.oagi.score.e2e.page.release.ReleaseAssignmentPage;
@@ -10,8 +11,6 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 
 import java.time.Duration;
-
-import org.oagi.score.e2e.impl.page.SearchBarPageImpl;
 
 import static java.time.Duration.ofMillis;
 import static java.time.Duration.ofSeconds;

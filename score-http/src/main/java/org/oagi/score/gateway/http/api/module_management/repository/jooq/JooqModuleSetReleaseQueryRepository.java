@@ -17,6 +17,8 @@ import org.oagi.score.gateway.http.api.module_management.repository.criteria.Mod
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -32,7 +34,6 @@ import java.util.List;
 import static org.jooq.impl.DSL.and;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
-import static org.oagi.score.gateway.http.common.util.DSLUtils.contains;
 
 
 public class JooqModuleSetReleaseQueryRepository extends JooqBaseRepository implements ModuleSetReleaseQueryRepository {
@@ -196,7 +197,8 @@ public class JooqModuleSetReleaseQueryRepository extends JooqBaseRepository impl
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<ModuleSetReleaseListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<ModuleSetReleaseListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), MODULE_SET_RELEASE.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -234,7 +236,7 @@ public class JooqModuleSetReleaseQueryRepository extends JooqBaseRepository impl
             conditions.add(LIBRARY.LIBRARY_ID.eq(valueOf(filterCriteria.libraryId())));
 
             if (StringUtils.hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), MODULE_SET_RELEASE.NAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), MODULE_SET_RELEASE.NAME));
             }
             if (filterCriteria.releaseId() != null) {
                 conditions.add(MODULE_SET_RELEASE.RELEASE_ID.eq(valueOf(filterCriteria.releaseId())));
@@ -295,8 +297,11 @@ public class JooqModuleSetReleaseQueryRepository extends JooqBaseRepository impl
             return sortFields;
         }
 
-        public List<ModuleSetReleaseListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<ModuleSetReleaseListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -657,6 +662,14 @@ public class JooqModuleSetReleaseQueryRepository extends JooqBaseRepository impl
                                 toDate(record.get(MODULE_BLOB_CONTENT_MANIFEST.LAST_UPDATE_TIMESTAMP))
                         ))
                 );
+    }
+
+    @Override
+    public List<String> getDistinctModuleSetReleaseNameList() {
+        return dslContext().selectDistinct(MODULE_SET_RELEASE.NAME)
+                .from(MODULE_SET_RELEASE)
+                .where(MODULE_SET_RELEASE.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

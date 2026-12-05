@@ -1,4 +1,4 @@
-import {ModuleSetReleaseDetailComponent} from './module-set-release-detail.component';
+import { ModuleSetReleaseDetailComponent } from './module-set-release-detail.component';
 
 describe('ModuleSetReleaseDetailComponent', () => {
   it('should be defined', () => {

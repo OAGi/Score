@@ -26,3 +26,102 @@
 .display-flow-root {
   display: flow-root;
 }
+
+.ail-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.ail-meta-grid > * {
+  min-width: 0;
+}
+
+.ail-meta-grid mat-form-field {
+  width: 100%;
+}
+
+@media (min-width: 576px) {
+  .ail-meta-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+}
+
+@media (min-width: 992px) {
+  .ail-meta-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+}
+
+.ail-meta-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ail-meta-pair:has(> :nth-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+}
+
+.ail-meta-pair > * {
+  min-width: 0;
+}
+
+.ail-checkbox-col {
+  display: flex;
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.ail-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+}
+
+.ail-lower-grid > * {
+  min-width: 0;
+}
+
+.ail-lower-grid mat-form-field {
+  width: 100%;
+}
+
+@media (min-width: 576px) {
+  .ail-lower-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ail-definition,
+  .ail-definition-source {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 992px) {
+  .ail-lower-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ail-definition {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .ail-agency-id-list-value {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .ail-definition-source {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .ail-namespace {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}

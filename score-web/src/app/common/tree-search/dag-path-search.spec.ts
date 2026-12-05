@@ -1,12 +1,12 @@
-import {DagPathSearch, DagSearchScope} from './dag-path-search';
-import {nameContainsToken, PathPattern} from './path-pattern';
-import {SearchDag, SearchDagBuilder} from './search-dag';
+import { DagPathSearch, DagSearchScope } from './dag-path-search';
+import { nameContainsToken, PathPattern } from './path-pattern';
+import { SearchDag, SearchDagBuilder } from './search-dag';
 
 /**
  * A small DAG from `name: [children]` adjacency; record i is the i-th entry. A name may carry alternatives
  * (`Name|Other`) and a record may stand for the same component as an earlier one (`identities[i] = that record`).
  */
-function dagOf(adjacency: [string, number[]][], identities: {[record: number]: number} = {}): SearchDag {
+function dagOf(adjacency: [string, number[]][], identities: { [record: number]: number } = {}): SearchDag {
   const builder = new SearchDagBuilder();
   adjacency.forEach(([name], i) => builder.record('r' + i, name.split('|'), 'r' + (identities[i] ?? i)));
   adjacency.forEach(([, children], i) => builder.setChildren(i, children));
@@ -92,7 +92,7 @@ describe('PathPattern', () => {
   });
 
   it('finds a node whose own name has camel case in it by that name', () => {
-    const pattern = new PathPattern('/newDerivedDT_ Code. Type/Code. List. Identifier', false, {exact: true});
+    const pattern = new PathPattern('/newDerivedDT_ Code. Type/Code. List. Identifier');
     const root = pattern.step(pattern.initialMask, 'newDerivedDT_ Code. Type');
     expect(pattern.isMatch(pattern.step(root, 'Code. List. Identifier'))).toBe(true);
     expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'Other. Type'), 'Code. List. Identifier'))).toBe(false);
@@ -100,15 +100,17 @@ describe('PathPattern', () => {
     expect(loose.isMatch(loose.step(0, 'newDerivedDT_ Code. Type'))).toBe(true);
   });
 
-  it('reads an exact pattern as whole names', () => {
-    const pattern = new PathPattern('/Root/Header', false, {exact: true});
+  it('matches the names of a path from the root by what they contain, as it does anywhere else', () => {
+    const pattern = new PathPattern('/Root/Header');
     expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'Root'), 'Header'))).toBe(true);
-    expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'The Root'), 'Header'))).toBe(false);
-    expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'Root'), 'Sub Header'))).toBe(false);
+    expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'The Root'), 'Header'))).toBe(true);
+    expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'Root'), 'Sub Header'))).toBe(true);
+    expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'Other'), 'Header'))).toBe(false);
+    expect(pattern.isMatch(pattern.step(pattern.step(pattern.initialMask, 'Root'), 'Footer'))).toBe(false);
   });
 
   it('starts an anchored pattern at the root only', () => {
-    const pattern = new PathPattern('/Header/Item', false, {});
+    const pattern = new PathPattern('/Header/Item');
     const root = pattern.step(pattern.initialMask, 'Root');
     expect(pattern.isMatch(pattern.step(pattern.step(root, 'Header'), 'Item'))).toBe(false);
     const header = pattern.step(pattern.initialMask, 'Header');
@@ -169,12 +171,12 @@ describe('DagPathSearch', () => {
   it('only finds an anchored path from the root', () => {
     // 0 Root -> 1 Header, 2 Other ; 1 Header -> 3 Item ; 2 Other -> 1 Header
     const dag = dagOf([['Root', [1, 2]], ['Header', [3]], ['Other', [1]], ['Item', []]]);
-    const anchored = new PathPattern('/Root/Header/Item', false, {exact: true});
-    const result = new DagPathSearch(dag, anchored).search({ancestors: [], record: 0, mask: anchored.stepAll([dag.names[0]])});
+    const anchored = new PathPattern('/Root/Header/Item');
+    const result = new DagPathSearch(dag, anchored).search({ ancestors: [], record: 0, mask: anchored.stepAll([dag.names[0]]) });
     expect(result.total).toBe(1);
 
-    const unanchoredPartial = new PathPattern('/Header/Item', false, {exact: true});
-    const none = new DagPathSearch(dag, unanchoredPartial).search({ancestors: [], record: 0, mask: unanchoredPartial.stepAll([dag.names[0]])});
+    const unanchoredPartial = new PathPattern('/Header/Item');
+    const none = new DagPathSearch(dag, unanchoredPartial).search({ ancestors: [], record: 0, mask: unanchoredPartial.stepAll([dag.names[0]]) });
     expect(none.total).toBe(0);
   });
 
@@ -189,7 +191,7 @@ describe('DagPathSearch', () => {
 
   it('matches a place by its own alternative name, and shares what is below it', () => {
     // 0 Root -> 1 Plain, 2 Shown|Plain ; both Plain records show the component 1 ; both lead to 3 Leaf
-    const places = dagOf([['Root', [1, 2]], ['Plain', [3]], ['Plain|Shown', [3]], ['Leaf', []]], {2: 1});
+    const places = dagOf([['Root', [1, 2]], ['Plain', [3]], ['Plain|Shown', [3]], ['Leaf', []]], { 2: 1 });
     expectSameAsUnfolding(places, 'Shown', [0]);
     expectSameAsUnfolding(places, 'Shown/Leaf', [0]);
     expectSameAsUnfolding(places, 'Plain/Leaf', [0]);
@@ -198,7 +200,7 @@ describe('DagPathSearch', () => {
 
   it('treats a place and its component as one in the rule against expanding a component below itself', () => {
     // 0 Root -> 2 Item' (record 2 shows the component 1) ; 1 Item -> 3 Leaf, 1 Item (itself) ; 2 Item' -> 3 Leaf, 1 Item
-    const clone = dagOf([['Root', [2]], ['Item', [3, 1]], ['Item|Special', [3, 1]], ['Leaf', []]], {2: 1});
+    const clone = dagOf([['Root', [2]], ['Item', [3, 1]], ['Item|Special', [3, 1]], ['Leaf', []]], { 2: 1 });
     for (const expr of ['Item', 'Special', 'Item/Item', 'Special/Item', 'Leaf', 'Item/Leaf']) {
       expectSameAsUnfolding(clone, expr, [0]);
     }

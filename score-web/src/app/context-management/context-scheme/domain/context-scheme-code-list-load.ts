@@ -1,7 +1,7 @@
-import {Observable, of} from 'rxjs';
-import {map, switchMap} from 'rxjs/operators';
-import {CodeListDetails, CodeListValueDetails} from '../../../code-list-management/domain/code-list';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
+import { Observable, of } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { CodeListDetails, CodeListValueDetails } from '../../../code-list-management/domain/code-list';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
 
 /**
  * SCHEMA-LENGTH(ctx_scheme): the longest Scheme ID, Agency ID, Version and value that can be typed on the context
@@ -57,22 +57,22 @@ export function enterValues(values: CodeListValueDetails[], trim: boolean): { ke
     let text = v.value ?? '';
     const isLong = text.length > MAX_LENGTH;
     if (text === '') {
-      skipped.push({kind: 'empty', text: '(empty value): cannot be empty'});
+      skipped.push({ kind: 'empty', text: '(empty value): cannot be empty' });
       continue;
     }
     if (isLong && !trim) {
-      skipped.push({kind: 'long', text: `${text}: ${text.length} characters`});
+      skipped.push({ kind: 'long', text: `${text}: ${text.length} characters` });
       continue;
     }
     text = text.substring(0, MAX_LENGTH);
     if (taken.has(text)) {
-      skipped.push({kind: 'duplicate', text: `${text}: already exists`});
+      skipped.push({ kind: 'duplicate', text: `${text}: already exists` });
       continue;
     }
     taken.add(text);
-    kept.push(isLong ? {...v, value: text} : v);
+    kept.push(isLong ? { ...v, value: text } : v);
   }
-  return {kept, skipped};
+  return { kept, skipped };
 }
 
 /**
@@ -83,7 +83,7 @@ export function resolveCodeListLoad(confirmDialogService: ConfirmDialogService,
                                     details: CodeListDetails): Observable<CodeListLoad | null> {
   return resolveIdentifiers(confirmDialogService, details).pipe(
     switchMap(ids => ids
-      ? resolveValues(confirmDialogService, details.valueList).pipe(map(values => values ? {...ids, values} : null))
+      ? resolveValues(confirmDialogService, details.valueList).pipe(map(values => values ? { ...ids, values } : null))
       : of(null)));
 }
 

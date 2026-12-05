@@ -1,7 +1,7 @@
-import {DagContextHost, DagNodeContext} from './dag-node-context';
-import {PathPattern} from './path-pattern';
-import {NodeContext} from './search-eval';
-import {SearchDag} from './search-dag';
+import { DagContextHost, DagNodeContext } from './dag-node-context';
+import { PathPattern } from './path-pattern';
+import { NodeContext } from './search-eval';
+import { SearchDag } from './search-dag';
 
 /** Where a search starts: the node the user selected (or the root) and what is already known about its ancestors. */
 export interface DagSearchScope {
@@ -50,9 +50,9 @@ export function componentsOf(dag: SearchDag): Components {
     return cached;
   }
   const records = dag.names.length;
-  const identityOf = Int32Array.from({length: records}, (_, r) => dag.identity ? dag.identity[r] : r);
+  const identityOf = Int32Array.from({ length: records }, (_, r) => dag.identity ? dag.identity[r] : r);
   const n = identityOf.reduce((max, id) => Math.max(max, id + 1), 0);
-  const adjacent: number[][] = Array.from({length: n}, () => []);
+  const adjacent: number[][] = Array.from({ length: n }, () => []);
   for (let r = 0; r < records; r++) {
     for (let i = dag.childStart[r]; i < dag.childStart[r + 1]; i++) {
       adjacent[identityOf[r]].push(identityOf[dag.childList[i]]);
@@ -113,7 +113,7 @@ export function componentsOf(dag: SearchDag): Components {
       }
     }
   }
-  const result = {identityOf, identityCount: n, sccOf, cyclic};
+  const result = { identityOf, identityCount: n, sccOf, cyclic };
   componentCache.set(dag, result);
   return result;
 }
@@ -157,7 +157,7 @@ export class DagPathSearch implements DagContextHost {
               private readonly pattern: PathPattern,
               private readonly budget = DEFAULT_DAG_SEARCH_BUDGET,
               private readonly onProgress?: (visited: number) => void) {
-    const {identityOf, identityCount, sccOf, cyclic} = componentsOf(dag);
+    const { identityOf, identityCount, sccOf, cyclic } = componentsOf(dag);
     this.identityMap = identityOf;
     this.sccOf = sccOf;
     this.cyclic = cyclic;
@@ -215,7 +215,7 @@ export class DagPathSearch implements DagContextHost {
     const below = this.withPath(scope, () => this.count(scope.record, scope.mask));
     const total = (this.pattern.isMatch(scope.mask) ? 1 : 0) + below;
     const nodes = 1 + this.withPath(scope, () => this.size(scope.record));
-    return {total, exact: !this.truncated, nodes, visited: this.reachedCount};
+    return { total, exact: !this.truncated, nodes, visited: this.reachedCount };
   }
 
   /**
@@ -269,7 +269,7 @@ export class DagPathSearch implements DagContextHost {
     }
 
     let total = 0;
-    const {childStart, childList} = this.dag;
+    const { childStart, childList } = this.dag;
     const kids = this.pattern.needsContext ? this.contextOf(record, mask).children() : undefined;
     for (let i = childStart[record]; i < childStart[record + 1]; i++) {
       if (++this.steps > this.budget) {
@@ -304,7 +304,7 @@ export class DagPathSearch implements DagContextHost {
       return 0;
     }
     let total = 0;
-    const {childStart, childList} = this.dag;
+    const { childStart, childList } = this.dag;
     for (let i = childStart[record]; i < childStart[record + 1]; i++) {
       if (++this.steps > this.budget) {
         this.truncated = true;
@@ -325,7 +325,7 @@ export class DagPathSearch implements DagContextHost {
   }
 
   private descend(record: number, mask: number, k: number): number[] | undefined {
-    const {childStart, childList} = this.dag;
+    const { childStart, childList } = this.dag;
     const kids = this.pattern.needsContext ? this.contextOf(record, mask).children() : undefined;
     for (let i = childStart[record]; i < childStart[record + 1]; i++) {
       const child = childList[i];

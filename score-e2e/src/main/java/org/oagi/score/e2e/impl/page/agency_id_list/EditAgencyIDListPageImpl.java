@@ -1,6 +1,5 @@
 package org.oagi.score.e2e.impl.page.agency_id_list;
 
-import org.oagi.score.e2e.impl.PageHelper;
 import org.oagi.score.e2e.impl.page.BasePageImpl;
 import org.oagi.score.e2e.obj.AgencyIDListObject;
 import org.oagi.score.e2e.obj.AgencyIDListValueObject;
@@ -9,10 +8,8 @@ import org.oagi.score.e2e.page.BasePage;
 import org.oagi.score.e2e.page.agency_id_list.AddCommentDialog;
 import org.oagi.score.e2e.page.agency_id_list.EditAgencyIDListPage;
 import org.oagi.score.e2e.page.agency_id_list.EditAgencyIDListValueDialog;
-import org.oagi.score.e2e.page.agency_id_list.ViewEditAgencyIDListPage;
 import org.openqa.selenium.*;
 
-import java.time.Duration;
 import java.util.List;
 
 import static java.time.Duration.ofMillis;
@@ -129,6 +126,7 @@ public class EditAgencyIDListPageImpl extends BasePageImpl implements EditAgency
         getDriver().get(url);
         invisibilityOfLoadingContainerElement(getDriver());
         assert getText(getTitle()).equals("Edit Agency ID List");
+        getGUIDField();
     }
 
     @Override

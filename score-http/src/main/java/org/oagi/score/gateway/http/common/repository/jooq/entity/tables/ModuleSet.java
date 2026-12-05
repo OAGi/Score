@@ -4,33 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -39,6 +16,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Library.
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Module.ModulePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleSetRelease.ModuleSetReleasePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.ModuleSetRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -123,7 +105,7 @@ public class ModuleSet extends TableImpl<ModuleSetRecord> {
     }
 
     private ModuleSet(Name alias, Table<ModuleSetRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("This table stores information about a module set, which is a named, library-scoped collection of MODULE records that organizes CC components into physical schema files. A module set is pinned to a RELEASE through the MODULE_SET_RELEASE table for use in expression/schema generation."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("This table stores information about a module set, which is a named, library-scoped collection of MODULE records that organizes CC components into physical schema files. A module set is pinned to a RELEASE through the MODULE_SET_RELEASE table for use in expression/schema generation."), TableOptions.table(), where);
     }
 
     /**
@@ -176,7 +158,7 @@ public class ModuleSet extends TableImpl<ModuleSetRecord> {
 
         @Override
         public ModuleSetPath as(Table<?> alias) {
-            return new ModuleSetPath(alias.getQualifiedName(), this);
+            return new ModuleSetPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -275,7 +257,7 @@ public class ModuleSet extends TableImpl<ModuleSetRecord> {
 
     @Override
     public ModuleSet as(Table<?> alias) {
-        return new ModuleSet(alias.getQualifiedName(), this);
+        return new ModuleSet(alias.getUnqualifiedName(), this);
     }
 
     /**

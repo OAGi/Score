@@ -55,19 +55,3 @@
   font-size: 12px;
 }
 
-.textarea-container {
-  position: relative;
-}
-
-.textarea-container textarea {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  padding-right: 26px;
-}
-
-.textarea-container button {
-  position: absolute;
-  top: 0;
-  right: 0;
-}

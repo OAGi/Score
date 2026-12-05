@@ -1,80 +1,105 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpParams} from '@angular/common/http';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSlideToggleChange} from '@angular/material/slide-toggle';
-import {ActivatedRoute, Router} from '@angular/router';
-import {faFlask} from '@fortawesome/free-solid-svg-icons';
-import {forkJoin, of} from 'rxjs';
-import {catchError, finalize, take, tap} from 'rxjs/operators';
-import {CreateBodDialogComponent} from './create-bod-dialog/create-bod-dialog.component';
-import {CcListService} from './domain/cc-list.service';
-import {CcListEntry} from './domain/cc-list';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {AuthService} from '../../authentication/auth.service';
-import {TransferOwnershipDialogComponent} from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
-import {AccountList} from '../../account-management/domain/accounts';
-import {CcNodeService} from '../domain/core-component-node.service';
-import {GithubIntegrationService, GithubStatus} from '../domain/github-integration.service';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { canReceiveOwnership, transferDialogRoles } from '../../common/ownership-transfer';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpParams } from '@angular/common/http';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSlideToggleChange, MatSlideToggle } from '@angular/material/slide-toggle';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { faFlask } from '@fortawesome/free-solid-svg-icons';
+import { forkJoin, of } from 'rxjs';
+import { catchError, finalize, take, tap } from 'rxjs/operators';
+import { CreateBodDialogComponent } from './create-bod-dialog/create-bod-dialog.component';
+import { CcListService } from './domain/cc-list.service';
+import { CcListEntry } from './domain/cc-list';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { AuthService } from '../../authentication/auth.service';
+import { MailService } from '../../common/score-mail.service';
+import { TransferOwnershipDialogComponent } from '../../common/transfer-ownership-dialog/transfer-ownership-dialog.component';
+import { AccountList } from '../../account-management/domain/accounts';
+import { CcNodeService } from '../domain/core-component-node.service';
+import { GithubIntegrationService, GithubStatus } from '../domain/github-integration.service';
 import {
   StateChangeDialogComponent,
   StateChangeDialogResult,
   usesStateChangeDialog
 } from '../state-change-dialog/state-change-dialog.component';
-import {CreateAsccpDialogComponent} from './create-asccp-dialog/create-asccp-dialog.component';
-import {CreateBccpDialogComponent} from './create-bccp-dialog/create-bccp-dialog.component';
-import {saveAsBlobResponse} from '../../common/utility';
-import {ReleaseSummary, WorkingRelease} from '../../release-management/domain/release';
-import {ReleaseChoice} from '../../release-management/domain/release-choice';
-import {OagisComponentTypes} from '../domain/core-component-node';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {CreateVerbDialogComponent} from './create-verb-dialog/create-verb-dialog.component';
-import {AboutService} from '../../basis/about/domain/about.service';
-import {TagService} from '../../tag-management/domain/tag.service';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {NamespaceService} from '../../namespace-management/domain/namespace.service';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {SettingsPreferencesService} from '../../settings-management/settings-preferences/domain/settings-preferences.service';
-import {PreferencesInfo} from '../../settings-management/settings-preferences/domain/preferences';
-import {CcFilterType, defaultCcFilterTypes, loadCcFilterTypes, saveCcFilterTypes} from '../domain/cc-filter-types';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LibraryChoice} from '../../library-management/domain/library-choice';
-import {LibraryService} from '../../library-management/domain/library.service';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
-import {ccStateList, ccStateOptions} from '../domain/cc-dialog.table';
+import { CreateAsccpDialogComponent } from './create-asccp-dialog/create-asccp-dialog.component';
+import { CreateBccpDialogComponent } from './create-bccp-dialog/create-bccp-dialog.component';
+import { saveAsBlobResponse, HighlightSearch, SeparatePipe } from '../../common/utility';
+import { ReleaseSummary, WorkingRelease } from '../../release-management/domain/release';
+import { ReleaseChoice } from '../../release-management/domain/release-choice';
+import { OagisComponentTypes } from '../domain/core-component-node';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { CreateVerbDialogComponent } from './create-verb-dialog/create-verb-dialog.component';
+import { AboutService } from '../../basis/about/domain/about.service';
+import { TagService } from '../../tag-management/domain/tag.service';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { NamespaceService } from '../../namespace-management/domain/namespace.service';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { SettingsPreferencesService } from '../../settings-management/settings-preferences/domain/settings-preferences.service';
+import { PreferencesInfo } from '../../settings-management/settings-preferences/domain/preferences';
+import { CcFilterType, ccFilterTypesOfUrl, defaultCcFilterTypes, loadCcFilterTypes, saveCcFilterTypes } from '../domain/cc-filter-types';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LibraryChoice } from '../../library-management/domain/library-choice';
+import { LibraryService } from '../../library-management/domain/library.service';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../common/score-table';
+import { ccStateList, ccStateOptions } from '../domain/cc-dialog.table';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { TitleWithLibrarySelector } from '../../common/title-with-library-selector/title-with-library-selector';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatIcon } from '@angular/material/icon';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../common/branch-selector/branch-selector.component';
+import { MatDivider } from '@angular/material/list';
+import { FormsModule } from '@angular/forms';
+import { MatLabel } from '@angular/material/form-field';
+import { ColumnSelectorComponent } from '../../common/column-selector/column-selector.component';
+import { NgStyle, NgTemplateOutlet, DatePipe } from '@angular/common';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { MatChipSet, MatChip } from '@angular/material/chips';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { CcCompactRowComponent } from '../cc-compact-row/cc-compact-row.component';
+import { ScoreDetailDefDirective } from '../../common/score-table/score-detail-def.directive';
+import { MatCard, MatCardHeader, MatCardSubtitle, MatCardContent } from '@angular/material/card';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
-const TRUE_FALSE = [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}];
+const TRUE_FALSE = [{ value: 'true', label: 'True' }, { value: 'false', label: 'False' }];
 
 const CC_TABLE = defineTable({
   storageKey: 'TableColumns-CoreComponentPage',
   columns: [
-    {id: 'type', label: 'Type', width: 80, sortable: true},
-    {id: 'state', label: 'State', width: 104, sortable: true},
-    {id: 'den', label: 'DEN', width: 0, sortable: true},
-    {id: 'revision', label: 'Revision', width: 80, sortable: true},
-    {id: 'owner', label: 'Owner', width: 140, sortable: true},
-    {id: 'module', label: 'Module', width: 400, sortable: true},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true},
+    { id: 'type', label: 'Type', width: 80, sortable: true },
+    { id: 'state', label: 'State', width: 104, sortable: true },
+    { id: 'den', label: 'DEN', width: 0, sortable: true },
+    { id: 'revision', label: 'Revision', width: 80, sortable: true },
+    { id: 'owner', label: 'Owner', width: 140, sortable: true },
+    { id: 'module', label: 'Module', width: 400, sortable: true },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true },
   ],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'den', placeholder: 'Search by DEN'},
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'den', placeholder: 'Search by DEN' },
   filters: [
-    {type: 'select', key: 'states', label: 'State'},
-    {type: 'text', key: 'definition', label: 'Definition'},
-    {type: 'text', key: 'module', label: 'CORE_COMPONENT_LIST.MODULE'},
-    {type: 'select', key: 'deprecated', label: 'Deprecated', options: TRUE_FALSE, onlyWhenOne: true},
+    { type: 'select', key: 'states', label: 'State' },
+    { type: 'text', key: 'definition', label: 'Definition' },
+    { type: 'text', key: 'module', label: 'CORE_COMPONENT_LIST.MODULE' },
+    { type: 'select', key: 'deprecated', label: 'Deprecated', options: TRUE_FALSE, onlyWhenOne: true },
     {type: 'select', key: 'componentTypes', label: 'Component Type',
-      options: OagisComponentTypes.map(e => ({value: e.value, label: e.name}))},
-    {type: 'select', key: 'newComponent', label: 'New', options: TRUE_FALSE, onlyWhenOne: true},
-    {type: 'updater', key: 'ownerLoginIdList', label: 'Owner'},
-    {type: 'updater', key: 'updaterLoginIdList', label: 'Updater'},
-    {type: 'dateRange', key: 'updatedDate', label: 'Updated', httpStart: 'updateStart', httpEnd: 'updateEnd'},
+      options: OagisComponentTypes.map(e => ({ value: e.value, label: e.name }))},
+    { type: 'select', key: 'newComponent', label: 'New', options: TRUE_FALSE, onlyWhenOne: true },
+    { type: 'updater', key: 'ownerLoginIdList', label: 'Owner' },
+    { type: 'updater', key: 'updaterLoginIdList', label: 'Updater' },
+    { type: 'dateRange', key: 'updatedDate', label: 'Updated', httpStart: 'updateStart', httpEnd: 'updateEnd' },
     // The namespaces of the library: fetched, and many.
-    {type: 'select', key: 'namespaces', label: 'Namespace', searchable: true},
-    {type: 'select', key: 'tags', label: 'Tag'},
+    { type: 'select', key: 'namespaces', label: 'Namespace', searchable: true },
+    { type: 'select', key: 'tags', label: 'Tag' },
     // The branch is chosen beside the search box; it is part of the query.
-    {type: 'text', key: 'releaseId', label: 'Branch', hidden: true},
+    { type: 'text', key: 'releaseId', label: 'Branch', hidden: true },
+    // The types that a link asks for; they stay in the query until the user chooses in the Types menu.
+    { type: 'select', key: 'types', label: 'Types', hidden: true },
   ],
 });
 
@@ -82,26 +107,65 @@ const CC_TABLE = defineTable({
 const BROWSE_STANDARDS_TABLE = defineTable({
   storageKey: 'TableColumns-BrowseStandardsPage',
   columns: [
-    {id: 'state', label: 'State', width: 104, sortable: true, resizable: false},
-    {id: 'name', label: 'Name', width: 0, sortable: true, resizable: false},
-    {id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true, resizable: false},
+    { id: 'state', label: 'State', width: 104, sortable: true, resizable: false },
+    { id: 'name', label: 'Name', width: 0, sortable: true, resizable: false },
+    { id: 'lastUpdateTimestamp', label: 'Updated On', header: 'Updated on', width: 160, sortable: true, resizable: false },
   ],
-  defaultSort: {active: 'lastUpdateTimestamp', direction: 'desc'},
-  search: {key: 'name', placeholder: 'Search by Name'},
+  defaultSort: { active: 'lastUpdateTimestamp', direction: 'desc' },
+  search: { key: 'name', placeholder: 'Search by Name' },
   filters: [
-    {type: 'text', key: 'releaseId', label: 'Branch', hidden: true},
+    { type: 'text', key: 'releaseId', label: 'Branch', hidden: true },
   ],
 });
 
 @Component({
-  standalone: false,
-  selector: 'score-cc-list',
-  templateUrl: './cc-list.component.html',
-  styleUrls: ['./cc-list.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ListPageComponent,
+    TitleWithLibrarySelector,
+    MatIconButton,
+    MatTooltip,
+    MatMenuTrigger,
+    MatIcon,
+    MatMenu,
+    MatMenuItem,
+    ScoreTableViewComponent_1,
+    BranchSelectorComponent,
+    MatDivider,
+    MatSlideToggle,
+    FormsModule,
+    MatLabel,
+    ColumnSelectorComponent,
+    NgStyle,
+    MatColumnDef,
+    ScoreColumnDefDirective,
+    MatCellDef,
+    ScoreCellDefDirective,
+    MatCell,
+    ScoreCellDirective,
+    NgTemplateOutlet,
+    RouterLink,
+    MatChipSet,
+    MatChip,
+    ScoreCompactDefDirective,
+    CcCompactRowComponent,
+    ScoreDetailDefDirective,
+    MatCard,
+    MatCardHeader,
+    MatCardSubtitle,
+    MatCardContent,
+    FaIconComponent,
+    DatePipe,
+    HighlightSearch,
+    SeparatePipe,
+  ],
+  selector: 'score-cc-list',
+  styleUrl: './cc-list.component.css',
+  templateUrl: './cc-list.component.html',
 })
 export class CcListComponent {
   private service = inject(CcListService);
+  private mailService = inject(MailService);
   private nodeService = inject(CcNodeService);
   protected githubService = inject(GithubIntegrationService);
   private releaseService = inject(ReleaseService);
@@ -137,7 +201,7 @@ export class CcListComponent {
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
   readonly ready = signal(false);
   readonly extraParams = signal<Record<string, string>>({});
-  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({states: [], namespaces: [], tags: []});
+  readonly filterOptions = signal<Record<string, { value: string, label: string }[]>>({ states: [], namespaces: [], tags: [] });
   /** While an action is in progress. */
   readonly busy = signal(false);
 
@@ -168,6 +232,8 @@ export class CcListComponent {
   }
 
   onFilterTypesChange(updatedColumns: { name: string; selected: boolean }[]) {
+    // The user's choice takes the place of the types that a link asked for.
+    this.view().setFilter('types', []);
     if (this.browserMode) {
       const selectedMap = new Map(
         updatedColumns.map(e => [e.name.toUpperCase(), e.selected] as [string, boolean])
@@ -263,6 +329,8 @@ export class CcListComponent {
         this.fuzzySearch = this.isElasticsearchOn;
 
         this.releaseChoice.init(releases, requestedReleaseId);
+        // The Types menu shows the types that the list is of; the saved choice of the user is left as it is.
+        this.filterTypes = ccFilterTypesOfUrl(this.filterTypes, this.view().filterValue('types') as string[]);
         this.preferencesInfo = preferencesInfo;
         if (this.isBrowseStandardMode) {
           // Issue #1700: Browse Standards is browser-only.
@@ -270,8 +338,8 @@ export class CcListComponent {
         }
         this.filterOptions.update(options => ({
           ...options,
-          namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri})),
-          tags: tags.map(e => ({value: e.name, label: e.name}))
+          namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })),
+          tags: tags.map(e => ({ value: e.name, label: e.name }))
         }));
         this.applyChoices();
         this.ready.set(true);
@@ -282,14 +350,18 @@ export class CcListComponent {
   /** The library and the branch go to the query. Returns whether the query for the endpoint changed. */
   private applyChoices(): boolean {
     this.view().setFilter('releaseId', '' + (this.releaseChoice.release?.releaseId || 0));
-    const states = ccStateOptions(ccStateList(!!this.releaseChoice.release?.workingRelease));
-    this.filterOptions.update(options => ({...options, states}));
+    const offered = ccStateList(!!this.releaseChoice.release?.workingRelease);
+    const states = ccStateOptions(offered);
+    // A state that the branch does not offer does not stay in the query, where no field would show it.
+    const selected = (this.view().filterValue('states') || []) as string[];
+    this.view().setFilter('states', selected.filter(e => offered.includes(e)));
+    this.filterOptions.update(options => ({ ...options, states }));
     return this.updateParams();
   }
 
   /** The parameters that the screen decides: the library and the types of components. Returns whether they changed. */
   private updateParams(): boolean {
-    const params: Record<string, string> = {libraryId: '' + this.libraryChoice.library?.libraryId};
+    const params: Record<string, string> = { libraryId: '' + this.libraryChoice.library?.libraryId };
     const types = this.types;
     if (types.length > 0) {
       params['types'] = types.map(e => e.toLowerCase()).join(',');
@@ -335,7 +407,7 @@ export class CcListComponent {
   /** The namespaces of the library go to the filter; a namespace chosen for another library does not stay in the query. */
   private applyNamespaces(namespaces: NamespaceSummary[]) {
     this.view().setFilter('namespaces', []);
-    this.filterOptions.update(options => ({...options, namespaces: namespaces.map(e => ({value: '' + e.namespaceId, label: e.uri}))}));
+    this.filterOptions.update(options => ({ ...options, namespaces: namespaces.map(e => ({ value: '' + e.namespaceId, label: e.uri })) }));
   }
 
   onLibraryChange(library: LibrarySummary) {
@@ -399,6 +471,35 @@ export class CcListComponent {
     return element.owner.loginId === this.currentUser && element.state === 'WIP';
   }
 
+  /**
+   * Asking needs Email-Based Workflows. The server refuses a request for a component that the user owns already and for one that is
+   * not in the 'WIP' state, as only such a component can be transferred. The list offers it only for a component that the owner could
+   * transfer to the user in the Transfer Ownership dialog (a developer's goes to developers, an end-user's to end-users).
+   */
+  isOwnershipTransferRequestable(element: CcListEntry): boolean {
+    const userToken = this.auth.getUserToken();
+    return !!element && !this.isAssociation(element) && !!userToken?.functionsRequiringEmailTransmission?.enabled
+      && element.owner.loginId !== userToken.username && element.state === 'WIP'
+      && canReceiveOwnership('roles-of-owner', element.owner, userToken);
+  }
+
+  requestOwnershipTransfer(item: CcListEntry, $event?) {
+    if (!!$event) {
+      $event.preventDefault();
+      $event.stopPropagation();
+    }
+
+    this.busy.set(true);
+    this.mailService.requestCcOwnershipTransfer(item.type, item.manifestId).subscribe(_ => {
+      this.busy.set(false);
+      this.snackBar.open('Request Sent', '', {
+        duration: 3000,
+      });
+    }, error => {
+      this.busy.set(false);
+    });
+  }
+
   isAssociation(element: CcListEntry) {
     return element.type.toUpperCase() === 'ASCC' || element.type.toUpperCase() === 'BCC';
   }
@@ -415,7 +516,7 @@ export class CcListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.auth.getUserToken().roles};
+    dialogConfig.data = { roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken()) };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {
@@ -437,7 +538,7 @@ export class CcListComponent {
 
     const dialogConfig = new MatDialogConfig();
     dialogConfig.width = window.innerWidth + 'px';
-    dialogConfig.data = {roles: this.auth.getUserToken().roles};
+    dialogConfig.data = { roles: transferDialogRoles('roles-of-owner', this.auth.getUserToken()) };
     const dialogRef = this.dialog.open(TransferOwnershipDialogComponent, dialogConfig);
 
     dialogRef.afterClosed().subscribe((result: AccountList) => {
@@ -561,7 +662,7 @@ export class CcListComponent {
       // GitHub status posts for the user to edit); otherwise the generic confirm dialog runs unchanged (issue #1533).
       // Either way, the confirm still updates ALL selected components.
       this.githubService.getStatus()
-          .pipe(take(1), catchError(() => of({enabled: false, connected: false} as GithubStatus)))
+          .pipe(take(1), catchError(() => of({ enabled: false, connected: false } as GithubStatus)))
           .subscribe(status => {
             const eligibleRows = this.selection.selected.filter(item => usesStateChangeDialog(item.state, toState));
             if (status.enabled && eligibleRows.length > 0) {
@@ -781,10 +882,9 @@ export class CcListComponent {
       autoFocus: false
     });
 
-    dialogRef.afterClosed().pipe(finalize(() => {
-      this.busy.set(false);
-    })).subscribe(roleOfAcc => {
+    dialogRef.afterClosed().subscribe(roleOfAcc => {
       if (!roleOfAcc || !roleOfAcc.manifestId || !roleOfAcc.objectClassTerm) {
+        this.busy.set(false);
         return;
       }
 

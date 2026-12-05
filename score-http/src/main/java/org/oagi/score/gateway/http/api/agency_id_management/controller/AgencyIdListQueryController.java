@@ -9,11 +9,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.common.model.AccessPrivilege;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -75,7 +71,7 @@ public class AgencyIdListQueryController {
     }
 
     @GetMapping()
-    public PageResponse<AgencyIdListListEntryRecord> getAgencyIdListList(
+    public CorrectedPageResponse<AgencyIdListListEntryRecord> getAgencyIdListList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "releaseId") ReleaseId releaseId,
@@ -148,6 +144,12 @@ public class AgencyIdListQueryController {
                     "Example: `-releaseNum,+lastUpdateTimestamp,state` is equivalent to `releaseNum desc, lastUpdateTimestamp asc, state asc`.")
             String orderBy,
 
+            @RequestParam(name = "expandTerms", required = false)
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.")
+            Boolean expandTerms,
+
             @RequestParam(name = "pageIndex", required = false, defaultValue = "0")
             @Parameter(description = "Index of the page to retrieve (zero-based). " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
@@ -176,20 +178,16 @@ public class AgencyIdListQueryController {
                                 DateRangeCriteria.create(
                                         StringUtils.hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                         StringUtils.hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
-        );
+        ).withExpandTerms(!Boolean.FALSE.equals(expandTerms));
 
         PageRequest pageRequest =
                 (StringUtils.hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = agencyIdListQueryService.getAgencyIdListList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = agencyIdListQueryService.getAgencyIdListListCorrectingSpelling(
+                sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<AgencyIdListListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/check-uniqueness")
@@ -212,6 +210,14 @@ public class AgencyIdListQueryController {
 
         return agencyIdListQueryService.hasSameAgencyIdList(sessionService.asScoreUser(user),
                 releaseId, agencyIdListManifestId, agencyIdListValueManifestId, listId, versionId);
+    }
+
+    @GetMapping(value = "/has-active")
+    public boolean hasActiveAgencyIdList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "releaseId") ReleaseId releaseId) {
+
+        return agencyIdListQueryService.hasActiveAgencyIdList(sessionService.asScoreUser(user), releaseId);
     }
 
     @GetMapping(value = "/check-name-uniqueness")

@@ -1,10 +1,10 @@
 import { Injectable, OnInit, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {TenantInfo, TenantList} from './tenants';
-import {PageResponse} from '../../basis/basis';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { TenantInfo, TenantList } from './tenants';
+import { PageResponse } from '../../basis/basis';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class TenantListService implements OnInit {
   private http = inject(HttpClient);
 
@@ -12,7 +12,7 @@ export class TenantListService implements OnInit {
   }
 
   getTenants(params: HttpParams): Observable<PageResponse<TenantList>> {
-    return this.http.get<PageResponse<TenantList>>('/api/tenants', {params});
+    return this.http.get<PageResponse<TenantList>>('/api/tenants', { params });
   }
 
   getTenantInfo(tenantId: number): Observable<TenantInfo> {

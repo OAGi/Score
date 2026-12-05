@@ -1,22 +1,23 @@
-import {faCircleExclamation, faRecycle} from '@fortawesome/free-solid-svg-icons';
+import { CcSearchService, ccServerSearchOf } from '../../cc-management/domain/cc-server-search';
+import { faCircleExclamation, faRecycle } from '@fortawesome/free-solid-svg-icons';
 import { Component, DoCheck, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {forkJoin, Observable, of} from 'rxjs';
-import {finalize, map, switchMap} from 'rxjs/operators';
-import {BusinessContextService} from '../../context-management/business-context/domain/business-context.service';
-import {AccountListService} from '../../account-management/domain/account-list.service';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatStepper} from '@angular/material/stepper';
-import {BieEditService} from '../bie-edit/domain/bie-edit.service';
-import {ReuseBieDialogComponent} from '../bie-edit/reuse-bie-dialog/reuse-bie-dialog.component';
-import {BieListService} from '../bie-list/domain/bie-list.service';
-import {ReleaseService} from '../../release-management/domain/release.service';
-import {AuthService} from '../../authentication/auth.service';
-import {BieUpliftService} from './domain/bie-uplift.service';
-import {BieUpliftTreeRowHost, BieUpliftTreeViewportComponent} from './bie-uplift-tree-viewport/bie-uplift-tree-viewport.component';
-import {BieUpliftMap, BieUpliftSourceFlatNode, BieUpliftTargetFlatNode, MatchInfo, UpliftNode} from './domain/bie-uplift';
-import {CcNodeService} from '../../cc-management/domain/core-component-node.service';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom, forkJoin, Observable, of } from 'rxjs';
+import { finalize, map, switchMap } from 'rxjs/operators';
+import { BusinessContextService } from '../../context-management/business-context/domain/business-context.service';
+import { AccountListService } from '../../account-management/domain/account-list.service';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatStepper } from '@angular/material/stepper';
+import { BieEditService } from '../bie-edit/domain/bie-edit.service';
+import { ReuseBieDialogComponent } from '../bie-edit/reuse-bie-dialog/reuse-bie-dialog.component';
+import { BieListService } from '../bie-list/domain/bie-list.service';
+import { ReleaseService } from '../../release-management/domain/release.service';
+import { AuthService } from '../../authentication/auth.service';
+import { BieUpliftService } from './domain/bie-uplift.service';
+import { BieUpliftTreeRowHost, BieUpliftTreeViewportComponent } from './bie-uplift-tree-viewport/bie-uplift-tree-viewport.component';
+import { BieUpliftMap, BieUpliftSourceFlatNode, BieUpliftTargetFlatNode, MatchInfo, UpliftNode } from './domain/bie-uplift';
+import { CcNodeService } from '../../cc-management/domain/core-component-node.service';
 import {
   AsbiepFlatNode,
   BbiepFlatNode,
@@ -27,17 +28,31 @@ import {
   BieFlatNodeDataSourceSearcher,
   isValidBasedTopLevelAsbiepId
 } from '../domain/bie-flat-tree';
-import {CcGraphNode} from '../../cc-management/domain/core-component-node';
-import {ReportDialogComponent} from './report-dialog/report-dialog.component';
-import {BieEditAbieNode, RefBie, UsedBie} from '../bie-edit/domain/bie-edit-node';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {saveBooleanProperty} from '../../common/utility';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {Title} from '@angular/platform-browser';
-import {formatAppTitle} from '../../common/app-title.strategy';
-import {CardinalityDecorator} from '../../common/tree-viewport/cardinality-decorator';
-import {TreeNodeDecorator} from '../../common/tree-viewport/tree-decorator';
-import {BieUpliftSourceStatusDecorator, BieUpliftTargetStatusDecorator} from '../domain/bie-tree-decorators';
+import { CcGraphNode } from '../../cc-management/domain/core-component-node';
+import { ReportDialogComponent } from './report-dialog/report-dialog.component';
+import { BieEditAbieNode, RefBie, UsedBie } from '../bie-edit/domain/bie-edit-node';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { saveBooleanProperty } from '../../common/utility';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Title } from '@angular/platform-browser';
+import { formatAppTitle } from '../../common/app-title.strategy';
+import { CardinalityDecorator } from '../../common/tree-viewport/cardinality-decorator';
+import { TreeNodeDecorator } from '../../common/tree-viewport/tree-decorator';
+import { BieUpliftSourceStatusDecorator, BieUpliftTargetStatusDecorator } from '../domain/bie-tree-decorators';
+import { BasePageComponent } from '../../common/base-page/base-page.component';
+import { MatCardContent, MatCard } from '@angular/material/card';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { MatIcon } from '@angular/material/icon';
+import { TreeSearchBarComponent } from '../../common/tree-search-bar/tree-search-bar.component';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import { TreeBreadcrumbsComponent } from '../../common/tree-breadcrumbs/tree-breadcrumbs.component';
+import { MatTooltip } from '@angular/material/tooltip';
+import { TranslatePipe } from '@ngx-translate/core';
 
 function loadAndWrapUpliftChildren<T extends BieFlatNode>(
   node: T,
@@ -64,10 +79,10 @@ function loadAndWrapUpliftChildren<T extends BieFlatNode>(
 
 interface DetachedDescendantMapping {
   source: BieUpliftSourceFlatNode;
-  target: BieUpliftTargetFlatNode;
+  target?: BieUpliftTargetFlatNode;
+  targetRelativePath?: string;
   fixed: boolean;
 }
-
 
 export class BieUpliftSourceFlatNodeDatabase<T extends BieFlatNode> extends BieFlatNodeDatabase<T> {
   private upliftWrappers = new WeakMap<BieFlatNode, BieUpliftSourceFlatNode>();
@@ -176,13 +191,15 @@ export class BieUpliftTargetFlatNodeDatabase<T extends BieFlatNode> extends BieF
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-uplift',
-  templateUrl: './bie-uplift.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-uplift.component.css']
+  imports: [BasePageComponent, MatCardContent, MatProgressSpinner, MatIconButton, MatIconButtonSizesModule, MatIcon, TreeSearchBarComponent, MatMenuTrigger, MatMenu, MatMenuItem, MatCheckbox, FormsModule, TreeBreadcrumbsComponent, MatCard, BieUpliftTreeViewportComponent, MatTooltip, MatButton, TranslatePipe],
+  selector: 'score-bie-uplift',
+  styleUrl: './bie-uplift.component.css',
+  templateUrl: './bie-uplift.component.html'
 })
 export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost {
+
+  private ccSearchService = inject(CcSearchService);
   private bizCtxService = inject(BusinessContextService);
   private bieListService = inject(BieListService);
   private accountService = inject(AccountListService);
@@ -196,18 +213,18 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
   private dialog = inject(MatDialog);
   private route = inject(ActivatedRoute);
   private titleService = inject(Title);
+  private snackBar = inject(MatSnackBar);
   private confirmDialogService = inject(ConfirmDialogService);
   webPageInfo = inject(WebPageInfoService);
-
 
   faRecycle = faRecycle;
   faCircleExclamation = faCircleExclamation;
   subtitle = 'Verify BIE';
   loading = false;
 
-  @ViewChild(MatStepper, {static: true}) stepper: MatStepper;
-  @ViewChild('sourceTree', {static: true}) sourceTree: BieUpliftTreeViewportComponent<BieUpliftSourceFlatNode>;
-  @ViewChild('targetTree', {static: true}) targetTree: BieUpliftTreeViewportComponent<BieUpliftTargetFlatNode>;
+  @ViewChild(MatStepper, { static: true }) stepper: MatStepper;
+  @ViewChild('sourceTree', { static: true }) sourceTree: BieUpliftTreeViewportComponent<BieUpliftSourceFlatNode>;
+  @ViewChild('targetTree', { static: true }) targetTree: BieUpliftTreeViewportComponent<BieUpliftTargetFlatNode>;
 
   contextMenuItem: BieFlatNode;
 
@@ -271,7 +288,7 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
         usedBieList: this.bieEditService.getUsedBieList(id),
         rootNode: this.bieEditService.getRootNode(id)
       }).pipe(
-        switchMap(({usedBieList, rootNode}) => loadFamily(rootNode?.basedTopLevelAsbiepId).pipe(
+        switchMap(({ usedBieList, rootNode }) => loadFamily(rootNode?.basedTopLevelAsbiepId).pipe(
           map(parentUsedBieList => usedBieList.concat(parentUsedBieList))
         ))
       );
@@ -331,7 +348,10 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
           sourceRootNode, this.topLevelAsbiepId, sourceUsedBieList, sourceRefBieList);
         sourceDatabase.setBaseUsedBieList(sourceBaseUsedBieList);
         this.sourceDataSource = new BieFlatNodeDataSource<BieUpliftSourceFlatNode>(sourceDatabase, this.bieEditService, this.ccNodeService);
-        this.sourceSearcher = new BieFlatNodeDataSourceSearcher<BieUpliftSourceFlatNode>(this.sourceDataSource, sourceDatabase);
+        this.sourceSearcher = new BieFlatNodeDataSourceSearcher<BieUpliftSourceFlatNode>(this.sourceDataSource, sourceDatabase,
+          (predicates, caseSensitive) => firstValueFrom(this.bieEditService.searchNodes(this.topLevelAsbiepId, predicates, caseSensitive)),
+          ccServerSearchOf(this.ccSearchService),
+          (attribute, text) => this.bieEditService.suggestSearchValues(this.topLevelAsbiepId, attribute, text));
         this.sourceDataSource.init();
 
         this.sourceDataSource.hideUnused = true;
@@ -341,7 +361,8 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
         const targetDatabase = new BieUpliftTargetFlatNodeDatabase<BieUpliftTargetFlatNode>(targetCcGraph,
           targetRootNode, undefined, [], []);
         this.targetDataSource = new BieFlatNodeDataSource<BieUpliftTargetFlatNode>(targetDatabase, this.bieEditService, this.ccNodeService);
-        this.targetSearcher = new BieFlatNodeDataSourceSearcher<BieUpliftTargetFlatNode>(this.targetDataSource, targetDatabase);
+        this.targetSearcher = new BieFlatNodeDataSourceSearcher<BieUpliftTargetFlatNode>(this.targetDataSource, targetDatabase, undefined,
+          ccServerSearchOf(this.ccSearchService));
         this.targetDataSource.init();
 
         this.bieUpliftService.getUpliftBieMap(this.topLevelAsbiepId, this.targetReleaseId).subscribe(bieUpliftMap => {
@@ -418,15 +439,25 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
           }
 
           this.loading = false;
-        }, () => {
-          this.loading = false;
-        });
-      }, () => {
-        this.loading = false;
-      });
-    }, () => {
-      this.loading = false;
-    });
+        }, err => this.onLoadError(err));
+      }, err => this.onLoadError(err));
+    }, err => this.onLoadError(err));
+  }
+
+  /** The BIE to uplift is missing or not accessible: say why and go back to the BIE list to pick another. */
+  private onLoadError(err: any): void {
+    this.loading = false;
+    let errorMessage = 'Something\'s wrong.';
+    if (err?.status === 403) {
+      errorMessage = 'You do not have access permission.';
+    } else if (err?.status === 404) {
+      errorMessage = 'The requested BIE is unavailable.';
+    } else if (err?.status === 400) {
+      // e.g. 'Source BIE release record not found.'
+      errorMessage = err.headers?.get('x-error-message') || 'The requested BIE is unavailable.';
+    }
+    this.snackBar.open(errorMessage, '', { duration: 3000 });
+    this.router.navigateByUrl('/profile_bie');
   }
 
   private updatePageTitle(): void {
@@ -644,7 +675,6 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     }
   }
 
-
   scrollToSourceNode(node: BieUpliftSourceFlatNode) {
     let index = -1;
     let currentNode = node;
@@ -656,7 +686,7 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
       this.sourceDataSource.toggleNode(currentNode.parent as BieUpliftSourceFlatNode, true);
       currentNode = currentNode.parent as BieUpliftSourceFlatNode;
     }
-    this.sourceTree.scrollToIndex(index, {delay: 500, smooth: true});
+    this.sourceTree.scrollToIndex(index, { delay: 500, smooth: true });
   }
 
   scrollToTargetNode(node: BieUpliftTargetFlatNode) {
@@ -670,7 +700,7 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
       this.targetDataSource.toggleNode(currentNode.parent as BieUpliftTargetFlatNode, true);
       currentNode = currentNode.parent as BieUpliftTargetFlatNode;
     }
-    this.targetTree.scrollToIndex(index, {delay: 500, smooth: true});
+    this.targetTree.scrollToIndex(index, { delay: 500, smooth: true });
   }
 
   onSourceBreadCrumbClick(node: BieFlatNode) {
@@ -684,7 +714,6 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     this.onTargetClick(targetNode);
     this.scrollToTargetNode(targetNode);
   }
-
 
   isSource(node: BieFlatNode): node is BieUpliftSourceFlatNode {
     if (!node) {
@@ -1045,19 +1074,27 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
   }
 
   private rememberDescendantMappings(source: BieUpliftSourceFlatNode,
-                                     target: BieUpliftTargetFlatNode) {
+                                     target: BieUpliftTargetFlatNode,
+                                     preserveDescendantTargetRef = true) {
     if (!this.mappedTargetBySource) {
       return;
     }
     const mappings = Array.from(this.mappedTargetBySource.entries())
       .filter(([mappedSource, mappedTarget]) =>
-          (target.source && this.isLogicalDescendant(mappedSource, source)) ||
+        (target.source && this.isLogicalDescendant(mappedSource, source)) ||
         this.isLogicalDescendant(mappedTarget, target))
-      .map(([mappedSource, mappedTarget]) => ({
-        source: mappedSource,
-        target: mappedTarget,
-        fixed: mappedSource.fixed
-      }));
+      .map(([mappedSource, mappedTarget]) => {
+        const isTargetDescendant = this.isLogicalDescendant(mappedTarget, target);
+        const targetRelativePath = isTargetDescendant
+          ? this.getRelativeTargetPath(target, mappedTarget)
+          : undefined;
+        return {
+          source: mappedSource,
+          target: (!isTargetDescendant || preserveDescendantTargetRef) ? mappedTarget : undefined,
+          targetRelativePath,
+          fixed: mappedSource.fixed
+        };
+      });
     if (mappings.length === 0) {
       return;
     }
@@ -1093,16 +1130,104 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     if (!mappings) {
       return;
     }
+    this.forgetDetachedMappings(source, target);
 
-    mappings.forEach(({source: descendantSource, target: descendantTarget, fixed}) => {
-      if (!descendantSource.target && !descendantTarget.source) {
-        descendantSource.target = descendantTarget;
+    let restored = false;
+    mappings.forEach(({ source: descendantSource, target: descendantTarget, targetRelativePath, fixed }) => {
+      const resolvedTarget = targetRelativePath
+        ? (this.resolveTargetByRelativePath(target, targetRelativePath) ||
+          (this.targetDataSource?.database?.loadChildren ? undefined : descendantTarget))
+        : descendantTarget;
+      if (resolvedTarget && !descendantSource.target && !resolvedTarget.source) {
+        descendantSource.target = resolvedTarget;
         descendantSource.fixed = fixed;
-        descendantTarget.source = descendantSource;
-        this.registerMapping(descendantSource, descendantTarget);
+        if (fixed && descendantSource.systemTarget) {
+          descendantSource.systemTarget = resolvedTarget;
+        }
+        resolvedTarget.source = descendantSource;
+        this.registerMapping(descendantSource, resolvedTarget);
+        this.restoreDescendantMappings(descendantSource, resolvedTarget);
+        restored = true;
       }
     });
-    this.forgetDetachedMappings(source, target);
+    if (restored) {
+      this.wrappersIndexed = false;
+      this.matchReasonCache?.clear();
+    }
+  }
+
+  private canonicalTargetPath(node: BieUpliftTargetFlatNode): string | undefined {
+    if (!node) {
+      return undefined;
+    }
+    if (node._node && node._node.parent) {
+      try {
+        const upliftPath = new BieUpliftSourceFlatNode(node._node).upliftPath;
+        if (upliftPath) {
+          return upliftPath;
+        }
+      } catch (_error) {
+        // Fall back to the node's own path for partially materialized test doubles.
+      }
+    }
+    return node.path || undefined;
+  }
+
+  private getRelativeTargetPath(ancestor: BieUpliftTargetFlatNode,
+                                descendant: BieUpliftTargetFlatNode): string | undefined {
+    const ancestorPath = this.canonicalTargetPath(ancestor);
+    const descendantPath = this.canonicalTargetPath(descendant);
+    if (!ancestorPath || !descendantPath || !descendantPath.startsWith(ancestorPath + '>')) {
+      return undefined;
+    }
+    return descendantPath.slice(ancestorPath.length + 1);
+  }
+
+  private getOrLoadTargetChildren(node: BieUpliftTargetFlatNode): BieUpliftTargetFlatNode[] {
+    const existing = (node.children || []) as BieUpliftTargetFlatNode[];
+    if (existing.length > 0) {
+      return existing;
+    }
+    if (!node.isCycle && node.bieType?.toUpperCase() !== 'BBIE_SC' &&
+        this.targetDataSource?.database?.loadChildren) {
+      this.targetDataSource.database.loadChildren(node);
+      return (node.children || []) as BieUpliftTargetFlatNode[];
+    }
+    return existing;
+  }
+
+  private resolveTargetByRelativePath(rootTarget: BieUpliftTargetFlatNode,
+                                      relativePath: string): BieUpliftTargetFlatNode | undefined {
+    const rootPath = this.canonicalTargetPath(rootTarget);
+    if (!rootPath || !relativePath) {
+      return undefined;
+    }
+    const expectedPath = rootPath + '>' + relativePath;
+    const visited = new Set<BieFlatNode>();
+
+    const search = (current: BieUpliftTargetFlatNode): BieUpliftTargetFlatNode | undefined => {
+      const identity = current?.self || current;
+      if (!identity || visited.has(identity)) {
+        return undefined;
+      }
+      visited.add(identity);
+
+      for (const child of this.getOrLoadTargetChildren(current)) {
+        const childPath = this.canonicalTargetPath(child);
+        if (childPath === expectedPath) {
+          return child;
+        }
+        if (child.isGroup || (childPath && expectedPath.startsWith(childPath + '>'))) {
+          const found = search(child);
+          if (found) {
+            return found;
+          }
+        }
+      }
+      return undefined;
+    };
+
+    return search(rootTarget);
   }
 
   private ensureDetachedDescendantMappings() {
@@ -1171,12 +1296,13 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
 
   private detachTargetMappings(node: BieUpliftTargetFlatNode) {
     const source = node.source;
-    if (source) {
+    const wasReuseReference = this.isReuseReference(node);
+    if (source && !wasReuseReference) {
       this.forgetDetachedMappings(source, node);
       this.rememberDescendantMappings(source, node);
     }
     this.clearDescendantMappings(node);
-    if (this.isReuseReference(node) && this.targetDataSource) {
+    if (wasReuseReference && this.targetDataSource) {
       this.clearTargetReuseNode(node);
     }
     node.source = undefined;
@@ -1239,6 +1365,8 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     if (wasExpanded) {
       this.targetDataSource.expand(node);
     }
+    this.wrappersIndexed = false;
+    this.matchReasonCache?.clear();
   }
 
   private applyReuseSelection(node: BieUpliftTargetFlatNode, selectedTopLevelAsbiepId: number,
@@ -1246,6 +1374,10 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     // Validate before clearing descendant mappings so a malformed response
     // cannot partially mutate an existing mapping.
     this.validateReuseRootNode(selectedTopLevelAsbiepId, rootNode);
+    if (node.source && !this.isReuseReference(node)) {
+      this.forgetDetachedMappings(node.source, node);
+      this.rememberDescendantMappings(node.source, node, false);
+    }
     this.clearDescendantMappings(node);
     this.prepareTargetReuseNode(node, selectedTopLevelAsbiepId, rootNode);
 
@@ -1468,13 +1600,13 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
               refBieList: this.bieEditService.getRefBieList(selectedTopLevelAsbiepId)
             });
           }),
-          switchMap(({rootNode, usedBieList, refBieList}) => this.getBaseUsedBieList([
+          switchMap(({ rootNode, usedBieList, refBieList }) => this.getBaseUsedBieList([
             rootNode?.basedTopLevelAsbiepId,
             ...refBieList.map((ref: RefBie) => ref.refBasedTopLevelAsbiepId)
-          ]).pipe(map(baseUsedBieList => ({rootNode, usedBieList, refBieList, baseUsedBieList}))))
+          ]).pipe(map(baseUsedBieList => ({ rootNode, usedBieList, refBieList, baseUsedBieList }))))
         ).pipe(finalize(() => {
           this.loading = false;
-        })).subscribe(({rootNode, usedBieList, refBieList, baseUsedBieList}) => {
+        })).subscribe(({ rootNode, usedBieList, refBieList, baseUsedBieList }) => {
           // Validate before changing any target-side lists. A malformed
           // inherited root must leave the current selection untouched.
           this.validateReuseRootNode(selectedTopLevelAsbiepId, rootNode);
@@ -1590,6 +1722,6 @@ export class BieUpliftComponent implements OnInit, DoCheck, BieUpliftTreeRowHost
     }
 
     this.expandSourceNode(this.currentUnmatchedSource);
-    this.sourceTree.scrollToIndex(this.sourceDataSource.data.indexOf(this.currentUnmatchedSource), {smooth: true});
+    this.sourceTree.scrollToIndex(this.sourceDataSource.data.indexOf(this.currentUnmatchedSource), { smooth: true });
   }
 }

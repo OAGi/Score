@@ -1,12 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.model;
 
-import org.oagi.score.gateway.http.cache.RecordCacheProperties;
-
-import org.oagi.score.gateway.http.cache.RecordCache;
-import org.oagi.score.gateway.http.cache.RecordCacheStatus;
-import org.oagi.score.gateway.http.cache.RedisRecordCache;
-import org.oagi.score.gateway.http.cache.CaffeineRecordCache;
-
 import org.jooq.DSLContext;
 import org.jooq.ExecuteContext;
 import org.jooq.ExecuteListenerProvider;
@@ -19,6 +12,7 @@ import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.graph.service.GraphService;
 import org.oagi.score.gateway.http.api.release_management.service.ReleaseQueryService;
+import org.oagi.score.gateway.http.cache.*;
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;

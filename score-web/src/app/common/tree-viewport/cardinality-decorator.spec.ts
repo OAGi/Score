@@ -1,44 +1,44 @@
-import {CardinalityDecorator} from './cardinality-decorator';
-import {UserToken} from '../../authentication/domain/auth';
+import { CardinalityDecorator } from './cardinality-decorator';
+import { UserToken } from '../../authentication/domain/auth';
 
 describe('CardinalityDecorator', () => {
 
   const KEY = 'Test-Settings-Hide-Cardinality';
-  const token = {username: 'cardinality-spec-user'} as UserToken;
-  const preference = {userToken: () => token, key: KEY};
+  const token = { username: 'cardinality-spec-user' } as UserToken;
+  const preference = { userToken: () => token, key: KEY };
 
   beforeEach(() => localStorage.clear());
 
   it('shows min..max as text, in the class the tree styles', () => {
     const decorator = new CardinalityDecorator<any>();
 
-    expect(decorator.decorationsFor({cardinalityMin: 0, cardinalityMax: 3}))
-      .toEqual([{text: '0..3', cssClass: 'node-cardinality'}]);
+    expect(decorator.decorationsFor({ cardinalityMin: 0, cardinalityMax: 3 }))
+      .toEqual([{ text: '0..3', cssClass: 'node-cardinality' }]);
   });
 
   it('shows an unbounded maximum (-1) as the infinity sign', () => {
     const decorator = new CardinalityDecorator<any>();
 
-    expect(decorator.decorationsFor({cardinalityMin: 1, cardinalityMax: -1})[0].text).toBe('1..∞');
+    expect(decorator.decorationsFor({ cardinalityMin: 1, cardinalityMax: -1 })[0].text).toBe('1..∞');
   });
 
   it('shows nothing for a node that has no cardinality', () => {
     const decorator = new CardinalityDecorator<any>();
 
     expect(decorator.decorationsFor({})).toEqual([]);
-    expect(decorator.decorationsFor({cardinalityMin: 0})).toEqual([]);
-    expect(decorator.decorationsFor({cardinalityMax: 1})).toEqual([]);
+    expect(decorator.decorationsFor({ cardinalityMin: 0 })).toEqual([]);
+    expect(decorator.decorationsFor({ cardinalityMax: 1 })).toEqual([]);
   });
 
   it('shows a cardinality of zero (0..0)', () => {
     const decorator = new CardinalityDecorator<any>();
 
-    expect(decorator.decorationsFor({cardinalityMin: 0, cardinalityMax: 0})[0].text).toBe('0..0');
+    expect(decorator.decorationsFor({ cardinalityMin: 0, cardinalityMax: 0 })[0].text).toBe('0..0');
   });
 
   it('shows nothing while it is hidden, and again once it is shown', () => {
     const decorator = new CardinalityDecorator<any>();
-    const node = {cardinalityMin: 0, cardinalityMax: 1};
+    const node = { cardinalityMin: 0, cardinalityMax: 1 };
 
     decorator.hidden = true;
     expect(decorator.decorationsFor(node)).toEqual([]);
@@ -75,7 +75,7 @@ describe('CardinalityDecorator', () => {
     new CardinalityDecorator<any>(preference).hidden = true;
 
     const other = new CardinalityDecorator<any>(
-      {userToken: () => ({username: 'someone-else'} as UserToken), key: KEY});
+      { userToken: () => ({ username: 'someone-else' } as UserToken), key: KEY });
     other.restore();
 
     expect(other.hidden).toBe(false);

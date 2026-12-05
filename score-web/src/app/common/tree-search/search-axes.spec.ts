@@ -1,7 +1,7 @@
-import {DagContextHost, DagNodeContext} from './dag-node-context';
-import {DagPathSearch} from './dag-path-search';
-import {PathPattern} from './path-pattern';
-import {SearchDag, SearchDagBuilder} from './search-dag';
+import { DagContextHost, DagNodeContext } from './dag-node-context';
+import { DagPathSearch } from './dag-path-search';
+import { PathPattern } from './path-pattern';
+import { SearchDag, SearchDagBuilder } from './search-dag';
 
 /**
  * The tree, with Party shown under both Sender and Receiver (one record, two places):
@@ -43,12 +43,12 @@ function tree(): SearchDag {
 function count(expr: string, caseSensitive = false): number {
   const dag = tree();
   const pattern = new PathPattern(expr, caseSensitive);
-  expect(pattern.error).withContext(expr).toBeUndefined();
-  expect(pattern.supported).withContext(expr).toBe(true);
+  expect(pattern.error, expr).toBeUndefined();
+  expect(pattern.supported, expr).toBe(true);
   const search = new DagPathSearch(dag, pattern);
   const root = new DagNodeContext(search as DagContextHost, 0, undefined, 0, false, pattern.initialMask);
   const mask = pattern.stepContext(pattern.initialMask, root);
-  const result = search.search({ancestors: [], record: 0, mask});
+  const result = search.search({ ancestors: [], record: 0, mask });
   expect(result.exact).toBe(true);
   return result.total;
 }
@@ -162,7 +162,7 @@ describe('searching with paths', () => {
     expect(count('Party/Code[1]')).toBe(2);
   });
 
-  it('judges a node by the text it shows, and by the columns of its own kind', () => {
+  it('judges a node by the text it shows, and by the columns of its own type', () => {
     expect(count('*[contains(text(), "ar")]')).toBe(2);
     expect(count('*[text() = "Party"]')).toBe(2);
     expect(count('*[starts-with(text(), "S") and type = ASBIEP]')).toBe(1);
@@ -191,7 +191,7 @@ describe('searching with paths', () => {
 
   it('refuses a cardinality it cannot read', () => {
     for (const expr of ['*[cardinality < 1..1]', '*[cardinality = 2]', '*[cardinality = Maybe]', '*[cardinality = "a..b"]']) {
-      expect(new PathPattern(expr).error).withContext(expr).toBeDefined();
+      expect(new PathPattern(expr).error, expr).toBeDefined();
     }
   });
 
@@ -211,7 +211,7 @@ describe('searching with paths', () => {
   it('refuses what it cannot search', () => {
     for (const expr of ['/Root/..', '/Root/Body/ancestor::Root', 'Id/ancestor::*[1]', 'Body/descendant::Id[2]', '*[Id/child::Code = 1]',
       '*[ancestor::A[ancestor::B]]', '*[parent::*/parent::*]', 'Foo::Bar', '*[count(x) > 1]']) {
-      expect(new PathPattern(expr).error).withContext(expr).toBeDefined();
+      expect(new PathPattern(expr).error, expr).toBeDefined();
     }
   });
 });

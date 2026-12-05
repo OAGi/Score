@@ -1,31 +1,15 @@
 package org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_expression;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 import com.google.common.collect.ImmutableMap;
-import org.oagi.score.gateway.http.api.bie_management.model.BIE;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-
-import java.math.BigInteger;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.abie.AbieSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.asbiep.AsbiepSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.openapi.BieOpenApiDialect;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.openapi.BieOpenApiSchemaBuilder;
-import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOAuthFlow;
-import org.oagi.score.gateway.http.api.oas_management.model.OasResourcePaths;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOAuthScope;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirement;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirementScheme;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityScheme;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIExpressionFormat;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIGenerateExpressionOption;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPITemplateForVerbOption;
-import org.oagi.score.gateway.http.api.oas_management.model.Operation;
+import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseDetailsRecord;
 import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.slf4j.Logger;
@@ -34,13 +18,19 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Function;
 
-import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.*;
+import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.camelCase;
+import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.convertIdentifierToId;
 import static org.oagi.score.gateway.http.api.oas_management.model.Operation.*;
 import static org.springframework.beans.factory.config.ConfigurableBeanFactory.SCOPE_PROTOTYPE;
 
@@ -363,10 +353,19 @@ public class OpenAPIGenerateExpression implements BieGenerateOpenApiExpression, 
                         // (e.g. a stale operation override after the scheme was renamed/removed).
                         continue;
                     }
-                    boolean scoped = "oauth2".equalsIgnoreCase(declared.getType())
-                            || "openIdConnect".equalsIgnoreCase(declared.getType());
-                    securityRequirement.put(scheme.getSchemeName(),
-                            (scoped && scheme.getScopes() != null) ? scheme.getScopes() : Collections.emptyList());
+                    List<String> scopes;
+                    if ("oauth2".equalsIgnoreCase(declared.getType())) {
+                        Set<String> declaredScopes = collectOAuthScopeNames(declared);
+                        scopes = (scheme.getScopes() == null) ? Collections.emptyList()
+                                : scheme.getScopes().stream()
+                                .filter(s -> s != null && declaredScopes.contains(s.trim()))
+                                .toList();
+                    } else if ("openIdConnect".equalsIgnoreCase(declared.getType())) {
+                        scopes = (scheme.getScopes() != null) ? scheme.getScopes() : Collections.emptyList();
+                    } else {
+                        scopes = Collections.emptyList();
+                    }
+                    securityRequirement.put(scheme.getSchemeName(), scopes);
                 }
             }
             if (!securityRequirement.isEmpty()) {
@@ -374,6 +373,24 @@ public class OpenAPIGenerateExpression implements BieGenerateOpenApiExpression, 
             }
         }
         return requirements;
+    }
+
+    private Set<String> collectOAuthScopeNames(OasSecurityScheme scheme) {
+        Set<String> scopeNames = new HashSet<>();
+        if (scheme == null || scheme.getFlows() == null) {
+            return scopeNames;
+        }
+        for (OasOAuthFlow flow : scheme.getFlows()) {
+            if (flow == null || flow.getScopes() == null) {
+                continue;
+            }
+            for (OasOAuthScope scope : flow.getScopes()) {
+                if (scope != null && StringUtils.hasLength(scope.getScopeName()) && !scope.getScopeName().isBlank()) {
+                    scopeNames.add(scope.getScopeName().trim());
+                }
+            }
+        }
+        return scopeNames;
     }
 
     // Legacy documents keep the previous per-operation OAuth2 Read/Write scope behavior.

@@ -4,33 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -46,6 +23,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleSe
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleXbtManifest.ModuleXbtManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Namespace.NamespacePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.ModuleRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -128,8 +110,8 @@ public class Module extends TableImpl<ModuleRecord> {
 
     /**
      * The column <code>module.last_updated_by</code>. Foreign key to the
-     * APP_USER table referring to the last user who updated the record. 
-     * 
+     * APP_USER table referring to the last user who updated the record.
+     *
      * In the history record, this should always be the user who is editing the
      * entity (perhaps except when the ownership has just been changed).
      */
@@ -158,7 +140,7 @@ public class Module extends TableImpl<ModuleRecord> {
     }
 
     private Module(Name alias, Table<ModuleRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("The module table stores information about a physical file, into which CC components will be generated during the expression generation."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("The module table stores information about a physical file, into which CC components will be generated during the expression generation."), TableOptions.table(), where);
     }
 
     /**
@@ -211,7 +193,7 @@ public class Module extends TableImpl<ModuleRecord> {
 
         @Override
         public ModulePath as(Table<?> alias) {
-            return new ModulePath(alias.getQualifiedName(), this);
+            return new ModulePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -426,7 +408,7 @@ public class Module extends TableImpl<ModuleRecord> {
 
     @Override
     public Module as(Table<?> alias) {
-        return new Module(alias.getQualifiedName(), this);
+        return new Module(alias.getUnqualifiedName(), this);
     }
 
     /**

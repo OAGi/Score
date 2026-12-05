@@ -21,8 +21,6 @@ import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.BBIE;
@@ -98,7 +96,7 @@ public class JooqBbieScCommandRepository extends JooqBaseRepository implements B
             } else {
                 bbieScRecord.setCardinalityMax(bbieSc.getCardinalityMax());
             }
-            if (bbieScRecord.getCardinalityMax() > 0 && bbieScRecord.getCardinalityMin() > bbieScRecord.getCardinalityMax()) {
+            if (bbieScRecord.getCardinalityMax() >= 0 && bbieScRecord.getCardinalityMin() > bbieScRecord.getCardinalityMax()) {
                 throw new IllegalArgumentException("Cardinality is not valid.");
             }
 
@@ -204,7 +202,7 @@ public class JooqBbieScCommandRepository extends JooqBaseRepository implements B
                 bbieScRecord.setCardinalityMax(bbieSc.getCardinalityMax());
             }
 
-            if (bbieScRecord.getCardinalityMax() > 0 && bbieScRecord.getCardinalityMin() > bbieScRecord.getCardinalityMax()) {
+            if (bbieScRecord.getCardinalityMax() >= 0 && bbieScRecord.getCardinalityMin() > bbieScRecord.getCardinalityMax()) {
                 throw new IllegalArgumentException("Cardinality is not valid.");
             }
 

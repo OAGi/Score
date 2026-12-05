@@ -1,14 +1,14 @@
-import {AgencyIdList, AgencyIdListSummary} from '../../agency-id-list-management/domain/agency-id-list';
-import {CodeListSummary} from '../../code-list-management/domain/code-list';
-import {compare, emptyToUndefined, hashCode4Array,} from '../../common/utility';
-import {AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, DtFlatNode, DtScFlatNode} from './cc-flat-tree';
-import {ShortTag} from '../../tag-management/domain/tag';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
-import {LogSummary} from '../../log-management/domain/log';
-import {ScoreUser} from '../../authentication/domain/auth';
-import {Cardinality, Definition, ValueConstraint, WhoAndWhen} from '../../basis/basis';
+import { AgencyIdList, AgencyIdListSummary } from '../../agency-id-list-management/domain/agency-id-list';
+import { CodeListSummary } from '../../code-list-management/domain/code-list';
+import { compare, emptyToUndefined, hashCode4Array, } from '../../common/utility';
+import { AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, DtFlatNode, DtScFlatNode } from './cc-flat-tree';
+import { ShortTag } from '../../tag-management/domain/tag';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
+import { LogSummary } from '../../log-management/domain/log';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { Cardinality, Definition, ValueConstraint, WhoAndWhen } from '../../basis/basis';
 
 export class AiGenerationResponse {
   generation: string;
@@ -616,8 +616,6 @@ export class CcAccNodeInfo extends CcNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    // the search reads what a component's definition is from the graph, which has to follow what is being edited
-    (this._node as AccFlatNode).accNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -840,7 +838,6 @@ export class AsccNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    (this._node as AsccpFlatNode).asccNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -1002,7 +999,6 @@ export class AsccpNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    (this._node as AsccpFlatNode).asccpNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -1232,7 +1228,6 @@ export class BccNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    (this._node as BccpFlatNode).bccNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -1425,7 +1420,6 @@ export class BccpNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    (this._node as BccpFlatNode).bccpNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -2130,7 +2124,6 @@ export class CcDtNodeInfo extends CcNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    (this._node as DtFlatNode).dtNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -2271,22 +2264,23 @@ export class CcDtScNodeInfo extends CcNodeInfo {
 
     this.isCardinalityEditable = true;
 
-    if (!this.prevCardinalityMin && !this.baseCardinalityMin) {
+    // A minimum of 0 is a real value; only a missing previous revision and base SC disables 'Prohibited'.
+    if (this.prevCardinalityMin == null && this.baseCardinalityMin == null) {
       this.allowedCardinalities = [
-        {value: 'Prohibited', disabled: true},
-        {value: 'Optional', disabled: false},
-        {value: 'Required', disabled: false}
+        { value: 'Prohibited', disabled: true },
+        { value: 'Optional', disabled: false },
+        { value: 'Required', disabled: false }
       ];
     } else {
-      if (this.prevCardinalityMin === 0 && this.prevCardinalityMax === 1) {
+      if (this.prevCardinalityMin === 0 && (this.prevCardinalityMax === 1 || this.baseCardinalityMin == null)) {
         this.isCardinalityEditable = true;
       } else {
         this.isCardinalityEditable = this.baseCardinalityMin !== this.baseCardinalityMax;
       }
       this.allowedCardinalities = [
-        {value: 'Prohibited', disabled: false},
-        {value: 'Optional', disabled: false},
-        {value: 'Required', disabled: false}
+        { value: 'Prohibited', disabled: false },
+        { value: 'Optional', disabled: false },
+        { value: 'Required', disabled: false }
       ];
     }
 
@@ -2716,7 +2710,6 @@ export class CcDtScNodeInfo extends CcNodeInfo {
   set definition(value: string) {
     value = emptyToUndefined(value);
     this._definition = value;
-    (this._node as DtScFlatNode).dtScNode.definition = value;
     this._node.fireChangeEvent('definition', value);
   }
 
@@ -2775,19 +2768,16 @@ export class CcGraphNode {
   cardinalityMin?: number;
   cardinalityMax?: number;
   basedDtScManifestId?: number;
-  /** The definition of a component or of an association; one without a definition has no such property. */
-  definition?: string;
-  locked?: boolean;
+  objectClassQualifier?: string;
+  abstract?: boolean;
+  reusable?: boolean;
+  nillable?: boolean;
+  commonlyUsed?: boolean;
   tagList?: ShortTag[];
 }
 
 export class CcGraphEdge {
   targets: string[];
-}
-
-export class CcGraphSearch {
-  paths: string[];
-  query: string;
 }
 
 export class CommentRecord {

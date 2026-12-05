@@ -1,4 +1,4 @@
-import {NamespaceListComponent} from './namespace-list.component';
+import { NamespaceListComponent } from './namespace-list.component';
 
 describe('NamespaceListComponent', () => {
   it('should be defined', () => {

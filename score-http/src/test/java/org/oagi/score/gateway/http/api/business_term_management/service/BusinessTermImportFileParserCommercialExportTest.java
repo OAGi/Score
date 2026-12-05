@@ -1,10 +1,10 @@
 package org.oagi.score.gateway.http.api.business_term_management.service;
 
-import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.oagi.score.gateway.http.api.business_term_management.controller.payload.BusinessTermParseResult;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.InputStream;
 import java.nio.file.Files;

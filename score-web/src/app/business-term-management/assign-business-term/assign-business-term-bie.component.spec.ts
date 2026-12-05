@@ -1,4 +1,4 @@
-import {AssignBusinessTermBieComponent} from './assign-business-term-bie.component';
+import { AssignBusinessTermBieComponent } from './assign-business-term-bie.component';
 
 describe('AssignBusinessTermBieComponent', () => {
   it('should be defined', () => {

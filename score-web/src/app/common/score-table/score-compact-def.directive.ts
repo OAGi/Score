@@ -1,4 +1,4 @@
-import {Directive, inject, input, TemplateRef} from '@angular/core';
+import { Directive, inject, input, TemplateRef } from '@angular/core';
 
 /**
  * How a `score-table-view` draws a row when it is too narrow for its columns: this template instead of the cells of the columns
@@ -14,9 +14,9 @@ import {Directive, inject, input, TemplateRef} from '@angular/core';
  * <ng-container *scoreCompactDef="let element; hide: ['verb']"> ... </ng-container>
  * ```
  */
-@Directive({selector: '[scoreCompactDef]'})
+@Directive({ selector: '[scoreCompactDef]' })
 export class ScoreCompactDefDirective {
   readonly template = inject<TemplateRef<{ $implicit: any }>>(TemplateRef);
   /** Ids of the fixed columns that are not shown beside the compact row. */
-  readonly hide = input<readonly string[]>([], {alias: 'scoreCompactDefHide'});
+  readonly hide = input<readonly string[]>([], { alias: 'scoreCompactDefHide' });
 }

@@ -7,6 +7,8 @@ import org.oagi.score.gateway.http.api.oas_management.repository.criteria.Select
 import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 
+import java.util.List;
+
 public interface OasDocQueryRepository {
 
     GetOasDocResponse getOasDoc(GetOasDocRequest request) throws ScoreDataAccessException;
@@ -24,5 +26,8 @@ public interface OasDocQueryRepository {
     boolean checkOasDocTitleUniqueness(OasDoc oasDoc) throws ScoreDataAccessException;
 
     PageResponse<BieForOasDoc> selectBieForOasDocList(SelectBieForOasDocListArguments arguments) throws ScoreDataAccessException;
+
+    /** The titles of the list, for correcting the spelling of a search. */
+    List<String> getDistinctOasDocTitleList();
 
 }

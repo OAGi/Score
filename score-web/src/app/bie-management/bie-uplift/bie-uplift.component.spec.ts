@@ -1,14 +1,15 @@
-import {BieUpliftComponent, BieUpliftSourceFlatNodeDatabase, BieUpliftTargetFlatNodeDatabase} from './bie-uplift.component';
-import {TreeFilterSet} from '../../common/tree-viewport/tree-filter';
-import {BieUpliftMap, BieUpliftSourceFlatNode, BieUpliftTargetFlatNode, MatchInfo} from './domain/bie-uplift';
-import {AsbiepFlatNode, BbiepFlatNode, BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDatabase} from '../domain/bie-flat-tree';
-import {BieEditAbieNode, UsedBie} from '../bie-edit/domain/bie-edit-node';
-import {of, Subject} from 'rxjs';
-import {vi} from 'vitest';
-import {sha256} from '../../common/utility';
+import { BieUpliftComponent, BieUpliftSourceFlatNodeDatabase, BieUpliftTargetFlatNodeDatabase } from './bie-uplift.component';
+import { TreeFilterSet } from '../../common/tree-viewport/tree-filter';
+import { BieUpliftMap, BieUpliftSourceFlatNode, BieUpliftTargetFlatNode, MatchInfo } from './domain/bie-uplift';
+import { AsbiepFlatNode, BbiepFlatNode, BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDatabase } from '../domain/bie-flat-tree';
+import { BieEditAbieNode, UsedBie } from '../bie-edit/domain/bie-edit-node';
+import { of, Subject } from 'rxjs';
+import { vi } from 'vitest';
+import { sha256 } from '../../common/utility';
 
 type TestNode = {
   level: number;
+  name?: string;
   type: string;
   bieType: string;
   parent?: TestNode;
@@ -25,12 +26,12 @@ type TestNode = {
   children: TestNode[];
 };
 
-function createNode(level: number, type: string, parent?: TestNode, isGroup = false): TestNode {
+function createNode(level: number, type: string, parent?: TestNode | BieFlatNode, isGroup = false): TestNode {
   return {
     level,
     type,
     bieType: type,
-    parent,
+    parent: parent as TestNode,
     isGroup,
     fixed: false,
     used: true,
@@ -63,8 +64,8 @@ describe('BieUpliftComponent', () => {
       party.name = 'Party';
       party.level = 2;
       party._queryPath = `BOM/Occurrence${index}/Party`;
-      party.asccpNode = {manifestId: 223067} as any;
-      party.accNode = {manifestId: 261633, componentType: 'Normal'} as any;
+      party.asccpNode = { manifestId: 223067 } as any;
+      party.accNode = { manifestId: 261633, componentType: 'Normal' } as any;
       party.reused = true;
       party.topLevelAsbiepId = 861;
       party.rootNode = new BieEditAbieNode();
@@ -73,11 +74,11 @@ describe('BieUpliftComponent', () => {
       identifier.level = 3;
       identifier.parent = party;
       identifier.topLevelAsbiepId = 861;
-      identifier.bccNode = {manifestId: 131600, entityType: 'Element'} as any;
-      identifier.bccpNode = {manifestId: 100} as any;
-      identifier.bdtNode = {manifestId: 200} as any;
+      identifier.bccNode = { manifestId: 131600, entityType: 'Element' } as any;
+      identifier.bccpNode = { manifestId: 100 } as any;
+      identifier.bdtNode = { manifestId: 200 } as any;
       identifier.intermediateAccNodes = [261633, 261531, 261530]
-        .map(manifestId => ({type: 'ACC', manifestId} as any));
+        .map(manifestId => ({ type: 'ACC', manifestId } as any));
       database.afterBbiepFlatNode(identifier);
       expect(identifier.bbiePath).toBe(path);
       expect(identifier.used).toBe(true);
@@ -110,10 +111,10 @@ describe('BieUpliftComponent', () => {
     (sourceTwoRaw as any).asbiePath = sourceTwoPath;
     (targetOneRaw as any).asbiePath = targetOnePath;
     (targetTwoRaw as any).asbiePath = targetTwoPath;
-    (sourceOneRaw as any).asccNode = {manifestId: 11};
-    (sourceTwoRaw as any).asccNode = {manifestId: 11};
-    (targetOneRaw as any).asccNode = {manifestId: 31};
-    (targetTwoRaw as any).asccNode = {manifestId: 31};
+    (sourceOneRaw as any).asccNode = { manifestId: 11 };
+    (sourceTwoRaw as any).asccNode = { manifestId: 11 };
+    (targetOneRaw as any).asccNode = { manifestId: 31 };
+    (targetTwoRaw as any).asccNode = { manifestId: 31 };
 
     const sourceOne = new BieUpliftSourceFlatNode(sourceOneRaw as unknown as BieFlatNode);
     const sourceTwo = new BieUpliftSourceFlatNode(sourceTwoRaw as unknown as BieFlatNode);
@@ -121,10 +122,10 @@ describe('BieUpliftComponent', () => {
     const targetTwo = new BieUpliftTargetFlatNode(targetTwoRaw as unknown as BieFlatNode);
     const upliftMap = new BieUpliftMap({
       asbiePathList: [
-        {bieId: 100, source: {path: sourceOnePath, context: 'one'},
-          target: {path: targetOnePath, context: 'one'}},
-        {bieId: 100, source: {path: sourceTwoPath, context: 'two'},
-          target: {path: targetTwoPath, context: 'two'}}
+        {bieId: 100, source: { path: sourceOnePath, context: 'one' },
+          target: { path: targetOnePath, context: 'one' }},
+        {bieId: 100, source: { path: sourceTwoPath, context: 'two' },
+          target: { path: targetTwoPath, context: 'two' }}
       ]
     });
 
@@ -151,9 +152,9 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = new BbiepFlatNode();
     const targetRaw = new BbiepFlatNode();
-    sourceRaw.bccNode = {entityType: sourceKind} as any;
-    targetRaw.bccNode = {entityType: targetKind} as any;
-    sourceRaw.bdtNode = targetRaw.bdtNode = {componentId: 1} as any;
+    sourceRaw.bccNode = { entityType: sourceKind } as any;
+    targetRaw.bccNode = { entityType: targetKind } as any;
+    sourceRaw.bdtNode = targetRaw.bdtNode = { componentId: 1 } as any;
     const source = new BieUpliftSourceFlatNode(sourceRaw);
     const target = new BieUpliftTargetFlatNode(targetRaw);
     component.sourceSelectedNode = source;
@@ -161,7 +162,7 @@ describe('BieUpliftComponent', () => {
     const attach = vi.spyOn(component as any, 'attachMapping').mockImplementation(() => {});
     vi.spyOn(component as any, 'refreshUnmatchedSources').mockImplementation(() => {});
     const open = vi.fn();
-    (component as any).confirmDialogService = {open};
+    (component as any).confirmDialogService = { open };
 
     expect(component.canMatch(target)).toBe(allowed);
     if (!allowed) {
@@ -263,8 +264,8 @@ describe('BieUpliftComponent', () => {
     const targetRoot = createNode(0, 'ASBIEP');
     const targetParent = createNode(1, 'ASBIEP', targetRoot);
     const targetChild = createNode(2, targetType, targetParent);
-    (sourceChild as any)._node = {bccNode: {entityType: 'Element'}};
-    (targetChild as any)._node = {bccNode: {entityType: targetEntityType || 'Element'}};
+    (sourceChild as any)._node = { bccNode: { entityType: 'Element' } };
+    (targetChild as any)._node = { bccNode: { entityType: targetEntityType || 'Element' } };
     targetParent.source = sourceExtension;
     sourceExtension.target = targetParent;
 
@@ -284,10 +285,10 @@ describe('BieUpliftComponent', () => {
     const targetParent = createNode(1, 'ASBIEP', targetRoot);
     targetParent.reusedTopLevelAsbiepId = 11;
     const targetChild = createNode(2, 'BBIEP', targetParent);
-    (sourceChild as any)._node = {bccNode: {entityType: 'Element'}};
-    (targetChild as any)._node = {bccNode: {entityType: 'Element'}};
+    (sourceChild as any)._node = { bccNode: { entityType: 'Element' } };
+    (targetChild as any)._node = { bccNode: { entityType: 'Element' } };
     component.sourceSelectedNode = sourceChild as unknown as BieUpliftSourceFlatNode;
-    (component as any).targetDataSource = {data: [targetRoot, targetParent, targetChild]};
+    (component as any).targetDataSource = { data: [targetRoot, targetParent, targetChild] };
 
     expect(component.canMatch(targetChild as unknown as BieUpliftTargetFlatNode)).toBe(false);
     expect(component.getMatchDisabledReason(targetChild as unknown as BieUpliftTargetFlatNode))
@@ -298,13 +299,13 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (sourceRaw as any).accNode = {manifestId: 11, guid: 'source-guid'};
-    (targetRaw as any).accNode = {manifestId: 22, guid: 'target-guid'};
+    (sourceRaw as any).accNode = { manifestId: 11, guid: 'source-guid' };
+    (targetRaw as any).accNode = { manifestId: 22, guid: 'target-guid' };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
-    const open = vi.fn().mockReturnValue({afterClosed: () => of(true)});
+    const open = vi.fn().mockReturnValue({ afterClosed: () => of(true) });
     (component as any).confirmDialogService = {
-      newConfig: () => ({data: {}}),
+      newConfig: () => ({ data: {} }),
       open
     };
     (component as any).hasMappedParentPair = vi.fn(() => true);
@@ -321,17 +322,17 @@ describe('BieUpliftComponent', () => {
     const previousSourceRaw = createNode(1, 'ASBIEP');
     const sourceRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (previousSourceRaw as any).accNode = {manifestId: 10, componentId: 100, guid: 'previous-guid'};
-    (sourceRaw as any).accNode = {manifestId: 11, componentId: 101, guid: 'source-guid'};
-    (targetRaw as any).accNode = {manifestId: 12, componentId: 102, guid: 'target-guid'};
+    (previousSourceRaw as any).accNode = { manifestId: 10, componentId: 100, guid: 'previous-guid' };
+    (sourceRaw as any).accNode = { manifestId: 11, componentId: 101, guid: 'source-guid' };
+    (targetRaw as any).accNode = { manifestId: 12, componentId: 102, guid: 'target-guid' };
     const previousSource = new BieUpliftSourceFlatNode(previousSourceRaw as unknown as BieFlatNode);
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
     previousSource.target = target;
     target.source = previousSource;
-    const open = vi.fn().mockReturnValue({afterClosed: () => of(false)});
+    const open = vi.fn().mockReturnValue({ afterClosed: () => of(false) });
     (component as any).confirmDialogService = {
-      newConfig: () => ({data: {}}),
+      newConfig: () => ({ data: {} }),
       open
     };
     (component as any).hasMappedParentPair = vi.fn(() => true);
@@ -348,19 +349,19 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (sourceRaw as any).accNode = {manifestId: 11, guid: 'source-guid'};
-    (targetRaw as any).accNode = {manifestId: 22, guid: 'target-guid'};
+    (sourceRaw as any).accNode = { manifestId: 11, guid: 'source-guid' };
+    (targetRaw as any).accNode = { manifestId: 22, guid: 'target-guid' };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
-    const checkbox = {checked: true};
+    const checkbox = { checked: true };
     (component as any).confirmDialogService = {
-      newConfig: () => ({data: {}}),
-      open: vi.fn().mockReturnValue({afterClosed: () => of(false)})
+      newConfig: () => ({ data: {} }),
+      open: vi.fn().mockReturnValue({ afterClosed: () => of(false) })
     };
     (component as any).hasMappedParentPair = vi.fn(() => true);
     component.sourceSelectedNode = source;
 
-    component.checkMatch({source: checkbox}, target);
+    component.checkMatch({ source: checkbox }, target);
 
     expect(target.source).toBeUndefined();
     expect(checkbox.checked).toBe(false);
@@ -371,16 +372,16 @@ describe('BieUpliftComponent', () => {
     const originalRaw = createNode(1, 'ASBIEP');
     const changedRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (originalRaw as any).accNode = {manifestId: 11, componentId: 101, guid: 'original-guid'};
-    (changedRaw as any).accNode = {manifestId: 12, componentId: 102, guid: 'changed-guid'};
-    (targetRaw as any).accNode = {manifestId: 13, componentId: 103, guid: 'target-guid'};
+    (originalRaw as any).accNode = { manifestId: 11, componentId: 101, guid: 'original-guid' };
+    (changedRaw as any).accNode = { manifestId: 12, componentId: 102, guid: 'changed-guid' };
+    (targetRaw as any).accNode = { manifestId: 13, componentId: 103, guid: 'target-guid' };
     const originalSource = new BieUpliftSourceFlatNode(originalRaw as unknown as BieFlatNode);
     const changedSource = new BieUpliftSourceFlatNode(changedRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
     const result = new Subject<boolean>();
-    const open = vi.fn().mockReturnValue({afterClosed: () => result});
+    const open = vi.fn().mockReturnValue({ afterClosed: () => result });
     (component as any).confirmDialogService = {
-      newConfig: () => ({data: {}}),
+      newConfig: () => ({ data: {} }),
       open
     };
     (component as any).hasMappedParentPair = vi.fn(() => true);
@@ -399,13 +400,13 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (sourceRaw as any).accNode = {manifestId: 11, componentId: 101, guid: 'source-guid'};
-    (targetRaw as any).accNode = {manifestId: 22, componentId: 101, guid: 'target-guid'};
+    (sourceRaw as any).accNode = { manifestId: 11, componentId: 101, guid: 'source-guid' };
+    (targetRaw as any).accNode = { manifestId: 22, componentId: 101, guid: 'target-guid' };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
     const open = vi.fn();
     (component as any).confirmDialogService = {
-      newConfig: () => ({data: {}}),
+      newConfig: () => ({ data: {} }),
       open
     };
     (component as any).hasMappedParentPair = vi.fn(() => true);
@@ -421,8 +422,8 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'BBIEP');
     const targetRaw = createNode(1, 'BBIEP');
-    (sourceRaw as any).bdtNode = {manifestId: 31, componentId: 301, guid: 'source-guid'};
-    (targetRaw as any).bdtNode = {manifestId: 42, componentId: 301, guid: 'target-guid'};
+    (sourceRaw as any).bdtNode = { manifestId: 31, componentId: 301, guid: 'source-guid' };
+    (targetRaw as any).bdtNode = { manifestId: 42, componentId: 301, guid: 'target-guid' };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
 
@@ -433,10 +434,10 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'BBIE_SC');
     const targetRaw = createNode(1, 'BBIE_SC');
-    (sourceRaw as any).bdtNode = {manifestId: 31, componentId: 301, guid: 'owner-source'};
-    (targetRaw as any).bdtNode = {manifestId: 32, componentId: 302, guid: 'owner-target'};
-    (sourceRaw as any).bdtScNode = {manifestId: 41, componentId: 401, guid: 'source-sc'};
-    (targetRaw as any).bdtScNode = {manifestId: 42, componentId: 401, guid: 'target-sc'};
+    (sourceRaw as any).bdtNode = { manifestId: 31, componentId: 301, guid: 'owner-source' };
+    (targetRaw as any).bdtNode = { manifestId: 32, componentId: 302, guid: 'owner-target' };
+    (sourceRaw as any).bdtScNode = { manifestId: 41, componentId: 401, guid: 'source-sc' };
+    (targetRaw as any).bdtScNode = { manifestId: 42, componentId: 401, guid: 'target-sc' };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
 
@@ -447,13 +448,13 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (sourceRaw as any).accNode = {manifestId: 11};
-    (targetRaw as any).accNode = {manifestId: 11};
+    (sourceRaw as any).accNode = { manifestId: 11 };
+    (targetRaw as any).accNode = { manifestId: 11 };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
-    const open = vi.fn().mockReturnValue({afterClosed: () => of(false)});
+    const open = vi.fn().mockReturnValue({ afterClosed: () => of(false) });
     (component as any).confirmDialogService = {
-      newConfig: () => ({data: {}}),
+      newConfig: () => ({ data: {} }),
       open
     };
     (component as any).hasMappedParentPair = vi.fn(() => true);
@@ -470,8 +471,8 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'ASBIEP');
     const targetRaw = createNode(1, 'ASBIEP');
-    (sourceRaw as any).accNode = {manifestId: 11, componentId: null};
-    (targetRaw as any).accNode = {manifestId: 11, componentId: null};
+    (sourceRaw as any).accNode = { manifestId: 11, componentId: null };
+    (targetRaw as any).accNode = { manifestId: 11, componentId: null };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
 
@@ -482,10 +483,10 @@ describe('BieUpliftComponent', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const sourceRaw = createNode(1, 'BBIE_SC');
     const targetRaw = createNode(1, 'BBIE_SC');
-    (sourceRaw as any).bdtNode = {manifestId: 31, guid: 'same-owner'};
-    (targetRaw as any).bdtNode = {manifestId: 31, guid: 'same-owner'};
-    (sourceRaw as any).bdtScNode = {manifestId: 41, guid: 'source-sc'};
-    (targetRaw as any).bdtScNode = {manifestId: 42, guid: 'target-sc'};
+    (sourceRaw as any).bdtNode = { manifestId: 31, guid: 'same-owner' };
+    (targetRaw as any).bdtNode = { manifestId: 31, guid: 'same-owner' };
+    (sourceRaw as any).bdtScNode = { manifestId: 41, guid: 'source-sc' };
+    (targetRaw as any).bdtScNode = { manifestId: 42, guid: 'target-sc' };
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as unknown as BieFlatNode);
 
@@ -537,12 +538,12 @@ describe('BieUpliftComponent', () => {
     expect(sourceChild.target).toBe(targetChild);
     expect(targetChild.source).toBe(sourceChild);
 
-    (sourceChild as any).bccNode = {manifestId: 1};
+    (sourceChild as any).bccNode = { manifestId: 1 };
     (sourceRoot as any).path = 'ASCCP-10>ACC-11';
-    (sourceParent as any).asccNode = {manifestId: 12};
-    (sourceParent as any).asccpNode = {manifestId: 13};
-    (sourceParent as any).accNode = {manifestId: 14};
-    (targetChild as any).bccNode = {manifestId: 2};
+    (sourceParent as any).asccNode = { manifestId: 12 };
+    (sourceParent as any).asccpNode = { manifestId: 13 };
+    (sourceParent as any).accNode = { manifestId: 14 };
+    (targetChild as any).bccNode = { manifestId: 2 };
     const reportSource = new BieUpliftSourceFlatNode(sourceChild as unknown as BieFlatNode);
     reportSource.target = new BieUpliftTargetFlatNode(targetChild as unknown as BieFlatNode);
     const report = new MatchInfo(reportSource);
@@ -557,9 +558,9 @@ describe('BieUpliftComponent', () => {
     (sourceRaw as any).asbiePath = 'SOURCE';
     (initialTargetRaw as any).asbiePath = 'INITIAL-TARGET';
     (alternateTargetRaw as any).asbiePath = 'ALTERNATE-TARGET';
-    (sourceRaw as any).asccNode = {manifestId: 1};
-    (initialTargetRaw as any).asccNode = {manifestId: 2};
-    (alternateTargetRaw as any).asccNode = {manifestId: 3};
+    (sourceRaw as any).asccNode = { manifestId: 1 };
+    (initialTargetRaw as any).asccNode = { manifestId: 2 };
+    (alternateTargetRaw as any).asccNode = { manifestId: 3 };
 
     const source = new BieUpliftSourceFlatNode(sourceRaw as unknown as BieFlatNode);
     const initialTarget = new BieUpliftTargetFlatNode(initialTargetRaw as unknown as BieFlatNode);
@@ -584,8 +585,8 @@ describe('BieUpliftComponent', () => {
     const targetA = createNode(1, 'BBIEP');
     const targetB = createNode(1, 'BBIEP');
     component.sourceSelectedNode = source;
-    (component as any).sourceDataSource = {data: [source]};
-    (component as any).targetDataSource = {data: [targetA, targetB]};
+    (component as any).sourceDataSource = { data: [source] };
+    (component as any).targetDataSource = { data: [targetA, targetB] };
     (component as any).refreshUnmatchedSources();
 
     expect(component.unmatchedSource).toEqual([source]);
@@ -608,7 +609,7 @@ describe('BieUpliftComponent', () => {
     (source as any)._node.reused = true;
     source.target = target;
     target.reusedTopLevelAsbiepId = 99;
-    (component as any).sourceDataSource = {data: [source]};
+    (component as any).sourceDataSource = { data: [source] };
 
     (component as any).refreshUnmatchedSources();
 
@@ -623,13 +624,13 @@ describe('BieUpliftComponent', () => {
     const sourceChild = createNode(2, 'BBIEP', sourceReuse);
     const targetReuse = createNode(1, 'ASBIEP');
     const targetChild = createNode(2, 'BBIEP', targetReuse);
-    (targetReuse as any)._node = {asccpNode: {manifestId: 1}};
+    (targetReuse as any)._node = { asccpNode: { manifestId: 1 } };
     sourceReuse.target = targetReuse;
     targetReuse.source = sourceReuse;
     sourceChild.target = targetChild;
     targetChild.source = sourceChild;
 
-    (component as any).dialog = {open: vi.fn().mockReturnValue({afterClosed: () => of(undefined)})};
+    (component as any).dialog = { open: vi.fn().mockReturnValue({ afterClosed: () => of(undefined) }) };
     (component as any).hasMappedParentPair = vi.fn(() => true);
 
     component.matchReused(targetReuse as unknown as BieUpliftTargetFlatNode);
@@ -650,14 +651,14 @@ describe('BieUpliftComponent', () => {
     const targetReuse = new BieUpliftTargetFlatNode(
       createNode(1, 'ASBIEP', (targetRoot as any)._node) as unknown as BieFlatNode);
     sourceReuse._node.reused = true;
-    (targetReuse as any)._node.asccpNode = {manifestId: 1};
+    (targetReuse as any)._node.asccpNode = { manifestId: 1 };
     sourceRoot.children = [sourceReuse];
     targetRoot.children = [targetReuse];
     sourceReuse.target = targetReuse;
     targetReuse.source = sourceReuse;
     const rootNode = new BieEditAbieNode();
 
-    (component as any).dialog = {open: vi.fn().mockReturnValue({afterClosed: () => of(42)})};
+    (component as any).dialog = { open: vi.fn().mockReturnValue({ afterClosed: () => of(42) }) };
     (component as any).hasMappedParentPair = vi.fn(() => true);
     (component as any).bieEditService = {
       getRootNode: vi.fn(() => of(rootNode)),
@@ -674,12 +675,12 @@ describe('BieUpliftComponent', () => {
       data: [targetRoot],
       isExpanded: vi.fn(() => false),
       expand: vi.fn(),
-      dataChange: {next: vi.fn()}
+      dataChange: { next: vi.fn() }
     };
     (component as any).sourceDataSource = {
       data: [sourceRoot],
       expand: vi.fn(),
-      dataChange: {next: vi.fn()}
+      dataChange: { next: vi.fn() }
     };
 
     component.matchReused(targetReuse as unknown as BieUpliftTargetFlatNode);
@@ -740,7 +741,7 @@ describe('BieUpliftComponent', () => {
     sourceReuse._node.reused = true;
     sourceReuse._node.basedTopLevelAsbiepId = 17;
     sourceReuse._node.inherited = true;
-    (targetReuse as any)._node.asccpNode = {manifestId: 1};
+    (targetReuse as any)._node.asccpNode = { manifestId: 1 };
     sourceRoot.children = [sourceReuse];
     targetRoot.children = [targetReuse];
     sourceReuse.target = targetReuse;
@@ -748,8 +749,8 @@ describe('BieUpliftComponent', () => {
     const rootNode = new BieEditAbieNode();
     rootNode.basedTopLevelAsbiepId = 29;
 
-    const open = vi.fn().mockReturnValue({afterClosed: () => of(42)});
-    (component as any).dialog = {open};
+    const open = vi.fn().mockReturnValue({ afterClosed: () => of(42) });
+    (component as any).dialog = { open };
     (component as any).hasMappedParentPair = vi.fn(() => true);
     (component as any).bieEditService = {
       getRootNode: vi.fn(() => of(rootNode)),
@@ -766,12 +767,12 @@ describe('BieUpliftComponent', () => {
       data: [targetRoot],
       isExpanded: vi.fn(() => false),
       expand: vi.fn(),
-      dataChange: {next: vi.fn()}
+      dataChange: { next: vi.fn() }
     };
     (component as any).sourceDataSource = {
       data: [sourceRoot],
       expand: vi.fn(),
-      dataChange: {next: vi.fn()}
+      dataChange: { next: vi.fn() }
     };
     (component as any).sourceLibraryId = 3;
     (component as any).targetReleaseId = 4;
@@ -797,14 +798,14 @@ describe('BieUpliftComponent', () => {
     sourceRaw.reused = true;
     sourceRaw.basedTopLevelAsbiepId = 17;
     const targetRaw: any = createNode(1, 'ASBIEP');
-    targetRaw.asccpNode = {manifestId: 1};
+    targetRaw.asccpNode = { manifestId: 1 };
     const source = new BieUpliftSourceFlatNode(sourceRaw as BieFlatNode);
     const target = new BieUpliftTargetFlatNode(targetRaw as BieFlatNode);
     source.target = target;
     target.source = source;
 
-    const open = vi.fn().mockReturnValue({afterClosed: () => of(undefined)});
-    component.dialog = {open};
+    const open = vi.fn().mockReturnValue({ afterClosed: () => of(undefined) });
+    component.dialog = { open };
     component.hasMappedParentPair = vi.fn(() => true);
     component.sourceLibraryId = 3;
     component.targetReleaseId = 4;
@@ -857,13 +858,13 @@ describe('BieUpliftComponent', () => {
     component.sourceDataSource = {
       data: [sourceRoot],
       expand: vi.fn(),
-      dataChange: {next: vi.fn()}
+      dataChange: { next: vi.fn() }
     } as unknown as BieFlatNodeDataSource<BieUpliftSourceFlatNode>;
     component.targetDataSource = {
       data: [targetRoot],
       isExpanded: vi.fn(() => false),
       expand: vi.fn((node: BieUpliftTargetFlatNode) => node.children = [targetChild]),
-      dataChange: {next: vi.fn()}
+      dataChange: { next: vi.fn() }
     } as unknown as BieFlatNodeDataSource<BieUpliftTargetFlatNode>;
 
     (component as any).registerMapping(sourceReuse, targetReuse);
@@ -1006,11 +1007,11 @@ describe('BieUpliftComponent', () => {
     });
 
   it('preserves persisted BIE-Sc usage and paths for wrapped source and target nodes', () => {
-    const parent = {path: 'ASCCP-1>ACC-2'} as BieFlatNode;
+    const parent = { path: 'ASCCP-1>ACC-2' } as BieFlatNode;
     const bccNode = {type: 'BCC', manifestId: 100, state: 'Published', entityType: 'Element',
       cardinalityMin: 0, cardinalityMax: 1, deprecated: false} as any;
-    const bccpNode = {type: 'BCCP', manifestId: 200, state: 'Published', deprecated: false} as any;
-    const bdtNode = {type: 'DT', manifestId: 300, state: 'Published', deprecated: false} as any;
+    const bccpNode = { type: 'BCCP', manifestId: 200, state: 'Published', deprecated: false } as any;
+    const bdtNode = { type: 'DT', manifestId: 300, state: 'Published', deprecated: false } as any;
     const bdtScNode = {type: 'DT_SC', manifestId: 400, propertyTerm: 'Scheme Agency',
       representationTerm: 'Identifier', state: 'Published', cardinalityMin: 0, cardinalityMax: 1,
       deprecated: false} as any;
@@ -1023,9 +1024,9 @@ describe('BieUpliftComponent', () => {
           'DT_SC-400': bdtScNode
         },
         edges: {
-          'BCC-100': {targets: ['BCCP-200']},
-          'BCCP-200': {targets: ['DT-300']},
-          'DT-300': {targets: ['DT_SC-400']}
+          'BCC-100': { targets: ['BCCP-200'] },
+          'BCCP-200': { targets: ['DT-300'] },
+          'DT-300': { targets: ['DT_SC-400'] }
         }
       }
     } as any;
@@ -1053,7 +1054,7 @@ describe('BieUpliftComponent', () => {
     const sourceDatabase = new BieUpliftSourceFlatNodeDatabase(graph, {} as any, 10, [usedBbieSc], []);
     const sourceParent = new BieUpliftSourceFlatNode(rawParent);
     sourceDatabase.loadChildren(sourceParent as any);
-    const sourceChild = sourceParent.children[0];
+    const sourceChild = sourceParent.children[0] as any;
 
     expect(sourceChild.name).toBe('Scheme Agency Identifier');
     expect(sourceChild.used).toBe(true);
@@ -1065,7 +1066,7 @@ describe('BieUpliftComponent', () => {
     const targetDatabase = new BieUpliftTargetFlatNodeDatabase(graph, {} as any, 10, [usedBbieSc], []);
     const targetParent = new BieUpliftTargetFlatNode(rawParent);
     targetDatabase.loadChildren(targetParent as any);
-    const targetChild = targetParent.children[0];
+    const targetChild = targetParent.children[0] as any;
 
     expect(targetChild.path).toBe(persistedPath);
     expect(targetChild.used).toBe(true);
@@ -1073,11 +1074,11 @@ describe('BieUpliftComponent', () => {
   });
 
   it('marks source descendants used by an inherited base before hiding unused nodes', () => {
-    const parent = {path: 'ASCCP-1>ACC-2'} as BieFlatNode;
+    const parent = { path: 'ASCCP-1>ACC-2' } as BieFlatNode;
     const bccNode = {type: 'BCC', manifestId: 100, state: 'Published', entityType: 'Element',
       cardinalityMin: 0, cardinalityMax: 1, deprecated: false} as any;
-    const bccpNode = {type: 'BCCP', manifestId: 200, state: 'Published', deprecated: false} as any;
-    const bdtNode = {type: 'DT', manifestId: 300, state: 'Published', deprecated: false} as any;
+    const bccpNode = { type: 'BCCP', manifestId: 200, state: 'Published', deprecated: false } as any;
+    const bdtNode = { type: 'DT', manifestId: 300, state: 'Published', deprecated: false } as any;
     const bdtScNode = {type: 'DT_SC', manifestId: 400, propertyTerm: 'Scheme Agency',
       representationTerm: 'Identifier', state: 'Published', cardinalityMin: 0, cardinalityMax: 1,
       deprecated: false} as any;
@@ -1090,9 +1091,9 @@ describe('BieUpliftComponent', () => {
           'DT_SC-400': bdtScNode
         },
         edges: {
-          'BCC-100': {targets: ['BCCP-200']},
-          'BCCP-200': {targets: ['DT-300']},
-          'DT-300': {targets: ['DT_SC-400']}
+          'BCC-100': { targets: ['BCCP-200'] },
+          'BCCP-200': { targets: ['DT-300'] },
+          'DT-300': { targets: ['DT_SC-400'] }
         }
       }
     } as any;
@@ -1125,7 +1126,7 @@ describe('BieUpliftComponent', () => {
     const wrappedParent = new BieUpliftSourceFlatNode(rawParent);
     database.loadChildren(wrappedParent as any);
 
-    const child = wrappedParent.children[0];
+    const child = wrappedParent.children[0] as any;
     expect(child.inherited).toBe(true);
     expect(child.basedTopLevelAsbiepId).toBe(20);
     expect(wrappedParent.children).toHaveLength(1);
@@ -1137,7 +1138,7 @@ describe('BieUpliftComponent', () => {
       path: '/BOM/BOM Item Data',
       parents: [],
       reusedTopLevelAsbiepId: 17,
-      _node: {asccNode: {manifestId: 20}}
+      _node: { asccNode: { manifestId: 20 } }
     };
     const source = {
       level: 1,
@@ -1147,15 +1148,15 @@ describe('BieUpliftComponent', () => {
       bieId: 15,
       path: '/BOM/BOM Item Data',
       upliftPath: '/BOM/BOM Item Data',
-      _node: {asccNode: {manifestId: 10}},
+      _node: { asccNode: { manifestId: 10 } },
       target
     };
-    const createUpliftBie = vi.fn(() => of({topLevelAsbiepId: 99}));
-    (component as any).sourceDataSource = {data: [source]};
-    (component as any).targetDataSource = {data: []};
-    (component as any).bieUpliftService = {createUpliftBie};
-    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
-    (component as any).router = {navigateByUrl: vi.fn()};
+    const createUpliftBie = vi.fn(() => of({ topLevelAsbiepId: 99 }));
+    (component as any).sourceDataSource = { data: [source] };
+    (component as any).targetDataSource = { data: [] };
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1164,14 +1165,14 @@ describe('BieUpliftComponent', () => {
     expect(createUpliftBie).toHaveBeenCalledWith(
       1,
       2,
-      [expect.objectContaining({refTopLevelAsbiepId: 17})]
+      [expect.objectContaining({ refTopLevelAsbiepId: 17 })]
     );
   });
 
   it('TC_29_1_TA_7 (M33/V19) serializes an unmatched choice as a negative override', () => {
     const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
     const raw = createNode(1, 'BBIEP');
-    (raw as any).bccNode = {manifestId: 10};
+    (raw as any).bccNode = { manifestId: 10 };
     const source = new BieUpliftSourceFlatNode(raw as unknown as BieFlatNode);
     const originalTarget = {} as BieUpliftTargetFlatNode;
     source.target = originalTarget;
@@ -1179,12 +1180,12 @@ describe('BieUpliftComponent', () => {
     source.fixed = true;
     originalTarget.source = source;
     (component as any).detachTargetMappings(originalTarget);
-    const createUpliftBie = vi.fn(() => of({topLevelAsbiepId: 99}));
-    (component as any).sourceDataSource = {data: [source]};
-    (component as any).targetDataSource = {data: []};
-    (component as any).bieUpliftService = {createUpliftBie};
-    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
-    (component as any).router = {navigateByUrl: vi.fn()};
+    const createUpliftBie = vi.fn((..._args: unknown[]) => of({ topLevelAsbiepId: 99 }));
+    (component as any).sourceDataSource = { data: [source] };
+    (component as any).targetDataSource = { data: [] };
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1210,7 +1211,7 @@ describe('BieUpliftComponent', () => {
     const unmatched = new BieUpliftSourceFlatNode(unmatchedRaw as unknown as BieFlatNode);
     const mapped = new BieUpliftSourceFlatNode(mappedRaw as unknown as BieFlatNode);
     mapped.target = mappedTarget;
-    (component as any).sourceDataSource = {data: [unmatched, mapped]};
+    (component as any).sourceDataSource = { data: [unmatched, mapped] };
 
     expect((component as any).collectUnselectedReuseNodes()).toEqual([mapped]);
   });
@@ -1221,15 +1222,15 @@ describe('BieUpliftComponent', () => {
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
     sourceReuse.reused = true;
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
     const sourceChild = createNode(2, 'BBIEP', sourceReuse);
-    (sourceChild as any).bccNode = {manifestId: 5};
-    (sourceChild as any).bccpNode = {manifestId: 6};
-    (sourceChild as any).bdtNode = {manifestId: 7};
+    (sourceChild as any).bccNode = { manifestId: 5 };
+    (sourceChild as any).bccpNode = { manifestId: 6 };
+    (sourceChild as any).bdtNode = { manifestId: 7 };
     const sourceChildSc = createNode(3, 'BBIE_SC', sourceChild);
-    (sourceChildSc as any).bdtScNode = {manifestId: 8};
+    (sourceChildSc as any).bdtScNode = { manifestId: 8 };
 
     const wrappedChild = new BieUpliftSourceFlatNode(sourceChild as unknown as BieFlatNode);
     const wrappedChildSc = new BieUpliftSourceFlatNode(sourceChildSc as unknown as BieFlatNode);
@@ -1244,17 +1245,17 @@ describe('BieUpliftComponent', () => {
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
     sourceReuse.reused = true;
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
     const reusedAbie = createNode(2, 'ABIE', sourceReuse);
     (reusedAbie as any).path = 'ASCCP-4>ACC-9';
     const sourceChild = createNode(3, 'BBIEP', reusedAbie);
-    (sourceChild as any).bccNode = {manifestId: 5};
-    (sourceChild as any).bccpNode = {manifestId: 6};
-    (sourceChild as any).bdtNode = {manifestId: 7};
+    (sourceChild as any).bccNode = { manifestId: 5 };
+    (sourceChild as any).bccpNode = { manifestId: 6 };
+    (sourceChild as any).bdtNode = { manifestId: 7 };
     const sourceChildSc = createNode(4, 'BBIE_SC', sourceChild);
-    (sourceChildSc as any).bdtScNode = {manifestId: 8};
+    (sourceChildSc as any).bdtScNode = { manifestId: 8 };
 
     expect(new BieUpliftSourceFlatNode(sourceChild as unknown as BieFlatNode).upliftPath)
       .toBe('ASCCP-1>ACC-2>ASCC-3>ASCCP-4>ACC-9>BCC-5');
@@ -1268,13 +1269,13 @@ describe('BieUpliftComponent', () => {
     (targetRoot as any).path = 'ASCCP-1>ACC-2';
     const targetReuse = createNode(1, 'ASBIEP', targetRoot);
     targetReuse.reused = true;
-    (targetReuse as any).asccNode = {manifestId: 3};
-    (targetReuse as any).asccpNode = {manifestId: 4};
-    (targetReuse as any).accNode = {manifestId: 9};
+    (targetReuse as any).asccNode = { manifestId: 3 };
+    (targetReuse as any).asccpNode = { manifestId: 4 };
+    (targetReuse as any).accNode = { manifestId: 9 };
     const targetChild = createNode(2, 'BBIEP', targetReuse);
-    (targetChild as any).bccNode = {manifestId: 5};
-    (targetChild as any).bccpNode = {manifestId: 6};
-    (targetChild as any).bdtNode = {manifestId: 7};
+    (targetChild as any).bccNode = { manifestId: 5 };
+    (targetChild as any).bccpNode = { manifestId: 6 };
+    (targetChild as any).bdtNode = { manifestId: 7 };
 
     const wrappedTarget = new BieUpliftTargetFlatNode(targetChild as unknown as BieFlatNode);
 
@@ -1286,18 +1287,18 @@ describe('BieUpliftComponent', () => {
     const sourceRoot = createNode(0, 'ABIE');
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const source = createNode(1, 'BBIEP', sourceRoot);
-    (source as any).bccNode = {manifestId: 5};
+    (source as any).bccNode = { manifestId: 5 };
     const targetRoot = createNode(0, 'ABIE');
     (targetRoot as any).path = 'ASCCP-1>ACC-2';
     const targetReuse = createNode(1, 'ASBIEP', targetRoot);
     targetReuse.reused = true;
-    (targetReuse as any).asccNode = {manifestId: 3};
-    (targetReuse as any).asccpNode = {manifestId: 4};
-    (targetReuse as any).accNode = {manifestId: 9};
+    (targetReuse as any).asccNode = { manifestId: 3 };
+    (targetReuse as any).asccpNode = { manifestId: 4 };
+    (targetReuse as any).accNode = { manifestId: 9 };
     const target = createNode(2, 'BBIEP', targetReuse);
-    (target as any).bccNode = {manifestId: 5};
-    (target as any).bccpNode = {manifestId: 6};
-    (target as any).bdtNode = {manifestId: 7};
+    (target as any).bccNode = { manifestId: 5 };
+    (target as any).bccpNode = { manifestId: 6 };
+    (target as any).bdtNode = { manifestId: 7 };
 
     const sourceWrapper = new BieUpliftSourceFlatNode(source as unknown as BieFlatNode);
     sourceWrapper.target = new BieUpliftTargetFlatNode(target as unknown as BieFlatNode);
@@ -1311,13 +1312,13 @@ describe('BieUpliftComponent', () => {
     const sourceRoot = createNode(0, 'ABIE');
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
-    (sourceReuse as any).intermediateAccNodes = [{type: 'ACC', manifestId: 10}];
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
+    (sourceReuse as any).intermediateAccNodes = [{ type: 'ACC', manifestId: 10 }];
     const sourceChild = createNode(2, 'BBIEP', sourceReuse);
-    (sourceChild as any).bccNode = {manifestId: 5};
-    (sourceChild as any).intermediateAccNodes = [{type: 'ACC', manifestId: 11}];
+    (sourceChild as any).bccNode = { manifestId: 5 };
+    (sourceChild as any).intermediateAccNodes = [{ type: 'ACC', manifestId: 11 }];
 
     const wrappedReuse = new BieUpliftSourceFlatNode(sourceReuse as unknown as BieFlatNode);
     const wrappedChild = new BieUpliftSourceFlatNode(sourceChild as unknown as BieFlatNode);
@@ -1331,10 +1332,10 @@ describe('BieUpliftComponent', () => {
     const sourceRoot = createNode(0, 'ABIE');
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 2};
-    (sourceReuse as any).intermediateAccNodes = [{type: 'ACC', manifestId: 2}];
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 2 };
+    (sourceReuse as any).intermediateAccNodes = [{ type: 'ACC', manifestId: 2 }];
 
     expect(new BieUpliftSourceFlatNode(sourceReuse as unknown as BieFlatNode).upliftPath)
       .toBe('ASCCP-1>ACC-2>ASCC-3');
@@ -1346,37 +1347,37 @@ describe('BieUpliftComponent', () => {
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
     sourceReuse.reused = true;
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
     const sourceParty = createNode(2, 'ASBIEP', sourceReuse);
     sourceParty.locked = true;
-    (sourceParty as any).asccNode = {manifestId: 10};
-    (sourceParty as any).asccpNode = {manifestId: 11};
-    (sourceParty as any).accNode = {manifestId: 12};
+    (sourceParty as any).asccNode = { manifestId: 10 };
+    (sourceParty as any).asccpNode = { manifestId: 11 };
+    (sourceParty as any).accNode = { manifestId: 12 };
     const sourceIdentifier = createNode(3, 'ASBIEP', sourceParty);
     sourceIdentifier.locked = true;
-    (sourceIdentifier as any).asccNode = {manifestId: 13};
-    (sourceIdentifier as any).asccpNode = {manifestId: 14};
-    (sourceIdentifier as any).accNode = {manifestId: 15};
+    (sourceIdentifier as any).asccNode = { manifestId: 13 };
+    (sourceIdentifier as any).asccpNode = { manifestId: 14 };
+    (sourceIdentifier as any).accNode = { manifestId: 15 };
     const sourceTypeCode = createNode(3, 'BBIEP', sourceParty);
     sourceTypeCode.locked = true;
-    (sourceTypeCode as any).bccNode = {manifestId: 16};
+    (sourceTypeCode as any).bccNode = { manifestId: 16 };
     const sourceSchemeAgencyIdentifier = createNode(3, 'BBIEP', sourceParty);
     sourceSchemeAgencyIdentifier.locked = true;
-    (sourceSchemeAgencyIdentifier as any).bccNode = {manifestId: 19};
+    (sourceSchemeAgencyIdentifier as any).bccNode = { manifestId: 19 };
 
     const makeTarget = (type: string, path: string, manifestId: number): BieUpliftTargetFlatNode => {
       const target = {
         path,
         parents: [],
         reusedTopLevelAsbiepId: undefined,
-        _node: {asccNode: {manifestId}, bccNode: {manifestId}}
+        _node: { asccNode: { manifestId }, bccNode: { manifestId } }
       };
       if (type === 'ASBIEP') {
-        target._node.asccNode = {manifestId};
+        target._node.asccNode = { manifestId };
       } else {
-        target._node.bccNode = {manifestId};
+        target._node.bccNode = { manifestId };
       }
       return target as unknown as BieUpliftTargetFlatNode;
     };
@@ -1392,14 +1393,14 @@ describe('BieUpliftComponent', () => {
     wrappedSchemeAgencyIdentifier.target = makeTarget('BBIEP', 'TARGET>ACCOUNT>SCHEME', 202);
 
     const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
-                                  _matched: unknown[]) => of({topLevelAsbiepId: 99}));
+                                  _matched: unknown[]) => of({ topLevelAsbiepId: 99 }));
     (component as any).sourceDataSource = {
       data: [wrappedSourceReuse, wrappedParty, wrappedIdentifier, wrappedTypeCode, wrappedSchemeAgencyIdentifier]
     };
-    (component as any).targetDataSource = {data: []};
-    (component as any).bieUpliftService = {createUpliftBie};
-    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
-    (component as any).router = {navigateByUrl: vi.fn()};
+    (component as any).targetDataSource = { data: [] };
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1429,18 +1430,18 @@ describe('BieUpliftComponent', () => {
 
     const selectedReuse = createNode(1, 'ASBIEP', sourceRoot);
     selectedReuse.reused = true;
-    (selectedReuse as any).asccNode = {manifestId: 3};
-    (selectedReuse as any).asccpNode = {manifestId: 4};
-    (selectedReuse as any).accNode = {manifestId: 5};
+    (selectedReuse as any).asccNode = { manifestId: 3 };
+    (selectedReuse as any).asccpNode = { manifestId: 4 };
+    (selectedReuse as any).accNode = { manifestId: 5 };
 
     const customReuse = createNode(1, 'ASBIEP', sourceRoot);
     customReuse.reused = true;
-    (customReuse as any).asccNode = {manifestId: 6};
-    (customReuse as any).asccpNode = {manifestId: 7};
-    (customReuse as any).accNode = {manifestId: 8};
+    (customReuse as any).asccNode = { manifestId: 6 };
+    (customReuse as any).asccpNode = { manifestId: 7 };
+    (customReuse as any).accNode = { manifestId: 8 };
     const customChild = createNode(2, 'BBIEP', customReuse);
     customChild.locked = true;
-    (customChild as any).bccNode = {manifestId: 9};
+    (customChild as any).bccNode = { manifestId: 9 };
 
     const wrappedRoot = new BieUpliftSourceFlatNode(sourceRoot as unknown as BieFlatNode);
     const wrappedSelectedReuse = new BieUpliftSourceFlatNode(selectedReuse as unknown as BieFlatNode);
@@ -1453,24 +1454,24 @@ describe('BieUpliftComponent', () => {
       path: 'TARGET>SELECTED',
       parents: [],
       reusedTopLevelAsbiepId: 44,
-      _node: {asccNode: {manifestId: 14}}
+      _node: { asccNode: { manifestId: 14 } }
     } as unknown as BieUpliftTargetFlatNode;
     const customTarget = {
       path: 'TARGET>CUSTOM>FIELD',
       parents: [],
-      _node: {bccNode: {manifestId: 19}}
+      _node: { bccNode: { manifestId: 19 } }
     } as unknown as BieUpliftTargetFlatNode;
     wrappedSelectedReuse.target = selectedTarget;
     selectedTarget.source = wrappedSelectedReuse;
     wrappedCustomChild.target = customTarget;
 
     const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
-                                  _matched: unknown[]) => of({topLevelAsbiepId: 99}));
-    (component as any).sourceDataSource = {data: [wrappedRoot]};
-    (component as any).targetDataSource = {data: []};
-    (component as any).bieUpliftService = {createUpliftBie};
-    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
-    (component as any).router = {navigateByUrl: vi.fn()};
+                                  _matched: unknown[]) => of({ topLevelAsbiepId: 99 }));
+    (component as any).sourceDataSource = { data: [wrappedRoot] };
+    (component as any).targetDataSource = { data: [] };
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1495,17 +1496,17 @@ describe('BieUpliftComponent', () => {
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
     sourceReuse.reused = true;
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
 
     const sourceChild = createNode(2, 'BBIEP', sourceReuse);
     sourceChild.locked = true;
-    (sourceChild as any).bccNode = {manifestId: 5};
+    (sourceChild as any).bccNode = { manifestId: 5 };
     const targetChild = {
       path: 'TARGET>ACCOUNT>ACTION',
       parents: [],
-      _node: {bccNode: {manifestId: 6}}
+      _node: { bccNode: { manifestId: 6 } }
     };
     const wrappedSourceRoot = new BieUpliftSourceFlatNode(sourceRoot as unknown as BieFlatNode);
     const wrappedSourceReuse = new BieUpliftSourceFlatNode(sourceReuse as unknown as BieFlatNode);
@@ -1515,12 +1516,12 @@ describe('BieUpliftComponent', () => {
     wrappedSourceChild.target = targetChild as unknown as BieUpliftTargetFlatNode;
 
     const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
-                                  _matched: unknown[]) => of({topLevelAsbiepId: 99}));
-    (component as any).sourceDataSource = {data: [wrappedSourceRoot]};
-    (component as any).targetDataSource = {data: []};
-    (component as any).bieUpliftService = {createUpliftBie};
-    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
-    (component as any).router = {navigateByUrl: vi.fn()};
+                                  _matched: unknown[]) => of({ topLevelAsbiepId: 99 }));
+    (component as any).sourceDataSource = { data: [wrappedSourceRoot] };
+    (component as any).targetDataSource = { data: [] };
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1564,7 +1565,7 @@ describe('BieUpliftComponent', () => {
 
     const database = {
       children: () => [wrappedSourceBbieSc],
-      filters: new TreeFilterSet<BieFlatNode>({childrenOf: () => []})
+      filters: new TreeFilterSet<BieFlatNode>({ childrenOf: () => [] })
     };
     const dataSource = new BieFlatNodeDataSource<BieUpliftSourceFlatNode>(
       database as unknown as BieFlatNodeDataSource<BieUpliftSourceFlatNode>['database'], null as any, null as any);
@@ -1584,20 +1585,20 @@ describe('BieUpliftComponent', () => {
     (sourceRoot as any).path = 'ASCCP-1>ACC-2';
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
     sourceReuse.reused = true;
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
     const sourceChild = createNode(2, 'BBIEP', sourceReuse);
     sourceChild.locked = true;
-    (sourceChild as any).bccNode = {manifestId: 5};
+    (sourceChild as any).bccNode = { manifestId: 5 };
 
     const targetRoot = createNode(0, 'ABIE');
     const targetReuse = createNode(1, 'ASBIEP', targetRoot);
     (targetReuse as any).asbiePath = 'TARGET>ACCOUNT>PARTY';
-    (targetReuse as any).asccNode = {manifestId: 7};
+    (targetReuse as any).asccNode = { manifestId: 7 };
     const targetChild = createNode(2, 'BBIEP', targetReuse);
     (targetChild as any).bbiePath = 'TARGET>ACCOUNT>ACTION';
-    (targetChild as any).bccNode = {manifestId: 6};
+    (targetChild as any).bccNode = { manifestId: 6 };
 
     const wrappedSourceRoot = new BieUpliftSourceFlatNode(sourceRoot as unknown as BieFlatNode);
     const wrappedSourceReuse = new BieUpliftSourceFlatNode(sourceReuse as unknown as BieFlatNode);
@@ -1614,10 +1615,10 @@ describe('BieUpliftComponent', () => {
     wrappedSourceChild.target = wrappedTargetChild;
     wrappedTargetChild.source = wrappedSourceChild;
 
-    const open = vi.fn().mockReturnValue({afterClosed: () => of(false)});
-    (component as any).dialog = {open};
-    (component as any).sourceDataSource = {data: [wrappedSourceRoot]};
-    (component as any).targetDataSource = {data: [wrappedTargetRoot]};
+    const open = vi.fn().mockReturnValue({ afterClosed: () => of(false) });
+    (component as any).dialog = { open };
+    (component as any).sourceDataSource = { data: [wrappedSourceRoot] };
+    (component as any).targetDataSource = { data: [wrappedTargetRoot] };
 
     component.report();
 
@@ -1666,7 +1667,7 @@ describe('BieUpliftComponent', () => {
     targetReuse.reusedTopLevelAsbiepId = 42;
     sourceReuse.target = targetReuse as unknown as BieUpliftTargetFlatNode;
 
-    (component as any).sourceDataSource = {data: [sourceRoot, sourceReuse, nestedReuse]};
+    (component as any).sourceDataSource = { data: [sourceRoot, sourceReuse, nestedReuse] };
 
     expect((component as any).shouldSerializeSourceNode(nestedReuse)).toBe(false);
   });
@@ -1676,26 +1677,26 @@ describe('BieUpliftComponent', () => {
     const sourceRoot = createNode(0, 'ABIE');
     const sourceReuse = createNode(1, 'ASBIEP', sourceRoot);
     sourceReuse.reused = true;
-    (sourceReuse as any).asccNode = {manifestId: 3};
-    (sourceReuse as any).asccpNode = {manifestId: 4};
-    (sourceReuse as any).accNode = {manifestId: 9};
+    (sourceReuse as any).asccNode = { manifestId: 3 };
+    (sourceReuse as any).asccpNode = { manifestId: 4 };
+    (sourceReuse as any).accNode = { manifestId: 9 };
     const nestedReuse = createNode(2, 'ASBIEP', sourceReuse);
     nestedReuse.reused = true;
-    (nestedReuse as any).asccNode = {manifestId: 10};
-    (nestedReuse as any).asccpNode = {manifestId: 11};
-    (nestedReuse as any).accNode = {manifestId: 12};
+    (nestedReuse as any).asccNode = { manifestId: 10 };
+    (nestedReuse as any).asccpNode = { manifestId: 11 };
+    (nestedReuse as any).accNode = { manifestId: 12 };
 
     const targetReuse = {
       path: 'TARGET>REUSE',
       parents: [],
       reusedTopLevelAsbiepId: 42,
-      _node: {asccNode: {manifestId: 13}}
+      _node: { asccNode: { manifestId: 13 } }
     } as unknown as BieUpliftTargetFlatNode;
     const targetNestedReuse = {
       path: 'TARGET>REUSE>NESTED',
       parents: [],
       reusedTopLevelAsbiepId: 42,
-      _node: {asccNode: {manifestId: 14}}
+      _node: { asccNode: { manifestId: 14 } }
     } as unknown as BieUpliftTargetFlatNode;
     const wrappedSourceReuse = new BieUpliftSourceFlatNode(sourceReuse as unknown as BieFlatNode);
     const wrappedNestedReuse = new BieUpliftSourceFlatNode(nestedReuse as unknown as BieFlatNode);
@@ -1703,12 +1704,12 @@ describe('BieUpliftComponent', () => {
     wrappedNestedReuse.target = targetNestedReuse;
 
     const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
-                                  _matched: unknown[]) => of({topLevelAsbiepId: 99}));
-    (component as any).sourceDataSource = {data: [wrappedSourceReuse, wrappedNestedReuse]};
-    (component as any).targetDataSource = {data: []};
-    (component as any).bieUpliftService = {createUpliftBie};
-    (component as any).auth = {getUserToken: vi.fn(() => 'test-token')};
-    (component as any).router = {navigateByUrl: vi.fn()};
+                                  _matched: unknown[]) => of({ topLevelAsbiepId: 99 }));
+    (component as any).sourceDataSource = { data: [wrappedSourceReuse, wrappedNestedReuse] };
+    (component as any).targetDataSource = { data: [] };
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1851,9 +1852,9 @@ describe('BieUpliftComponent', () => {
     sourceParent.target = targetParent;
     targetParent.source = sourceParent;
 
-    component.sourceDataSource = {data: [sourceRoot, sourceParent, sourceChild]} as unknown as
+    component.sourceDataSource = { data: [sourceRoot, sourceParent, sourceChild] } as unknown as
       BieFlatNodeDataSource<BieUpliftSourceFlatNode>;
-    component.targetDataSource = {data: [targetRoot, targetParent, targetChild]} as unknown as
+    component.targetDataSource = { data: [targetRoot, targetParent, targetChild] } as unknown as
       BieFlatNodeDataSource<BieUpliftTargetFlatNode>;
     component.sourceSelectedNode = sourceChild;
 
@@ -1862,8 +1863,8 @@ describe('BieUpliftComponent', () => {
 
   it('TC_29_1_TA_7 (V19): clears descendant system state when a parent mapping is removed', () => {
     const component: any = Object.create(BieUpliftComponent.prototype);
-    const source: any = {fixed: true, locked: false, isGroup: false};
-    const target: any = {source};
+    const source: any = { fixed: true, locked: false, isGroup: false };
+    const target: any = { source };
     source.target = target;
 
     component.clearMappingPair(source, target);
@@ -1875,15 +1876,15 @@ describe('BieUpliftComponent', () => {
   it('TC_29_1_TA_5_c (P03): recomputes target-only parent rows on retry', () => {
     const component: any = Object.create(BieUpliftComponent.prototype);
     const source: any = {type: 'ABIE', bieType: 'ABIE', bieId: 1,
-      upliftPath: 'ASCCP-1>ACC-1', target: {path: 'ASCCP-2>ACC-2', parents: []},
+      upliftPath: 'ASCCP-1>ACC-1', target: { path: 'ASCCP-2>ACC-2', parents: [] },
       fixed: false, locked: false, isGroup: false};
-    const staleTarget: any = {emptyRequired: true, isGroup: false};
+    const staleTarget: any = { emptyRequired: true, isGroup: false };
     component.getLoadedNodes = (dataSource: any) => dataSource.data;
-    component.sourceDataSource = {data: [source]};
-    component.targetDataSource = {data: [staleTarget]};
-    component.bieUpliftService = {createUpliftBie: vi.fn(() => of({topLevelAsbiepId: 99}))};
-    component.auth = {getUserToken: vi.fn(() => 'token')};
-    component.router = {navigateByUrl: vi.fn()};
+    component.sourceDataSource = { data: [source] };
+    component.targetDataSource = { data: [staleTarget] };
+    component.bieUpliftService = { createUpliftBie: vi.fn(() => of({ topLevelAsbiepId: 99 })) };
+    component.auth = { getUserToken: vi.fn(() => 'token') };
+    component.router = { navigateByUrl: vi.fn() };
     component.topLevelAsbiepId = 1;
     component.targetAsccpManifestId = 2;
 
@@ -1899,11 +1900,11 @@ describe('BieUpliftComponent', () => {
     const component: any = Object.create(BieUpliftComponent.prototype);
     const parentSource: any = {};
     const parentTarget: any = {};
-    const childSource: any = {fixed: false, target: undefined};
-    const childTarget: any = {source: undefined};
+    const childSource: any = { fixed: false, target: undefined };
+    const childTarget: any = { source: undefined };
     component.mappedTargetBySource = new Map();
     component.detachedDescendantMappings = new Map([
-      [parentSource, new Map([[parentTarget, [{source: childSource, target: childTarget, fixed: true}]]])]
+      [parentSource, new Map([[parentTarget, [{ source: childSource, target: childTarget, fixed: true }]]])]
     ]);
 
     component.restoreDescendantMappings(parentSource, parentTarget);
@@ -1911,5 +1912,359 @@ describe('BieUpliftComponent', () => {
     expect(childSource.fixed).toBe(true);
     expect(childSource.target).toBe(childTarget);
     expect(childTarget.source).toBe(childSource);
+  });
+
+  it('restores system child mappings and keeps payload consistent after reuse selection, unmap, and remap', () => {
+    const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
+    const sourceRootRaw = createNode(0, 'ABIE');
+    (sourceRootRaw as any).path = 'ASCCP-1>ACC-2';
+    const sourceReuseRaw = createNode(1, 'ASBIEP', sourceRootRaw);
+    sourceReuseRaw.reused = true;
+    (sourceReuseRaw as any).asccNode = { manifestId: 3 };
+    (sourceReuseRaw as any).asccpNode = { manifestId: 4 };
+    (sourceReuseRaw as any).accNode = { manifestId: 5, componentId: 500 };
+    const sourceChildRaw = createNode(2, 'BBIEP', sourceReuseRaw);
+    sourceChildRaw.locked = true;
+    (sourceChildRaw as any).bccNode = { manifestId: 6, entityType: 'Element' };
+    (sourceChildRaw as any).bdtNode = { manifestId: 7, componentId: 700 };
+
+    const targetRootRaw = createNode(0, 'ABIE');
+    (targetRootRaw as any).path = 'ASCCP-10>ACC-20';
+    const targetReuseRaw = createNode(1, 'ASBIEP', targetRootRaw);
+    (targetReuseRaw as any).asccNode = { manifestId: 30 };
+    (targetReuseRaw as any).asccpNode = { manifestId: 40 };
+    (targetReuseRaw as any).accNode = { manifestId: 50, componentId: 500 };
+
+    const makeTargetChild = (bccManifestId: number) => {
+      const raw = createNode(2, 'BBIEP', targetReuseRaw);
+      (raw as any).bccNode = { manifestId: bccManifestId, entityType: 'Element' };
+      (raw as any).bdtNode = { manifestId: 70, componentId: 700 };
+      (raw as any).parents = [targetRootRaw, targetReuseRaw, raw];
+      return new BieUpliftTargetFlatNode(raw as unknown as BieFlatNode);
+    };
+
+    const sourceRoot = new BieUpliftSourceFlatNode(sourceRootRaw as unknown as BieFlatNode);
+    const sourceReuse = new BieUpliftSourceFlatNode(sourceReuseRaw as unknown as BieFlatNode);
+    const sourceChild = new BieUpliftSourceFlatNode(sourceChildRaw as unknown as BieFlatNode);
+    sourceRoot.children = [sourceReuse];
+    sourceReuse.children = [sourceChild];
+
+    const targetRoot = new BieUpliftTargetFlatNode(targetRootRaw as unknown as BieFlatNode);
+    const targetReuse = new BieUpliftTargetFlatNode(targetReuseRaw as unknown as BieFlatNode);
+    (targetReuseRaw as any).parents = [targetRootRaw, targetReuseRaw];
+    const initialTargetChild = makeTargetChild(60);
+    targetRoot.children = [targetReuse];
+    targetReuse.children = [initialTargetChild];
+    targetReuseRaw.children = [initialTargetChild.self as unknown as TestNode];
+
+    sourceRoot.target = targetRoot;
+    sourceRoot.fixed = true;
+    targetRoot.source = sourceRoot;
+    sourceReuse.target = targetReuse;
+    sourceReuse.systemTarget = targetReuse;
+    sourceReuse.fixed = true;
+    targetReuse.source = sourceReuse;
+    sourceChild.target = initialTargetChild;
+    sourceChild.systemTarget = initialTargetChild;
+    sourceChild.fixed = true;
+    initialTargetChild.source = sourceChild;
+    (component as any).registerMapping(sourceReuse, targetReuse);
+    (component as any).registerMapping(sourceChild, initialTargetChild);
+
+    let reloadedTargetChild: BieUpliftTargetFlatNode;
+    const loadChildren = vi.fn((node: BieUpliftTargetFlatNode) => {
+      if (node === targetReuse) {
+        reloadedTargetChild = makeTargetChild(60);
+        node.children = [reloadedTargetChild];
+        (node._node as any).children = [reloadedTargetChild.self];
+      }
+    });
+    (component as any).sourceDataSource = {
+      data: [sourceRoot],
+      expand: vi.fn(),
+      dataChange: { next: vi.fn() }
+    };
+    (component as any).targetDataSource = {
+      database: { loadChildren },
+      data: [targetRoot],
+      isExpanded: vi.fn(() => false),
+      collapse: vi.fn(),
+      expand: vi.fn(),
+      dataChange: { next: vi.fn() }
+    };
+
+    // Choose reuse BIE (and switch to a second reuse BIE before unmapping)
+    (component as any).applyReuseSelection(targetReuse, 42, new BieEditAbieNode());
+    expect(sourceChild.target).toBeUndefined();
+    expect(targetReuse.reusedTopLevelAsbiepId).toBe(42);
+
+    (component as any).applyReuseSelection(targetReuse, 43, new BieEditAbieNode());
+    expect(targetReuse.reusedTopLevelAsbiepId).toBe(43);
+
+    // Unmap targetReuse, then map it again
+    component.sourceSelectedNode = sourceReuse;
+    component.checkMatch({}, targetReuse);
+    expect(sourceReuse.target).toBeUndefined();
+    expect(targetReuse.source).toBeUndefined();
+    expect(targetReuse.reusedTopLevelAsbiepId).toBeUndefined();
+
+    component.checkMatch({}, targetReuse);
+    expect(loadChildren).toHaveBeenCalledWith(targetReuse);
+    expect(reloadedTargetChild).toBeDefined();
+    expect(reloadedTargetChild).not.toBe(initialTargetChild);
+    expect(sourceReuse.target).toBe(targetReuse);
+    expect(sourceReuse.fixed).toBe(true);
+    expect(sourceChild.target).toBe(reloadedTargetChild);
+    expect(sourceChild.systemTarget).toBe(reloadedTargetChild);
+    expect(sourceChild.fixed).toBe(true);
+    expect(reloadedTargetChild.source).toBe(sourceChild);
+    expect(initialTargetChild.source).toBeUndefined();
+
+    const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
+                                  _matched: unknown[]) => of({ topLevelAsbiepId: 99 }));
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
+    component.topLevelAsbiepId = 1;
+    component.targetAsccpManifestId = 2;
+
+    component.createUpliftBIE();
+
+    expect(createUpliftBie.mock.calls[0][2]).toEqual([
+      expect.objectContaining({
+        sourcePath: sourceReuse.upliftPath,
+        targetPath: 'ASCCP-10>ACC-20>ASCC-30',
+        refTopLevelAsbiepId: undefined
+      })
+    ]);
+  });
+
+  it('restores manual child mappings and serializes them after reuse selection, unmap, and remap', () => {
+    const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
+    const sourceRootRaw = createNode(0, 'ABIE');
+    (sourceRootRaw as any).path = 'ASCCP-1>ACC-2';
+    const sourceReuseRaw = createNode(1, 'ASBIEP', sourceRootRaw);
+    sourceReuseRaw.reused = true;
+    (sourceReuseRaw as any).asccNode = { manifestId: 3 };
+    (sourceReuseRaw as any).asccpNode = { manifestId: 4 };
+    (sourceReuseRaw as any).accNode = { manifestId: 5, componentId: 500 };
+    const sourceChildRaw = createNode(2, 'BBIEP', sourceReuseRaw);
+    sourceChildRaw.locked = true;
+    (sourceChildRaw as any).bccNode = { manifestId: 6, entityType: 'Element' };
+    (sourceChildRaw as any).bdtNode = { manifestId: 7, componentId: 700 };
+
+    const targetRootRaw = createNode(0, 'ABIE');
+    (targetRootRaw as any).path = 'ASCCP-10>ACC-20';
+    const targetReuseRaw = createNode(1, 'ASBIEP', targetRootRaw);
+    (targetReuseRaw as any).asccNode = { manifestId: 30 };
+    (targetReuseRaw as any).asccpNode = { manifestId: 40 };
+    (targetReuseRaw as any).accNode = { manifestId: 50, componentId: 500 };
+
+    const makeTargetChild = (bccManifestId: number) => {
+      const raw = createNode(2, 'BBIEP', targetReuseRaw);
+      (raw as any).bccNode = { manifestId: bccManifestId, entityType: 'Element' };
+      (raw as any).bdtNode = { manifestId: 70, componentId: 700 };
+      (raw as any).parents = [targetRootRaw, targetReuseRaw, raw];
+      return new BieUpliftTargetFlatNode(raw as unknown as BieFlatNode);
+    };
+
+    const sourceRoot = new BieUpliftSourceFlatNode(sourceRootRaw as unknown as BieFlatNode);
+    const sourceReuse = new BieUpliftSourceFlatNode(sourceReuseRaw as unknown as BieFlatNode);
+    const sourceChild = new BieUpliftSourceFlatNode(sourceChildRaw as unknown as BieFlatNode);
+    sourceRoot.children = [sourceReuse];
+    sourceReuse.children = [sourceChild];
+
+    const targetRoot = new BieUpliftTargetFlatNode(targetRootRaw as unknown as BieFlatNode);
+    const targetReuse = new BieUpliftTargetFlatNode(targetReuseRaw as unknown as BieFlatNode);
+    (targetReuseRaw as any).parents = [targetRootRaw, targetReuseRaw];
+    const initialTargetChild = makeTargetChild(61);
+    targetRoot.children = [targetReuse];
+    targetReuse.children = [initialTargetChild];
+    targetReuseRaw.children = [initialTargetChild.self as unknown as TestNode];
+
+    sourceRoot.target = targetRoot;
+    sourceRoot.fixed = true;
+    targetRoot.source = sourceRoot;
+    sourceReuse.target = targetReuse;
+    targetReuse.source = sourceReuse;
+    sourceChild.target = initialTargetChild;
+    sourceChild.fixed = false;
+    initialTargetChild.source = sourceChild;
+    (component as any).registerMapping(sourceReuse, targetReuse);
+    (component as any).registerMapping(sourceChild, initialTargetChild);
+
+    let reloadedTargetChild: BieUpliftTargetFlatNode;
+    const loadChildren = vi.fn((node: BieUpliftTargetFlatNode) => {
+      if (node === targetReuse) {
+        reloadedTargetChild = makeTargetChild(61);
+        node.children = [reloadedTargetChild];
+        (node._node as any).children = [reloadedTargetChild.self];
+      }
+    });
+    (component as any).sourceDataSource = {
+      data: [sourceRoot],
+      expand: vi.fn(),
+      dataChange: { next: vi.fn() }
+    };
+    (component as any).targetDataSource = {
+      database: { loadChildren },
+      data: [targetRoot],
+      isExpanded: vi.fn(() => false),
+      collapse: vi.fn(),
+      expand: vi.fn(),
+      dataChange: { next: vi.fn() }
+    };
+
+    (component as any).applyReuseSelection(targetReuse, 42, new BieEditAbieNode());
+    expect(sourceChild.target).toBeUndefined();
+
+    component.sourceSelectedNode = sourceReuse;
+    component.checkMatch({}, targetReuse);
+    component.checkMatch({}, targetReuse);
+
+    expect(sourceChild.target).toBe(reloadedTargetChild);
+    expect(sourceChild.fixed).toBe(false);
+    expect(reloadedTargetChild.source).toBe(sourceChild);
+
+    const createUpliftBie = vi.fn((_topLevelAsbiepId: number, _targetAsccpManifestId: number,
+                                  _matched: unknown[]) => of({ topLevelAsbiepId: 99 }));
+    (component as any).bieUpliftService = { createUpliftBie };
+    (component as any).auth = { getUserToken: vi.fn(() => 'test-token') };
+    (component as any).router = { navigateByUrl: vi.fn() };
+    component.topLevelAsbiepId = 1;
+    component.targetAsccpManifestId = 2;
+
+    component.createUpliftBIE();
+
+    expect(createUpliftBie.mock.calls[0][2]).toEqual([
+      expect.objectContaining({
+        sourcePath: sourceReuse.upliftPath,
+        targetPath: 'ASCCP-10>ACC-20>ASCC-30',
+        refTopLevelAsbiepId: undefined
+      }),
+      expect.objectContaining({
+        sourcePath: sourceChild.upliftPath,
+        targetPath: 'ASCCP-10>ACC-20>ASCC-30>ASCCP-40>ACC-50>BCC-61',
+        refTopLevelAsbiepId: undefined
+      })
+    ]);
+  });
+
+  it('leaves a saved child mapping unmatched cleanly when its target path no longer exists on reload', () => {
+    const component = Object.create(BieUpliftComponent.prototype) as BieUpliftComponent;
+    const sourceRootRaw = createNode(0, 'ABIE');
+    (sourceRootRaw as any).path = 'ASCCP-1>ACC-2';
+    const sourceReuseRaw = createNode(1, 'ASBIEP', sourceRootRaw);
+    sourceReuseRaw.reused = true;
+    (sourceReuseRaw as any).asccNode = { manifestId: 3 };
+    (sourceReuseRaw as any).asccpNode = { manifestId: 4 };
+    (sourceReuseRaw as any).accNode = { manifestId: 5, componentId: 500 };
+    const sourceChildRaw = createNode(2, 'BBIEP', sourceReuseRaw);
+    sourceChildRaw.locked = true;
+    (sourceChildRaw as any).bccNode = { manifestId: 6, entityType: 'Element' };
+    (sourceChildRaw as any).bdtNode = { manifestId: 7, componentId: 700 };
+
+    const targetRootRaw = createNode(0, 'ABIE');
+    (targetRootRaw as any).path = 'ASCCP-10>ACC-20';
+    const targetReuseRaw = createNode(1, 'ASBIEP', targetRootRaw);
+    (targetReuseRaw as any).asccNode = { manifestId: 30 };
+    (targetReuseRaw as any).asccpNode = { manifestId: 40 };
+    (targetReuseRaw as any).accNode = { manifestId: 50, componentId: 500 };
+
+    const makeTargetChild = (bccManifestId: number) => {
+      const raw = createNode(2, 'BBIEP', targetReuseRaw);
+      (raw as any).bccNode = { manifestId: bccManifestId, entityType: 'Element' };
+      (raw as any).bdtNode = { manifestId: 70, componentId: 700 };
+      (raw as any).parents = [targetRootRaw, targetReuseRaw, raw];
+      return new BieUpliftTargetFlatNode(raw as unknown as BieFlatNode);
+    };
+
+    const sourceRoot = new BieUpliftSourceFlatNode(sourceRootRaw as unknown as BieFlatNode);
+    const sourceReuse = new BieUpliftSourceFlatNode(sourceReuseRaw as unknown as BieFlatNode);
+    const sourceChild = new BieUpliftSourceFlatNode(sourceChildRaw as unknown as BieFlatNode);
+    sourceRoot.children = [sourceReuse];
+    sourceReuse.children = [sourceChild];
+
+    const targetRoot = new BieUpliftTargetFlatNode(targetRootRaw as unknown as BieFlatNode);
+    const targetReuse = new BieUpliftTargetFlatNode(targetReuseRaw as unknown as BieFlatNode);
+    (targetReuseRaw as any).parents = [targetRootRaw, targetReuseRaw];
+    const initialTargetChild = makeTargetChild(60);
+    targetRoot.children = [targetReuse];
+    targetReuse.children = [initialTargetChild];
+    targetReuseRaw.children = [initialTargetChild.self as unknown as TestNode];
+
+    sourceRoot.target = targetRoot;
+    sourceRoot.fixed = true;
+    targetRoot.source = sourceRoot;
+    sourceReuse.target = targetReuse;
+    targetReuse.source = sourceReuse;
+    sourceChild.target = initialTargetChild;
+    sourceChild.fixed = false;
+    initialTargetChild.source = sourceChild;
+    (component as any).registerMapping(sourceReuse, targetReuse);
+    (component as any).registerMapping(sourceChild, initialTargetChild);
+
+    let differentTargetChild: BieUpliftTargetFlatNode;
+    const loadChildren = vi.fn((node: BieUpliftTargetFlatNode) => {
+      if (node === targetReuse) {
+        differentTargetChild = makeTargetChild(999);
+        node.children = [differentTargetChild];
+        (node._node as any).children = [differentTargetChild.self];
+      }
+    });
+    (component as any).sourceDataSource = {
+      data: [sourceRoot],
+      expand: vi.fn(),
+      dataChange: { next: vi.fn() }
+    };
+    (component as any).targetDataSource = {
+      database: { loadChildren },
+      data: [targetRoot],
+      isExpanded: vi.fn(() => false),
+      collapse: vi.fn(),
+      expand: vi.fn(),
+      dataChange: { next: vi.fn() }
+    };
+
+    (component as any).applyReuseSelection(targetReuse, 42, new BieEditAbieNode());
+    component.sourceSelectedNode = sourceReuse;
+    component.checkMatch({}, targetReuse);
+    component.checkMatch({}, targetReuse);
+
+    expect(loadChildren).toHaveBeenCalledWith(targetReuse);
+    expect(sourceReuse.target).toBe(targetReuse);
+    expect(sourceChild.target).toBeUndefined();
+    expect(sourceChild.fixed).toBe(false);
+    expect(initialTargetChild.source).toBeUndefined();
+    expect(differentTargetChild.source).toBeUndefined();
+  });
+});
+
+describe('BieUpliftComponent load errors', () => {
+  function fail(status: number, serverMessage?: string) {
+    const ctx: any = { loading: true, snackBar: { open: vi.fn() }, router: { navigateByUrl: vi.fn() } };
+    (BieUpliftComponent.prototype as any).onLoadError.call(ctx, { status, headers: { get: () => serverMessage } });
+    return ctx;
+  }
+
+  it.each([
+    [404, 'The requested BIE is unavailable.'],
+    [403, 'You do not have access permission.'],
+    [500, 'Something\'s wrong.']
+  ])('goes back to the BIE list with a message for %i', (status, message) => {
+    const ctx = fail(status);
+    expect(ctx.snackBar.open).toHaveBeenCalledWith(message, '', { duration: 3000 });
+    expect(ctx.router.navigateByUrl).toHaveBeenCalledWith('/profile_bie');
+    expect(ctx.loading).toBe(false);
+  });
+});
+
+describe('BieUpliftComponent load errors from the server message', () => {
+  it('shows the message the server gives for a bad request, such as a BIE that is not found', () => {
+    const ctx: any = { loading: true, snackBar: { open: vi.fn() }, router: { navigateByUrl: vi.fn() } };
+    (BieUpliftComponent.prototype as any).onLoadError.call(ctx,
+      { status: 400, headers: { get: () => 'Source BIE release record not found.' } });
+    expect(ctx.snackBar.open).toHaveBeenCalledWith('Source BIE release record not found.', '', { duration: 3000 });
+    expect(ctx.router.navigateByUrl).toHaveBeenCalledWith('/profile_bie');
   });
 });

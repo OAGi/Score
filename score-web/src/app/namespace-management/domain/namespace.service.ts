@@ -1,26 +1,26 @@
-import {HttpClient, HttpParams} from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
-import {NamespaceDetails, NamespaceListEntry, NamespaceSummary} from './namespace';
-import {PageResponse} from '../../basis/basis';
-import {map} from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { NamespaceDetails, NamespaceListEntry, NamespaceSummary } from './namespace';
+import { PageResponse } from '../../basis/basis';
+import { map } from 'rxjs/operators';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class NamespaceService {
   private http = inject(HttpClient);
 
   getNamespaceListPage(params: HttpParams): Observable<PageResponse<NamespaceListEntry>> {
-    return this.http.get<PageResponse<NamespaceListEntry>>('/api/namespaces', {params}).pipe(
-        map((res: PageResponse<NamespaceListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+    return this.http.get<PageResponse<NamespaceListEntry>>('/api/namespaces', { params }).pipe(
+      map((res: PageResponse<NamespaceListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -30,7 +30,7 @@ export class NamespaceService {
 
   getNamespaceSummaries(libraryId: number): Observable<NamespaceSummary[]> {
     const params = new HttpParams().set('libraryId', libraryId);
-    return this.http.get<NamespaceSummary[]>('/api/namespaces/summaries', {params});
+    return this.http.get<NamespaceSummary[]>('/api/namespaces/summaries', { params });
   }
 
   create(namespace: NamespaceDetails): Observable<any> {

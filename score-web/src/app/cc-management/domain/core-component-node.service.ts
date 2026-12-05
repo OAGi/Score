@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {MatDialog} from '@angular/material/dialog';
-import {askToWriteNewLog, logOptions} from '../../common/log-not-found/log-not-found';
-import {forkJoin, Observable, of} from 'rxjs';
-import {AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, DtFlatNode, DtScFlatNode} from './cc-flat-tree';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
+import { askToWriteNewLog, logOptions } from '../../common/log-not-found/log-not-found';
+import { forkJoin, Observable, of } from 'rxjs';
+import { AccFlatNode, AsccpFlatNode, BccpFlatNode, CcFlatNode, DtFlatNode, DtScFlatNode } from './cc-flat-tree';
 import {
   AccDetails,
   AiGenerationResponse,
@@ -30,10 +30,10 @@ import {
   VerbCreateResponse,
   VerifyAppendAssociationResponse
 } from './core-component-node';
-import {base64Encode, nullObservable} from '../../common/utility';
-import {map} from 'rxjs/operators';
+import { base64Encode, nullObservable } from '../../common/utility';
+import { map } from 'rxjs/operators';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class CcNodeService {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
@@ -44,17 +44,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<AccDetails>('/api/core-components/acc/' + manifestId).pipe(
-        map((res: AccDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: AccDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -63,17 +63,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<AccDetails>('/api/core-components/acc/' + manifestId + '/prev').pipe(
-        map((res: AccDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: AccDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -82,17 +82,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<AsccDetails>('/api/core-components/ascc/' + manifestId).pipe(
-        map((res: AsccDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: AsccDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -101,17 +101,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<BccDetails>('/api/core-components/bcc/' + manifestId).pipe(
-        map((res: BccDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: BccDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -120,17 +120,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<AsccpDetails>('/api/core-components/asccp/' + manifestId).pipe(
-        map((res: AsccpDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: AsccpDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -139,17 +139,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<AsccpDetails>('/api/core-components/asccp/' + manifestId + '/prev').pipe(
-        map((res: AsccpDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: AsccpDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -158,17 +158,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<BccpDetails>('/api/core-components/bccp/' + manifestId).pipe(
-        map((res: BccpDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: BccpDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -177,17 +177,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<BccpDetails>('/api/core-components/bccp/' + manifestId + '/prev').pipe(
-        map((res: BccpDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: BccpDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -196,17 +196,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<DtDetails>('/api/core-components/dt/' + manifestId).pipe(
-        map((res: DtDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: DtDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -215,17 +215,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<DtDetails>('/api/core-components/dt/' + manifestId + '/prev').pipe(
-        map((res: DtDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: DtDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -234,17 +234,17 @@ export class CcNodeService {
       return nullObservable(undefined);
     }
     return this.http.get<DtScDetails>('/api/core-components/dt-sc/' + manifestId).pipe(
-        map((res: DtScDetails) => ({
-          ...res,
-          created: {
-            ...res.created,
-            when: new Date(res.created.when),
-          },
-          lastUpdated: {
-            ...res.lastUpdated,
-            when: new Date(res.lastUpdated.when),
-          }
-        }))
+      map((res: DtScDetails) => ({
+        ...res,
+        created: {
+          ...res.created,
+          when: new Date(res.created.when),
+        },
+        lastUpdated: {
+          ...res.lastUpdated,
+          when: new Date(res.lastUpdated.when),
+        }
+      }))
     );
   }
 
@@ -379,7 +379,7 @@ export class CcNodeService {
   setBasedAcc(accManifestId: number, basedAccManifestId: number): Observable<any> {
     const params = new HttpParams().set('basedAccManifestId', basedAccManifestId);
     const url = '/api/core-components/acc/' + accManifestId + '/base';
-    return this.http.patch<any>(url, {}, {params});
+    return this.http.patch<any>(url, {}, { params });
   }
 
   discardBasedAcc(accManifestId: number): Observable<any> {
@@ -453,7 +453,7 @@ export class CcNodeService {
     if (projectFieldOptionOverride) {
       body.projectFieldOptionOverride = projectFieldOptionOverride;
     }
-    return this.http.patch<any>(url, body, {params});
+    return this.http.patch<any>(url, body, { params });
   }
 
   purge(type: string, manifestId: number): Observable<any> {
@@ -540,10 +540,9 @@ export class CcNodeService {
     return this.http.delete('/api/core-components/dt-sc/' + dtScManifestId, {});
   }
 
-  ungroup(sourceAccManifestId: number, targetAsccManifestId: number, pos: number): Observable<any> {
-    let params = new HttpParams()
-        .set('asccManifestId', targetAsccManifestId)
-        .set('pos', pos);
+  ungroup(sourceAccManifestId: number, targetAsccManifestId: number): Observable<any> {
+    const params = new HttpParams()
+        .set('asccManifestId', targetAsccManifestId);
     return this.http.post('/api/core-components/acc/' + sourceAccManifestId + '/ungroup', {}, {
       params
     });
@@ -581,7 +580,7 @@ export class CcNodeService {
     if (!!originalText) {
       params = params.set('originalText', originalText);
     }
-    return this.http.get<AiGenerationResponse>('/api/ai/generate/' + type.toLowerCase() + '/' + manifestId + '/definition', {params});
+    return this.http.get<AiGenerationResponse>('/api/ai/generate/' + type.toLowerCase() + '/' + manifestId + '/definition', { params });
   }
 
   generateName(type: string, manifestId: number, model: string, originalName?: string): Observable<AiGenerationResponse> {
@@ -590,7 +589,7 @@ export class CcNodeService {
     if (!!originalName) {
       params = params.set('originalName', originalName);
     }
-    return this.http.get<AiGenerationResponse>('/api/ai/generate/' + type.toLowerCase() + '/' + manifestId + '/name', {params});
+    return this.http.get<AiGenerationResponse>('/api/ai/generate/' + type.toLowerCase() + '/' + manifestId + '/name', { params });
   }
 
 }

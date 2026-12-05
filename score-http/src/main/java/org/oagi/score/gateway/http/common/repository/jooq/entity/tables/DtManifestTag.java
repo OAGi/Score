@@ -4,32 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -37,6 +15,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AppUser.
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtManifest.DtManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Tag.TagPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.DtManifestTagRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -90,7 +73,7 @@ public class DtManifestTag extends TableImpl<DtManifestTagRecord> {
     }
 
     private DtManifestTag(Name alias, Table<DtManifestTagRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("A many-to-many join table that assigns TAG rows to DT_MANIFEST rows, attaching tags to the release-specific manifest of a data type (DT)."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("A many-to-many join table that assigns TAG rows to DT_MANIFEST rows, attaching tags to the release-specific manifest of a data type (DT)."), TableOptions.table(), where);
     }
 
     /**
@@ -143,7 +126,7 @@ public class DtManifestTag extends TableImpl<DtManifestTagRecord> {
 
         @Override
         public DtManifestTagPath as(Table<?> alias) {
-            return new DtManifestTagPath(alias.getQualifiedName(), this);
+            return new DtManifestTagPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -210,7 +193,7 @@ public class DtManifestTag extends TableImpl<DtManifestTagRecord> {
 
     @Override
     public DtManifestTag as(Table<?> alias) {
-        return new DtManifestTag(alias.getQualifiedName(), this);
+        return new DtManifestTag(alias.getUnqualifiedName(), this);
     }
 
     /**

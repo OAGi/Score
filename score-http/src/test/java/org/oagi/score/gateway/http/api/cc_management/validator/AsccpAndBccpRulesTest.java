@@ -16,7 +16,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.validator.rules.*;
+import org.oagi.score.gateway.http.api.cc_management.validator.rules.BccpReferenceRules;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.validation.Severity;
@@ -191,5 +191,9 @@ class AsccpAndBccpRulesTest {
         assertEquals("ASCCP", atRoot.locations().get(0).path().get(0).type());
         Violation atAcc = asccpRules().get(9).evaluate(new AsccpValidationInput(asccp(), null, STANDARD, acc(true))).findFirst().orElseThrow();
         assertEquals(List.of("ASCCP", "ACC"), atAcc.locations().get(0).path().stream().map(s -> s.type()).toList());
+        // The BCCP tree has no node for the data type, so the warning is on the root.
+        Violation atBccp = BccpReferenceRules.all().get(0).evaluate(new BccpValidationInput(bccp(), null, STANDARD, dt(true)))
+                .findFirst().orElseThrow();
+        assertEquals(List.of("BCCP"), atBccp.locations().get(0).path().stream().map(s -> s.type()).toList());
     }
 }

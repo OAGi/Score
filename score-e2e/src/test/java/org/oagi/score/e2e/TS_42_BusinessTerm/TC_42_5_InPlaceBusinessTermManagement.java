@@ -1,20 +1,20 @@
 package org.oagi.score.e2e.TS_42_BusinessTerm;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.Execution;
-import org.junit.jupiter.api.parallel.ExecutionMode;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jooq.CloseableDSLContext;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.oagi.score.e2e.BaseTest;
-import org.oagi.score.e2e.impl.AuthenticatedApiClient;
 import org.oagi.score.e2e.condition.DisabledIfBusinessTermProperty;
+import org.oagi.score.e2e.impl.AuthenticatedApiClient;
 import org.oagi.score.e2e.obj.*;
 import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.bie.BieBusinessTermAssignDialog;
@@ -31,10 +31,10 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.BBIE;
-import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.BBIE_BIZTERM;
 import static org.oagi.score.e2e.impl.PageHelper.click;
 import static org.oagi.score.e2e.impl.PageHelper.getText;
+import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.BBIE;
+import static org.oagi.score.e2e.impl.api.jooq.entity.Tables.BBIE_BIZTERM;
 
 /**
  * Test Case 42.5 — In-place Business Term management in the BIE editor (Issue #1754).

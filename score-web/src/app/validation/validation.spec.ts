@@ -1,18 +1,18 @@
-import {locationAddress, ValidationReport, ValidationSession, Violation} from './validation';
+import { locationAddress, ValidationReport, ValidationSession, Violation } from './validation';
 
 function violation(severity: Violation['severity'], ...addresses: string[]): Violation {
   return {
     ruleId: 'DUP-001', severity, message: 'Duplicate', params: {},
     locations: addresses.map(address => ({
       label: address,
-      path: address.split('>').map(part => ({type: part.split('-')[0], manifestId: part.split('-')[1]}))
+      path: address.split('>').map(part => ({ type: part.split('-')[0], manifestId: part.split('-')[1] }))
     }))
   };
 }
 
 function report(...violations: Violation[]): ValidationReport {
   const status = violations.some(v => v.severity === 'ERROR') ? 'HAS_ERRORS' : violations.length ? 'HAS_WARNINGS' : 'VALID';
-  return {subject: {type: 'ACC', id: '1'}, validatedAt: '', status, violations};
+  return { subject: { type: 'ACC', id: '1' }, validatedAt: '', status, violations };
 }
 
 describe('ValidationSession', () => {

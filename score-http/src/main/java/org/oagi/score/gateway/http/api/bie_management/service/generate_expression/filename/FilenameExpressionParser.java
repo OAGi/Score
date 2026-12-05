@@ -278,7 +278,14 @@ final class FilenameExpressionParser {
                     if (index >= text.length()) {
                         throw new IllegalArgumentException("Invalid filename modifier token: " + originalToken);
                     }
-                    arg.append(text.charAt(index++));
+                    // A backslash escapes only a quote or another backslash. Before any other
+                    // character it belongs to the argument, e.g. the regular expression \. or \s+.
+                    char next = text.charAt(index);
+                    if (next != '\'' && next != '\\') {
+                        arg.append(ch);
+                    }
+                    arg.append(next);
+                    index++;
                     continue;
                 }
                 if (ch == '\'') {

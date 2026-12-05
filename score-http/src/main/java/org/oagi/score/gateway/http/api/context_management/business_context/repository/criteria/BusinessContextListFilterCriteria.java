@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.context_management.business_context.repository.criteria;
 
+import lombok.With;
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 
@@ -10,7 +11,7 @@ import java.util.Collection;
  * This record includes various fields to filter business contexts by name, tenant status,
  * connection status, business context editing status, and last updated timestamps.
  */
-public record BusinessContextListFilterCriteria(String name,
+public record BusinessContextListFilterCriteria(@With String name,
                                                 boolean tenantEnabled, TenantId tenantId, boolean notConnectedToTenant,
                                                 boolean bieEditing,
                                                 Collection<TenantId> userTenantIdList,

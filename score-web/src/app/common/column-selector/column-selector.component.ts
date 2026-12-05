@@ -1,14 +1,31 @@
-import {Component, EventEmitter, Input, Output, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/core';
-import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
-import {TableColumnsState} from '../score-table/table-columns-state';
+import { Component, EventEmitter, Input, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { TableColumnsState } from '../score-table/table-columns-state';
+import { CdkOverlayOrigin, CdkConnectedOverlay } from '@angular/cdk/overlay';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatRadioButton } from '@angular/material/radio';
+import { MatDivider } from '@angular/material/list';
 
 @Component({
-  standalone: false,
-  selector: 'score-column-selector',
-  templateUrl: './column-selector.component.html',
-  styleUrls: ['./column-selector.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
+  imports: [
+    CdkOverlayOrigin,
+    MatButton,
+    MatIcon,
+    CdkConnectedOverlay,
+    CdkDropList,
+    CdkDrag,
+    MatCheckbox,
+    MatRadioButton,
+    CdkDragHandle,
+    MatDivider,
+  ],
+  selector: 'score-column-selector',
+  styleUrl: './column-selector.component.css',
+  templateUrl: './column-selector.component.html',
 })
 export class ColumnSelectorComponent {
   @Input() title: string = 'Columns';

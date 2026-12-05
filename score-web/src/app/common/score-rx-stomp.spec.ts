@@ -1,8 +1,8 @@
-import {HttpClient} from '@angular/common/http';
-import {RxStomp, RxStompState} from '@stomp/rx-stomp';
-import {of} from 'rxjs';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {RxStompService} from './score-rx-stomp';
+import { HttpClient } from '@angular/common/http';
+import { RxStomp, RxStompState } from '@stomp/rx-stomp';
+import { of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RxStompService } from './score-rx-stomp';
 
 describe('RxStompService reconnect', () => {
   let service: RxStompService;
@@ -20,7 +20,7 @@ describe('RxStompService reconnect', () => {
       clientActive = false;
     });
     vi.spyOn(RxStomp.prototype, 'active', 'get').mockImplementation(() => clientActive);
-    const http = {get: () => of({ready: true})} as unknown as HttpClient;
+    const http = { get: () => of({ ready: true }) } as unknown as HttpClient;
     service = new RxStompService(http);
     service.activate();
   });

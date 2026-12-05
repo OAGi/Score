@@ -15,10 +15,11 @@
   }
 </div>
 
-<div class="dialog-body" mat-dialog-content>
+<div class="dialog-body" [class.dialog-body-scroll]="scrollBody" mat-dialog-content>
   <ng-content></ng-content>
 </div>
 
 <div class="dialog-actions" mat-dialog-actions>
   <ng-content select="[dialogActions]"></ng-content>
 </div>
+<div class="actions-sentinel" #sentinel></div>

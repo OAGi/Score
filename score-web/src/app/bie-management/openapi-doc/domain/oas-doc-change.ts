@@ -1,7 +1,7 @@
-import {BieForOasDoc, OasDoc, OasDocHttpHeader, OasHttpHeaderDirection, OasParameterLocation} from './openapi-doc';
-import {headerKey} from './oas-doc-http-header-preset';
-import {locationOf} from './oas-doc-http-header-form';
-import {hashCode} from '../../../common/utility';
+import { BieForOasDoc, OasDoc, OasDocHttpHeader, OasHttpHeaderDirection, OasParameterLocation } from './openapi-doc';
+import { headerKey } from './oas-doc-http-header-preset';
+import { locationOf } from './oas-doc-http-header-form';
+import { hashCode } from '../../../common/utility';
 
 /**
  * What the user has changed of an OpenAPI Document and has not saved: the page only says what was changed, and asks the
@@ -122,7 +122,7 @@ export function applyDerivedOperations(derivedOperations: OasDocDerivedOperation
 }
 
 export function headerKeyOf(header: OasDocHttpHeader): OasDocHeaderKey {
-  return {oasOperationId: header.oasOperationId || null, direction: header.direction, in: locationOf(header), name: header.name};
+  return { oasOperationId: header.oasOperationId || null, direction: header.direction, in: locationOf(header), name: header.name };
 }
 
 /**
@@ -169,7 +169,7 @@ export class OasDocHeaderEdits {
   }
 
   changes(): OasDocHeaderChanges {
-    return {upserts: [...this.upserts.values()], removed: [...this.removed.values()]};
+    return { upserts: [...this.upserts.values()], removed: [...this.removed.values()] };
   }
 
   private static byKey(headers: OasDocHttpHeader[] | undefined): Map<string, OasDocHttpHeader> {

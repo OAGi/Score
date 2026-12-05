@@ -1,4 +1,4 @@
-import {CreateBccpDialogComponent} from './create-bccp-dialog.component';
+import { CreateBccpDialogComponent } from './create-bccp-dialog.component';
 
 describe('CreateBccpDialogComponent', () => {
   it('should be defined', () => {

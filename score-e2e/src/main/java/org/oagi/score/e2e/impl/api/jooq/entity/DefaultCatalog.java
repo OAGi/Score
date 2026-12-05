@@ -4,12 +4,12 @@
 package org.oagi.score.e2e.impl.api.jooq.entity;
 
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.jooq.Constants;
 import org.jooq.Schema;
 import org.jooq.impl.CatalogImpl;
+
+import java.util.Arrays;
+import java.util.List;
 
 
 /**

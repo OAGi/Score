@@ -1,11 +1,11 @@
-import {ScoreUser} from '../../authentication/domain/auth';
-import {Definition, WhoAndWhen} from '../../basis/basis';
-import {ReleaseSummary} from '../../release-management/domain/release';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { Definition, WhoAndWhen } from '../../basis/basis';
+import { ReleaseSummary } from '../../release-management/domain/release';
 
-import {hashCode4Array} from '../../common/utility';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LogSummary} from '../../log-management/domain/log';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
+import { hashCode4Array } from '../../common/utility';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LogSummary } from '../../log-management/domain/log';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
 
 export class AgencyIdListSummary {
 
@@ -70,6 +70,11 @@ export class AgencyIdListListEntry {
 
 }
 
+export class AgencyIdListReleaseRef {
+  agencyIdListManifestId: number;
+  release: ReleaseSummary;
+}
+
 export class AgencyIdListDetails {
 
   library: LibrarySummary = new LibrarySummary();
@@ -81,6 +86,8 @@ export class AgencyIdListDetails {
   enumTypeGuid: string;
 
   based: AgencyIdListSummary = new AgencyIdListSummary();
+  since: AgencyIdListReleaseRef;
+  lastChanged: AgencyIdListReleaseRef;
 
   name: string;
   listId: string;
@@ -269,7 +276,7 @@ export class AgencyIdListCreateResponse {
  * `developerDefault` and `userDefault`; the web uses the latter ones everywhere.
  */
 export function withDefaultFlags(value: any): AgencyIdListValueDetails {
-  const {isDeveloperDefault, isUserDefault, ...rest} = value;
+  const { isDeveloperDefault, isUserDefault, ...rest } = value;
   return {
     ...rest,
     developerDefault: isDeveloperDefault ?? rest.developerDefault ?? false,

@@ -14,10 +14,10 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryListEntry
 import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
 import org.oagi.score.gateway.http.api.library_management.repository.criteria.LibraryListFilterCriteria;
 import org.oagi.score.gateway.http.api.library_management.service.LibraryQueryService;
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -95,7 +95,7 @@ public class LibraryQueryController {
                     "Useful for browsing or managing libraries in the system."
     )
     @GetMapping()
-    public PageResponse<LibraryListEntry> getLibraryList(
+    public CorrectedPageResponse<LibraryListEntry> getLibraryList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "type", required = false)
@@ -186,14 +186,9 @@ public class LibraryQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = libraryQueryService.getLibraryList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = libraryQueryService.getLibraryListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<LibraryListEntry> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
 }

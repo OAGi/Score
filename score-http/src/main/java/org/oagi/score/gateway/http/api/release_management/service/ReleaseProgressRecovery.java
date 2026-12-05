@@ -1,10 +1,9 @@
 package org.oagi.score.gateway.http.api.release_management.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.common.async.StaleJobSweeper;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

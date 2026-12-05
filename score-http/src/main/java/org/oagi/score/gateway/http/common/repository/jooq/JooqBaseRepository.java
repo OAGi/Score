@@ -5,6 +5,7 @@ import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.TableField;
 import org.jooq.types.ULong;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccSummaryRecord;
@@ -38,7 +39,7 @@ public abstract class JooqBaseRepository {
 
     private final DSLContext dslContext;
     private final ScoreUser requester;
-    private final RepositoryFactory repositoryFactory;
+    private RepositoryFactory repositoryFactory;
 
     public JooqBaseRepository(DSLContext dslContext, ScoreUser requester, RepositoryFactory repositoryFactory) {
         this.dslContext = dslContext;
@@ -54,8 +55,18 @@ public abstract class JooqBaseRepository {
         return requester;
     }
 
+    /** The abbreviations that a search of the library uses: none when the search is of the terms as they are written. */
+    protected AbbreviationDictionary abbreviations(LibraryId libraryId, boolean expandTerms) {
+        return expandTerms ? repositoryFactory.abbreviationDictionaryOf(requester, libraryId) : AbbreviationDictionary.EMPTY;
+    }
+
     public RepositoryFactory repositoryFactory() {
         return repositoryFactory;
+    }
+
+    /** Has the repository ask for the other repositories of a factory that is not the one that made it: the one that is wrapped (see AccessControlAspect). */
+    public void useRepositoryFactory(RepositoryFactory repositoryFactory) {
+        this.repositoryFactory = repositoryFactory;
     }
 
     public final ULong valueOf(Id id) {

@@ -37,9 +37,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
-import static org.jooq.impl.DSL.and;
-import static org.jooq.impl.DSL.notExists;
-import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 public class JooqBieCommandRepository extends JooqBaseRepository implements BieCommandRepository {
@@ -485,7 +483,7 @@ public class JooqBieCommandRepository extends JooqBaseRepository implements BieC
         bbieRecord.setCardinalityMin(bbie.getCardinalityMin());
         bbieRecord.setCardinalityMax(bbie.getCardinalityMax());
         bbieRecord.setIsNillable((byte) (bbie.isNillable() ? 1 : 0));
-        bbieRecord.setIsNull((byte) 0);
+        bbieRecord.setIsNull((byte) (bbie.isNill() ? 1 : 0));
         bbieRecord.setRemark(bbie.getRemark());
         bbieRecord.setExample(bbie.getExample());
         bbieRecord.setIsDeprecated((byte) (bbie.isDeprecated() ? 1 : 0));

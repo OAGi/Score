@@ -4,36 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Check;
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.Index;
-import org.jooq.InverseForeignKey;
-import org.jooq.JSON;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.UInteger;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
@@ -48,6 +22,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeList
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtManifest.DtManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.XbtManifest.XbtManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.LogRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -152,7 +131,7 @@ public class Log extends TableImpl<LogRecord> {
     }
 
     private Log(Name alias, Table<LogRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("The LOG table records the revision history of component records, storing one entry per change with the component's serialized state SNAPSHOT, its REVISION_NUM and REVISION_TRACKING_NUM, and the LOG_ACTION taken. Because it logs many different component types, it references the target component by its GUID (the REFERENCE column) rather than a foreign key, and the PREV_LOG_ID and NEXT_LOG_ID columns chain the entries into a per-component revision history."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("The LOG table records the revision history of component records, storing one entry per change with the component's serialized state SNAPSHOT, its REVISION_NUM and REVISION_TRACKING_NUM, and the LOG_ACTION taken. Because it logs many different component types, it references the target component by its GUID (the REFERENCE column) rather than a foreign key, and the PREV_LOG_ID and NEXT_LOG_ID columns chain the entries into a per-component revision history."), TableOptions.table(), where);
     }
 
     /**
@@ -205,7 +184,7 @@ public class Log extends TableImpl<LogRecord> {
 
         @Override
         public LogPath as(Table<?> alias) {
-            return new LogPath(alias.getQualifiedName(), this);
+            return new LogPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -379,7 +358,7 @@ public class Log extends TableImpl<LogRecord> {
 
     @Override
     public Log as(Table<?> alias) {
-        return new Log(alias.getQualifiedName(), this);
+        return new Log(alias.getUnqualifiedName(), this);
     }
 
     /**

@@ -1,10 +1,10 @@
 package org.oagi.score.gateway.http.api.code_list_management.service;
 
+import org.oagi.score.gateway.http.api.bie_management.model.CodeListBieReferenceRecord;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.CcType;
 import org.oagi.score.gateway.http.api.cc_management.service.ComponentStateChangeEventPublisher;
-import org.oagi.score.gateway.http.api.bie_management.model.CodeListBieReferenceRecord;
-import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.controller.payload.CodeListUpliftingResponse;
 import org.oagi.score.gateway.http.api.code_list_management.controller.payload.CreateCodeListRequest;
 import org.oagi.score.gateway.http.api.code_list_management.controller.payload.UpdateCodeListRequest;
@@ -24,8 +24,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -62,6 +62,16 @@ public class CodeListCommandService {
     public CodeListManifestId create(ScoreUser requester, CreateCodeListRequest request) {
 
         var command = command(requester);
+
+        // A developer makes a code list in the Working release, and an end user in another release.
+        boolean working = repositoryFactory.releaseQueryRepository(requester)
+                .getReleaseSummary(request.releaseId()).isWorkingRelease();
+        if (requester.isDeveloper() && !working) {
+            throw new IllegalArgumentException("Developers can only create a Code List in the Working release.");
+        }
+        if (!requester.isDeveloper() && working) {
+            throw new IllegalArgumentException("End users cannot create a Code List in the Working release.");
+        }
 
         CodeListManifestId codeListManifestId =
                 command.create(request.releaseId(), request.basedCodeListManifestId());
@@ -206,6 +216,29 @@ public class CodeListCommandService {
 
         if (!restore && nextState != Deleted && codeListSummary.namespaceId() == null) {
             throw new IllegalArgumentException("Namespace is required before changing the Code List state.");
+        }
+
+        if (prevState == WIP && nextState != Deleted) {
+            // The Agency ID List can be deleted while this Code List is in WIP. The Code List has to drop or change the
+            // reference before it leaves WIP, or it would be published with a list that is gone.
+            String deletedAgencyIdListName =
+                    query.getDeletedAgencyIdListName(codeListSummary.agencyIdListValueManifestId());
+            if (deletedAgencyIdListName != null) {
+                throw new IllegalArgumentException("The code list cannot move to '" + nextState +
+                        "' state because its Agency ID List '" + deletedAgencyIdListName + "' is deleted. " +
+                        "Restore the Agency ID List, or change or clear the Agency ID List Value.");
+            }
+        }
+
+        if (nextState == Production) {
+            // A finished Code List must not depend on a list that can still change or be deleted.
+            String unfinishedAgencyIdListName =
+                    query.getUnfinishedAgencyIdListName(codeListSummary.agencyIdListValueManifestId());
+            if (unfinishedAgencyIdListName != null) {
+                throw new IllegalArgumentException("The code list cannot move to '" + nextState +
+                        "' state because its Agency ID List '" + unfinishedAgencyIdListName + "' is not in '" +
+                        Production + "' or '" + Published + "' state yet.");
+            }
         }
 
         ensureBieDependenciesForChangingState(requester, codeListSummary, nextState);
@@ -558,6 +591,14 @@ public class CodeListCommandService {
 
     public CodeListUpliftingResponse uplift(
             ScoreUser requester, CodeListManifestId codeListManifestId, ReleaseId targetReleaseId) {
+
+        // The target release must be a release of the library that the Code List is in.
+        var sourceLibraryId = query(requester).getCodeListDetails(codeListManifestId).release().libraryId();
+        var targetLibraryId = repositoryFactory.releaseQueryRepository(requester)
+                .getReleaseSummary(targetReleaseId).libraryId();
+        if (!sourceLibraryId.equals(targetLibraryId)) {
+            throw new IllegalArgumentException("The target release must be a release of the library of the Code List.");
+        }
 
         var command = command(requester);
         Pair<CodeListManifestId, List<String>> result =

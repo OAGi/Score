@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {BoxColorSet, WebPageInfo} from './about/domain/about';
-import {Observable, tap} from 'rxjs';
-import {decodeUnicodeBase64, encodeUnicodeBase64} from '../common/utility';
+import { HttpClient } from '@angular/common/http';
+import { BoxColorSet, WebPageInfo } from './about/domain/about';
+import { Observable, tap } from 'rxjs';
+import { decodeUnicodeBase64, encodeUnicodeBase64 } from '../common/utility';
 
 @Injectable({
   providedIn: 'root',
@@ -37,7 +37,7 @@ export class WebPageInfoService {
       item = localStorage.getItem(this.WEB_PAGE_INFO_KEY);
     }
     if (this.cached?.item !== item) {
-      this.cached = {item, info: new WebPageInfo(JSON.parse(decodeUnicodeBase64(item)))};
+      this.cached = { item, info: new WebPageInfo(JSON.parse(decodeUnicodeBase64(item))) };
     }
     return this.cached.info;
   }

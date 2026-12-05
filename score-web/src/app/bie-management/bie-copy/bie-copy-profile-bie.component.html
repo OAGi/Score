@@ -1,4 +1,4 @@
-<score-list-page>
+<score-list-page [actionsShown]="selection.selected.length > 0">
   <ng-container ngProjectAs="[listTitle]">
     <score-title-with-library-selector [title]="('BIE_COPY.TITLE' | translate) + ' with ' + businessContextNames"
       [subtitle]="subtitle"

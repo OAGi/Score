@@ -11,6 +11,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.CcType;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.ValueConstraint;
+import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
@@ -28,11 +29,9 @@ import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BccpManifestRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BccpRecord;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.DtRecord;
 import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 
-import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 
@@ -156,7 +155,7 @@ public class JooqBccpCommandRepository extends JooqBaseRepository implements Bcc
         }
 
         if (definition != null) {
-            if (bccp.definition() == null || compare(bccp.definition().content(), definition.content()) != 0) {
+            if (bccp.definition() == null ? hasLength(definition.content()) : compare(bccp.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(BCCP.DEFINITION, definition.content());
@@ -165,7 +164,7 @@ public class JooqBccpCommandRepository extends JooqBaseRepository implements Bcc
                             .setNull(BCCP.DEFINITION);
                 }
             }
-            if (bccp.definition() == null || compare(bccp.definition().source(), definition.source()) != 0) {
+            if (bccp.definition() == null ? hasLength(definition.source()) : compare(bccp.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(BCCP.DEFINITION_SOURCE, definition.source());
@@ -454,6 +453,15 @@ public class JooqBccpCommandRepository extends JooqBaseRepository implements Bcc
                 .set(BCC.TO_BCCP_ID, valueOf(bccp.prevBccpId()))
                 .where(BCC.TO_BCCP_ID.eq(valueOf(bccp.bccpId())))
                 .execute();
+
+        // the names of the BCCs that point to the BCCP are made of its name, and of its Data Type, which are back to the
+        // previous revision
+        var accCommand = repositoryFactory().accCommandRepository(requester());
+        dslContext().select(BCC_MANIFEST.BCC_MANIFEST_ID)
+                .from(BCC_MANIFEST)
+                .where(BCC_MANIFEST.TO_BCCP_MANIFEST_ID.eq(valueOf(bccp.bccpManifestId())))
+                .fetch(BCC_MANIFEST.BCC_MANIFEST_ID)
+                .forEach(bccManifestId -> accCommand.syncDen(new BccManifestId(bccManifestId.toBigInteger())));
 
         // what refers to the BCCP was marked as in conflict when it was revised; now that it refers to the
         // restored record again, it is not in conflict any more

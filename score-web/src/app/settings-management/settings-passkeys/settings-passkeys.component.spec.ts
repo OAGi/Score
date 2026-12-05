@@ -1,13 +1,13 @@
-import {NO_ERRORS_SCHEMA} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {of, throwError} from 'rxjs';
-import {vi} from 'vitest';
-import {SettingsPasskeysComponent} from './settings-passkeys.component';
-import {PasskeyService} from '../../authentication/passkey/passkey.service';
-import {PasskeyCancelledError, PasskeySummary} from '../../authentication/passkey/passkey';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { SettingsPasskeysComponent } from './settings-passkeys.component';
+import { PasskeyService } from '../../authentication/passkey/passkey.service';
+import { PasskeyCancelledError, PasskeySummary } from '../../authentication/passkey/passkey';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
 
 function passkey(overrides: Partial<PasskeySummary> = {}): PasskeySummary {
   return Object.assign(new PasskeySummary(), {
@@ -26,7 +26,7 @@ describe('SettingsPasskeysComponent', () => {
 
   function setup(passkeys: PasskeySummary[], supported = true) {
     dialogResult = true;
-    snackBar = {open: vi.fn()};
+    snackBar = { open: vi.fn() };
     service = {
       supported,
       list: vi.fn().mockReturnValue(of(passkeys)),
@@ -37,15 +37,14 @@ describe('SettingsPasskeysComponent', () => {
       signalUnknownCredential: vi.fn()
     };
     TestBed.configureTestingModule({
-      declarations: [SettingsPasskeysComponent],
-      imports: [FormsModule],
+      imports: [SettingsPasskeysComponent, FormsModule],
       providers: [
-        {provide: PasskeyService, useValue: service},
-        {provide: MatSnackBar, useValue: snackBar},
+        { provide: PasskeyService, useValue: service },
+        { provide: MatSnackBar, useValue: snackBar },
         {
           provide: ConfirmDialogService, useValue: {
-            newConfig: () => ({data: {}}),
-            open: () => ({afterClosed: () => of(dialogResult)})
+            newConfig: () => ({ data: {} }),
+            open: () => ({ afterClosed: () => of(dialogResult) })
           }
         }
       ],
@@ -60,63 +59,63 @@ describe('SettingsPasskeysComponent', () => {
 
   describe('provider', () => {
     it('heads the row with the provider when it is known', () => {
-      setup([passkey({label: 'Brave 154 on macOS', provider: 'Bitwarden'})]);
+      setup([passkey({ label: 'Brave 154 on macOS', provider: 'Bitwarden' })]);
       const label = el().querySelector('.passkey-label') as HTMLElement;
       expect(label.textContent).toContain('Bitwarden');
       expect(label.querySelector('.passkey-name').textContent).toBe('Brave 154 on macOS');
     });
 
     it('heads the row with the given name when the provider is unknown', () => {
-      setup([passkey({label: 'Brave 154 on macOS', provider: 'Unknown'})]);
+      setup([passkey({ label: 'Brave 154 on macOS', provider: 'Unknown' })]);
       expect(el().querySelector('.passkey-label').textContent.trim()).toBe('Brave 154 on macOS');
       expect(el().querySelector('.passkey-name')).toBeNull();
     });
 
     it('heads the row with the provider alone when the passkey has no name', () => {
-      setup([passkey({label: '', provider: 'Apple Passwords'})]);
+      setup([passkey({ label: '', provider: 'Apple Passwords' })]);
       expect(el().querySelector('.passkey-label').textContent.trim()).toBe('Apple Passwords');
       expect(el().querySelector('.passkey-name')).toBeNull();
     });
 
     it('copes with a passkey whose name is null, also when renaming', () => {
-      setup([passkey({label: null, provider: 'Apple Passwords'})]);
+      setup([passkey({ label: null, provider: 'Apple Passwords' })]);
       expect(el().querySelector('.passkey-label').textContent.trim()).toBe('Apple Passwords');
       component.startRename(component.passkeys[0]);
       expect(component.editingLabel).toBe('');
     });
 
     it('heads the row with "Unknown" when there is neither a name nor a provider', () => {
-      setup([passkey({label: ''})]);
+      setup([passkey({ label: '' })]);
       expect(el().querySelector('.passkey-label').textContent.trim()).toBe('Unknown');
     });
 
     it('heads the row with the given name when there is no provider', () => {
-      setup([passkey({label: 'Brave 154 on macOS'})]);
+      setup([passkey({ label: 'Brave 154 on macOS' })]);
       expect(el().querySelector('.passkey-label').textContent.trim()).toBe('Brave 154 on macOS');
       expect(el().querySelector('.passkey-provider-icon')).toBeNull();
     });
 
     it('shows the provider icon instead of the fingerprint when there is one', () => {
-      setup([passkey({provider: 'Bitwarden', providerIcon: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='})]);
+      setup([passkey({ provider: 'Bitwarden', providerIcon: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' })]);
       const icon = el().querySelector('.passkey-provider-icon') as HTMLImageElement;
       expect(icon.getAttribute('src')).toBe('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=');
       expect(icon.getAttribute('alt')).toBe('Bitwarden');
     });
 
     it('no longer says that a passkey is synced', () => {
-      setup([passkey({backedUp: true})]);
+      setup([passkey({ backedUp: true })]);
       expect(el().textContent).not.toContain('Synced across your devices');
     });
 
     it('keeps the fingerprint for a provider without an icon', () => {
-      setup([passkey({provider: 'Some Vault'})]);
+      setup([passkey({ provider: 'Some Vault' })]);
       expect(el().querySelector('.passkey-provider-icon')).toBeNull();
       expect(el().querySelector('.passkey-label').textContent).toContain('Some Vault');
     });
   });
 
   it('says when it was created', () => {
-    setup([passkey({creationTimestamp: '2026-10-08T09:00:00'})]);
+    setup([passkey({ creationTimestamp: '2026-10-08T09:00:00' })]);
     expect(el().querySelector('.passkey-created').textContent).toContain('Created: Oct 8, 2026');
   });
 
@@ -138,7 +137,7 @@ describe('SettingsPasskeysComponent', () => {
     });
 
     it('leaves the browser out when it was not recorded', () => {
-      setup([passkey({lastUsedTimestamp: '2026-10-08T17:40:00'})]);
+      setup([passkey({ lastUsedTimestamp: '2026-10-08T17:40:00' })]);
       const text = el().querySelector('.passkey-last-used').textContent;
       expect(text).toContain('Last used:');
       expect(text).not.toContain('·');
@@ -146,7 +145,7 @@ describe('SettingsPasskeysComponent', () => {
   });
 
   it('lists the passkeys and tells the browser which ones the server accepts', () => {
-    const passkeys = [passkey(), passkey({id: 'id2', label: 'YubiKey'})];
+    const passkeys = [passkey(), passkey({ id: 'id2', label: 'YubiKey' })];
     setup(passkeys);
 
     expect(el().querySelectorAll('.passkey-row').length).toBe(2);
@@ -160,7 +159,7 @@ describe('SettingsPasskeysComponent', () => {
   });
 
   it('marks a passkey registered for another domain as unusable here', () => {
-    setup([passkey({usable: false, rpId: 'old.example.org'})]);
+    setup([passkey({ usable: false, rpId: 'old.example.org' })]);
     expect(el().querySelector('.passkey-chip-warn')).not.toBeNull();
   });
 
@@ -179,7 +178,7 @@ describe('SettingsPasskeysComponent', () => {
 
       expect(service.register).toHaveBeenCalledWith('');
       expect(service.list).toHaveBeenCalledTimes(2);
-      expect(snackBar.open).toHaveBeenCalledWith('Passkey added', '', {duration: 3000});
+      expect(snackBar.open).toHaveBeenCalledWith('Passkey added', '', { duration: 3000 });
     });
 
     it('has no name field next to the button', () => {
@@ -203,7 +202,7 @@ describe('SettingsPasskeysComponent', () => {
 
       await component.add();
 
-      expect(snackBar.open).toHaveBeenCalledWith('The passkey could not be added. Try again.', '', {duration: 5000});
+      expect(snackBar.open).toHaveBeenCalledWith('The passkey could not be added. Try again.', '', { duration: 5000 });
       expect(component.adding).toBe(false);
     });
   });
@@ -249,7 +248,7 @@ describe('SettingsPasskeysComponent', () => {
       component.remove(component.passkeys[0]);
 
       expect(service.remove).toHaveBeenCalledWith('id1');
-      expect(service.signalUnknownCredential).toHaveBeenCalledWith(expect.objectContaining({id: 'id1'}));
+      expect(service.signalUnknownCredential).toHaveBeenCalledWith(expect.objectContaining({ id: 'id1' }));
       expect(service.list).toHaveBeenCalledTimes(2);
     });
 
@@ -264,7 +263,7 @@ describe('SettingsPasskeysComponent', () => {
 
     it('keeps the list as is when the server refuses (for example the only sign-in method)', () => {
       setup([passkey()]);
-      service.remove.mockReturnValue(throwError(() => ({status: 400})));
+      service.remove.mockReturnValue(throwError(() => ({ status: 400 })));
 
       component.remove(component.passkeys[0]);
 

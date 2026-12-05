@@ -8,30 +8,8 @@ import org.jooq.Index;
 import org.jooq.OrderField;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Abie;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Acc;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Asbie;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Asbiep;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Ascc;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Asccp;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Bbie;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.BbieBizterm;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.BbieSc;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Bbiep;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Bcc;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Bccp;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.BieViewOrder;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.BizCtxAssignment;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Comment;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Dt;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.DtSc;
+import org.oagi.score.e2e.impl.api.jooq.entity.tables.*;
 import org.oagi.score.e2e.impl.api.jooq.entity.tables.Exception;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.FlywaySchemaHistory;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Log;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.ModuleBlobContentManifest;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.OasMessageBody;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.SeqKey;
-import org.oagi.score.e2e.impl.api.jooq.entity.tables.Xbt;
 
 
 /**

@@ -9,9 +9,7 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import java.math.BigInteger;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Issue #808 and Issue #1879: the primitive that a BBIE starts with.

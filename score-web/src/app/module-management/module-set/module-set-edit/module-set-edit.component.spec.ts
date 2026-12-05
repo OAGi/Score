@@ -1,4 +1,4 @@
-import {ModuleSetEditComponent} from './module-set-edit.component';
+import { ModuleSetEditComponent } from './module-set-edit.component';
 
 describe('ModuleSetEditComponent', () => {
   it('should be defined', () => {

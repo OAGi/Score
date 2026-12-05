@@ -1,14 +1,15 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
-import {FormsModule} from '@angular/forms';
-import {MatCheckbox, MatCheckboxModule} from '@angular/material/checkbox';
-import {MatInputModule} from '@angular/material/input';
-import {MatMenuPanel} from '@angular/material/menu';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {ScoreCommonModule} from '../../../common/score-common.module';
-import {TreeNodeDecorationsComponent} from '../../../common/tree-viewport/tree-node-decorations.component';
-import {TreeNodeDecorator} from '../../../common/tree-viewport/tree-decorator';
-import {TreeViewportComponent, TreeViewportNodeKey} from '../../../common/tree-viewport/tree-viewport.component';
-import {BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDataSourceSearcher} from '../../domain/bie-flat-tree';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuPanel } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TreeNodeDecorationsComponent } from '../../../common/tree-viewport/tree-node-decorations.component';
+import { TreeNodeDecorator } from '../../../common/tree-viewport/tree-decorator';
+import { TreeViewportComponent, TreeViewportNodeKey } from '../../../common/tree-viewport/tree-viewport.component';
+import { BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDataSourceSearcher } from '../../domain/bie-flat-tree';
+
+import { HighlightSearch } from '../../../common/utility';
 
 /** What the BIE rows (Used checkbox, display name editing, reused-BIE link) need from the screen that owns the tree. */
 export interface BieTreeRowHost {
@@ -30,17 +31,17 @@ export interface BieTreeRowHost {
 
 /** The node tree of the BIE edit screen: Used checkbox, display name (editable in place), and what the decorators show. */
 @Component({
-  selector: 'score-bie-tree-viewport',
-  templateUrl: './bie-tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ScoreCommonModule, FormsModule, MatCheckboxModule, MatInputModule, MatTooltipModule,
-    TreeViewportComponent, TreeNodeDecorationsComponent]
+  imports: [TreeViewportComponent, HighlightSearch, FormsModule, MatCheckboxModule, MatInputModule, MatTooltipModule,
+    TreeViewportComponent, TreeNodeDecorationsComponent],
+  selector: 'score-bie-tree-viewport',
+  templateUrl: './bie-tree-viewport.component.html'
 })
 export class BieTreeViewportComponent {
 
-  @Input({required: true}) dataSource: BieFlatNodeDataSource<BieFlatNode>;
-  @Input({required: true}) searcher: BieFlatNodeDataSourceSearcher<BieFlatNode>;
-  @Input({required: true}) host: BieTreeRowHost;
+  @Input({ required: true }) dataSource: BieFlatNodeDataSource<BieFlatNode>;
+  @Input({ required: true }) searcher: BieFlatNodeDataSourceSearcher<BieFlatNode>;
+  @Input({ required: true }) host: BieTreeRowHost;
   @Input() cursorNode: BieFlatNode | undefined;
   @Input() height: number;
   @Input() contextMenu: MatMenuPanel;
@@ -53,7 +54,7 @@ export class BieTreeViewportComponent {
   @Output() copyLink = new EventEmitter<BieFlatNode>();
   @Output() contextMenuOpen = new EventEmitter<BieFlatNode>();
 
-  @ViewChild(TreeViewportComponent, {static: true}) tree: TreeViewportComponent<BieFlatNode>;
+  @ViewChild(TreeViewportComponent, { static: true }) tree: TreeViewportComponent<BieFlatNode>;
 
   readonly isActionsHidden = (node: BieFlatNode) => this.host?.renamingNode === node;
 

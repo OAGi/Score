@@ -15,19 +15,21 @@ import org.oagi.score.gateway.http.api.application_management.service.Applicatio
 import org.oagi.score.gateway.http.api.tenant_management.model.TenantId;
 import org.oagi.score.gateway.http.api.tenant_management.service.TenantQueryService;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.configuration.WebBaseUrl;
 import org.oagi.score.gateway.http.configuration.oauth2.ScoreClientRegistrationRepository;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyAuthenticationToken;
 import org.oagi.score.gateway.http.configuration.security.webauthn.PasskeyProperties;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -68,6 +70,12 @@ public class SystemAccountQueryController implements InitializingBean {
 
     @Autowired
     private PasskeyProperties passkeyProperties;
+
+    @Value("${score.web-base-url:}")
+    private String webBaseUrl;
+
+    @Value("${score.integration.github.web-base-url:}")
+    private String githubWebBaseUrl;
 
     @Autowired
     private SessionService sessionService;
@@ -153,6 +161,7 @@ public class SystemAccountQueryController implements InitializingBean {
 
         resp.put("functionsRequiringEmailTransmission", ImmutableMap.builder()
                 .put("enabled", configService.isFunctionsRequiringEmailTransmissionEnabled(requester))
+                .put("webBaseUrlConfigured", WebBaseUrl.isConfigured(webBaseUrl, githubWebBaseUrl))
                 .build());
 
         resp.put("browseStandardMode", ImmutableMap.builder()

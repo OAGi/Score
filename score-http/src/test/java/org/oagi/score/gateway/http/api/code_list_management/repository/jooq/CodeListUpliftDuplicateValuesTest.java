@@ -7,13 +7,13 @@ import org.jooq.tools.jdbc.MockDataProvider;
 import org.jooq.tools.jdbc.MockResult;
 import org.jooq.types.ULong;
 import org.junit.jupiter.api.Test;
+import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.agency_id_management.repository.AgencyIdListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.model.*;
 import org.oagi.score.gateway.http.api.code_list_management.repository.CodeListQueryRepository;
 import org.oagi.score.gateway.http.api.log_management.repository.LogCommandRepository;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
-import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
@@ -72,7 +72,7 @@ class CodeListUpliftDuplicateValuesTest {
     private static CodeListDetailsRecord codeList(long manifestId, ReleaseId releaseId, CodeListSummaryRecord based,
                                                   CodeListManifestId next, String... values) {
         return new CodeListDetailsRecord(null, new ReleaseSummaryRecord(releaseId, null, null, null),
-                manifest(manifestId), new CodeListId(BigInteger.valueOf(manifestId)), null, null, based, null,
+                manifest(manifestId), new CodeListId(BigInteger.valueOf(manifestId)), null, null, based, null, null, null,
                 "list", "id", "1.0", null, null, null, false, false, false, null, null,
                 null, null, null, null, null, null, next,
                 Arrays.stream(values).map(CodeListUpliftDuplicateValuesTest::value).toList());

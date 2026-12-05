@@ -1,0 +1,9 @@
+<mat-button-toggle-group hideSingleSelectionIndicator aria-label="View"
+                         [value]="value" (change)="valueChange.emit($event.value)">
+  <mat-button-toggle value="chart" aria-label="Chart" matTooltip="Chart">
+    <fa-icon [icon]="chartIcon"></fa-icon>
+  </mat-button-toggle>
+  <mat-button-toggle value="table" aria-label="Table" matTooltip="Table">
+    <fa-icon [icon]="tableIcon"></fa-icon>
+  </mat-button-toggle>
+</mat-button-toggle-group>

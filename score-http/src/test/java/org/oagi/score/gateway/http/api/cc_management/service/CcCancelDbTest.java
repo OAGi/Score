@@ -3,6 +3,8 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.oagi.score.gateway.http.api.cc_management.controller.payload.asccp.AsccpUpdateRequest;
+import org.oagi.score.gateway.http.api.cc_management.controller.payload.bccp.BccpUpdateRequest;
 import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -19,9 +21,10 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 
 import java.util.List;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import java.util.Map;
 
 /**
  * Cancelling a revision (developers) or an amendment (end-users): the component goes back to the record it was revised
@@ -232,6 +235,56 @@ class CcCancelDbTest extends CcReviseCancelFixture {
             revise(Kind.ACC, acc);
             cancel(Kind.ACC, acc);
         }, nothingStays());
+    }
+
+    /** The name of the ACC and what is named after it (the ASCCPs it is the role of, the associations) go back with it. */
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void accIsRenamed(Branch branch) {
+        useBranch(branch);
+        long acc = pick(Kind.ACC, "with associations, used as a role", NO_BASE + " and " + ASSOCIATIONS + " and " + ROLE_OF);
+        roundTrip(() -> {
+            revise(Kind.ACC, acc);
+            factory.accCommandRepository(requester).update(
+                    new AccManifestId(n(acc)), "Renamed In Revision", null, null, null, null, null);
+            cancel(Kind.ACC, acc);
+        }, nothingStays());
+    }
+
+    /**
+     * What a rename of the ACC writes, before it is cancelled: every name that is made of the term is made of the new one.
+     */
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void accRenameWritesTheNamesOfTheNewTerm(Branch branch) {
+        useBranch(branch);
+        long acc = pick(Kind.ACC, "with associations, used as a role", NO_BASE + " and " + ASSOCIATIONS + " and " + ROLE_OF);
+        revise(Kind.ACC, acc);
+        factory.accCommandRepository(requester).update(
+                new AccManifestId(n(acc)), "Renamed In Revision", null, null, null, null, null);
+
+        assertEquals(0L, dsl.fetchValue("select count(*) from acc_manifest m join acc a on m.acc_id = a.acc_id "
+                + "where m.acc_manifest_id = ? and m.den <> concat(a.object_class_term, '. Details')", acc));
+        assertEquals(0L, dsl.fetchValue("select count(*) from ascc_manifest x "
+                + "join acc_manifest f on x.from_acc_manifest_id = f.acc_manifest_id "
+                + "join acc a on f.acc_id = a.acc_id "
+                + "join asccp_manifest p on x.to_asccp_manifest_id = p.asccp_manifest_id "
+                + "where f.acc_manifest_id = ? and x.den <> concat(a.object_class_term, '. ', p.den)", acc));
+        assertEquals(0L, dsl.fetchValue("select count(*) from bcc_manifest x "
+                + "join acc_manifest f on x.from_acc_manifest_id = f.acc_manifest_id "
+                + "join acc a on f.acc_id = a.acc_id "
+                + "join bccp_manifest p on x.to_bccp_manifest_id = p.bccp_manifest_id "
+                + "where f.acc_manifest_id = ? and x.den <> concat(a.object_class_term, '. ', p.den)", acc));
+        assertEquals(0L, dsl.fetchValue("select count(*) from asccp_manifest p join asccp ap on p.asccp_id = ap.asccp_id "
+                + "join acc_manifest r on p.role_of_acc_manifest_id = r.acc_manifest_id join acc a on r.acc_id = a.acc_id "
+                + "where r.acc_manifest_id = ? and p.den <> concat(ap.property_term, '. ', a.object_class_term)", acc));
+        assertEquals(0L, dsl.fetchValue("select count(*) from ascc_manifest x "
+                + "join asccp_manifest p on x.to_asccp_manifest_id = p.asccp_manifest_id "
+                + "join acc_manifest f on x.from_acc_manifest_id = f.acc_manifest_id "
+                + "join acc fa on f.acc_id = fa.acc_id "
+                + "where p.role_of_acc_manifest_id = ? and x.den <> concat(fa.object_class_term, '. ', p.den)", acc));
+        assertEquals("Renamed In Revision. Details",
+                dsl.fetchValue("select den from acc_manifest where acc_manifest_id = ?", acc));
     }
 
     @ParameterizedTest
@@ -549,6 +602,37 @@ class CcCancelDbTest extends CcReviseCancelFixture {
         }, nothingStays());
     }
 
+    /**
+     * The names of the associations that point to the ASCCP are rebuilt when it is renamed, and when it is cancelled.
+     * The rename adds a history entry to each ACC that has such an association, which a cancel does not take back:
+     * not looked at.
+     */
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void asccpIsRenamedAndTheAssociationsFollow(Branch branch) {
+        useBranch(branch);
+        long asccp = pick(Kind.ASCCP, "used by an association", USED_ASCCP);
+        roundTrip(() -> {
+            revise(Kind.ASCCP, asccp);
+            service.updateAsccpList(requester, List.of(new AsccpUpdateRequest(new AsccpManifestId(n(asccp)),
+                    "Renamed In Revision", null, null, null, null, null, null)));
+            cancel(Kind.ASCCP, asccp);
+        }, nothingStays().changeAny("acc_manifest", "log_id").changeAny("log", "next_log_id").ignoreAdded("log"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void asccpRoleChangedAndTheAssociationsFollow(Branch branch) {
+        useBranch(branch);
+        long asccp = pick(Kind.ASCCP, "used by an association", USED_ASCCP);
+        long other = pick(Kind.ACC, "to be the other role", NO_BASE + " and " + ASSOCIATIONS);
+        roundTrip(() -> {
+            revise(Kind.ASCCP, asccp);
+            service.updateAsccpRoleOfAcc(requester, new AsccpManifestId(n(asccp)), new AccManifestId(n(other)));
+            cancel(Kind.ASCCP, asccp);
+        }, nothingStays());
+    }
+
     @ParameterizedTest
     @EnumSource(Branch.class)
     void asccpIsCancelledAfterTheAccThatHasItIsRevised(Branch branch) {
@@ -640,6 +724,37 @@ class CcCancelDbTest extends CcReviseCancelFixture {
         }, nothingStays());
     }
 
+    /**
+     * The names of the associations that point to the BCCP are rebuilt when it is renamed, and when it is cancelled.
+     * The rename adds a history entry to each ACC that has such an association, which a cancel does not take back:
+     * not looked at.
+     */
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void bccpIsRenamedAndTheAssociationsFollow(Branch branch) {
+        useBranch(branch);
+        long bccp = pick(Kind.BCCP, "used by an association", USED_BCCP);
+        roundTrip(() -> {
+            revise(Kind.BCCP, bccp);
+            service.updateBccpList(requester, List.of(new BccpUpdateRequest(new BccpManifestId(n(bccp)),
+                    "Renamed In Revision", null, null, null, null, null, null, null)));
+            cancel(Kind.BCCP, bccp);
+        }, nothingStays().changeAny("acc_manifest", "log_id").changeAny("log", "next_log_id").ignoreAdded("log"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void bccpDataTypeChangedAndTheAssociationsFollow(Branch branch) {
+        useBranch(branch);
+        long bccp = pick(Kind.BCCP, "used by an association", USED_BCCP);
+        long other = pick(Kind.DT, "to be the other Data Type", WITH_SC + " and m.based_dt_manifest_id is not null");
+        roundTrip(() -> {
+            revise(Kind.BCCP, bccp);
+            service.updateBccpDt(requester, new BccpManifestId(n(bccp)), new DtManifestId(n(other)));
+            cancel(Kind.BCCP, bccp);
+        }, nothingStays());
+    }
+
     @ParameterizedTest
     @EnumSource(Branch.class)
     void bccpIsCancelledAfterTheAccThatHasItIsRevised(Branch branch) {
@@ -680,6 +795,54 @@ class CcCancelDbTest extends CcReviseCancelFixture {
             revise(Kind.DT, dt);
             cancel(Kind.DT, dt);
         }, nothingStays());
+    }
+
+    /**
+     * The name of the Data Type, and the names of the BCCPs that use it and of the BCCs that point to them, go back with it.
+     */
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void dtQualifierChanged(Branch branch) {
+        useBranch(branch);
+        long dt = pick(Kind.DT, "derived, used by a BCCP that a BCC points to",
+                "m.based_dt_manifest_id is not null and exists "
+                        + "(select 1 from bccp_manifest b where b.bdt_manifest_id = m.dt_manifest_id and exists "
+                        + "(select 1 from bcc_manifest x where x.to_bccp_manifest_id = b.bccp_manifest_id))");
+        roundTrip(() -> {
+            revise(Kind.DT, dt);
+            factory.dtCommandRepository(requester).update(
+                    new DtManifestId(n(dt)), "Renamed In Revision", null, null, null, null, null);
+            cancel(Kind.DT, dt);
+        }, nothingStays());
+    }
+
+    /**
+     * What a rename of the qualifier writes, before it is cancelled: the names made of the Data Type are made of the new
+     * one.
+     */
+    @ParameterizedTest
+    @EnumSource(Branch.class)
+    void dtRenameWritesTheNamesOfTheNewQualifier(Branch branch) {
+        useBranch(branch);
+        long dt = pick(Kind.DT, "derived, used by a BCCP that a BCC points to",
+                "m.based_dt_manifest_id is not null and exists "
+                        + "(select 1 from bccp_manifest b where b.bdt_manifest_id = m.dt_manifest_id and exists "
+                        + "(select 1 from bcc_manifest x where x.to_bccp_manifest_id = b.bccp_manifest_id))");
+        revise(Kind.DT, dt);
+        factory.dtCommandRepository(requester).update(
+                new DtManifestId(n(dt)), "Renamed In Revision", null, null, null, null, null);
+
+        assertEquals(0L, dsl.fetchValue("select count(*) from dt_manifest m join dt d on m.dt_id = d.dt_id "
+                + "where m.dt_manifest_id = ? and m.den <> concat(d.qualifier, '_ ', d.data_type_term, '. Type')", dt));
+        assertEquals(0L, dsl.fetchValue("select count(*) from bccp_manifest p join bccp bp on p.bccp_id = bp.bccp_id "
+                + "join dt_manifest m on p.bdt_manifest_id = m.dt_manifest_id "
+                + "where m.dt_manifest_id = ? "
+                + "and p.den <> concat(bp.property_term, '. ', left(m.den, char_length(m.den) - 6))", dt));
+        assertEquals(0L, dsl.fetchValue("select count(*) from bcc_manifest x "
+                + "join bccp_manifest p on x.to_bccp_manifest_id = p.bccp_manifest_id "
+                + "join acc_manifest f on x.from_acc_manifest_id = f.acc_manifest_id "
+                + "join acc a on f.acc_id = a.acc_id "
+                + "where p.bdt_manifest_id = ? and x.den <> concat(a.object_class_term, '. ', p.den)", dt));
     }
 
     @ParameterizedTest

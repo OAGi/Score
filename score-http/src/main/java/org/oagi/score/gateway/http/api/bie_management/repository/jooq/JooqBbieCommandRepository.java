@@ -23,8 +23,6 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
@@ -112,7 +110,7 @@ public class JooqBbieCommandRepository extends JooqBaseRepository implements Bbi
             } else {
                 bbieRecord.setCardinalityMax(bbie.getCardinalityMax());
             }
-            if (bbieRecord.getCardinalityMax() > 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
+            if (bbieRecord.getCardinalityMax() >= 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
                 throw new IllegalArgumentException("Cardinality is not valid.");
             }
 
@@ -226,7 +224,7 @@ public class JooqBbieCommandRepository extends JooqBaseRepository implements Bbi
                 bbieRecord.setCardinalityMax(bbie.getCardinalityMax());
             }
 
-            if (bbieRecord.getCardinalityMax() > 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
+            if (bbieRecord.getCardinalityMax() >= 0 && bbieRecord.getCardinalityMin() > bbieRecord.getCardinalityMax()) {
                 throw new IllegalArgumentException("Cardinality is not valid.");
             }
 

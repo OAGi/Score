@@ -1,15 +1,7 @@
 package org.oagi.score.gateway.http.api.cc_management.model;
 
-import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceRecordKeys;
-import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordKeys;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListRecordKeys;
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordKeys;
-
 import org.apache.commons.lang3.tuple.Pair;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
-import org.oagi.score.gateway.http.cache.RecordCache;
-import org.oagi.score.gateway.http.cache.RecordCacheProperties;
+import org.oagi.score.gateway.http.api.agency_id_management.model.*;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -32,23 +24,27 @@ import org.oagi.score.gateway.http.api.cc_management.model.seq_key.SeqKeySummary
 import org.oagi.score.gateway.http.api.cc_management.model.seq_key.SeqKeySupportable;
 import org.oagi.score.gateway.http.api.cc_management.service.SeqKeyHandler;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
+import org.oagi.score.gateway.http.api.code_list_management.model.CodeListRecordKeys;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceRecordKeys;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.tag_management.model.TagSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
+import org.oagi.score.gateway.http.api.xbt_management.model.XbtRecordKeys;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
+import org.oagi.score.gateway.http.cache.RecordCache;
+import org.oagi.score.gateway.http.cache.RecordCacheProperties;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import java.math.BigInteger;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -916,19 +912,25 @@ public class CachedCcDocument implements CcDocument {
 
     private volatile Map<XbtManifestId, XbtSummaryRecord> xbtIndex;
     private volatile Map<String, List<XbtSummaryRecord>> xbtIndexByName;
+    private volatile Map<String, List<XbtSummaryRecord>> xbtIndexByBuiltInType;
 
     private void indexXbts() {
         Map<XbtManifestId, XbtSummaryRecord> byId = new HashMap<>();
         Map<String, List<XbtSummaryRecord>> byName = new HashMap<>();
+        Map<String, List<XbtSummaryRecord>> byBuiltInType = new HashMap<>();
         var xbtQuery = repositoryFactory.xbtQueryRepository(requester);
         for (ReleaseId releaseId : scope().stream().sorted(Comparator.comparing(e -> e.value())).collect(Collectors.toList())) {
             List<XbtSummaryRecord> xbts = cached(XbtRecordKeys.key(releaseId.value()), () -> List.copyOf(xbtQuery.getXbtSummaryList(releaseId)));
             for (XbtSummaryRecord xbt : xbts) {
                 byId.put(xbt.xbtManifestId(), xbt);
                 byName.computeIfAbsent(xbt.name(), k -> new ArrayList<>()).add(xbt);
+                if (xbt.builtInType() != null) {
+                    byBuiltInType.computeIfAbsent(xbt.builtInType(), k -> new ArrayList<>()).add(xbt);
+                }
             }
         }
         xbtIndexByName = byName;
+        xbtIndexByBuiltInType = byBuiltInType;
         xbtIndex = byId;
     }
 
@@ -960,6 +962,11 @@ public class CachedCcDocument implements CcDocument {
     private Map<String, List<XbtSummaryRecord>> xbtIndexByName() {
         xbtIndex();
         return xbtIndexByName;
+    }
+
+    private Map<String, List<XbtSummaryRecord>> xbtIndexByBuiltInType() {
+        xbtIndex();
+        return xbtIndexByBuiltInType;
     }
 
     @Override
@@ -1001,6 +1008,11 @@ public class CachedCcDocument implements CcDocument {
     @Override
     public List<XbtSummaryRecord> getXbtListByName(String name) {
         return xbtIndexByName().getOrDefault(name, Collections.emptyList());
+    }
+
+    @Override
+    public List<XbtSummaryRecord> getXbtListByBuiltInType(String builtInType) {
+        return (builtInType != null) ? xbtIndexByBuiltInType().getOrDefault(builtInType, Collections.emptyList()) : Collections.emptyList();
     }
 
     // The usages of a component are the records that point at it. They are not kept in the cache (what would have to forget
@@ -1144,6 +1156,15 @@ public class CachedCcDocument implements CcDocument {
             return null;
         }
         return cached(AgencyIdListRecordKeys.key(agencyIdListManifestId.value()), () -> query.getAgencyIdListSummary(agencyIdListManifestId));
+    }
+
+    @Override
+    public AgencyIdListValueSummaryRecord getAgencyIdListValue(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        if (agencyIdListValueManifestId == null) {
+            return null;
+        }
+        return repositoryFactory.agencyIdListQueryRepository(requester)
+                .getAgencyIdListValueSummary(agencyIdListValueManifestId);
     }
 
     @Override

@@ -17,6 +17,8 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.model.*;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.repository.criteria.ReleaseListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -221,7 +223,9 @@ public class JooqReleaseQueryRepository extends JooqBaseRepository implements Re
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<ReleaseListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<ReleaseListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                filterCriteria.plainTextSearch() ? List.of() :
+                        NameMatchScore.relevanceOrder(filterCriteria.releaseNum(), RELEASE.RELEASE_NUM));
         return new ResultAndCount(result, count);
     }
 
@@ -248,7 +252,11 @@ public class JooqReleaseQueryRepository extends JooqBaseRepository implements Re
             List<Condition> conditions = new ArrayList();
             conditions.add(LIBRARY.LIBRARY_ID.eq(valueOf(filterCriteria.libraryId())));
             if (StringUtils.hasLength(filterCriteria.releaseNum())) {
-                conditions.add(RELEASE.RELEASE_NUM.containsIgnoreCase(filterCriteria.releaseNum().trim()));
+                if (filterCriteria.plainTextSearch()) {
+                    conditions.add(RELEASE.RELEASE_NUM.containsIgnoreCase(filterCriteria.releaseNum().trim()));
+                } else {
+                    conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.releaseNum(), RELEASE.RELEASE_NUM));
+                }
             }
             if (filterCriteria.excludeReleaseNumSet() != null && !filterCriteria.excludeReleaseNumSet().isEmpty()) {
                 conditions.add(RELEASE.RELEASE_NUM.notIn(filterCriteria.excludeReleaseNumSet()));
@@ -324,8 +332,11 @@ public class JooqReleaseQueryRepository extends JooqBaseRepository implements Re
             return sortFields;
         }
 
-        public List<ReleaseListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<ReleaseListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -776,6 +787,14 @@ public class JooqReleaseQueryRepository extends JooqBaseRepository implements Re
         });
 
         return assignComponents;
+    }
+
+    @Override
+    public List<String> getDistinctReleaseNumList() {
+        return dslContext().selectDistinct(RELEASE.RELEASE_NUM)
+                .from(RELEASE)
+                .where(RELEASE.RELEASE_NUM.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

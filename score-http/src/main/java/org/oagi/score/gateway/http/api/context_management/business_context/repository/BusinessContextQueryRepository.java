@@ -87,4 +87,7 @@ public interface BusinessContextQueryRepository {
      */
     int countAssignments(TopLevelAsbiepId topLevelAsbiepId);
 
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctBusinessContextNameList();
+
 }

@@ -14,6 +14,96 @@
 
 }
 
+/* Three columns that fill the width; fewer when the page is too narrow for a label to stay on one line. */
+.smtp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - 48px) / 3)), 1fr));
+  gap: 8px 24px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.smtp-grid > * {
+  min-width: 0;
+}
+
+.smtp-grid .width-max {
+  width: 100%;
+  min-width: 0;
+}
+
+.smtp-grid .subsubhead-heading {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A stored secret: the X inside the box at its right end clears it. */
+.secret-field {
+  position: relative;
+}
+
+.secret-field input {
+  padding-right: 32px;
+  box-sizing: border-box;
+}
+
+.secret-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+}
+
+.secret-clear:hover,
+.secret-clear:focus-visible {
+  background: #e0e0e0;
+  color: #000;
+}
+
+.secret-clear mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.smtp-wide {
+  grid-column: 1 / -1;
+}
+
+/* Looks like the text inputs next to it (same height and border), with the chevron inside the box. */
+.smtp-select {
+  box-sizing: border-box;
+  height: 26px;
+  padding: 1px 24px 1px 6px;
+  border: 1px solid #767676;
+  border-radius: 2px;
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;
+}
+
+.smtp-select:disabled {
+  opacity: .6;
+}
+
+.smtp-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7785;
+}
+
 .state {
   font-size: 13px;
   padding: .30em 4px;
@@ -99,4 +189,53 @@
   .filename-sample-label {
     margin-top: 6px;
   }
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--mat-sys-secondary-container, #e8f0fe);
+  color: var(--mat-sys-on-secondary-container, #1f3a5f);
+}
+
+.notice mat-icon {
+  flex-shrink: 0;
+}
+
+.notice.warning {
+  background: var(--mat-sys-error-container, #fdecea);
+  color: var(--mat-sys-on-error-container, #8c1d18);
+  font-weight: 500;
+}
+
+/* The global toolbar divider would cut between the title and the notice below it. */
+.layout-main .mat-toolbar-single-row {
+  box-shadow: none;
+}
+
+
+/* Under the label of a checkbox, not under its box. */
+.smtp-hint-indent {
+  margin-left: 40px;
+}
+
+.smtp-error {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.smtp-invalid {
+  border: 1px solid #f44336;
+  outline-color: #f44336;
+}
+
+.smtp-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
 }

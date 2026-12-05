@@ -1,4 +1,4 @@
-import {IconDefinition} from '@fortawesome/free-solid-svg-icons';
+import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 
 /**
  * One small thing a feature shows on the row of a node, after its name: an icon with a tooltip, or a text, and what a

@@ -27,11 +27,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -230,6 +226,18 @@ public class BiePackageCommandService {
         // Issue #1576
         // Even if the administrator does not own BIE, they can transfer ownership.
         BiePackageSummaryRecord biePackage = query(requester).getBiePackageSummary(biePackageId);
+        assertTransferable(requester, biePackage, targetUser);
+
+        return command(requester).updateOwnerUserId(
+                biePackage.biePackageId(), targetUser.userId());
+    }
+
+    /**
+     * The rules of the transfer of a BIE Package: only one in the 'WIP' state, and only by its owner (an administrator can for
+     * anybody's, in any state), and not to the one who owns it already. The transfer and the request to take over a BIE Package both
+     * come here.
+     */
+    private void assertTransferable(ScoreUser requester, BiePackageSummaryRecord biePackage, ScoreUser targetUser) {
         if (!requester.isAdministrator()) {
             if (WIP != biePackage.state()) {
                 throw new IllegalArgumentException("Only the BIE package in 'WIP' state can be modified.");
@@ -243,9 +251,15 @@ public class BiePackageCommandService {
         if (biePackage.owner().userId().equals(targetUser.userId())) {
             throw new IllegalArgumentException("You already own this BIE package.");
         }
+    }
 
-        return command(requester).updateOwnerUserId(
-                biePackage.biePackageId(), targetUser.userId());
+    /**
+     * Checks that the owner could transfer the BIE Package to the user, as a request to take it over needs: the rules of the transfer.
+     *
+     * @throws IllegalArgumentException with the reason, when the owner could not
+     */
+    public void assertOwnershipTransferable(ScoreUser owner, ScoreUser user, BiePackageSummaryRecord biePackage) {
+        assertTransferable(owner, biePackage, user);
     }
 
     public BiePackageId revise(ScoreUser requester, BiePackageId biePackageId) {

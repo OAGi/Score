@@ -1,29 +1,37 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {Title} from '@angular/platform-browser';
-import {finalize} from 'rxjs/operators';
-import {TenantListService} from '../domain/tenant-list.service';
-import {TenantList} from '../domain/tenants';
-import {BusinessContextService} from '../../context-management/business-context/domain/business-context.service';
-import {BusinessContextListEntry} from '../../context-management/business-context/domain/business-context';
-import {BUSINESS_CONTEXT_TABLE} from '../../context-management/business-context/domain/business-context.table';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../common/score-table';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Title } from '@angular/platform-browser';
+import { finalize } from 'rxjs/operators';
+import { TenantListService } from '../domain/tenant-list.service';
+import { TenantList } from '../domain/tenants';
+import { BusinessContextService } from '../../context-management/business-context/domain/business-context.service';
+import { BusinessContextListEntry } from '../../context-management/business-context/domain/business-context';
+import { BUSINESS_CONTEXT_TABLE } from '../../context-management/business-context/domain/business-context.table';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../common/score-table';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
+import { ListPageComponent } from '../../common/list-page/list-page.component';
+import { MatButton } from '@angular/material/button';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
+import { DatePipe } from '@angular/common';
 
 const TENANT_BUSINESS_CONTEXT_TABLE = defineTable({
   ...BUSINESS_CONTEXT_TABLE,
   storageKey: 'TableColumns-TenantManagementForBusinessContextPage',
-  columns: [...BUSINESS_CONTEXT_TABLE.columns, {id: 'manage', label: 'Manage', width: 120}],
+  columns: [...BUSINESS_CONTEXT_TABLE.columns, { id: 'manage', label: 'Manage', width: 120 }],
 });
 
 @Component({
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ListPageComponent, MatButton, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, ScoreCompactDefDirective, RecordCompactRowComponent, DatePipe],
   selector: 'score-tenant-biz-ctx-detail',
-  templateUrl: './tenant-biz-ctx-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager
+  templateUrl: './tenant-biz-ctx-detail.component.html'
 })
 export class TenantBusinessCtxDetailComponent implements OnInit {
   private service = inject(TenantListService);
@@ -42,7 +50,7 @@ export class TenantBusinessCtxDetailComponent implements OnInit {
   readonly compactRecord = memoizeRow((context: BusinessContextListEntry): CompactRecord => ({
     title: context.name,
     subtitle: context.guid,
-    updated: context.lastUpdated ? {when: context.lastUpdated.when, by: context.lastUpdated.who?.loginId} : undefined
+    updated: context.lastUpdated ? { when: context.lastUpdated.when, by: context.lastUpdated.who?.loginId } : undefined
   }));
 
   readonly columns = createTableColumns(TENANT_BUSINESS_CONTEXT_TABLE);
@@ -78,7 +86,7 @@ export class TenantBusinessCtxDetailComponent implements OnInit {
   }
 
   private applyParams() {
-    const params: Record<string, string> = {tenantId: '' + this.tenantId};
+    const params: Record<string, string> = { tenantId: '' + this.tenantId };
     if (this.addBusinessCtxToTenant) {
       params['notConnectedToTenant'] = 'true';
     }

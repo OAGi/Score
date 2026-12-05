@@ -17,9 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.oagi.score.e2e.impl.PageHelper.getSnackBarMessage;
-import static org.oagi.score.e2e.impl.PageHelper.getText;
-import static org.oagi.score.e2e.impl.PageHelper.invisibilityOfLoadingContainerElement;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * The history (log) that a cancel goes back to is gone from the database: the end user is asked whether a new history

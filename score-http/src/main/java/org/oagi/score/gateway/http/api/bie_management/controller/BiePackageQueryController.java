@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.controller;
 
-import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,12 +19,9 @@ import org.oagi.score.gateway.http.api.bie_management.service.BiePackageQuerySer
 import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
-import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
+import org.oagi.score.gateway.http.common.util.DeleteOnCloseFileInputStream;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
@@ -41,8 +37,8 @@ import java.io.IOException;
 
 import static java.util.stream.Collectors.toSet;
 import static org.oagi.score.gateway.http.common.util.ControllerUtils.pageRequest;
-import static org.oagi.score.gateway.http.common.util.Utility.separate;
 import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
+import static org.oagi.score.gateway.http.common.util.Utility.separate;
 
 @RestController
 @Tag(name = "BIE Package - Queries", description = "API for retrieving BIE package-related data")
@@ -62,7 +58,7 @@ public class BiePackageQueryController {
     private BiePackageManifestService biePackageManifestService;
 
     @GetMapping()
-    public PageResponse<BiePackageListEntryRecord> getBiePackageList(
+    public CorrectedPageResponse<BiePackageListEntryRecord> getBiePackageList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "name", required = false) String name,
@@ -127,15 +123,10 @@ public class BiePackageQueryController {
                 (StringUtils.hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = biePackageQueryService.getBiePackageList(
+        var searchResult = biePackageQueryService.getBiePackageListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<BiePackageListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/{biePackageId:[\\d]+}")

@@ -1,19 +1,15 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.jooq.*;
 import org.jooq.Record;
 import org.jooq.types.ULong;
-import org.apache.commons.lang3.tuple.Pair;
-import org.oagi.score.gateway.http.api.cc_management.model.ManifestId;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.bie_management.repository.BieQueryRepository;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChangesResponse;
-import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.CcState;
-import org.oagi.score.gateway.http.api.cc_management.model.CcType;
-import org.oagi.score.gateway.http.api.cc_management.model.DependencyManifestIds;
-import org.oagi.score.gateway.http.api.cc_management.model.Definition;
+import org.oagi.score.gateway.http.api.cc_management.model.*;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
@@ -33,6 +29,7 @@ import org.oagi.score.gateway.http.api.cc_management.repository.criteria.CcListF
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryCc;
 import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExt;
+import org.oagi.score.gateway.http.api.info_management.model.SummaryCcExtCount;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
 import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
@@ -43,18 +40,20 @@ import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQuer
 import org.oagi.score.gateway.http.api.tag_management.model.TagSummaryRecord;
 import org.oagi.score.gateway.http.api.tag_management.repository.TagQueryRepository;
 import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
+import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AccManifestRecord;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import static org.apache.commons.lang3.StringUtils.stripToNull;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType.*;
@@ -118,6 +117,16 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
         int count = dslContext().fetchCount(queryBuilder.select(true));
         List<CcListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
         return new ResultAndCount(result, count);
+    }
+
+    @Override
+    public List<String> getDistinctDenList() {
+        // The DENs of associations are made of the words of these.
+        return dslContext().select(ACC_MANIFEST.DEN).from(ACC_MANIFEST)
+                .union(dslContext().select(ASCCP_MANIFEST.DEN).from(ASCCP_MANIFEST))
+                .union(dslContext().select(BCCP_MANIFEST.DEN).from(BCCP_MANIFEST))
+                .union(dslContext().select(DT_MANIFEST.DEN).from(DT_MANIFEST))
+                .fetchInto(String.class);
     }
 
     @Override
@@ -452,6 +461,53 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
         }
     }
 
+    /**
+     * The score that orders the matches of a search, see {@link NameMatchScore}. A quoted query
+     * is matched as it is written, so its matches are ordered only by how close the searched text is to it, and so are
+     * those of a plain text search.
+     */
+    private Field<?> relevance(String query, Field<String> text, Field<String> name, boolean plainTextSearch) {
+        if (plainTextSearch || ContainsFilterBuilder.isQuoted(query.trim())) {
+            return val(BigDecimal.ONE).minus(levenshtein(lower(text), val(query.toLowerCase()))
+                    .cast(BigDecimal.class)
+                    .div(greatest(length(text), length(query))));
+        }
+        return NameMatchScore.of(query, text, name).toField();
+    }
+
+    /**
+     * The conditions of a search of a name, see {@link CcListFilterCriteria#plainTextSearch()}. A name search also
+     * finds what the abbreviations of the library of the release make of it, so that {@code bill of material}
+     * finds {@code BOM}.
+     */
+    private Collection<Condition> searchConditions(CcListFilterCriteria criteria, String query, Field<String> field,
+                                                   boolean plainTextSearch) {
+        if (plainTextSearch) {
+            return ContainsFilterBuilder.contains(query, field);
+        }
+        Collection<Condition> asWritten = ContainsFilterBuilder.containsName(query, field);
+        List<String> alternatives = abbreviationsOf(criteria).alternativeQueries(query);
+        if (alternatives.isEmpty()) {
+            return asWritten;
+        }
+        List<Condition> any = new ArrayList<>();
+        any.add(and(asWritten));
+        alternatives.forEach(alternative -> any.add(and(ContainsFilterBuilder.containsName(alternative, field))));
+        return List.of(or(any));
+    }
+
+    private AbbreviationDictionary abbreviationsOf(CcListFilterCriteria criteria) {
+        return !criteria.expandTerms() ? AbbreviationDictionary.EMPTY
+                : repositoryFactory().abbreviationDictionaryOf(requester(), criteria.releaseId());
+    }
+
+    /**
+     * The property term of an association, which is the second part of its DEN.
+     */
+    private static Field<String> associationPropertyTerm(Field<String> den) {
+        return substringIndex(substringIndex(den, ". ", 2), ". ", -1);
+    }
+
     private List<TagSummaryRecord> getTagSummaryList(Id manifestId) {
         if (manifestId == null) {
             return Collections.emptyList();
@@ -516,23 +572,19 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     iif(and(RELEASE.PREV_RELEASE_ID.isNotNull(), ACC_MANIFEST.PREV_ACC_MANIFEST_ID.isNull()), true, false).as("new_component")));
             if (filterCriteria != null && hasLength(filterCriteria.den())) {
                 fields.add(
-                        val(1).minus(levenshtein(lower(ACC_MANIFEST.DEN), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(ACC_MANIFEST.DEN), length(filterCriteria.den()))))
-                                .as("score")
+                        relevance(filterCriteria.den(), ACC_MANIFEST.DEN, ACC.OBJECT_CLASS_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             } else if (filterCriteria != null && hasLength(filterCriteria.name())) {
                 // Issue #1700: for ACC, "Name" means OBJECT_CLASS_TERM, not DEN.
                 fields.add(
-                        val(1).minus(levenshtein(lower(ACC.OBJECT_CLASS_TERM), val(filterCriteria.name().toLowerCase()))
-                                        .div(greatest(length(ACC.OBJECT_CLASS_TERM), length(filterCriteria.name()))))
-                                .as("score")
+                        relevance(filterCriteria.name(), ACC.OBJECT_CLASS_TERM, ACC.OBJECT_CLASS_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             }
 
             Field<?>[] selectFields = forCount
                     ? new Field<?>[]{inline("ACC").as("type"), ACC_MANIFEST.ACC_MANIFEST_ID.as("manifest_id")}
                     : concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields());
-            SelectJoinStep<? extends org.jooq.Record> step = dslContext().select(selectFields)
+            SelectJoinStep<? extends org.jooq.Record> step = dslContext().selectDistinct(selectFields)
                     .from(ACC);
             step = step
                     .join(ACC_MANIFEST).on(ACC.ACC_ID.eq(ACC_MANIFEST.ACC_ID));
@@ -626,9 +678,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 ));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.den(), ACC_MANIFEST.DEN));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), ACC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.name(), ACC.OBJECT_CLASS_TERM));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), ACC.OBJECT_CLASS_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), ACC.DEFINITION));
@@ -756,9 +808,8 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     iif(and(RELEASE.PREV_RELEASE_ID.isNotNull(), ASCC_MANIFEST.PREV_ASCC_MANIFEST_ID.isNull()), true, false).as("new_component")));
             if (filterCriteria != null && hasLength(filterCriteria.den())) {
                 fields.add(
-                        val(1).minus(levenshtein(lower(ASCC_MANIFEST.DEN), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(ASCC_MANIFEST.DEN), length(filterCriteria.den()))))
-                                .as("score")
+                        relevance(filterCriteria.den(), ASCC_MANIFEST.DEN,
+                                associationPropertyTerm(ASCC_MANIFEST.DEN), filterCriteria.plainTextSearch()).as("score")
                 );
             } else if (filterCriteria != null && hasLength(filterCriteria.name())) {
                 // Issue #1700: ASCC has no term/name column for Browse Standards; keep `score` projected for union sorting.
@@ -861,7 +912,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 ));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.den(), ASCC_MANIFEST.DEN));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), ASCC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
                 conditions.add(falseCondition());
             }
@@ -925,9 +976,8 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     iif(and(RELEASE.PREV_RELEASE_ID.isNotNull(), BCC_MANIFEST.PREV_BCC_MANIFEST_ID.isNull()), true, false).as("new_component")));
             if (filterCriteria != null && hasLength(filterCriteria.den())) {
                 fields.add(
-                        val(1).minus(levenshtein(lower(BCC_MANIFEST.DEN), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(BCC_MANIFEST.DEN), length(filterCriteria.den()))))
-                                .as("score")
+                        relevance(filterCriteria.den(), BCC_MANIFEST.DEN,
+                                associationPropertyTerm(BCC_MANIFEST.DEN), filterCriteria.plainTextSearch()).as("score")
                 );
             } else if (filterCriteria != null && hasLength(filterCriteria.name())) {
                 // Issue #1700: BCC has no term/name column for Browse Standards; keep `score` projected for union sorting.
@@ -1028,7 +1078,7 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 conditions.add(BCC_MANIFEST.BCC_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.den(), BCC_MANIFEST.DEN));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), BCC_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
                 conditions.add(falseCondition());
             }
@@ -1092,32 +1142,26 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     iif(and(RELEASE.PREV_RELEASE_ID.isNotNull(), ASCCP_MANIFEST.PREV_ASCCP_MANIFEST_ID.isNull()), true, false).as("new_component")));
             if (filterCriteria != null && hasLength(filterCriteria.den())) {
                 fields.add(
-                        val(1).minus(levenshtein(lower(ASCCP_MANIFEST.DEN), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(ASCCP_MANIFEST.DEN), length(filterCriteria.den()))))
-                                .as("score")
+                        relevance(filterCriteria.den(), ASCCP_MANIFEST.DEN, ASCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             } else if (filterCriteria != null && hasLength(filterCriteria.name())) {
                 // Issue #1700: ASCCP "Name" search uses PROPERTY_TERM.
                 fields.add(
-                        val(1).minus(levenshtein(lower(ASCCP.PROPERTY_TERM), val(filterCriteria.name().toLowerCase()))
-                                        .div(greatest(length(ASCCP.PROPERTY_TERM), length(filterCriteria.name()))))
-                                .as("score")
+                        relevance(filterCriteria.name(), ASCCP.PROPERTY_TERM, ASCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             }
 
             Field<?>[] selectFields = forCount
                     ? new Field<?>[]{inline("ASCCP").as("type"), ASCCP_MANIFEST.ASCCP_MANIFEST_ID.as("manifest_id")}
                     : concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields());
-            SelectJoinStep<? extends org.jooq.Record> step = dslContext().select(selectFields)
+            SelectJoinStep<? extends org.jooq.Record> step = dslContext().selectDistinct(selectFields)
                     .from(ASCCP);
             step = step
                     .join(ASCCP_MANIFEST).on(ASCCP.ASCCP_ID.eq(ASCCP_MANIFEST.ASCCP_ID));
+            // The role ACC may belong to a release of a dependency library, so the releases are not compared.
             step = step
                     .join(ACC_MANIFEST)
-                    .on(and(
-                            ASCCP_MANIFEST.RELEASE_ID.eq(ACC_MANIFEST.RELEASE_ID),
-                            ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID)
-                    ));
+                    .on(ASCCP_MANIFEST.ROLE_OF_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID));
             step = step
                     .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID));
             step = step
@@ -1212,9 +1256,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
             if (filterCriteria.asccpManifestIds() != null && !filterCriteria.asccpManifestIds().isEmpty()) {
                 conditions.add(ASCCP_MANIFEST.ASCCP_MANIFEST_ID.in(valueOf(filterCriteria.asccpManifestIds())));
             } else if (hasLength(filterCriteria.den())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.den(), ASCCP_MANIFEST.DEN));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), ASCCP_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.name(), ASCCP.PROPERTY_TERM));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), ASCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), ASCCP.DEFINITION));
@@ -1288,23 +1332,19 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     iif(and(RELEASE.PREV_RELEASE_ID.isNotNull(), BCCP_MANIFEST.PREV_BCCP_MANIFEST_ID.isNull()), true, false).as("new_component")));
             if (filterCriteria != null && hasLength(filterCriteria.den())) {
                 fields.add(
-                        val(1).minus(levenshtein(lower(BCCP_MANIFEST.DEN), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(BCCP_MANIFEST.DEN), length(filterCriteria.den()))))
-                                .as("score")
+                        relevance(filterCriteria.den(), BCCP_MANIFEST.DEN, BCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             } else if (filterCriteria != null && hasLength(filterCriteria.name())) {
                 // Issue #1700: BCCP "Name" search uses PROPERTY_TERM.
                 fields.add(
-                        val(1).minus(levenshtein(lower(BCCP.PROPERTY_TERM), val(filterCriteria.name().toLowerCase()))
-                                        .div(greatest(length(BCCP.PROPERTY_TERM), length(filterCriteria.name()))))
-                                .as("score")
+                        relevance(filterCriteria.name(), BCCP.PROPERTY_TERM, BCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             }
 
             Field<?>[] selectFields = forCount
                     ? new Field<?>[]{inline("BCCP").as("type"), BCCP_MANIFEST.BCCP_MANIFEST_ID.as("manifest_id")}
                     : concat(fields.stream(), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields());
-            SelectJoinStep<? extends org.jooq.Record> step = dslContext().select(selectFields)
+            SelectJoinStep<? extends org.jooq.Record> step = dslContext().selectDistinct(selectFields)
                     .from(BCCP);
             step = step
                     .join(BCCP_MANIFEST).on(BCCP.BCCP_ID.eq(BCCP_MANIFEST.BCCP_ID));
@@ -1394,9 +1434,9 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                 conditions.add(BCCP_MANIFEST.BCCP_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.den(), BCCP_MANIFEST.DEN));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), BCCP_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.name(), BCCP.PROPERTY_TERM));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), BCCP.PROPERTY_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), BCCP.DEFINITION));
@@ -1461,16 +1501,13 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     iif(and(RELEASE.PREV_RELEASE_ID.isNotNull(), DT_MANIFEST.PREV_DT_MANIFEST_ID.isNull()), true, false).as("new_component")));
             if (filterCriteria != null && hasLength(filterCriteria.den())) {
                 fields.add(
-                        val(1).minus(levenshtein(lower(DT_MANIFEST.DEN), val(filterCriteria.den().toLowerCase()))
-                                        .div(greatest(length(DT_MANIFEST.DEN), length(filterCriteria.den()))))
-                                .as("score")
+                        relevance(filterCriteria.den(), DT_MANIFEST.DEN,
+                                coalesce(DT.DATA_TYPE_TERM, substringIndex(DT_MANIFEST.DEN, ". ", 1)), filterCriteria.plainTextSearch()).as("score")
                 );
             } else if (filterCriteria != null && hasLength(filterCriteria.name())) {
                 // Issue #1700: DT "Name" search uses DATA_TYPE_TERM.
                 fields.add(
-                        val(1).minus(levenshtein(lower(DT.DATA_TYPE_TERM), val(filterCriteria.name().toLowerCase()))
-                                        .div(greatest(length(DT.DATA_TYPE_TERM), length(filterCriteria.name()))))
-                                .as("score")
+                        relevance(filterCriteria.name(), DT.DATA_TYPE_TERM, DT.DATA_TYPE_TERM, filterCriteria.plainTextSearch()).as("score")
                 );
             }
 
@@ -1574,13 +1611,18 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                             new Timestamp(filterCriteria.lastUpdatedTimestampRange().before().getTime()).toLocalDateTime()));
                 }
             }
+            if (filterCriteria.bdt() != null) {
+                conditions.add(filterCriteria.bdt()
+                        ? DT_MANIFEST.BASED_DT_MANIFEST_ID.isNotNull()
+                        : DT_MANIFEST.BASED_DT_MANIFEST_ID.isNull());
+            }
             if (filterCriteria.excludes() != null && !filterCriteria.excludes().isEmpty()) {
                 conditions.add(DT_MANIFEST.DT_MANIFEST_ID.notIn(filterCriteria.excludes()));
             }
             if (hasLength(filterCriteria.den())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.den(), DT_MANIFEST.DEN));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.den(), DT_MANIFEST.DEN, filterCriteria.plainTextSearch()));
             } else if (hasLength(filterCriteria.name())) {
-                conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.name(), DT.DATA_TYPE_TERM));
+                conditions.addAll(searchConditions(filterCriteria, filterCriteria.name(), DT.DATA_TYPE_TERM, filterCriteria.plainTextSearch()));
             }
             if (hasLength(filterCriteria.definition())) {
                 conditions.addAll(ContainsFilterBuilder.contains(filterCriteria.definition(), DT.DEFINITION));
@@ -1668,6 +1710,38 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                                 LIBRARY.LIBRARY_ID.eq(ULong.valueOf(libraryId.value())),
                                 RELEASE.RELEASE_NUM.eq("Working"),
                                 DT.STATE.in("WIP", "Draft", "Candidate"))))
+                .union(dslContext().select(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.as("manifestId"),
+                                inline("CODE_LIST").as("type"),
+                                CODE_LIST.LAST_UPDATE_TIMESTAMP,
+                                CODE_LIST.STATE,
+                                CODE_LIST.OWNER_USER_ID,
+                                APP_USER.LOGIN_ID.as("ownerUsername"),
+                                CODE_LIST.NAME.as("den"))
+                        .from(CODE_LIST_MANIFEST)
+                        .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                        .join(RELEASE).on(CODE_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                        .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
+                        .join(APP_USER).on(CODE_LIST.OWNER_USER_ID.eq(APP_USER.APP_USER_ID))
+                        .where(and(
+                                LIBRARY.LIBRARY_ID.eq(ULong.valueOf(libraryId.value())),
+                                RELEASE.RELEASE_NUM.eq("Working"),
+                                CODE_LIST.STATE.in("WIP", "Draft", "Candidate"))))
+                .union(dslContext().select(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.as("manifestId"),
+                                inline("AGENCY_ID_LIST").as("type"),
+                                AGENCY_ID_LIST.LAST_UPDATE_TIMESTAMP,
+                                AGENCY_ID_LIST.STATE,
+                                AGENCY_ID_LIST.OWNER_USER_ID,
+                                APP_USER.LOGIN_ID.as("ownerUsername"),
+                                AGENCY_ID_LIST.NAME.as("den"))
+                        .from(AGENCY_ID_LIST_MANIFEST)
+                        .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                        .join(RELEASE).on(AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                        .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
+                        .join(APP_USER).on(AGENCY_ID_LIST.OWNER_USER_ID.eq(APP_USER.APP_USER_ID))
+                        .where(and(
+                                LIBRARY.LIBRARY_ID.eq(ULong.valueOf(libraryId.value())),
+                                RELEASE.RELEASE_NUM.eq("Working"),
+                                AGENCY_ID_LIST.STATE.in("WIP", "Draft", "Candidate"))))
                 .fetchInto(SummaryCc.class);
 
         return unionOfSummaryCcList;
@@ -1722,6 +1796,32 @@ public class JooqCcQueryRepository extends JooqBaseRepository implements CcQuery
                     item.setOwnerUserId(new UserId(e.get(ACC.OWNER_USER_ID).toBigInteger()));
                     return item;
                 }).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SummaryCcExtCount> getSummaryCcExtCounts(LibraryId libraryId) {
+        return dslContext().select(RELEASE.RELEASE_ID,
+                        RELEASE.RELEASE_NUM,
+                        APP_USER.LOGIN_ID,
+                        ACC.STATE,
+                        count().as("cnt"))
+                .from(ACC)
+                .join(ACC_MANIFEST).on(ACC.ACC_ID.eq(ACC_MANIFEST.ACC_ID))
+                .join(RELEASE).on(ACC_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(APP_USER).on(ACC.OWNER_USER_ID.eq(APP_USER.APP_USER_ID))
+                .where(and(
+                        ACC.OAGIS_COMPONENT_TYPE.eq(OagisComponentType.UserExtensionGroup.getValue()),
+                        RELEASE.LIBRARY_ID.eq(ULong.valueOf(libraryId.value())),
+                        // The Working release is not one that a User Extension is made in.
+                        RELEASE.RELEASE_NUM.ne("Working"),
+                        RELEASE.RELEASE_ID.greaterThan(ULong.valueOf(0))))
+                .groupBy(RELEASE.RELEASE_ID, RELEASE.RELEASE_NUM, APP_USER.LOGIN_ID, ACC.STATE)
+                .fetch(e -> new SummaryCcExtCount(
+                        new ReleaseId(e.get(RELEASE.RELEASE_ID).toBigInteger()),
+                        e.get(RELEASE.RELEASE_NUM),
+                        e.get(APP_USER.LOGIN_ID),
+                        CcState.valueOf(e.get(ACC.STATE)),
+                        e.get("cnt", Integer.class)));
     }
 
     /** The kinds of component a graph walks through, as the numbers {@link #GRAPH_MANIFEST_IDS_SQL} uses for them. */

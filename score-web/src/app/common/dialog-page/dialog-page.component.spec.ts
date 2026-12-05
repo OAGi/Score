@@ -1,13 +1,13 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatDialogRef} from '@angular/material/dialog';
-import {DialogPageComponent} from './dialog-page.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialogRef } from '@angular/material/dialog';
+import { DialogPageComponent } from './dialog-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DialogPageComponent],
   template: `
-    <score-dialog-page [title]="title" [closable]="closable">
+    <score-dialog-page [title]="title" [closable]="closable" [scrollBody]="scrollBody">
       @if (customTitle) {
         <span dialogTitle class="custom-title">Library</span>
       }
@@ -19,6 +19,7 @@ class HostComponent {
   title: string | null = 'Select';
   closable = true;
   customTitle = false;
+  scrollBody = false;
 }
 
 describe('DialogPageComponent', () => {
@@ -33,7 +34,7 @@ describe('DialogPageComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HostComponent],
-      providers: [{provide: MatDialogRef, useValue: {close: () => undefined}}]
+      providers: [{ provide: MatDialogRef, useValue: { close: () => undefined } }]
     });
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
@@ -58,5 +59,12 @@ describe('DialogPageComponent', () => {
     host.customTitle = true;
     detect();
     expect(el('.dialog-title .custom-title')).toBeTruthy();
+  });
+
+  it('lets the body grow with its content unless it is asked to scroll', () => {
+    expect(el('.dialog-body')?.classList.contains('dialog-body-scroll')).toBe(false);
+    host.scrollBody = true;
+    detect();
+    expect(el('.dialog-body')?.classList.contains('dialog-body-scroll')).toBe(true);
   });
 });

@@ -11,8 +11,8 @@ import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScSummar
 import org.oagi.score.gateway.http.api.bie_management.model.expression.GenerateExpressionOption;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
 import org.oagi.score.gateway.http.api.cc_management.model.Cardinality;
-import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.bcc.EntityType;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
@@ -91,6 +91,41 @@ class BieXMLGenerateExpressionBbieGuidTest {
         BbieSummaryRecord bbie = bbie(restriction, entityType);
         when(generationContext.getAgencyIdList(bbie)).thenReturn(agencyIdList);
         return generate(bbie, entityType);
+    }
+
+    @Test
+    void anAttributeWithSupplementaryComponentsIsStillDeclared() {
+        BbieScSummaryRecord bbieSc = bbieSc();
+        when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));
+
+        Element attribute = generateWithAgencyIdList(EntityType.Attribute);
+
+        assertEquals("attribute", attribute.getName());
+        org.junit.jupiter.api.Assertions.assertTrue(attribute.getChildren().stream().noneMatch(child -> child.getName().equals("complexType")));
+    }
+
+    @Test
+    void anAttributeWithACodeListAndSupplementaryComponentsKeepsTheCodeListType() {
+        BbieScSummaryRecord bbieSc = bbieSc();
+        when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));
+
+        Element attribute = generateWithCodeList(EntityType.Attribute);
+
+        org.junit.jupiter.api.Assertions.assertFalse(attribute.getAttributeValue("type").startsWith("xsd:"));
+    }
+
+    @Test
+    void anElementRestrictedByAnAgencyIdListKeepsItsSupplementaryComponents() {
+        BbieScSummaryRecord bbieSc = bbieSc();
+        when(generationContext.queryBBIESCs(any(BbieSummaryRecord.class))).thenReturn(java.util.List.of(bbieSc));
+        when(generationContext.getCodeList(bbieSc)).thenReturn(null);
+        when(generationContext.getAgencyIdList(bbieSc)).thenReturn(mock(AgencyIdListSummaryRecord.class, RETURNS_DEEP_STUBS));
+
+        Element element = generateWithAgencyIdList(EntityType.Element);
+
+        Element extension = element.getChild("complexType", XSD).getChild("simpleContent", XSD).getChild("extension", XSD);
+        assertEquals(1, extension.getChildren("attribute", XSD).size());
+        org.junit.jupiter.api.Assertions.assertNull(element.getAttribute("type"));
     }
 
     private Element generate(BbieSummaryRecord bbie, EntityType entityType) {

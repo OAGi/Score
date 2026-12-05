@@ -15,10 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static org.oagi.score.gateway.http.api.module_management.model.ModuleType.DIRECTORY;
 import static org.oagi.score.gateway.http.api.module_management.model.ModuleType.FILE;
@@ -48,6 +45,8 @@ public class ModuleSetModuleCommandService {
 
         var query = query(requester);
 
+        ModuleNameRules.requireValidName(request.name(), "module");
+
         if (query.hasDuplicateName(request.parentModuleId(), request.name())) {
             throw new IllegalArgumentException("Duplicate module name exist.");
         }
@@ -60,15 +59,12 @@ public class ModuleSetModuleCommandService {
             }
         }
 
-        String path = (parentModule != null && hasLength(parentModule.path())) ?
-                String.join(MODULE_PATH_SEPARATOR, Arrays.asList(parentModule.path(), request.name())) : request.name();
-
         return command(requester).create(
                 request.moduleSetId(),
                 (parentModule != null) ? parentModule.moduleId() : null,
                 request.namespaceId(),
                 (request.directory() ? DIRECTORY : FILE),
-                path,
+                childPath(query, parentModule, request.name()),
                 request.name(),
                 request.versionNum());
     }
@@ -84,19 +80,20 @@ public class ModuleSetModuleCommandService {
             throw new IllegalArgumentException("Cannot found a module record [moduleId=" + request.moduleId() + "]");
         }
 
-        String path = module.path();
-        boolean nameChanged = false;
-        List<String> tokens = Collections.emptyList();
         if (hasLength(request.name()) && !Objects.equals(request.name(), module.name())) {
-            if (query.hasDuplicateName(module.parentModuleId(), request.name())) {
+            ModuleNameRules.requireValidName(request.name(), "module");
+            // A change of letter case only must not match the module being renamed.
+            if (query.hasDuplicateNameExcludingCurrent(module.moduleId(), module.parentModuleId(), request.name())) {
                 throw new IllegalArgumentException("Duplicate module name exist.");
             }
+        }
 
-            tokens = Arrays.asList(module.path().split(MODULE_PATH_SEPARATOR + MODULE_PATH_SEPARATOR));
-            tokens.set(tokens.size() - 1, request.name());
-
-            path = String.join(MODULE_PATH_SEPARATOR, tokens);
-            nameChanged = true;
+        // The path is always built from the names above the module, so saving a module again also repairs a path that
+        // was stored wrongly, even when its name is not changed.
+        String path = module.path();
+        if (module.parentModuleId() != null) {
+            String name = hasLength(request.name()) ? request.name() : module.name();
+            path = childPath(query, query.getModule(module.parentModuleId()), name);
         }
 
         boolean updated = command(requester).update(
@@ -106,22 +103,53 @@ public class ModuleSetModuleCommandService {
                 request.name(),
                 request.versionNum());
 
-        if (updated && nameChanged && module.type() == DIRECTORY) {
-            propagateChangedModulePath(requester, module.moduleId(), tokens);
+        if (updated && module.type() == DIRECTORY) {
+            propagateModulePath(requester, module.moduleId(), path);
         }
 
         return updated;
     }
 
-    private void propagateChangedModulePath(ScoreUser requester, ModuleId moduleId, List<String> tokens) {
+    /** Gives the modules below a directory the path that its own path and their names make. */
+    private void propagateModulePath(ScoreUser requester, ModuleId moduleId, String path) {
 
         var command = command(requester);
 
         for (ModuleSummaryRecord child : query(requester).getChildren(moduleId)) {
-            String path = String.join(MODULE_PATH_SEPARATOR, tokens) + MODULE_PATH_SEPARATOR + child.name();
-            command.updatePath(child.moduleId(), path);
-            propagateChangedModulePath(requester, child.moduleId(), Arrays.asList(path.split(MODULE_PATH_SEPARATOR + MODULE_PATH_SEPARATOR)));
+            String childPath = hasLength(path) ? path + MODULE_PATH_SEPARATOR + child.name() : child.name();
+            if (!childPath.equals(child.path())) {
+                command.updatePath(child.moduleId(), childPath);
+            }
+            if (child.type() == DIRECTORY) {
+                propagateModulePath(requester, child.moduleId(), childPath);
+            }
         }
+    }
+
+    /**
+     * The path of a module with the given name under the parent, from the names of the parent and of the modules above
+     * it, because the stored path of a parent may be wrong.
+     */
+    private String childPath(ModuleQueryRepository query, ModuleSummaryRecord parent, String name) {
+        return childPath(modulePath(query, parent), name);
+    }
+
+    private String childPath(String parentPath, String name) {
+        return hasLength(parentPath) ? parentPath + MODULE_PATH_SEPARATOR + name : name;
+    }
+
+    /** The path that the names of a module and of the modules above it make. The root module has no part in a path. */
+    private String modulePath(ModuleQueryRepository query, ModuleSummaryRecord module) {
+        Deque<String> names = new ArrayDeque<>();
+        Set<ModuleId> visited = new HashSet<>();
+        for (ModuleSummaryRecord ancestor = module;
+             ancestor != null && ancestor.parentModuleId() != null && visited.add(ancestor.moduleId());
+             ancestor = query.getModule(ancestor.parentModuleId())) {
+            if (hasLength(ancestor.name())) {
+                names.addFirst(ancestor.name());
+            }
+        }
+        return String.join(MODULE_PATH_SEPARATOR, names);
     }
 
     public boolean discard(ScoreUser requester, ModuleId moduleId, ModuleSetId moduleSetId) {
@@ -168,7 +196,13 @@ public class ModuleSetModuleCommandService {
             }
         }
 
-        copyModule(requester, targetModule, parentModule, request.copySubModules());
+        // The path of the destination is built once; the paths below it follow from the names that are copied.
+        copyModule(requester, targetModule,
+                new CopyDestination(parentModule.moduleSetId(), parentModule.moduleId(), modulePath(query, parentModule)), request.copySubModules());
+    }
+
+    /** Where a copy goes: the module that receives it and the path of that module. */
+    private record CopyDestination(ModuleSetId moduleSetId, ModuleId moduleId, String path) {
     }
 
     private static String copyIntoItselfMessage(ModuleSummaryRecord targetModule, ModuleSummaryRecord parentModule) {
@@ -181,27 +215,31 @@ public class ModuleSetModuleCommandService {
     }
 
     private void copyModule(
-            ScoreUser requester, ModuleSummaryRecord targetModule, ModuleSummaryRecord parentModule, boolean copySubModules) {
+            ScoreUser requester, ModuleSummaryRecord targetModule, CopyDestination destination, boolean copySubModules) {
 
-        if (query(requester).hasDuplicateName(parentModule.moduleId(), targetModule.name())) {
-            copyOverWriteModule(requester, targetModule, parentModule, copySubModules);
+        // A name that is stored already is carried over by a copy, so it is judged again.
+        ModuleNameRules.requireValidName(targetModule.name(), "module");
+
+        if (query(requester).hasDuplicateName(destination.moduleId(), targetModule.name())) {
+            copyOverWriteModule(requester, targetModule, destination, copySubModules);
         } else {
-            copyInsertModule(requester, targetModule, parentModule, copySubModules);
+            copyInsertModule(requester, targetModule, destination, copySubModules);
         }
     }
 
     private void copyOverWriteModule(
-            ScoreUser requester, ModuleSummaryRecord targetModule, ModuleSummaryRecord parentModule, boolean copySubModules) {
+            ScoreUser requester, ModuleSummaryRecord targetModule, CopyDestination destination, boolean copySubModules) {
 
         var query = query(requester);
 
-        ModuleSummaryRecord duplicated = query.getDuplicateModule(parentModule.moduleId(), targetModule.name());
+        ModuleSummaryRecord duplicated = query.getDuplicateModule(destination.moduleId(), targetModule.name());
         if (duplicated == null) {
-            copyInsertModule(requester, targetModule, parentModule, copySubModules);
+            copyInsertModule(requester, targetModule, destination, copySubModules);
             return;
         }
 
         var command = command(requester);
+        CopyDestination duplicatedDestination = new CopyDestination(duplicated.moduleSetId(), duplicated.moduleId(), childPath(destination.path(), targetModule.name()));
 
         if (duplicated.type() == ModuleType.FILE) {
             if (targetModule.type() == ModuleType.FILE) {
@@ -211,45 +249,39 @@ public class ModuleSetModuleCommandService {
                 command.updateVersionNumAndNamespaceIdAndType(duplicated.moduleId(),
                         targetModule.namespaceId(), targetModule.versionNum(), ModuleType.DIRECTORY);
                 if (copySubModules) {
-                    query.getChildren(targetModule.moduleId()).stream().forEach(child -> {
-                        copyModule(requester, child, duplicated, copySubModules);
-                    });
+                    query.getChildren(targetModule.moduleId()).forEach(child ->
+                            copyModule(requester, child, duplicatedDestination, copySubModules));
                 }
             }
         } else {
             if (targetModule.type() == ModuleType.FILE) {
                 discard(requester, duplicated);
-                copyInsertModule(requester, targetModule, parentModule, copySubModules);
+                copyInsertModule(requester, targetModule, destination, copySubModules);
             } else {
                 command.updateVersionNumAndNamespaceId(duplicated.moduleId(),
                         targetModule.namespaceId(), targetModule.versionNum());
                 if (copySubModules) {
-                    query.getChildren(targetModule.moduleId()).stream().forEach(child -> {
-                        copyModule(requester, child, duplicated, copySubModules);
-                    });
+                    query.getChildren(targetModule.moduleId()).forEach(child ->
+                            copyModule(requester, child, duplicatedDestination, copySubModules));
                 }
             }
         }
     }
 
+    /** The name of the module is judged by the caller: {@link #copyModule} or, for the modules below, this method. */
     private void copyInsertModule(
-            ScoreUser requester, ModuleSummaryRecord targetModule, ModuleSummaryRecord parentModule, boolean copySubModules) {
-        String path;
-        if (parentModule.path().length() == 0) {
-            path = targetModule.name();
-        } else {
-            path = parentModule.path() + MODULE_PATH_SEPARATOR + targetModule.name();
-        }
+            ScoreUser requester, ModuleSummaryRecord targetModule, CopyDestination destination, boolean copySubModules) {
+        String path = childPath(destination.path(), targetModule.name());
 
         ModuleId createdModuleId = command(requester).create(
-                parentModule.moduleSetId(), parentModule.moduleId(), targetModule.namespaceId(),
+                destination.moduleSetId(), destination.moduleId(), targetModule.namespaceId(),
                 targetModule.type(), path, targetModule.name(), targetModule.versionNum());
         if (copySubModules) {
-            var query = query(requester);
-
-            ModuleSummaryRecord createdModule = query.getModule(createdModuleId);
-            query.getChildren(targetModule.moduleId()).stream().forEach(child -> {
-                copyInsertModule(requester, child, createdModule, copySubModules);
+            // The created module is the destination of its children, and its path is known: nothing is read back.
+            CopyDestination created = new CopyDestination(destination.moduleSetId(), createdModuleId, path);
+            query(requester).getChildren(targetModule.moduleId()).forEach(child -> {
+                ModuleNameRules.requireValidName(child.name(), "module");
+                copyInsertModule(requester, child, created, copySubModules);
             });
         }
     }

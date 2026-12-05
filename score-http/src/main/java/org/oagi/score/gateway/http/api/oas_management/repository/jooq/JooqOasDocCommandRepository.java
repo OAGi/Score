@@ -2,12 +2,12 @@ package org.oagi.score.gateway.http.api.oas_management.repository.jooq;
 
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.impl.DSL;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocCommandRepository;
 import org.oagi.score.gateway.http.api.oas_management.repository.criteria.*;
-import org.oagi.score.gateway.http.common.model.AccessControl;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
@@ -19,18 +19,8 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.
 import org.oagi.score.gateway.http.common.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
-import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.END_USER;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.ScoreGuidUtils.randomGuid;
 
@@ -44,7 +34,6 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public CreateOasDocResponse createOasDoc(
             CreateOasDocRequest request) throws ScoreDataAccessException {
 
@@ -82,7 +71,6 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public UpdateOasDocResponse updateOasDoc(
             UpdateOasDocRequest request) throws ScoreDataAccessException {
 
@@ -164,7 +152,6 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public DeleteOasDocResponse deleteOasDoc(
             DeleteOasDocRequest request) throws ScoreDataAccessException {
 
@@ -611,6 +598,27 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
         return retainExactMatches(operationIds, candidates);
     }
 
+    @Override
+    public Map<OasOperationId, OasOperationProperties> findOperationProperties(
+            OasDocId oasDocId, Collection<OasOperationId> oasOperationIds) {
+        if (oasDocId == null || oasOperationIds == null || oasOperationIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<OasOperationId, OasOperationProperties> properties = new LinkedHashMap<>();
+        dslContext().select(OAS_OPERATION.OAS_OPERATION_ID, OAS_OPERATION.VERB, OAS_OPERATION.OPERATION_ID,
+                        DSL.min(OAS_TAG.NAME))
+                .from(OAS_OPERATION)
+                .join(OAS_RESOURCE).on(OAS_OPERATION.OAS_RESOURCE_ID.eq(OAS_RESOURCE.OAS_RESOURCE_ID))
+                .leftJoin(OAS_RESOURCE_TAG).on(OAS_RESOURCE_TAG.OAS_OPERATION_ID.eq(OAS_OPERATION.OAS_OPERATION_ID))
+                .leftJoin(OAS_TAG).on(OAS_RESOURCE_TAG.OAS_TAG_ID.eq(OAS_TAG.OAS_TAG_ID))
+                .where(OAS_RESOURCE.OAS_DOC_ID.eq(valueOf(oasDocId))
+                        .and(OAS_OPERATION.OAS_OPERATION_ID.in(oasOperationIds.stream().map(id -> valueOf(id)).toList())))
+                .groupBy(OAS_OPERATION.OAS_OPERATION_ID, OAS_OPERATION.VERB, OAS_OPERATION.OPERATION_ID)
+                .forEach(record -> properties.put(new OasOperationId(record.value1().toBigInteger()),
+                        new OasOperationProperties(record.value4(), record.value2(), record.value3())));
+        return properties;
+    }
+
     /** The requested operationIds that are present, character for character, among the candidates. */
     static Set<String> retainExactMatches(Collection<String> requested, Collection<String> candidates) {
         Set<String> candidateSet = new HashSet<>(candidates);
@@ -829,7 +837,58 @@ public class JooqOasDocCommandRepository extends JooqBaseRepository
             } else {
                 deleteOAuthFlows(oasSecuritySchemeId);
             }
+            if (record != null) {
+                // Clean up stored operation-level security requirement scopes that are no
+                // longer valid for this updated scheme (safeguard for direct API calls / stale clients).
+                pruneOperationSecurityScopes(oasSecuritySchemeId, type, scheme.getFlows());
+            }
         }
+    }
+
+    /**
+     * When an existing Security Scheme is updated, remove any stored operation-level scopes
+     * referencing it that are no longer valid for the updated scheme:
+     * <ul>
+     *   <li>{@code openIdConnect}: arbitrary provider scopes are allowed — keep existing scopes.</li>
+     *   <li>{@code oauth2}: keep only scopes declared across the scheme's flows (delete all if none declared).</li>
+     *   <li>Any other type ({@code apiKey}, {@code http}, ...): scopes are disallowed — delete all.</li>
+     * </ul>
+     */
+    private void pruneOperationSecurityScopes(ULong oasSecuritySchemeId, String type, List<OasOAuthFlow> flows) {
+        if ("openIdConnect".equalsIgnoreCase(type)) {
+            return;
+        }
+        var operationSecurityIds = dslContext().select(OAS_OPERATION_SECURITY.OAS_OPERATION_SECURITY_ID)
+                .from(OAS_OPERATION_SECURITY)
+                .where(OAS_OPERATION_SECURITY.OAS_SECURITY_SCHEME_ID.eq(oasSecuritySchemeId));
+        var condition = OAS_OPERATION_SECURITY_SCOPE.OAS_OPERATION_SECURITY_ID.in(operationSecurityIds);
+        if ("oauth2".equalsIgnoreCase(type)) {
+            Set<String> declaredScopes = collectDeclaredOAuthScopes(flows);
+            if (!declaredScopes.isEmpty()) {
+                condition = condition.and(OAS_OPERATION_SECURITY_SCOPE.SCOPE_NAME.notIn(declaredScopes));
+            }
+        }
+        dslContext().deleteFrom(OAS_OPERATION_SECURITY_SCOPE)
+                .where(condition)
+                .execute();
+    }
+
+    private static Set<String> collectDeclaredOAuthScopes(List<OasOAuthFlow> flows) {
+        Set<String> scopeNames = new HashSet<>();
+        if (flows == null) {
+            return scopeNames;
+        }
+        for (OasOAuthFlow flow : flows) {
+            if (flow == null || flow.getScopes() == null) {
+                continue;
+            }
+            for (OasOAuthScope scope : flow.getScopes()) {
+                if (scope != null && scope.getScopeName() != null && !scope.getScopeName().isBlank()) {
+                    scopeNames.add(scope.getScopeName().trim());
+                }
+            }
+        }
+        return scopeNames;
     }
 
     // Issue #1729: delete a scheme's OAuth flows and their scopes (children-first; no ON DELETE CASCADE).

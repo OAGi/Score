@@ -1,10 +1,17 @@
-import {ChangeDetectionStrategy, Component, OnInit, inject} from '@angular/core';
-import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {PasskeyService} from '../../authentication/passkey/passkey.service';
-import {PasskeyCancelledError, PasskeySummary} from '../../authentication/passkey/passkey';
-import {describeUserAgent} from '../../authentication/passkey/passkey-label';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { PasskeyService } from '../../authentication/passkey/passkey.service';
+import { PasskeyCancelledError, PasskeySummary } from '../../authentication/passkey/passkey';
+import { describeUserAgent } from '../../authentication/passkey/passkey-label';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatIcon } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { DatePipe } from '@angular/common';
 
 /**
  * The signed-in user's own passkeys: list, add, rename, remove.
@@ -13,11 +20,11 @@ import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.s
  * can no longer be used to sign in.
  */
 @Component({
-  standalone: false,
-  selector: 'score-settings-passkeys',
-  templateUrl: './settings-passkeys.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./settings-passkeys.component.css']
+  imports: [MatToolbar, MatCard, MatCardContent, MatProgressSpinner, MatIcon, FormsModule, MatButton, MatIconButton, DatePipe],
+  selector: 'score-settings-passkeys',
+  styleUrl: './settings-passkeys.component.css',
+  templateUrl: './settings-passkeys.component.html'
 })
 export class SettingsPasskeysComponent implements OnInit {
   private passkeyService = inject(PasskeyService);
@@ -64,11 +71,11 @@ export class SettingsPasskeysComponent implements OnInit {
     try {
       // No name is given: the list shows where the passkey is kept, and it can be renamed afterwards.
       await this.passkeyService.register('');
-      this.snackBar.open('Passkey added', '', {duration: 3000});
+      this.snackBar.open('Passkey added', '', { duration: 3000 });
         this.reload();
     } catch (e) {
       if (!(e instanceof PasskeyCancelledError)) {
-        this.snackBar.open('The passkey could not be added. Try again.', '', {duration: 5000});
+        this.snackBar.open('The passkey could not be added. Try again.', '', { duration: 5000 });
       }
     } finally {
       this.adding = false;
@@ -119,7 +126,7 @@ export class SettingsPasskeysComponent implements OnInit {
     this.passkeyService.rename(passkey.id, label).subscribe({
       next: () => {
         this.cancelRename();
-        this.snackBar.open('Updated', '', {duration: 3000});
+        this.snackBar.open('Updated', '', { duration: 3000 });
         this.reload();
       },
       // The error interceptor already told the user why; keep the edit open so they can fix the name.
@@ -139,7 +146,7 @@ export class SettingsPasskeysComponent implements OnInit {
       if (result) {
         this.passkeyService.remove(passkey.id).subscribe({
           next: () => {
-            this.snackBar.open('Passkey removed', '', {duration: 3000});
+            this.snackBar.open('Passkey removed', '', { duration: 3000 });
             this.passkeyService.signalUnknownCredential(passkey);
             this.reload();
           },

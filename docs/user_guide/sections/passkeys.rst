@@ -93,6 +93,8 @@ Remove it and add a new one.
    password manager) and media/passkeys_sign_in.png (the sign-in page with the passkey button),
    then re-enable image directives here.
 
+.. _passkey-administrator-setup:
+
 Administrator setup
 -------------------
 

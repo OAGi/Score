@@ -21,11 +21,7 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -107,9 +103,11 @@ public class PasskeyQueryService implements InitializingBean {
                 ? Optional.empty() : applicationSecretKeys.derive(DECOY_KEY_PURPOSE);
         if (derived.isPresent()) {
             this.decoyKey = derived.get();
-        } else {
-            logger.warn("SCORE_APP_SECRET_KEY is not set: the made-up answers of the passkey lookup change whenever the "
-                    + "backend restarts, which lets someone who probes before and after tell unknown names from real ones.");
+        } else if (passkeyProperties.isEnabled()) {
+            logger.warn("Passkey is enabled but SCORE_APP_SECRET_KEY is not set: the made-up answers of the passkey lookup "
+                    + "change whenever the backend restarts, which lets someone who probes before and after tell unknown "
+                    + "names from real ones. Set SCORE_APP_SECRET_KEY to a Base64-encoded 32-byte value, "
+                    + "for example one generated with 'openssl rand -base64 32'.");
         }
     }
 

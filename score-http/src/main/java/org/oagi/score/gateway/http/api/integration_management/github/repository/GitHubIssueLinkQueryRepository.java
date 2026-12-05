@@ -6,16 +6,12 @@ import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.ComponentOwnerState;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAccManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAgencyIdListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueAsccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueBccpManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueCodeListManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueDtManifestId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueId;
-import org.oagi.score.gateway.http.api.integration_management.github.model.GitHubIssueLinkRecord;
+import org.oagi.score.gateway.http.api.integration_management.github.model.*;
+import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.common.model.PageRequest;
+import org.oagi.score.gateway.http.common.model.ResultAndCount;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -26,6 +22,32 @@ import java.util.List;
  * to exactly one component type — no jOOQ types and no {@code CcType} discriminator reach this boundary.
  */
 public interface GitHubIssueLinkQueryRepository {
+
+    // ----- Linked issues of a library -----
+
+    /*
+     * A link counts over all component types and releases: once a release is made, a link may be on the
+     * manifest of that release only. An issue is the requester's own when they own a component of the
+     * library linked to it, or when GitHub assigns it to their connected account.
+     */
+
+    /**
+     * The milestones of the issues linked to the components of the library, in no particular order. The
+     * issues without a milestone are counted under {@code "No milestone"}.
+     *
+     * @param githubLogin the requester's connected GitHub account, or {@code null}
+     */
+    List<GitHubIssueMilestoneRecord> getLinkedMilestones(LibraryId libraryId, String githubLogin);
+
+    /**
+     * One page of the ids of the issues that meet the criteria, in the order of the page request, with the
+     * count of all of them. The sorts are {@code linkedAt} (the default, latest first), {@code issue} and
+     * {@code assignees}.
+     */
+    ResultAndCount<GitHubIssueId> getLinkedIssueIds(GitHubLibraryIssueCriteria criteria, PageRequest pageRequest);
+
+    /** The components of the library that the issues are linked to, once per issue and component. */
+    List<GitHubIssueComponentRecord> getLinkedComponents(LibraryId libraryId, Collection<GitHubIssueId> issueIds);
 
     // ----- Linked issues for a component (by manifest id) -----
 

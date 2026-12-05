@@ -5,6 +5,8 @@ import org.jooq.impl.DSL;
 import org.jooq.tools.jdbc.MockConnection;
 import org.jooq.tools.jdbc.MockResult;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.repository.criteria.CcListFilterCriteria;
@@ -34,6 +36,10 @@ class CcListComponentTypeFilterTest {
     private static final ReleaseId RELEASE_ID = new ReleaseId(BigInteger.ONE);
 
     private List<String> listSql(List<OagisComponentType> componentTypes) {
+        return listSql(componentTypes, null);
+    }
+
+    private List<String> listSql(List<OagisComponentType> componentTypes, String types) {
         List<String> sql = new ArrayList<>();
         RepositoryFactory repositoryFactory = mock(RepositoryFactory.class, org.mockito.Mockito.RETURNS_DEEP_STUBS);
         ReleaseQueryRepository releaseQuery = mock(ReleaseQueryRepository.class);
@@ -56,7 +62,7 @@ class CcListComponentTypeFilterTest {
 
         try {
             repo.getCcList(CcListFilterCriteria.builder(RELEASE_ID)
-                    .types(CcListTypes.fromString(null))
+                    .types(CcListTypes.fromString(types))
                     .componentTypes(componentTypes)
                     .build(), new PageRequest(0, 10, List.of()));
         } catch (RuntimeException ignored) {
@@ -72,6 +78,17 @@ class CcListComponentTypeFilterTest {
         assertTrue(sql.stream().anyMatch(s -> s.contains("`acc_manifest`")), sql.toString());
         assertTrue(sql.stream().noneMatch(s -> s.contains("`asccp_manifest`") || s.contains("`bccp_manifest`")
                 || s.contains("`ascc_manifest`") || s.contains("`bcc_manifest`") || s.contains("`dt_manifest`")), sql.toString());
+    }
+
+    /** The rows are joined to their tags, and one branch has no union that would drop the rows repeated for them. */
+    @ParameterizedTest
+    @ValueSource(strings = {"ACC", "ASCCP", "BCCP"})
+    void aSearchOfOneKindListsAndCountsEachComponentOnce(String type) {
+        List<String> sql = listSql(List.of(), type);
+
+        List<String> tagged = sql.stream().filter(s -> s.contains("left outer join `" + type.toLowerCase(Locale.ROOT) + "_manifest_tag`")).toList();
+        assertFalse(tagged.isEmpty(), sql.toString());
+        assertTrue(tagged.stream().allMatch(s -> s.contains("select distinct ")), sql.toString());
     }
 
     @Test

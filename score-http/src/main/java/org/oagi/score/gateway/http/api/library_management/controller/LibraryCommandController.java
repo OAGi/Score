@@ -1,11 +1,7 @@
 package org.oagi.score.gateway.http.api.library_management.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.oagi.score.gateway.http.api.library_management.controller.payload.CreateLibraryRequest;
-import org.oagi.score.gateway.http.api.library_management.controller.payload.CreateLibraryResponse;
-import org.oagi.score.gateway.http.api.library_management.controller.payload.DiscardLibraryCheckResponse;
-import org.oagi.score.gateway.http.api.library_management.controller.payload.UpdateLibraryReleaseDependenciesRequest;
-import org.oagi.score.gateway.http.api.library_management.controller.payload.UpdateLibraryRequest;
+import org.oagi.score.gateway.http.api.library_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.library_management.service.LibraryCommandService;
 import org.oagi.score.gateway.http.configuration.security.SessionService;

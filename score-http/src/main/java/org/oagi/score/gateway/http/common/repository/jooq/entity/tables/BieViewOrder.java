@@ -4,34 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.Index;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Indexes;
@@ -41,6 +17,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AppUser.
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccManifest.AsccManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccManifest.BccManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BieViewOrderRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -128,7 +109,7 @@ public class BieViewOrder extends TableImpl<BieViewOrderRecord> {
     }
 
     private BieViewOrder(Name alias, Table<BieViewOrderRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("Instance-level, release-decoupled sibling sort weights for model browsing and BIE editing (Issue #1638). NOT used for generated output."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("Instance-level, release-decoupled sibling sort weights for model browsing and BIE editing (Issue #1638). NOT used for generated output."), TableOptions.table(), where);
     }
 
     /**
@@ -181,7 +162,7 @@ public class BieViewOrder extends TableImpl<BieViewOrderRecord> {
 
         @Override
         public BieViewOrderPath as(Table<?> alias) {
-            return new BieViewOrderPath(alias.getQualifiedName(), this);
+            return new BieViewOrderPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -289,7 +270,7 @@ public class BieViewOrder extends TableImpl<BieViewOrderRecord> {
 
     @Override
     public BieViewOrder as(Table<?> alias) {
-        return new BieViewOrder(alias.getQualifiedName(), this);
+        return new BieViewOrder(alias.getUnqualifiedName(), this);
     }
 
     /**

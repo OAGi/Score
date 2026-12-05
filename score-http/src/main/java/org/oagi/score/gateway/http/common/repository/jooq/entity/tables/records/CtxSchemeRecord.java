@@ -4,12 +4,12 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records;
 
 
-import java.time.LocalDateTime;
-
 import org.jooq.Record1;
 import org.jooq.impl.UpdatableRecordImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CtxScheme;
+
+import java.time.LocalDateTime;
 
 
 /**
@@ -55,7 +55,7 @@ public class CtxSchemeRecord extends UpdatableRecordImpl<CtxSchemeRecord> {
 
     /**
      * Setter for <code>ctx_scheme.scheme_id</code>. External identification of
-     * the scheme. 
+     * the scheme.
      */
     public void setSchemeId(String value) {
         set(2, value);
@@ -63,7 +63,7 @@ public class CtxSchemeRecord extends UpdatableRecordImpl<CtxSchemeRecord> {
 
     /**
      * Getter for <code>ctx_scheme.scheme_id</code>. External identification of
-     * the scheme. 
+     * the scheme.
      */
     public String getSchemeId() {
         return (String) get(2);

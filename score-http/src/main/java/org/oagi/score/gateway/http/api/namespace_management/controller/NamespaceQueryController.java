@@ -10,10 +10,10 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceListE
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.repository.criteria.NamespaceListFilterCriteria;
 import org.oagi.score.gateway.http.api.namespace_management.service.NamespaceQueryService;
+import org.oagi.score.gateway.http.common.model.CorrectedPageResponse;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 import org.oagi.score.gateway.http.common.model.NotFoundException;
 import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -52,7 +52,7 @@ public class NamespaceQueryController {
 
     @Operation(summary = "Get list of namespaceIds", description = "Retrieve a paginated list of namespaceIds based on various filtering criteria.")
     @GetMapping()
-    public PageResponse<NamespaceListEntryRecord> getNamespaceList(
+    public CorrectedPageResponse<NamespaceListEntryRecord> getNamespaceList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "libraryId")
@@ -146,14 +146,9 @@ public class NamespaceQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = namespaceQueryService.getNamespaceList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = namespaceQueryService.getNamespaceListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<NamespaceListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @Operation(summary = "Get namespace details", description = "Retrieve detailed information about a specific namespace by its ID.")

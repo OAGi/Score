@@ -16,7 +16,8 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Issue #1892: the text of an OpenAPI Document may hold any Unicode character, emoji (outside the Basic Multilingual

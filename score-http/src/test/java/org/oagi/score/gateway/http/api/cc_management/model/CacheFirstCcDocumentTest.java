@@ -5,8 +5,6 @@ import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpSummaryRecord;
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
-import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 
 import java.math.BigInteger;
 import java.util.List;

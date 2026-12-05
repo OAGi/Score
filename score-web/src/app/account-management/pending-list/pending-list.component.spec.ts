@@ -1,4 +1,4 @@
-import {PendingListComponent} from './pending-list.component';
+import { PendingListComponent } from './pending-list.component';
 
 describe('PendingListComponent', () => {
   it('should be defined', () => {

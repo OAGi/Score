@@ -17,7 +17,8 @@
                   tabIndex="0"
                   [class]="{'tree-node-selected': cursorNode === node}"
                   (click)="onClick(node, $event)"
-                  (keydown)="keyNavigation($event)"
+                  (focus)="cursorNode = node"
+                  (keydown)="keyNavigation($event, node)"
                   [matTooltip]="'Circular reference detected.'"
                   [matTooltipDisabled]="!node.isCycle"
                   [style.padding-left]="node.level * paddingPixel + 'px'">

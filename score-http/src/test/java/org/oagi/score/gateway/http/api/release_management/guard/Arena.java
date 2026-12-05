@@ -2,11 +2,11 @@ package org.oagi.score.gateway.http.api.release_management.guard;
 
 import org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationRequest;
 import org.oagi.score.gateway.http.api.release_management.controller.payload.ReleaseValidationResponse;
+import org.oagi.score.gateway.http.api.release_management.guard.GuardHarness.K;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseCleanupEvent;
-import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseInitializeEvent;
 import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseCreateRequestEvent;
-import org.oagi.score.gateway.http.api.release_management.guard.GuardHarness.K;
+import org.oagi.score.gateway.http.api.release_management.model.event.ReleaseInitializeEvent;
 
 import java.util.Map;
 

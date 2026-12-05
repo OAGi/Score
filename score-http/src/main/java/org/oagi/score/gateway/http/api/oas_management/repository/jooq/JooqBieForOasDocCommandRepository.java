@@ -5,14 +5,8 @@ import org.jooq.Field;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
-import org.oagi.score.gateway.http.api.oas_management.model.BieForOasDoc;
-import org.oagi.score.gateway.http.api.oas_management.model.OasDocId;
-import org.oagi.score.gateway.http.api.oas_management.model.OasOperationParameterState;
-import org.oagi.score.gateway.http.api.oas_management.model.OasSecurityRequirement;
-import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIErrorResponseBodyType;
-import org.oagi.score.gateway.http.api.oas_management.model.OperationErrorResponseAssignment;
+import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.repository.BieForOasDocCommandRepository;
-import org.oagi.score.gateway.http.common.model.AccessControl;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
@@ -22,21 +16,10 @@ import org.oagi.score.gateway.http.common.util.StringUtils;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.END_USER;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.BooleanUtils.BooleanToByte;
 import static org.oagi.score.gateway.http.common.util.ScoreGuidUtils.randomGuid;
@@ -743,7 +726,6 @@ public class JooqBieForOasDocCommandRepository extends JooqBaseRepository implem
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public DeleteBieForOasDocResponse deleteBieForOasDoc(DeleteBieForOasDocRequest request) throws ScoreDataAccessException {
         List<BieForOasDoc> bieForOasDocList = request.getBieForOasDocList();
         OasDocId oasDocId = request.getOasDocId();

@@ -12,10 +12,7 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.module_management.model.*;
 import org.oagi.score.gateway.http.api.module_management.repository.criteria.ModuleSetListFilterCriteria;
 import org.oagi.score.gateway.http.api.module_management.service.ModuleSetQueryService;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -48,7 +45,7 @@ public class ModuleSetQueryController {
             @ApiResponse(responseCode = "403", description = "Forbidden")
     })
     @GetMapping()
-    public PageResponse<ModuleSetListEntryRecord> getModuleSetList(
+    public CorrectedPageResponse<ModuleSetListEntryRecord> getModuleSetList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "libraryId", required = true)
@@ -104,15 +101,10 @@ public class ModuleSetQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = moduleSetQueryService.getModuleSetList(
+        var searchResult = moduleSetQueryService.getModuleSetListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<ModuleSetListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @Operation(summary = "Retrieve module set summaries", description = "Fetches summaries of module sets.")

@@ -2,7 +2,6 @@ package org.oagi.score.e2e.page.release;
 
 import org.oagi.score.e2e.page.Page;
 import org.oagi.score.e2e.page.SearchBarPage;
-import org.oagi.score.e2e.page.core_component.ACCViewEditPage;
 import org.openqa.selenium.WebElement;
 
 import java.math.BigInteger;

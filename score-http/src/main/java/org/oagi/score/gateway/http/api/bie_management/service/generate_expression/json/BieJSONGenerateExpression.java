@@ -1,10 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.json;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.json.JsonMapper;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.BIE;
@@ -38,6 +33,7 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -46,12 +42,15 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.*;
 import static org.oagi.score.gateway.http.common.util.StringUtils.hasLength;
@@ -74,6 +73,8 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
     private ObjectMapper mapper;
 
     private Map<String, Object> root;
+    /** The number of selected BIEs written into the file; the Meta Header and Pagination Response do not count. */
+    private int targetBieCount;
     private Map<TopLevelAsbiepId, String> reusedTopLevelAsbiepNameMap;
     private GenerateExpressionOption option;
     private ScoreUser requester;
@@ -95,6 +96,7 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
         mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
         root = null;
+        targetBieCount = 0;
         reusedTopLevelAsbiepNameMap = null;
     }
 
@@ -144,6 +146,7 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
         this.requester = requester;
 
         generateTopLevelAsbiep(topLevelAsbiep);
+        targetBieCount++;
     }
 
     private void generateTopLevelAsbiep(TopLevelAsbiepSummaryRecord topLevelAsbiep) {
@@ -258,9 +261,16 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             parentRequired.add(name);
         }
 
+        // The Context Definition belongs to this association, so the schema of the reused BIE does not carry it.
+        String reusedDefinition = (reused && option.isBieDefinition()) ? asbie.definition() : null;
+
         if (reused) {
             String ref = getReference(definitions, asbiep, generationContext);
             properties.put("$ref", ref);
+            if (!isArray && StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+                properties = dialect.nullable(properties, false);
+            }
         } else {
             AbieSummaryRecord typeAbie = generationContext.queryTargetABIE(asbiep);
             AsccSummaryRecord ascc = generationContext.queryBasedASCC(asbie);
@@ -299,6 +309,9 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             if (StringUtils.hasLength(description)) {
                 properties.put("description", description);
             }
+            if (StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+            }
             properties.put("type", "array");
             if (minVal > 0) {
                 properties.put("minItems", minVal);
@@ -309,8 +322,8 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             properties.put("items", items);
 
             // Issue #1483
-            // make a global property for an array
-            if (reused) {
+            // make a global property for an array, unless it holds the definition of this association
+            if (reused && !StringUtils.hasLength(reusedDefinition)) {
                 properties = makeGlobalPropertyIfArray(definitions, resolveReusedSchemaName(definitions, asbiep), properties);
             }
         }
@@ -331,8 +344,10 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
         }
 
         String nameForList = name + "List";
-        if (!definitions.containsKey(nameForList)) {
-            definitions.put(nameForList, properties);
+        // The array also holds what belongs to one association (such as nillable), so only an identical one is shared.
+        Object shared = definitions.putIfAbsent(nameForList, properties);
+        if (shared != null && !shared.equals(properties)) {
+            return properties;
         }
 
         Map<String, Object> refProperties = new HashMap<>();
@@ -1002,10 +1017,16 @@ public class BieJSONGenerateExpression implements BieGenerateExpression, Initial
             throw new IllegalStateException();
         }
 
-        // The "required" property for the root element of schema should has only one child.
+        // Several selected BIEs in one file are alternative roots, so none of them can be required.
+        // The wrappers of a single BIE are required together with it.
         List<String> required = (List<String>) root.get("required");
-        if (required != null && required.size() > 1) {
-            root.remove("required");
+        if (required != null) {
+            if (targetBieCount > 1) {
+                root.remove("required");
+            } else {
+                // "required" must not name a property twice, e.g. when the selected BIE is also a wrapper.
+                root.put("required", required.stream().distinct().collect(Collectors.toList()));
+            }
         }
 
         Map<String, Object> properties = (Map<String, Object>) root.get("properties");

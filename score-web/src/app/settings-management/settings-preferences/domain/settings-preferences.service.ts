@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {PreferencesInfo} from './preferences';
-import {UserToken} from '../../../authentication/domain/auth';
-import {loadBooleanProperty, loadProperty, saveBooleanProperty, saveProperty} from '../../../common/utility';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { PreferencesInfo } from './preferences';
+import { UserToken } from '../../../authentication/domain/auth';
+import { loadBooleanProperty, loadProperty, saveBooleanProperty, saveProperty } from '../../../common/utility';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class SettingsPreferencesService {
   private http = inject(HttpClient);
 
@@ -17,9 +17,9 @@ export class SettingsPreferencesService {
       const preferencesInfo = new PreferencesInfo();
 
       preferencesInfo.viewSettingsInfo.pageSettings.browserViewMode = loadBooleanProperty(
-          userToken, this.PAGE_SETTINGS_BROWSER_VIEW_MODE_PROPERTY_KEY, (userToken.roles.includes('developer') ? false : true));
+        userToken, this.PAGE_SETTINGS_BROWSER_VIEW_MODE_PROPERTY_KEY, (userToken.roles.includes('developer') ? false : true));
       preferencesInfo.viewSettingsInfo.treeSettings.delimiter = loadProperty(
-          userToken, this.TREE_SETTINGS_PATH_DELIMITER_PROPERTY_KEY, '.');
+        userToken, this.TREE_SETTINGS_PATH_DELIMITER_PROPERTY_KEY, '.');
 
       subscriber.next(preferencesInfo);
       subscriber.complete();

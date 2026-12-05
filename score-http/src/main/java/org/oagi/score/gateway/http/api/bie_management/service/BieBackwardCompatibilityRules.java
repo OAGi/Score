@@ -1,9 +1,9 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
+import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BackwardCompatibility;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
-import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BackwardCompatibility;
 
 import java.math.BigInteger;
 import java.util.HashSet;

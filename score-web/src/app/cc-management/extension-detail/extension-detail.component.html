@@ -1,10 +1,21 @@
 <score-sidenav-page [commentControl]="commentControl" [currentUser]="currentUser" [progress]="isUpdating" [showToolbar]="false">
   <score-tree-detail #treeDetail [ready]="!!searcher && !!dataSource" [heightOffset]="180 + validation.openPanelHeight" [searcher]="searcher" [selectedNode]="selectedNode"
                      [tree]="tree" (nodeSelect)="onClick($event)">
+    <ng-container treeDetailSettings>
+      @if (searcher && dataSource) {
+        <score-tree-settings-button [menu]="settingsContextMenu" buttonId="cc-settings"></score-tree-settings-button>
+        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
+          <button mat-menu-item [id]="'cc-settings-hide-cardinality'">
+            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
+              <span>Hide cardinality</span>
+            </mat-checkbox>
+          </button>
+        </mat-menu>
+      }
+    </ng-container>
     <ng-container treeDetailActions>
       @if (searcher && dataSource) {
         <div class="actions ms-auto">
-          <score-tree-settings-button [menu]="settingsContextMenu" buttonId="cc-settings"></score-tree-settings-button>
           @if (state === 'WIP' && access === 'CanEdit') {
             <button mat-raised-button color="primary" (click)="updateDetails()"
               [disabled]="updateDisabled">
@@ -57,13 +68,6 @@
             </button>
           }
         </div>
-        <mat-menu class="context-menu" #settingsContextMenu="matMenu">
-          <button mat-menu-item [id]="'cc-settings-hide-cardinality'">
-            <mat-checkbox class="d-inline-flex pe-2" [(ngModel)]="cardinality.hidden">
-              <span>Hide cardinality</span>
-            </mat-checkbox>
-          </button>
-        </mat-menu>
       }
     </ng-container>
     <ng-container treeDetailTree>
@@ -97,22 +101,34 @@
           <mat-divider></mat-divider>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable()) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, 0)">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, 0)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the extension."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Insert Property at First</span>
           </button>
         }
         @if (!!contextMenuItem && contextMenuItem.level === 0 && isEditable()) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, -1)">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, -1)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the extension."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Append Property at Last</span>
           </button>
         }
         @if (isEditable() && isDraggable(contextMenuItem)) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem))">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem))"
+            [disabled]="isChanged"
+            matTooltip="You need to update the extension."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Insert Property Before</span>
           </button>
         }
         @if (isEditable() && isDraggable(contextMenuItem)) {
-          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem) + 1)">
+          <button mat-menu-item (click)="appendAssociation(contextMenuItem, pos(contextMenuItem) + 1)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the extension."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Insert Property After</span>
           </button>
         }
@@ -122,7 +138,10 @@
         }
         @if (!!contextMenuItem && contextMenuItem.level !== 0 && isEditable() &&
         isDraggable(contextMenuItem) && discardAble(contextMenuItem)) {
-          <button mat-menu-item (click)="onClickDiscard(contextMenuItem)">
+          <button mat-menu-item (click)="onClickDiscard(contextMenuItem)"
+            [disabled]="isChanged"
+            matTooltip="You need to update the extension."
+            [matTooltipDisabled]="!isChanged">
             <span class="context-menu-item">Remove</span>
           </button>
         }
@@ -222,7 +241,7 @@
                               (closed)="validation.close()"
                               [height]="validation.panelHeight" (heightChange)="validation.resizePanel($event)"
                               [decision]="!!validation.decision" [note]="validation.decision?.note ?? ''"
-                              (proceed)="validation.proceedWithChange()" (cancel)="validation.cancelChange()">
+                              (proceed)="validation.proceedWithChange()" (cancelled)="validation.cancelChange()">
     </score-validation-panel>
   }
 </score-sidenav-page>

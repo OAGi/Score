@@ -1,4 +1,4 @@
-<score-detail-page [title]="title" [showActions]="false">
+<score-detail-page [title]="title" [showActions]="rows.length > 0" [actionsWrapper]="false" [actionsShown]="rows.length > 0 && !desktopGenerateVisible()">
   <ng-container ngProjectAs="[detailToolbar]">
     @if (biePackage.state === 'WIP' && biePackage.access === 'CanEdit') {
       <button mat-raised-button class="ms-2" color="primary" (click)="update()"
@@ -250,7 +250,7 @@
       </score-table-view>
     </mat-card-content>
     <mat-card-content class="mat-card-container mt-4">
-      <div class="row">
+      <div class="row gy-4 gy-md-0">
         <div class="col-md-4 col-sm-12">
           <span class="option-header">Select annotation to generate for BIEs</span>
           <div class="option-body">
@@ -323,13 +323,13 @@
           </div>
         </div>
 
-        <div class="col-md-4 col-sm-12">
+        <div class="col-md-4 col-sm-12 desktop-generate-actions">
           <!--
           <span class="option-header">Generate</span>
           -->
           <div class="option-body">
             <div class="actions">
-              <button mat-raised-button class="me-2" color="primary" (click)="generate()"
+              <button #desktopGenerateBtn mat-raised-button class="me-2" color="primary" (click)="generate()"
                 [hidden]="rows.length == 0">Generate
               </button>
               <div class="manifest-version-control" [hidden]="rows.length == 0">
@@ -343,20 +343,40 @@
                   </span>
                 </button>
               </div>
-              <mat-menu #manifestVersionMenu="matMenu" xPosition="before" yPosition="below">
-                <button mat-menu-item type="button" class="manifest-version-item"
-                  (click)="manifestVersion = '0.2'">
-                  <span>0.2</span>
-                </button>
-                <button mat-menu-item type="button" class="manifest-version-item"
-                  (click)="manifestVersion = '0.3'">
-                  <span>0.3 (draft)</span>
-                </button>
-              </mat-menu>
             </div>
           </div>
         </div>
       </div>
     </mat-card-content>
   </mat-card>
+
+  <mat-menu #manifestVersionMenu="matMenu" xPosition="before" yPosition="below">
+    <button mat-menu-item type="button" class="manifest-version-item"
+      (click)="manifestVersion = '0.2'">
+      <span>0.2</span>
+    </button>
+    <button mat-menu-item type="button" class="manifest-version-item"
+      (click)="manifestVersion = '0.3'">
+      <span>0.3 (draft)</span>
+    </button>
+  </mat-menu>
+
+  <ng-container ngProjectAs="[detailActions]">
+    <div class="actions">
+      <button mat-raised-button class="me-2" color="primary" (click)="generate()"
+        [hidden]="rows.length == 0">Generate
+      </button>
+      <div class="manifest-version-control" [hidden]="rows.length == 0">
+        <label class="manifest-version-label">Manifest Version</label>
+        <button mat-stroked-button type="button" class="manifest-version-trigger"
+          [matMenuTriggerFor]="manifestVersionMenu"
+          aria-label="Select BIE Package manifest version">
+          <span class="manifest-version-trigger-content">
+            <span>{{ manifestVersionLabel }}</span>
+            <mat-icon class="manifest-version-chevron">arrow_drop_down</mat-icon>
+          </span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
 </score-detail-page>

@@ -1,10 +1,6 @@
 package org.oagi.score.e2e.TS_48_PasskeySignIn;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.oagi.score.e2e.BaseTest;
 import org.oagi.score.e2e.impl.AuthenticatedApiClient;
 import org.oagi.score.e2e.obj.AppUserObject;
@@ -41,6 +37,7 @@ public class TC_48_1_PasskeySignIn extends BaseTest {
 
     private static final By PASSKEY_BUTTON = By.cssSelector(".passkey-login-button");
     private static final By OR_SEPARATOR = By.cssSelector(".or-container");
+    private static final By OAUTH2_LOGIN_LINK = By.cssSelector(".oauth2-login-link");
     private static final By ADD_PASSKEY_BUTTON = By.cssSelector(".btn-add-passkey");
     private static final By PASSKEY_ROW = By.cssSelector(".passkeys-section .passkey-row");
     private static final By LOGIN_ALERT = By.cssSelector(".auth-form .alert");
@@ -228,7 +225,10 @@ public class TC_48_1_PasskeySignIn extends BaseTest {
         // Give the page time to ask the server; the option must stay absent.
         assertThrows(org.openqa.selenium.TimeoutException.class, () -> wait(3)
                 .until(ExpectedConditions.presenceOfElementLocated(PASSKEY_BUTTON)));
-        assertTrue(driver.findElements(OR_SEPARATOR).isEmpty());
+        // The separator is of the other ways to sign in. Passkeys and OAuth2 sign-in are independent of each other: an instance
+        // that offers OAuth2 sign-in shows the separator and its links without a passkey, and one that does not shows neither.
+        boolean oauth2SignInOffered = !driver.findElements(OAUTH2_LOGIN_LINK).isEmpty();
+        assertEquals(oauth2SignInOffered, !driver.findElements(OR_SEPARATOR).isEmpty());
         assertEquals("username", driver.findElement(By.id("login_field")).getAttribute("autocomplete"));
     }
 

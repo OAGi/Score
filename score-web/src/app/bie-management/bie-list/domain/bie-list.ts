@@ -1,11 +1,11 @@
-import {PageRequest, WhoAndWhen} from '../../../basis/basis';
-import {BusinessContext, BusinessContextSummary} from '../../../context-management/business-context/domain/business-context';
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../../../common/utility';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {ScoreUser} from '../../../authentication/domain/auth';
+import { PageRequest, WhoAndWhen } from '../../../basis/basis';
+import { BusinessContext, BusinessContextSummary } from '../../../context-management/business-context/domain/business-context';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../../../common/utility';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { ScoreUser } from '../../../authentication/domain/auth';
 
 export function normalizeBasedTopLevelAsbiepIds(ids: number[] | undefined): number[] {
   return (ids || []).filter(id => Number.isInteger(id) && id > 0);
@@ -41,7 +41,7 @@ export class BieListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
     this.releases = (params.get('releaseIds')) ? Array.from(params.get('releaseIds').split(',').map(e => {
       const release = new ReleaseSummary();
       release.releaseId = Number(e);
@@ -188,6 +188,7 @@ export class BieListEntry {
   status: string;
   bizTerm: string;
   remark: string;
+  definition: string;
   businessContextList: BusinessContextSummary[];
   state: string;
   access: string;

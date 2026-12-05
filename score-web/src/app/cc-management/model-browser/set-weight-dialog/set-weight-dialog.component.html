@@ -1,0 +1,39 @@
+<div class="ow-dialog">
+  <div class="ow-header">
+    <span class="ow-title">Set order weight</span>
+    <button type="button" class="ow-close" (click)="cancel()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="ow-body">
+    <p class="ow-target">Ordering <span class="ow-target-name">{{ data.name }}</span> among its siblings.</p>
+    <p class="ow-desc">
+      Higher order weight sorts first, then by name. A sibling without a weight uses a default of
+      <strong>0</strong> — so a positive weight moves it above the unset ones and a negative weight
+      below them. Weights need not be unique or sequential. Drag-reordering spaces weights by 10,
+      so you can set a value in between to slot a sibling between two of them. Affects only model
+      browsing and BIE editing — never the generated schema or the CC editor.
+    </p>
+
+    <label class="ow-field">
+      <span class="ow-label">Order weight</span>
+      <input class="ow-input" type="number" step="1" cdkFocusInitial
+             [(ngModel)]="weight" (keyup.enter)="save()"
+             placeholder="e.g. 100" autocomplete="off">
+    </label>
+
+    @if (hasCurrent) {
+      <p class="ow-hint">Currently {{ data.currentWeight }}. Reset to use the default (0).</p>
+    }
+  </div>
+
+  <div class="ow-actions">
+    @if (hasCurrent) {
+      <button type="button" class="ow-text-btn" (click)="reset()">Reset to default</button>
+    }
+    <span class="ow-spacer"></span>
+    <button type="button" mat-button (click)="cancel()">Cancel</button>
+    <button type="button" mat-flat-button color="primary" [disabled]="!isValid()" (click)="save()">Save</button>
+  </div>
+</div>

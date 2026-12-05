@@ -1,13 +1,13 @@
-import {Definition, PageRequest, WhoAndWhen} from '../../basis/basis';
-import {ReleaseSummary} from '../../release-management/domain/release';
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../../common/utility';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {LogSummary} from '../../log-management/domain/log';
-import {ScoreUser} from '../../authentication/domain/auth';
-import {AgencyIdListValueSummary} from '../../agency-id-list-management/domain/agency-id-list';
-import {NamespaceSummary} from '../../namespace-management/domain/namespace';
+import { Definition, PageRequest, WhoAndWhen } from '../../basis/basis';
+import { ReleaseSummary } from '../../release-management/domain/release';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../../common/utility';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { LogSummary } from '../../log-management/domain/log';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { AgencyIdListValueSummary } from '../../agency-id-list-management/domain/agency-id-list';
+import { NamespaceSummary } from '../../namespace-management/domain/namespace';
 
 export class CodeListListEntryRequest {
   library: LibrarySummary = new LibrarySummary();
@@ -35,7 +35,7 @@ export class CodeListListEntryRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
     this.release = new ReleaseSummary();
     this.release.releaseId = Number(params.get('releaseId') || 0);
     this.page.sortActive = params.get('sortActive');
@@ -194,6 +194,11 @@ export class CodeListListEntry {
 
 }
 
+export class CodeListReleaseRef {
+  codeListManifestId: number;
+  release: ReleaseSummary;
+}
+
 export class CodeListDetails {
 
   library: LibrarySummary = new LibrarySummary();
@@ -205,6 +210,8 @@ export class CodeListDetails {
   enumTypeGuid: string;
 
   based: CodeListSummary = new CodeListSummary();
+  since: CodeListReleaseRef;
+  lastChanged: CodeListReleaseRef;
   agencyIdListValue: AgencyIdListValueSummary = new AgencyIdListValueSummary();
 
   name: string;

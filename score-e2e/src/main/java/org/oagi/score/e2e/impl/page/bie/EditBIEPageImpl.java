@@ -10,16 +10,11 @@ import org.oagi.score.e2e.obj.ACCObject;
 import org.oagi.score.e2e.obj.BusinessContextObject;
 import org.oagi.score.e2e.obj.TopLevelASBIEPObject;
 import org.oagi.score.e2e.page.BasePage;
-import org.oagi.score.e2e.page.bie.BieBusinessTermAssignDialog;
-import org.oagi.score.e2e.page.bie.BieOpenAPIDocumentAddDialog;
-import org.oagi.score.e2e.page.bie.EditBIEPage;
-import org.oagi.score.e2e.page.bie.SelectBaseProfileBIEDialog;
-import org.oagi.score.e2e.page.bie.SelectProfileBIEToReuseDialog;
+import org.oagi.score.e2e.page.bie.*;
 import org.oagi.score.e2e.page.business_term.AssignBusinessTermBTPage;
 import org.oagi.score.e2e.page.business_term.BusinessTermAssignmentPage;
 import org.oagi.score.e2e.page.core_component.ACCExtensionViewEditPage;
 import org.openqa.selenium.*;
-import org.openqa.selenium.interactions.Action;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.Wait;
 
@@ -29,7 +24,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 import static java.time.Duration.ofMillis;
 import static org.oagi.score.e2e.impl.PageHelper.*;
@@ -1097,6 +1091,12 @@ public class EditBIEPageImpl extends BasePageImpl implements EditBIEPage {
         @Override
         public void setVersion(String version) {
             sendKeys(getVersionField(), version);
+        }
+
+        @Override
+        public WebElement getVersionSyncHint() {
+            return visibilityOfElementLocated(getDriver(), By.xpath(
+                    "//mat-form-field[.//mat-label[contains(text(), \"Version\")]]//mat-hint"));
         }
 
         @Override

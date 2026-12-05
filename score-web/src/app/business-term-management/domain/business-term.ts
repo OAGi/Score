@@ -1,11 +1,11 @@
-import {PageRequest, WhoAndWhen} from '../../basis/basis';
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode, base64Encode} from '../../common/utility';
-import {ScoreUser} from '../../authentication/domain/auth';
-import {BusinessContextSummary} from '../../context-management/business-context/domain/business-context';
-import {LibrarySummary} from '../../library-management/domain/library';
-import {ReleaseSummary} from '../../release-management/domain/release';
+import { PageRequest, WhoAndWhen } from '../../basis/basis';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode, base64Encode } from '../../common/utility';
+import { ScoreUser } from '../../authentication/domain/auth';
+import { BusinessContextSummary } from '../../context-management/business-context/domain/business-context';
+import { LibrarySummary } from '../../library-management/domain/library';
+import { ReleaseSummary } from '../../release-management/domain/release';
 
 
 export class AsbieBbieListEntry {
@@ -57,7 +57,7 @@ export class BusinessTermListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.page.sortActive = params.get('sortActive');
     if (!this.page.sortActive) {
@@ -172,7 +172,7 @@ export class AssignedBtListRequest {
 
   constructor(paramMap?: ParamMap, defaultPageRequest?: PageRequest) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.page.sortActive = params.get('sortActive');
     if (!this.page.sortActive) {
@@ -274,6 +274,11 @@ export class BusinessTermListEntry {
   lastUpdated: WhoAndWhen;
 
   used: boolean;
+  /** How many BIEs have the term on the same component as the BIE node it is assigned to; only when asked for one. */
+  usedOnComponentCount: number;
+  /** Of those BIEs: how many have a business context of this one, and how many have exactly its business contexts. */
+  sharedContextCount: number;
+  sameContextCount: number;
 }
 
 export class BusinessTermDetails {
@@ -343,3 +348,37 @@ export class BieToAssign {
 }
 
 
+
+/** An assignment of the business term to a BIE node. */
+export class BusinessTermUsageAssignment {
+  assignedBizTermId: number;
+  typeCode: string;
+  primaryIndicator: boolean;
+}
+
+/** A BIE node (ASBIE or BBIE) that the business term is assigned to; the path and its hash tell where it is in the BIE tree. */
+export class BusinessTermUsageNode {
+  bieType: string;
+  bieId: number;
+  path: string;
+  hashPath: string;
+  name?: string;
+  displayName?: string;
+  assignments: BusinessTermUsageAssignment[];
+}
+
+/** A top-level BIE that the business term is assigned in, with the nodes of it that the term is assigned to. */
+export class BusinessTermUsage {
+  topLevelAsbiepId: number;
+  propertyTerm: string;
+  displayName?: string;
+  version: string;
+  state: string;
+  releaseId: number;
+  releaseNum: string;
+  owner: ScoreUser;
+  lastUpdated: WhoAndWhen;
+  /** The business contexts assigned to the BIE. */
+  businessContexts: BusinessContextSummary[];
+  nodes: BusinessTermUsageNode[];
+}

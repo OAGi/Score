@@ -5,23 +5,41 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 import jakarta.mail.internet.PreencodedMimeBodyPart;
+import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.text.StringSubstitutor;
-import org.jooq.DSLContext;
 import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
+import org.oagi.score.gateway.http.api.bie_management.model.bie_package.BiePackageId;
+import org.oagi.score.gateway.http.api.cc_management.model.CcOwnershipSubject;
+import org.oagi.score.gateway.http.api.mail.controller.payload.OwnershipTransferRequestSubject;
 import org.oagi.score.gateway.http.api.mail.controller.payload.SendMailRequest;
+import org.oagi.score.gateway.http.api.mail.model.MailTemplateInfo;
+import org.oagi.score.gateway.http.api.mail.model.TextTemplate;
+import org.oagi.score.gateway.http.common.model.AccessControlException;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.base.ScoreDataAccessException;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.TextTemplateRecord;
+import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.common.util.ValidityText;
+import org.oagi.score.gateway.http.configuration.WebBaseUrl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
-import java.util.Date;
-import java.util.Map;
-import java.util.Properties;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.*;
+import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.TEXT_TEMPLATE;
 
 @Service
 @Transactional(readOnly = true)
@@ -31,63 +49,131 @@ public class MailService {
     private ApplicationConfigurationQueryService applicationConfigurationService;
 
     @Autowired
-    private DSLContext dslContext;
+    private RepositoryFactory repositoryFactory;
 
-    private Session createSession(ScoreUser requester) {
-        Properties props = new Properties();
+    @Value("${score.web-base-url:}")
+    private String webBaseUrl;
 
-        boolean smtpAuth = applicationConfigurationService.getBooleanProperty(
-                requester, "score.mail.smtp.auth", true);
-        boolean smtpSslEnable = applicationConfigurationService.getBooleanProperty(
-                requester, "score.mail.smtp.ssl.enable", false);
-        boolean smtpStartTlsEnable = applicationConfigurationService.getBooleanProperty(
-                requester, "score.mail.smtp.starttls.enable", true);
-        String smtpHost = applicationConfigurationService.getProperty(requester, "score.mail.smtp.host");
-        int smtpPort = applicationConfigurationService.getIntProperty(
-                requester, "score.mail.smtp.port", (smtpStartTlsEnable) ? 587 : ((smtpSslEnable) ? 465 : 25));
+    /** What the web application's address falls back to, when only the GitHub integration has one. */
+    @Value("${score.integration.github.web-base-url:}")
+    private String githubWebBaseUrl;
 
-        props.put("mail.smtp.host", smtpHost);
-        props.put("mail.smtp.port", smtpPort);
-        props.put("mail.smtp.auth", smtpAuth);
-        props.put("mail.smtp.ssl.enable", smtpSslEnable);
-        props.put("mail.smtp.starttls.enable", smtpStartTlsEnable);
+    private static final Logger logger = LoggerFactory.getLogger(MailService.class);
 
-        String authenticationMethod = applicationConfigurationService.getProperty(
-                requester, "score.mail.smtp.auth.method");
-        if ("Password".equals(authenticationMethod)) {
-            String smtpUserName = applicationConfigurationService.getProperty(
-                    requester, "score.mail.smtp.auth.username");
-            String smtpUserPassword = applicationConfigurationService.getProperty(
-                    requester, "score.mail.smtp.auth.password");
+    /**
+     * What the time that a mail tells is read from. Its time zone is the one of the server: the application does not know the time
+     * zone of the user who gets the mail, so the time says its zone ({@code Dec 4, 2026, 12:10 PM EST}).
+     */
+    private Clock clock = Clock.systemDefaultZone();
 
-            return Session.getInstance(props, new Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(smtpUserName, smtpUserPassword);
-                }
-            });
-        } else {
-            throw new IllegalStateException("Unsupported Mail Authentication Method: " + authenticationMethod);
+    private static final String MISSING_WEB_BASE_URL_WARNING = "SCORE_WEB_BASE_URL (score.web-base-url) is not set, "
+            + "so the e-mails that hold a link to this installation (e-mail verification, BIE and BIE Package ownership "
+            + "transfers) are not sent. Set it to the address users open the web application at.";
+
+    /** Tells the administrator at startup, because nothing else shows it until a recipient finds a broken link. */
+    @EventListener(ApplicationReadyEvent.class)
+    void warnWhenWebBaseUrlIsNotSet() {
+        if (!WebBaseUrl.isConfigured(webBaseUrl, githubWebBaseUrl)) {
+            logger.warn(MISSING_WEB_BASE_URL_WARNING);
         }
     }
 
-    public void sendMail(ScoreUser requester, SendMailRequest request) {
-        Session session = createSession(requester);
+    @Autowired
+    private SmtpOAuth2TokenClient oauth2TokenClient;
 
-        String senderAddress = requester.emailAddress();
+    Session createSession(ScoreUser requester) {
+        return createSession(SmtpConfiguration.of(applicationConfigurationService, requester), requester.isAdministrator());
+    }
+
+    private Session createSession(SmtpConfiguration smtp, boolean administrator) {
+        if (!smtp.hasHost()) {
+            throw new IllegalStateException("The mail server is not set up. An administrator has to set it in the Application Settings.");
+        }
+        Properties props = smtp.toProperties();
+        if (!smtp.auth()) {
+            return Session.getInstance(props);
+        }
+
+        String secret;
+        if (smtp.isPassword()) {
+            secret = smtp.authPassword();
+        } else if (smtp.isOAuth2()) {
+            if (smtp.authUsername().isBlank()) {
+                throw new IllegalStateException("The mail account (the user name) is required to sign in with OAuth2. "
+                        + "An administrator has to set it in the mail settings.");
+            }
+            try {
+                secret = oauth2TokenClient.getAccessToken(smtp.oauth2TokenUrl(), smtp.oauth2ClientId(),
+                        smtp.oauth2ClientSecret(), smtp.oauth2RefreshToken(), smtp.oauth2Scope(), smtp.timeouts());
+            } catch (IllegalStateException e) {
+                throw new IllegalStateException(MailFailures.accessFailure(e, administrator), e);
+            }
+        } else {
+            throw new IllegalStateException("The sign-in method of the mail server ('" + smtp.authMethod() + "') is not supported. "
+                    + "An administrator has to choose another one in the mail settings.");
+        }
+
+        String username = smtp.authUsername();
+        return Session.getInstance(props, new Authenticator() {
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(username, secret);
+            }
+        });
+    }
+
+    /**
+     * Sends a notification of something that has already been done, as a best effort. Nothing is sent when no SMTP
+     * host is configured, since a deployment without a mail server is a normal one. A failure (a missing e-mail
+     * address, an unreachable mail server) is logged and returned instead of thrown, so that it does not make the
+     * request that did the work fail.
+     *
+     * @return the reason why the notification was not sent, or empty when it was sent or when no SMTP host is configured
+     */
+    public Optional<String> sendNotification(ScoreUser requester, Supplier<SendMailRequest> request) {
+        if (!SmtpConfiguration.isHostConfigured(applicationConfigurationService, requester)) {
+            logger.debug("The notification e-mail was skipped: no SMTP host is configured.");
+            return Optional.empty();
+        }
+        try {
+            sendMail(requester, request.get());
+            return Optional.empty();
+        } catch (RuntimeException e) {
+            logger.warn("The notification e-mail was not sent: {}", e.getMessage(), e);
+            return Optional.of(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+        }
+    }
+
+    void sendMail(ScoreUser requester, SendMailRequest request) {
+        SmtpConfiguration smtp = SmtpConfiguration.of(applicationConfigurationService, requester);
+        Session session = createSession(smtp, requester.isAdministrator());
+
+        // The mail comes from the address the administrator set, when there is one; the requester then gets the replies.
+        boolean fixedFrom = !smtp.fromAddress().isBlank();
+        String senderAddress = fixedFrom ? smtp.fromAddress() : requester.emailAddress();
         if (senderAddress == null) {
-            throw new IllegalStateException("The user '" + requester.username() + "' does not have a registered email address.");
+            throw new IllegalStateException("You have no e-mail address, and the mail is sent from it. "
+                    + "Add one in the Personal Info of your account.");
         }
         MimeMessage msg = new MimeMessage(session);
         try {
             msg.setFrom(new InternetAddress(senderAddress, requester.name(), "UTF-8"));
+            if (fixedFrom && requester.emailAddress() != null && !requester.emailAddress().isBlank()) {
+                msg.setReplyTo(new Address[]{new InternetAddress(requester.emailAddress(), requester.name(), "UTF-8")});
+            }
         } catch (MessagingException | UnsupportedEncodingException e) {
-            throw new IllegalStateException("Invalid sender address: " + senderAddress, e);
+            throw new IllegalStateException("The sender address '" + senderAddress + "' is not a valid e-mail address. "
+                    + (fixedFrom ? "An administrator has to correct the 'From' address in the mail settings."
+                    : "Correct it in the Personal Info of your account."), e);
         }
 
         ScoreUser recipient = request.getRecipient();
+        if (recipient == null) {
+            throw new IllegalArgumentException("The mail has no recipient.");
+        }
         String recipientEmail = recipient.emailAddress();
         if (recipientEmail == null) {
-            throw new IllegalStateException("The user '" + recipient.username() + "' does not have a registered email address.");
+            throw new IllegalStateException("The mail cannot be sent to '" + recipient.username()
+                    + "': they have not registered an e-mail address.");
         }
         try {
             msg.setRecipients(Message.RecipientType.TO,
@@ -95,54 +181,300 @@ public class MailService {
                             new InternetAddress(recipientEmail, recipient.name(), "UTF-8")
                     });
         } catch (MessagingException | UnsupportedEncodingException | NullPointerException e) {
-            throw new IllegalArgumentException("Invalid recipient address: " + recipientEmail, e);
+            throw new IllegalArgumentException("The e-mail address '" + recipientEmail + "' of the recipient is not valid.", e);
         }
         try {
-            Map<String, Object> parameters = request.getParameters();
-            parameters.put("sender", requester.username());
+            Map<String, Object> parameters = new HashMap<>(request.getParameters());
+            parameters.put("sender", userLabel(requester));
+            parameters.put("senderLoginId", requester.username());
             parameters.put("senderName", requester.name());
             parameters.put("senderEmail", requester.emailAddress());
-            parameters.put("recipient", recipient.username());
+            parameters.put("recipient", userLabel(recipient));
+            parameters.put("recipientLoginId", recipient.username());
             parameters.put("recipientName", recipient.name());
             parameters.put("recipientEmail", recipient.emailAddress());
-            setSubjectAndContent(msg, request.getTemplateName(), parameters);
+            setSubjectAndContent(requester, msg, request.getTemplateName(), parameters);
         } catch (MessagingException e) {
-            throw new IllegalArgumentException("Invalid content: " + e.getMessage(), e);
+            throw new IllegalArgumentException("The content of the mail is not valid: " + e.getMessage(), e);
         }
         try {
             msg.setSentDate(new Date());
         } catch (MessagingException e) {
-            throw new IllegalStateException("Unexpected error during mail message creation for the following reason: " + e.getMessage(), e);
+            throw new IllegalStateException("The mail could not be prepared: " + e.getMessage(), e);
         }
         try {
             Transport.send(msg);
         } catch (MessagingException e) {
-            throw new IllegalStateException("The email cannot be sent for the following reason: " + e.getMessage(), e);
+            throw new IllegalStateException(MailFailures.sendFailure(e, requester.isAdministrator()), e);
         }
     }
 
-    private void setSubjectAndContent(MimeMessage message, String templateName, Map<String, Object> parameters) throws MessagingException {
-        StringSubstitutor sub = new StringSubstitutor(parameters);
+    /**
+     * Fills the placeholders of a template. A value is HTML-escaped in an HTML template, so that a name that holds markup
+     * is shown as the text it is, and a placeholder inside a value is left as it is.
+     */
+    static String render(String template, Map<String, Object> parameters, boolean html) {
+        Map<String, String> values = new HashMap<>();
+        parameters.forEach((key, value) -> {
+            String text = (value == null) ? "" : value.toString();
+            values.put(key, html ? StringEscapeUtils.escapeHtml4(text) : text);
+        });
+        StringSubstitutor sub = new StringSubstitutor(values);
+        sub.setDisableSubstitutionInValues(true);
+        return sub.replace(template);
+    }
 
-        TextTemplateRecord textTemplateRecord = dslContext.selectFrom(TEXT_TEMPLATE)
-                .where(TEXT_TEMPLATE.NAME.eq(templateName))
-                .fetchOptional().orElse(null);
-
-        if (textTemplateRecord == null) {
-            throw new ScoreDataAccessException("No template name: " + templateName);
+    /** The address of a page of the web application; a mail that holds it is not sent when the address is not set. */
+    String webLink(String path) {
+        if (!WebBaseUrl.isConfigured(webBaseUrl, githubWebBaseUrl)) {
+            throw new IllegalStateException("The address of the web application is not set, so the links of the mail cannot be made. "
+                    + "An administrator has to set SCORE_WEB_BASE_URL.");
         }
+        return WebBaseUrl.resolve(webBaseUrl, githubWebBaseUrl) + path;
+    }
 
-        message.setSubject(textTemplateRecord.getSubject());
+    /** The login ID, followed by the first name in parentheses when the user has a name: {@code alice (Alice)}. */
+    static String userLabel(ScoreUser user) {
+        String name = user.name();
+        String firstName = (name == null || name.isBlank()) ? "" : name.trim().split("\\s+")[0];
+        return (firstName.isEmpty() || firstName.equals(user.username()))
+                ? user.username() : user.username() + " (" + firstName + ")";
+    }
 
-        String contentType = textTemplateRecord.getContentType();
+    private String validUntil(Duration validFor) {
+        return ValidityText.until(clock.instant(), validFor, clock.getZone());
+    }
+
+    private static String urlEncode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    /** Sends a test mail to the user who asked for it. */
+    public void sendTestMail(ScoreUser requester) {
+        send(requester, requester, MailTemplateCatalog.TEST, new HashMap<>());
+    }
+
+    /**
+     * Asks the owner of what the subject is (a BIE, a BIE Package or a core component) to transfer it to the requester. The
+     * recipient and the links are the server's, not the caller's. The link carries only the token of the request, which the
+     * server issued and keeps; the mail tells how long it is valid.
+     */
+    public void sendOwnershipTransferRequest(ScoreUser requester, ScoreUser owner, OwnershipTransferRequestSubject subject,
+                                             String requestToken, Duration validFor) {
+        Map<String, Object> parameters;
+        String templateName;
+        switch (subject.type()) {
+            case BIE -> {
+                parameters = bieParameters(subject.path(), subject.name(), subject.propertyTerm(), subject.library(),
+                        subject.release());
+                templateName = MailTemplateCatalog.BIE_OWNERSHIP_TRANSFER_REQUEST;
+            }
+            case BIE_PACKAGE -> {
+                parameters = biePackageParameters(subject.path(), subject.name(), subject.versionName(), subject.versionId());
+                templateName = MailTemplateCatalog.BIE_PACKAGE_OWNERSHIP_TRANSFER_REQUEST;
+            }
+            case CORE_COMPONENT -> {
+                parameters = ccParameters(subject.path(), subject.name(), subject.coreComponentType(), subject.library(),
+                        subject.release());
+                templateName = MailTemplateCatalog.CC_OWNERSHIP_TRANSFER_REQUEST;
+            }
+            default -> throw new IllegalArgumentException("Unknown subject of the request: " + subject.type());
+        }
+        parameters.put("requestToken", requestToken);
+        parameters.put("requestValidity", ValidityText.describe(validFor));
+        parameters.put("requestValidUntil", validUntil(validFor));
+        send(requester, owner, templateName, parameters);
+    }
+
+    /**
+     * The mail that tells the new owner of a BIE that it was transferred to them, to be sent with
+     * {@link #sendNotification}. The link and the names are the server's.
+     */
+    public SendMailRequest bieOwnershipTransferAcceptance(ScoreUser newOwner, TopLevelAsbiepSummaryRecord bie) {
+        return mail(newOwner, MailTemplateCatalog.BIE_OWNERSHIP_TRANSFER_ACCEPTANCE, bieParameters(bie));
+    }
+
+    /** What the mails about a BIE say of it: the link, the names, the library and the release. */
+    private Map<String, Object> bieParameters(String path, String den, String propertyTerm, String library, String release) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("bieLink", webLink(path));
+        parameters.put("bieDen", den);
+        parameters.put("biePropertyTerm", propertyTerm);
+        parameters.put("bieLibraryName", orEmpty(library));
+        parameters.put("bieReleaseNum", orEmpty(release));
+        return parameters;
+    }
+
+    private Map<String, Object> bieParameters(TopLevelAsbiepSummaryRecord bie) {
+        return bieParameters("/profile_bie/" + bie.topLevelAsbiepId().value(), bie.den(), bie.propertyTerm(),
+                bie.library() == null ? null : bie.library().name(), bie.release() == null ? null : bie.release().releaseNum());
+    }
+
+    private static String orEmpty(String value) {
+        return value == null ? "" : value;
+    }
+
+    /** Like {@link #bieOwnershipTransferAcceptance}, for a BIE Package. */
+    public SendMailRequest biePackageOwnershipTransferAcceptance(ScoreUser newOwner, BiePackageId biePackageId,
+                                                                 String name, String versionName, String versionId) {
+        return mail(newOwner, MailTemplateCatalog.BIE_PACKAGE_OWNERSHIP_TRANSFER_ACCEPTANCE,
+                biePackageParameters("/bie_package/" + biePackageId.value(), name, versionName, versionId));
+    }
+
+    private Map<String, Object> biePackageParameters(String path, String name, String versionName, String versionId) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("biePackageLink", webLink(path));
+        parameters.put("biePackageName", name);
+        parameters.put("biePackageVersionName", versionName);
+        parameters.put("biePackageVersionId", versionId);
+        return parameters;
+    }
+
+    /** What the mails about a core component say of it: the link, the names, the type, the library and the release. */
+    private Map<String, Object> ccParameters(String path, String den, String type, String library, String release) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("ccLink", webLink(path));
+        parameters.put("ccDen", den);
+        parameters.put("ccLibraryName", orEmpty(library));
+        parameters.put("ccReleaseNum", orEmpty(release));
+        parameters.put("ccType", type);
+        return parameters;
+    }
+
+    private Map<String, Object> ccParameters(CcOwnershipSubject cc) {
+        return ccParameters(cc.webPath(), cc.den(), cc.type(), cc.library() == null ? null : cc.library().name(),
+                cc.release() == null ? null : cc.release().releaseNum());
+    }
+
+    /** Like {@link #bieOwnershipTransferAcceptance}, for a core component. */
+    public SendMailRequest ccOwnershipTransferAcceptance(ScoreUser newOwner, CcOwnershipSubject cc) {
+        return mail(newOwner, MailTemplateCatalog.CC_OWNERSHIP_TRANSFER_ACCEPTANCE, ccParameters(cc));
+    }
+
+    /** Sends the link that verifies the e-mail address of the requester; the token is the one the server issued. */
+    public void sendEmailValidation(ScoreUser requester, String token, Duration validFor) {
+        sendMail(requester, emailValidation(requester, token, validFor));
+    }
+
+    /**
+     * The mail with the link that verifies the e-mail address of the user, to be sent with {@link #sendNotification} when a
+     * failure must not undo the work that came before it (the change of the address).
+     */
+    public SendMailRequest emailValidation(ScoreUser requester, String token, Duration validFor) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("emailValidationLink", webLink("/settings/email_validation?q=" + urlEncode(token)));
+        parameters.put("emailValidationValidity", ValidityText.describe(validFor));
+        parameters.put("emailValidationValidUntil", validUntil(validFor));
+        return mail(requester, MailTemplateCatalog.EMAIL_VALIDATION, parameters);
+    }
+
+    private void send(ScoreUser requester, ScoreUser recipient, String templateName, Map<String, Object> parameters) {
+        sendMail(requester, mail(recipient, templateName, parameters));
+    }
+
+    private static SendMailRequest mail(ScoreUser recipient, String templateName, Map<String, Object> parameters) {
+        SendMailRequest request = new SendMailRequest();
+        request.setTemplateName(templateName);
+        request.setRecipient(recipient);
+        request.setParameters(parameters);
+        return request;
+    }
+
+    private void setSubjectAndContent(ScoreUser requester, MimeMessage message, String templateName,
+                                      Map<String, Object> parameters) throws MessagingException {
+        TextTemplate textTemplate = repositoryFactory.textTemplateQueryRepository(requester).findByName(templateName)
+                .orElseThrow(() -> new ScoreDataAccessException("No template name: " + templateName));
+
+        message.setSubject(textTemplate.subject());
+
+        String contentType = textTemplate.contentType();
         String subtype = contentType.substring(contentType.indexOf("/") + 1);
 
         PreencodedMimeBodyPart bodyPart = new PreencodedMimeBodyPart("base64");
-        bodyPart.setText(sub.replace(textTemplateRecord.getTemplate()), "utf-8", subtype);
+        bodyPart.setText(render(textTemplate.template(), parameters, "html".equalsIgnoreCase(subtype)),
+                "utf-8", subtype);
         MimeMultipart multipart = new MimeMultipart();
         multipart.addBodyPart(bodyPart);
         message.setContent(multipart);
         message.saveChanges();
+    }
+
+    private static final List<String> CONTENT_TYPES = List.of("text/html", "text/plain");
+    private static final int MAX_SUBJECT_LENGTH = 200;
+    private static final Pattern PLACEHOLDER = Pattern.compile("(?<!\\$)\\$\\{\\s*([^}:\\s]*)");
+    private static final Pattern CLOSED_PLACEHOLDER = Pattern.compile("(?<!\\$)\\$\\{[^}$]*}");
+    private static final Pattern UNESCAPED_OPENING = Pattern.compile("(?<!\\$)\\$\\{");
+
+    /** The mail templates of the application, for an administrator to edit; one that is not stored yet is empty. */
+    public List<MailTemplateInfo> getMailTemplates(ScoreUser requester) {
+        requireAdministrator(requester);
+        var query = repositoryFactory.textTemplateQueryRepository(requester);
+        return MailTemplateCatalog.all().stream().map(definition -> {
+            TextTemplate stored = query.findByName(definition.name()).orElse(null);
+            return new MailTemplateInfo(definition.name(), definition.title(),
+                    stored == null || stored.subject() == null ? "" : stored.subject(),
+                    stored == null || stored.contentType() == null ? "text/html" : stored.contentType(),
+                    stored == null || stored.template() == null ? "" : stored.template(),
+                    definition.placeholders());
+        }).toList();
+    }
+
+    /** Stores the subject, the content type and the body of a template, when the body only uses placeholders that are filled. */
+    @Transactional
+    public void updateMailTemplate(ScoreUser requester, String name, String subject, String contentType, String template) {
+        requireAdministrator(requester);
+        MailTemplateCatalog.Definition definition = definition(name);
+        if (subject == null || subject.isBlank() || subject.length() > MAX_SUBJECT_LENGTH) {
+            throw new IllegalArgumentException("The subject is required, and at most " + MAX_SUBJECT_LENGTH + " characters.");
+        }
+        requireContentType(contentType);
+        if (template == null || template.isBlank()) {
+            throw new IllegalArgumentException("The content is required.");
+        }
+        // What is left when the placeholders that are closed are taken away must not hold the start of one.
+        if (UNESCAPED_OPENING.matcher(CLOSED_PLACEHOLDER.matcher(template).replaceAll("")).find()) {
+            throw new IllegalArgumentException("The content has a placeholder that is not closed: add }.");
+        }
+        Set<String> unknown = new LinkedHashSet<>();
+        Matcher matcher = PLACEHOLDER.matcher(template);
+        while (matcher.find()) {
+            if (!definition.has(matcher.group(1))) {
+                unknown.add("${" + matcher.group(1) + "}");
+            }
+        }
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("The content uses placeholders that this mail does not fill: "
+                    + String.join(", ", unknown) + ".");
+        }
+        repositoryFactory.textTemplateCommandRepository(requester)
+                .upsert(new TextTemplate(name, subject.trim(), contentType, template));
+    }
+
+    /** The body as the recipient would see it, with the sample values of the placeholders; nothing is stored. */
+    public String previewMailTemplate(ScoreUser requester, String name, String contentType, String template) {
+        requireAdministrator(requester);
+        MailTemplateCatalog.Definition definition = definition(name);
+        requireContentType(contentType);
+        Map<String, Object> samples = new HashMap<>();
+        definition.placeholders().forEach(p -> samples.put(p.name(), p.sample()));
+        return render(template == null ? "" : template, samples, "text/html".equals(contentType));
+    }
+
+    private static MailTemplateCatalog.Definition definition(String name) {
+        return MailTemplateCatalog.find(name)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown mail template: " + name));
+    }
+
+    private static void requireContentType(String contentType) {
+        if (!CONTENT_TYPES.contains(contentType)) {
+            throw new IllegalArgumentException("The content type has to be one of " + CONTENT_TYPES + ".");
+        }
+    }
+
+    private static void requireAdministrator(ScoreUser requester) {
+        if (!requester.isAdministrator()) {
+            throw new AccessControlException(requester);
+        }
     }
 
 }

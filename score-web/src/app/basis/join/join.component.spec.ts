@@ -1,4 +1,4 @@
-import {JoinComponent} from './join.component';
+import { JoinComponent } from './join.component';
 
 describe('JoinComponent', () => {
   it('should be defined', () => {

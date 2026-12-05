@@ -1,10 +1,10 @@
-import {AttrLookup, parseSearchExpression, SearchExpression, SearchExpressionError, ancestorTestHolds, splitCamelCase} from './search-expression';
-import {AttrValue, CompiledStep, Env, NodeContext, SimpleNodeContext, stepAccepts} from './search-eval';
+import { AttrLookup, parseSearchExpression, SearchExpression, SearchExpressionError, ancestorTestHolds, splitCamelCase } from './search-expression';
+import { AttrValue, CompiledStep, Env, NodeContext, SimpleNodeContext, stepAccepts } from './search-eval';
 
 /** The most bits a matcher state may take (it is a number that is shifted and masked as a 32-bit integer). */
 const MAX_STATE_BITS = 30;
 
-export {splitCamelCase};
+export { splitCamelCase };
 
 /** Whether a node name contains the (already split) token, ignoring blanks in the token as well. */
 export function nameContainsToken(name: string, token: string, caseSensitive: boolean): boolean {
@@ -17,20 +17,6 @@ export function nameContainsToken(name: string, token: string, caseSensitive: bo
   }
   const nameLower = name.toLowerCase();
   return nameLower.indexOf(token.toLowerCase()) > -1 || nameLower.indexOf(tokenNoSpace.toLowerCase()) > -1;
-}
-
-/** Whether a node name is the token (exactly, apart from case unless asked for). */
-export function nameEqualsToken(name: string, token: string, caseSensitive: boolean): boolean {
-  if (!name) {
-    return false;
-  }
-  return caseSensitive ? name === token : name.toLowerCase() === token.toLowerCase();
-}
-
-/** How strictly a pattern is read. */
-export interface PathPatternMode {
-  /** Steps must equal the node names instead of being contained in them. */
-  exact?: boolean;
 }
 
 /**
@@ -66,7 +52,7 @@ export class PathPattern {
   private readonly ancestorBit: number[];
   private readonly simple = new SimpleNodeContext();
 
-  constructor(expr: string, readonly caseSensitive = false, readonly mode: PathPatternMode = {}) {
+  constructor(expr: string, readonly caseSensitive = false) {
     this.expression = parseSearchExpression(expr);
     this.rooted = this.expression.rooted;
     this.anchored = this.expression.anchored;
@@ -74,7 +60,7 @@ export class PathPattern {
     this.error = this.expression.error;
     this.needsContext = this.expression.needsContext;
     this.tokens = this.steps.map(step => step.tests.map(test => test.token).join(' '));
-    this.env = {caseSensitive, exact: !!mode.exact};
+    this.env = { caseSensitive };
     let bits = this.steps.length + 1;
     this.stickyBit = this.steps.map((step, j) => j > 0 && (step.axis === 'descendant' || step.axis === 'descendant-or-self') ? bits++ : -1);
     this.ancestorBit = this.expression.ancestorTests.map(() => bits++);
@@ -173,4 +159,4 @@ export class PathPattern {
   }
 }
 
-export type {AttrValue};
+export type { AttrValue };

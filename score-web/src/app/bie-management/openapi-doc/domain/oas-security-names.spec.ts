@@ -1,4 +1,4 @@
-import {scopeNameError, securitySchemeNameError} from './oas-security-names';
+import { scopeNameError, securitySchemeNameError } from './oas-security-names';
 
 /** Issue #1891: the key of components.securitySchemes is limited to ^[a-zA-Z0-9\.\-_]+$ by the Components Object. */
 describe('Security Scheme and scope names (#1891)', () => {

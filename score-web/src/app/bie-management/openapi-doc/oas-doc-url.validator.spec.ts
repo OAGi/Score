@@ -1,5 +1,5 @@
-import {FormControl} from '@angular/forms';
-import {httpUrlValidator, optionalEmailValidator} from './oas-doc-url.validator';
+import { FormControl } from '@angular/forms';
+import { httpUrlValidator, optionalEmailValidator } from './oas-doc-url.validator';
 
 describe('OpenAPI document URL and email validation', () => {
   const urlError = (value: string | null) => httpUrlValidator(new FormControl(value));
@@ -17,7 +17,7 @@ describe('OpenAPI document URL and email validation', () => {
   });
 
   it.each(['example', 'not a url', 'ftp://example.com', 'javascript:alert(1)', 'https://'])('rejects the URL %j', value => {
-    expect(urlError(value)).toEqual({url: true});
+    expect(urlError(value)).toEqual({ url: true });
   });
 
   it.each(['', '   ', 'a+b@example.com', 'first.last@mail2.example.co.uk', 'A_B-c%d@Example.com'])('accepts the email %j', value => {

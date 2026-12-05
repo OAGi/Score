@@ -1,21 +1,20 @@
 package org.oagi.score.gateway.http.api.library_management.service;
 
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.library_management.controller.payload.LibraryReleaseDependenciesResponse;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryDetailsRecord;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryListEntry;
-import org.oagi.score.gateway.http.api.library_management.model.LibraryReleaseDependencyRecord;
-import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
+import org.oagi.score.gateway.http.api.library_management.model.*;
 import org.oagi.score.gateway.http.api.library_management.repository.LibraryQueryRepository;
 import org.oagi.score.gateway.http.api.library_management.repository.criteria.LibraryListFilterCriteria;
-import org.oagi.score.gateway.http.api.release_management.model.ReleaseDetailsRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseDependencySummaryRecord;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseDetailsRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.api.release_management.repository.ReleaseQueryRepository;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +28,11 @@ import java.util.stream.Collectors;
 @Service
 @Transactional(readOnly = true)
 public class LibraryQueryService {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     @Autowired
     private RepositoryFactory repositoryFactory;
@@ -52,6 +56,20 @@ public class LibraryQueryService {
     public ResultAndCount<LibraryListEntry> getLibraryList(
             ScoreUser requester, LibraryListFilterCriteria filterCriteria, PageRequest pageRequest) {
         return query(requester).getLibraryList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getLibraryList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<LibraryListEntry> getLibraryListCorrectingSpelling(
+            ScoreUser requester, LibraryListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getLibraryList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getLibraryList(requester, filterCriteria.withName(term), pageRequest),
+                () -> query(requester).getDistinctLibraryNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public LibraryReleaseDependenciesResponse getLibraryReleaseDependencies(ScoreUser requester, LibraryId libraryId) {

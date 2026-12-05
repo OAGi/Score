@@ -1,6 +1,6 @@
-import {ParamMap} from '@angular/router';
-import {HttpParams} from '@angular/common/http';
-import {base64Decode} from '../../common/utility';
+import { ParamMap } from '@angular/router';
+import { HttpParams } from '@angular/common/http';
+import { base64Decode } from '../../common/utility';
 export class PendingAccount {
   appOauth2UserId: number;
   appUserId: number;
@@ -16,7 +16,7 @@ export class PendingAccount {
 
   constructor(paramMap?: ParamMap) {
     const q = (paramMap) ? paramMap.get('q') : undefined;
-    const params = (q) ? new HttpParams({fromString: base64Decode(q)}) : new HttpParams();
+    const params = (q) ? new HttpParams({ fromString: base64Decode(q) }) : new HttpParams();
 
     this.appOauth2UserId = parseInt(params.get('appOauth2UserId'), 10);
     if (!this.appOauth2UserId) {

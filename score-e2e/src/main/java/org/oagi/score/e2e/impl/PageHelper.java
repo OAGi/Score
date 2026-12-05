@@ -239,7 +239,11 @@ public abstract class PageHelper {
                         try {
                             element.click();
                         } catch (ElementClickInterceptedException ignored) {
-                            executor.executeScript("arguments[0].click();", element);
+                            // A click on the host of a checkbox does not toggle it: the native input inside it does.
+                            WebElement target = "mat-checkbox".equals(tagName)
+                                    ? element.findElement(By.cssSelector("input[type='checkbox']"))
+                                    : element;
+                            executor.executeScript("arguments[0].click();", target);
                         }
                     } else {
                         throw e;

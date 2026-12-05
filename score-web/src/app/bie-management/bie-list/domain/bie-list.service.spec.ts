@@ -1,8 +1,8 @@
-import {TestBed} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
-import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {BieListService} from './bie-list.service';
-import {BieListRequest} from './bie-list';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { BieListService } from './bie-list.service';
+import { BieListRequest } from './bie-list';
 
 describe('BieListService inherited-base filter', () => {
   let service: BieListService;
@@ -31,7 +31,7 @@ describe('BieListService inherited-base filter', () => {
 
     const httpRequest = httpTesting.expectOne(request => request.url === '/api/bies');
     expect(httpRequest.request.params.has('basedTopLevelAsbiepIds')).toBe(false);
-    httpRequest.flush({length: 0, list: []});
+    httpRequest.flush({ length: 0, list: [] });
   });
 
   it('retains a valid inherited-base id when invalid values are mixed in', () => {
@@ -43,6 +43,16 @@ describe('BieListService inherited-base filter', () => {
 
     const httpRequest = httpTesting.expectOne(request => request.url === '/api/bies');
     expect(httpRequest.request.params.get('basedTopLevelAsbiepIds')).toBe('27');
-    httpRequest.flush({length: 0, list: []});
+    httpRequest.flush({ length: 0, list: [] });
+  });
+
+  it('looks a BIE up by its id without a library or a deprecation filter', () => {
+    service.getBieListByTopLevelAsbiepId(27).subscribe();
+
+    const httpRequest = httpTesting.expectOne(request => request.url === '/api/bies');
+    expect(httpRequest.request.params.get('topLevelAsbiepIds')).toBe('27');
+    expect(httpRequest.request.params.has('libraryId')).toBe(false);
+    expect(httpRequest.request.params.has('deprecated')).toBe(false);
+    httpRequest.flush({ length: 0, list: [] });
   });
 });

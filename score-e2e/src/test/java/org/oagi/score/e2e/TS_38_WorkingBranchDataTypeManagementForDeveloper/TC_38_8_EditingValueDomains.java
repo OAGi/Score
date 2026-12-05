@@ -10,7 +10,6 @@ import org.oagi.score.e2e.BaseTest;
 import org.oagi.score.e2e.obj.*;
 import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.core_component.DTViewEditPage;
-import org.oagi.score.e2e.page.core_component.ViewEditCoreComponentPage;
 import org.oagi.score.e2e.page.core_component.ViewEditDataTypePage;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
@@ -373,7 +372,8 @@ public class TC_38_8_EditingValueDomains extends BaseTest {
                 assertTrue(supplementaryComponentNode.isDisplayed());
                 dtViewEditPage.getSCPanel(supplementaryComponentNode);
                 dtViewEditPage.showValueDomain();
-                assertTrue(dtViewEditPage.getDefaultValueDomainFieldValue().contains(defaultDomainSC));
+                String scDefault = dtViewEditPage.getDefaultValueDomainFieldValue();
+                assertTrue(scDefault.contains(defaultDomainSC), "'" + scDefault + "' of " + derivedDT.getDen() + " should contain '" + defaultDomainSC + "'");
             }
 
         }

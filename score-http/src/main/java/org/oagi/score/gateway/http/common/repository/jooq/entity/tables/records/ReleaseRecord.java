@@ -4,12 +4,12 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records;
 
 
-import java.time.LocalDateTime;
-
 import org.jooq.Record1;
 import org.jooq.impl.UpdatableRecordImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Release;
+
+import java.time.LocalDateTime;
 
 
 /**
@@ -72,7 +72,7 @@ public class ReleaseRecord extends UpdatableRecordImpl<ReleaseRecord> {
 
     /**
      * Setter for <code>release.release_num</code>. Release number such as 10.0,
-     * 10.1, etc. 
+     * 10.1, etc.
      */
     public void setReleaseNum(String value) {
         set(3, value);
@@ -80,7 +80,7 @@ public class ReleaseRecord extends UpdatableRecordImpl<ReleaseRecord> {
 
     /**
      * Getter for <code>release.release_num</code>. Release number such as 10.0,
-     * 10.1, etc. 
+     * 10.1, etc.
      */
     public String getReleaseNum() {
         return (String) get(3);

@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.context_management.context_scheme.repository.criteria;
 
+import lombok.With;
 import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
 
 import java.util.Collection;
@@ -9,7 +10,7 @@ import java.util.Collection;
  * This record includes fields for filtering by name, description,
  * updater login IDs, and last updated timestamp range.
  */
-public record ContextSchemeListFilterCriteria(String name, String description,
+public record ContextSchemeListFilterCriteria(@With String name, String description,
                                               Collection<String> updaterLoginIdSet,
                                               DateRangeCriteria lastUpdatedTimestampRange) {
 }

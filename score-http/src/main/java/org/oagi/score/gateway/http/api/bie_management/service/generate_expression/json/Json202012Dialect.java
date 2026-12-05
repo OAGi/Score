@@ -1,11 +1,10 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.json;
 
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.PrimitiveValues;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
-import org.springframework.util.StringUtils;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /** JSON Schema 2020-12. */
 public class Json202012Dialect implements BieJsonSchemaDialect {
@@ -85,78 +84,18 @@ public class Json202012Dialect implements BieJsonSchemaDialect {
 
     @Override
     public void adaptToReference(Map<String, Object> schema, String ref, Map<String, Object> definitions) {
-        String prefix = definitionRef("");
-        if (schema == null || ref == null || !ref.startsWith(prefix)) {
+        if (schema == null) {
             return;
         }
 
-        Object examplesObject = schema.get("examples");
-        if (!(examplesObject instanceof List<?>)) {
-            return;
-        }
+        Object type = referencedType(ref, definitions);
+        PrimitiveValues.adaptValueConstraint(schema, type);
 
-        String definitionName = ref.substring(prefix.length());
-        Object definitionObject = definitions.get(definitionName);
-        if (!(definitionObject instanceof Map<?, ?>)) {
-            return;
+        if (schema.get("examples") instanceof List<?> examples) {
+            schema.put("examples", examples.stream()
+                    .map(example -> PrimitiveValues.toJsonType(example, type))
+                    .collect(Collectors.toList()));
         }
-
-        Object typeObject = ((Map<?, ?>) definitionObject).get("type");
-        if (!(typeObject instanceof String)) {
-            return;
-        }
-        String type = (String) typeObject;
-        if (!"boolean".equals(type) && !"number".equals(type) && !"integer".equals(type)) {
-            return;
-        }
-
-        List<Object> normalizedExamples = new ArrayList<>();
-        boolean changed = false;
-        for (Object example : (List<?>) examplesObject) {
-            Object normalized = normalizeExampleByType(example, type);
-            normalizedExamples.add(normalized);
-            if (!Objects.equals(example, normalized)) {
-                changed = true;
-            }
-        }
-
-        if (changed) {
-            schema.put("examples", normalizedExamples);
-        }
-    }
-
-    private Object normalizeExampleByType(Object example, String type) {
-        if (!(example instanceof String)) {
-            return example;
-        }
-
-        String trimmed = ((String) example).trim();
-        if (!StringUtils.hasLength(trimmed)) {
-            return example;
-        }
-
-        if ("boolean".equals(type)) {
-            if ("true".equalsIgnoreCase(trimmed)) {
-                return true;
-            }
-            if ("false".equalsIgnoreCase(trimmed)) {
-                return false;
-            }
-            return example;
-        }
-
-        try {
-            if ("integer".equals(type)) {
-                return new BigInteger(trimmed);
-            }
-            if ("number".equals(type)) {
-                return new BigDecimal(trimmed);
-            }
-        } catch (NumberFormatException ignored) {
-            return example;
-        }
-
-        return example;
     }
 
     @Override

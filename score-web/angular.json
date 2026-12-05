@@ -1,10 +1,7 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "cli": {
-    "analytics": false,
-    "cache": {
-      "enabled": false
-    }
+    "analytics": false
   },
   "version": 1,
   "newProjectRoot": "projects",
@@ -41,7 +38,15 @@
             "stylePreprocessorOptions": {
               "includePaths": [
                 "node_modules/@angular/material"
-              ]
+              ],
+              "sass": {
+                // Bootstrap 5.3 partials only work with @import (no @use support), so the trimmed
+                // Bootstrap list in src/bootstrap-theme.scss must keep using it. Dart Sass removes
+                // @import in 3.0.0 (no sooner than two years after 1.80.0); migrate to Bootstrap 6
+                // (@use based) before then and drop this option.
+                // https://sass-lang.com/documentation/breaking-changes/import/
+                "silenceDeprecations": ["import"]
+              }
             },
             "scripts": [],
             "optimization": false,

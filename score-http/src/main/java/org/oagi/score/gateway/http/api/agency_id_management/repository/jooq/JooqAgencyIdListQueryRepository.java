@@ -12,9 +12,8 @@ import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.repository.jooq.ManifestHistory;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.library_management.model.LibrarySummaryRecord;
 import org.oagi.score.gateway.http.api.log_management.model.LogId;
@@ -24,17 +23,19 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSumma
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
+import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Tables;
 
+import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.*;
-import java.util.Comparator;
 import java.util.stream.Collectors;
 
-import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.log_management.model.LogAction.Revised;
 import static org.oagi.score.gateway.http.common.model.SortDirection.DESC;
@@ -220,129 +221,67 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
     }
 
     @Override
-    public List<AgencyIdListSummaryRecord> availableAgencyIdListByDtManifestId(
-            DtManifestId dtManifestId, List<CcState> states) {
+    public List<org.oagi.score.gateway.http.api.cc_management.model.ValueListCandidate<AgencyIdListManifestId>> getAgencyIdListCandidateList(ReleaseId releaseId) {
+        if (releaseId == null) {
+            return Collections.emptyList();
+        }
 
-        Result<Record2<ULong, ULong>> result = dslContext().selectDistinct(
+        var owner = ownerTable();
+        return dslContext().select(
                         AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID,
-                        DT_MANIFEST.RELEASE_ID)
+                        AGENCY_ID_LIST.GUID, AGENCY_ID_LIST.NAME, AGENCY_ID_LIST.LIST_ID, AGENCY_ID_LIST.VERSION_ID,
+                        AGENCY_ID_LIST_VALUE.NAME.as("agency_id_list_value_name"),
+                        AGENCY_ID_LIST.STATE,
+                        AGENCY_ID_LIST_MANIFEST.BASED_AGENCY_ID_LIST_MANIFEST_ID,
+                        owner.IS_DEVELOPER)
+                .from(AGENCY_ID_LIST_MANIFEST)
+                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .join(owner).on(AGENCY_ID_LIST.OWNER_USER_ID.eq(owner.APP_USER_ID))
+                .leftJoin(AGENCY_ID_LIST_VALUE_MANIFEST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.eq(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID))
+                .leftJoin(AGENCY_ID_LIST_VALUE).on(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_ID.eq(AGENCY_ID_LIST_VALUE.AGENCY_ID_LIST_VALUE_ID))
+                .where(AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(valueOf(releaseId)))
+                .orderBy(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID)
+                .fetch(record -> new org.oagi.score.gateway.http.api.cc_management.model.ValueListCandidate<>(
+                        new AgencyIdListManifestId(record.get(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()),
+                        new Guid(record.get(AGENCY_ID_LIST.GUID)),
+                        record.get(AGENCY_ID_LIST.NAME), record.get(AGENCY_ID_LIST.LIST_ID), record.get(AGENCY_ID_LIST.VERSION_ID),
+                        record.get(AGENCY_ID_LIST_VALUE.NAME.as("agency_id_list_value_name")),
+                        CcState.valueOf(record.get(AGENCY_ID_LIST.STATE)),
+                        (record.get(AGENCY_ID_LIST_MANIFEST.BASED_AGENCY_ID_LIST_MANIFEST_ID) != null) ?
+                                new AgencyIdListManifestId(record.get(AGENCY_ID_LIST_MANIFEST.BASED_AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()) : null,
+                        (byte) 1 != record.get(owner.IS_DEVELOPER)));
+    }
+
+    @Override
+    public Set<AgencyIdListManifestId> getNamedAgencyIdListManifestIdsByDtManifestId(DtManifestId dtManifestId) {
+        if (dtManifestId == null) {
+            return Collections.emptySet();
+        }
+        return new LinkedHashSet<>(dslContext().selectDistinct(DT_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID)
                 .from(DT_MANIFEST)
                 .join(DT_AWD_PRI).on(and(
                         DT_MANIFEST.RELEASE_ID.eq(DT_AWD_PRI.RELEASE_ID),
-                        DT_MANIFEST.DT_ID.eq(DT_AWD_PRI.DT_ID)
-                ))
-                .join(AGENCY_ID_LIST_MANIFEST).on(and(
-                        DT_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID),
-                        DT_MANIFEST.RELEASE_ID.eq(AGENCY_ID_LIST_MANIFEST.RELEASE_ID)
-                ))
-                .join(AGENCY_ID_LIST).on(and(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID),
-                        states.isEmpty() ? trueCondition() : AGENCY_ID_LIST.STATE.in(states)))
+                        DT_MANIFEST.DT_ID.eq(DT_AWD_PRI.DT_ID)))
                 .where(DT_MANIFEST.DT_MANIFEST_ID.eq(valueOf(dtManifestId)))
-                .fetch();
-
-        if (result.size() > 0) {
-            return result.stream().map(e ->
-                            availableAgencyIdListByManifestId(
-                                    new AgencyIdListManifestId(e.get(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()), states))
-                    .flatMap(e -> e.stream())
-                    .distinct()
-                    .sorted(Comparator.comparing(AgencyIdListSummaryRecord::name))
-                    .collect(Collectors.toList());
-
-        }
-        return Collections.emptyList();
+                .and(DT_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID.isNotNull())
+                .orderBy(DT_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID)
+                .fetch(record -> new AgencyIdListManifestId(record.get(DT_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger())));
     }
 
     @Override
-    public List<AgencyIdListSummaryRecord> availableAgencyIdListByDtScManifestId(
-            DtScManifestId dtScManifestId, List<CcState> states) {
-
-        Result<Record2<ULong, ULong>> result = dslContext().selectDistinct(
-                        AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID,
-                        DT_SC_MANIFEST.RELEASE_ID)
+    public Set<AgencyIdListManifestId> getNamedAgencyIdListManifestIdsByDtScManifestId(DtScManifestId dtScManifestId) {
+        if (dtScManifestId == null) {
+            return Collections.emptySet();
+        }
+        return new LinkedHashSet<>(dslContext().selectDistinct(DT_SC_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID)
                 .from(DT_SC_MANIFEST)
                 .join(DT_SC_AWD_PRI).on(and(
                         DT_SC_MANIFEST.RELEASE_ID.eq(DT_SC_AWD_PRI.RELEASE_ID),
-                        DT_SC_MANIFEST.DT_SC_ID.eq(DT_SC_AWD_PRI.DT_SC_ID)
-                ))
-                .join(AGENCY_ID_LIST_MANIFEST).on(and(
-                        DT_SC_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID),
-                        DT_SC_MANIFEST.RELEASE_ID.eq(AGENCY_ID_LIST_MANIFEST.RELEASE_ID)
-                ))
-                .join(AGENCY_ID_LIST).on(and(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID),
-                        states.isEmpty() ? trueCondition() : AGENCY_ID_LIST.STATE.in(states)))
-                .where(DT_SC_MANIFEST.DT_SC_MANIFEST_ID.eq(valueOf(dtScManifestId)))
-                .fetch();
-
-        if (result.size() > 0) {
-            return result.stream().map(e ->
-                            availableAgencyIdListByManifestId(
-                                    new AgencyIdListManifestId(e.get(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()), states))
-                    .flatMap(e -> e.stream())
-                    .distinct()
-                    .sorted(Comparator.comparing(AgencyIdListSummaryRecord::name))
-                    .collect(Collectors.toList());
-        }
-        return Collections.emptyList();
-    }
-
-    @Override
-    public boolean hasAgencyIdListAvailabilityByDtManifestId(DtManifestId dtManifestId) {
-        return dtManifestId != null && dslContext().fetchExists(
-                selectOne().from(DT_MANIFEST).join(DT_AWD_PRI).on(and(
-                        DT_MANIFEST.RELEASE_ID.eq(DT_AWD_PRI.RELEASE_ID),
-                        DT_MANIFEST.DT_ID.eq(DT_AWD_PRI.DT_ID)))
-                        .where(DT_MANIFEST.DT_MANIFEST_ID.eq(valueOf(dtManifestId)))
-                        .and(DT_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID.isNotNull()));
-    }
-
-    @Override
-    public boolean hasAgencyIdListAvailabilityByDtScManifestId(DtScManifestId dtScManifestId) {
-        return dtScManifestId != null && dslContext().fetchExists(
-                selectOne().from(DT_SC_MANIFEST).join(DT_SC_AWD_PRI).on(and(
-                        DT_SC_MANIFEST.RELEASE_ID.eq(DT_SC_AWD_PRI.RELEASE_ID),
                         DT_SC_MANIFEST.DT_SC_ID.eq(DT_SC_AWD_PRI.DT_SC_ID)))
-                        .where(DT_SC_MANIFEST.DT_SC_MANIFEST_ID.eq(valueOf(dtScManifestId)))
-                        .and(DT_SC_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID.isNotNull()));
-    }
-
-    private List<AgencyIdListSummaryRecord> availableAgencyIdListByManifestId(
-            AgencyIdListManifestId agencyIdListManifestId, List<CcState> states) {
-
-        if (agencyIdListManifestId == null) {
-            return Collections.emptyList();
-        }
-
-        List<AgencyIdListSummaryRecord> availableAgencyIdLists = new ArrayList<>();
-        AgencyIdListSummaryRecord agencyIdList = getAgencyIdListSummary(agencyIdListManifestId);
-        if (agencyIdList == null || (!states.isEmpty() && !states.contains(agencyIdList.state()))) {
-            return Collections.emptyList();
-        }
-        availableAgencyIdLists.add(agencyIdList);
-
-        List<AgencyIdListManifestId> associatedAgencyIdLists = dslContext().selectDistinct(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID)
-                .from(AGENCY_ID_LIST_MANIFEST)
-                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
-                .where(AGENCY_ID_LIST_MANIFEST.BASED_AGENCY_ID_LIST_MANIFEST_ID.in(
-                        availableAgencyIdLists.stream()
-                                .filter(e -> e.agencyIdListManifestId() != null)
-                                .map(e -> e.agencyIdListManifestId())
-                                .distinct()
-                                .collect(Collectors.toList())
-                ).and(states.isEmpty() ? trueCondition() : AGENCY_ID_LIST.STATE.in(states)))
-                .fetchStream().map(record ->
-                        new AgencyIdListManifestId(record.get(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()))
-                .collect(Collectors.toList());
-
-        List<AgencyIdListSummaryRecord> mergedAgencyIdLists = new ArrayList();
-        mergedAgencyIdLists.addAll(availableAgencyIdLists);
-        for (AgencyIdListManifestId associatedAgencyId : associatedAgencyIdLists) {
-            mergedAgencyIdLists.addAll(
-                    availableAgencyIdListByManifestId(
-                            associatedAgencyId, states)
-            );
-        }
-        return mergedAgencyIdLists.stream().distinct().collect(Collectors.toList());
+                .where(DT_SC_MANIFEST.DT_SC_MANIFEST_ID.eq(valueOf(dtScManifestId)))
+                .and(DT_SC_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID.isNotNull())
+                .orderBy(DT_SC_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID)
+                .fetch(record -> new AgencyIdListManifestId(record.get(DT_SC_AWD_PRI.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger())));
     }
 
     @Override
@@ -594,6 +533,8 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                         new Guid(record.get(AGENCY_ID_LIST.GUID)),
                         record.get(AGENCY_ID_LIST.ENUM_TYPE_GUID),
                         (basedAgencyIdListManifestId != null) ? getAgencyIdListSummary(basedAgencyIdListManifestId) : null,
+                        getAgencyIdListReleaseRef(since(agencyIdListManifestId)),
+                        getAgencyIdListReleaseRef(lastChanged(agencyIdListManifestId)),
                         record.get(AGENCY_ID_LIST.NAME),
                         record.get(AGENCY_ID_LIST.LIST_ID),
                         record.get(AGENCY_ID_LIST.VERSION_ID),
@@ -640,6 +581,39 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                 );
             };
         }
+    }
+
+    private AgencyIdListManifestId since(AgencyIdListManifestId agencyIdListManifestId) {
+        if (agencyIdListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.since(dslContext(), "agency_id_list_manifest", "agency_id_list_manifest_id", "prev_agency_id_list_manifest_id",
+                agencyIdListManifestId.value());
+        return found != null ? new AgencyIdListManifestId(found) : null;
+    }
+
+    private AgencyIdListManifestId lastChanged(AgencyIdListManifestId agencyIdListManifestId) {
+        if (agencyIdListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.lastChanged(dslContext(), "agency_id_list_manifest", "agency_id_list_manifest_id", "prev_agency_id_list_manifest_id",
+                "agency_id_list_id", agencyIdListManifestId.value());
+        return found != null ? new AgencyIdListManifestId(found) : null;
+    }
+
+    private AgencyIdListReleaseRef getAgencyIdListReleaseRef(AgencyIdListManifestId agencyIdListManifestId) {
+        if (agencyIdListManifestId == null) {
+            return null;
+        }
+        return dslContext().select(concat(fields(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID), libraryFields(), releaseFields()))
+                .from(AGENCY_ID_LIST_MANIFEST)
+                .join(RELEASE).on(AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
+                .where(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)))
+                .fetchOne(record -> new AgencyIdListReleaseRef(
+                        new AgencyIdListManifestId(record.get(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID).toBigInteger()),
+                        fetchReleaseSummary(record)
+                ));
     }
 
     @Override
@@ -763,6 +737,8 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                         new Guid(record.get(AGENCY_ID_LIST.as("prev").GUID)),
                         record.get(AGENCY_ID_LIST.as("prev").ENUM_TYPE_GUID),
                         (basedAgencyIdListManifestId != null) ? getAgencyIdListSummary(basedAgencyIdListManifestId) : null,
+                        getAgencyIdListReleaseRef(since(agencyIdListManifestId)),
+                        getAgencyIdListReleaseRef(lastChanged(agencyIdListManifestId)),
                         record.get(AGENCY_ID_LIST.as("prev").NAME),
                         record.get(AGENCY_ID_LIST.as("prev").LIST_ID),
                         record.get(AGENCY_ID_LIST.as("prev").VERSION_ID),
@@ -1046,8 +1022,17 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<AgencyIdListListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<AgencyIdListListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), AGENCY_ID_LIST.NAME));
         return new ResultAndCount(result, count);
+    }
+
+    @Override
+    public List<String> getDistinctAgencyIdListNameList() {
+        return dslContext().selectDistinct(AGENCY_ID_LIST.NAME)
+                .from(AGENCY_ID_LIST)
+                .where(AGENCY_ID_LIST.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
     private class GetAgencyIdListListQueryBuilder {
@@ -1105,7 +1090,9 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
             conditions.add(RELEASE.RELEASE_ID.eq(valueOf(filterCriteria.releaseId())));
 
             if (hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), AGENCY_ID_LIST.NAME));
+                conditions.addAll(ContainsFilterBuilder.withAlternatives(
+                        filterCriteria.name(), abbreviations(filterCriteria.libraryId(), filterCriteria.expandTerms()),
+                        q -> ContainsFilterBuilder.containsName(q, AGENCY_ID_LIST.NAME)));
             }
             if (hasLength(filterCriteria.module())) {
                 conditions.addAll(contains(filterCriteria.module(), MODULE.PATH));
@@ -1198,8 +1185,12 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
             return sortFields;
         }
 
-        public List<AgencyIdListListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<AgencyIdListListEntryRecord> fetch(
+                SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -1280,6 +1271,48 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
     }
 
     @Override
+    public List<String> getComponentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId) {
+        return componentsUsingValuesOf(agencyIdListManifestId, false);
+    }
+
+    @Override
+    public List<String> getComponentsBeyondWipUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId) {
+        return componentsUsingValuesOf(agencyIdListManifestId, true);
+    }
+
+    private List<String> componentsUsingValuesOf(AgencyIdListManifestId agencyIdListManifestId, boolean beyondWipOnly) {
+        var valueManifestIds = dslContext().select(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID)
+                .from(AGENCY_ID_LIST_VALUE_MANIFEST)
+                .where(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)));
+        var valueIds = dslContext().select(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_ID)
+                .from(AGENCY_ID_LIST_VALUE_MANIFEST)
+                .where(AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(valueOf(agencyIdListManifestId)));
+
+        List<String> users = new ArrayList<>();
+        dslContext().select(CODE_LIST.NAME)
+                .from(CODE_LIST_MANIFEST)
+                .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                .where(and(CODE_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds),
+                        beyondWipOnly ? CODE_LIST.STATE.notIn(CcState.WIP.name(), CcState.Deleted.name())
+                                : noCondition()))
+                .orderBy(CODE_LIST.NAME)
+                .fetch(CODE_LIST.NAME)
+                .forEach(name -> users.add("Code List '" + name + "'"));
+        dslContext().select(AGENCY_ID_LIST.NAME)
+                .from(AGENCY_ID_LIST_MANIFEST)
+                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .where(and(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.ne(valueOf(agencyIdListManifestId)),
+                        beyondWipOnly ? AGENCY_ID_LIST.STATE.notIn(CcState.WIP.name(), CcState.Deleted.name())
+                                : noCondition(),
+                        or(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.in(valueManifestIds),
+                                AGENCY_ID_LIST.AGENCY_ID_LIST_VALUE_ID.in(valueIds))))
+                .orderBy(AGENCY_ID_LIST.NAME)
+                .fetch(AGENCY_ID_LIST.NAME)
+                .forEach(name -> users.add("Agency ID List '" + name + "'"));
+        return users;
+    }
+
+    @Override
     public int countActiveAgencyIdLists(AgencyIdListManifestId excludedAgencyIdListManifestId) {
         var releaseIdToCheck = dslContext()
                 .select(AGENCY_ID_LIST_MANIFEST.RELEASE_ID)
@@ -1293,6 +1326,18 @@ public class JooqAgencyIdListQueryRepository extends JooqBaseRepository implemen
                 .where(and(
                         AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(releaseIdToCheck),
                         AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.notEqual(valueOf(excludedAgencyIdListManifestId)),
+                        AGENCY_ID_LIST.STATE.notEqual("Deleted")
+                ))
+                .fetchOptionalInto(Integer.class).orElse(0);
+    }
+
+    @Override
+    public int countActiveAgencyIdLists(ReleaseId releaseId) {
+        return dslContext().selectCount()
+                .from(AGENCY_ID_LIST_MANIFEST)
+                .join(AGENCY_ID_LIST).on(Tables.AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .where(and(
+                        AGENCY_ID_LIST_MANIFEST.RELEASE_ID.eq(valueOf(releaseId)),
                         AGENCY_ID_LIST.STATE.notEqual("Deleted")
                 ))
                 .fetchOptionalInto(Integer.class).orElse(0);

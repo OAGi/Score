@@ -1,0 +1,68 @@
+:host { display: block; }
+
+/* Two donuts share the width in halves, each centred in its half; one donut is centred in the whole. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.caption {
+  color: rgba(0, 0, 0, .6);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* A donut without chips keeps the row as high as the others. */
+.states {
+  min-height: 32px;
+  justify-content: center;
+}
+
+.state-chip,
+.state-chip ::ng-deep .mdc-evolution-chip__action,
+.state-chip ::ng-deep .mat-mdc-chip-action-label {
+  cursor: pointer;
+}
+
+.state-chip.disabled,
+.state-chip.disabled ::ng-deep .mdc-evolution-chip__action {
+  cursor: default;
+  pointer-events: none;
+  opacity: .6;
+}
+
+.states-skeleton {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.chip-skeleton {
+  display: inline-block;
+  height: 28px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #eef0f2 25%, #e2e5e9 50%, #eef0f2 75%);
+  background-size: 200% 100%;
+  animation: summary-shimmer 1.4s ease-in-out infinite;
+}
+
+.chip-skeleton-sm { width: 58px; }
+.chip-skeleton-md { width: 72px; }
+.chip-skeleton-lg { width: 88px; }
+
+@keyframes summary-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

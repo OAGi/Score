@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.xsd;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
 import jakarta.annotation.Nullable;
 import org.jdom2.*;
 import org.jdom2.filter.Filters;
@@ -50,7 +49,9 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSumma
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Utility;
+import org.oagi.score.gateway.http.common.util.XmlNameSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -62,10 +63,8 @@ import org.springframework.util.StringUtils;
 
 import java.io.*;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
 
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.hasAnyValuesInFacets;
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.toName;
@@ -565,7 +564,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         boolean bieOagiScoreMetaData = option.isBieOagiScoreMetaData();
         boolean basedCcMetaData = option.isBasedCcMetaData();
 
-        if (!basedCcMetaData && !bieOagiScoreMetaData) {
+        if (!bieCctsMetaData && !basedCcMetaData && !bieOagiScoreMetaData) {
             return;
         }
 
@@ -941,9 +940,9 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             return "Schema";
         }
         if (hasLength(asccp.propertyTerm())) {
-            return asccp.propertyTerm().replaceAll("\\s+", "");
+            return XmlNameSanitizer.sanitizeNCName(asccp.propertyTerm().replaceAll("\\s+", ""));
         }
-        return Utility.first(asccp.den(), true);
+        return XmlNameSanitizer.sanitizeNCName(Utility.first(asccp.den(), true));
     }
 
     private String resolveTopLevelElementName(AsccpSummaryRecord asccp, TopLevelAsbiepId topLevelAsbiepId) {
@@ -1115,6 +1114,12 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
     }
 
     public Element generateBDT(BbieSummaryRecord bbie, Element eNode, CodeListSummaryRecord codeList) {
+        AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
+        return generateBDT(bbie, eNode, getCodeListTypeName(codeList, agencyIdListValue));
+    }
+
+    /** A complex type of the BBIE whose simple content extends the named list type, to which attributes can be added. */
+    private Element generateBDT(BbieSummaryRecord bbie, Element eNode, String listTypeName) {
         BccSummaryRecord bcc = generationContext.queryBasedBCC(bbie);
         AccSummaryRecord fromAcc = generationContext.getAcc(bcc.fromAccManifestId());
         DtSummaryRecord bdt = generationContext.queryBDT(bbie);
@@ -1133,9 +1138,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         complexType.addContent(simpleContent);
         simpleContent.addContent(extNode);
 
-        AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
-        String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
-        extNode.setAttribute("base", qualified(codeListTypeName));
+        extNode.setAttribute("base", qualified(listTypeName));
         eNode.addContent(complexType);
         return eNode;
     }
@@ -1238,7 +1241,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
     public Element generateASBIEP(AsbiepSummaryRecord asbiep, Element parent) {
         AsccpSummaryRecord asccp = generationContext.getAsccp(asbiep.basedAsccpManifestId());
-        parent.setAttribute("name", Utility.first(asccp.den(), true));
+        parent.setAttribute("name", XmlNameSanitizer.sanitizeNCName(Utility.first(asccp.den(), true)));
 
         setDefinition(parent, asbiep.definition(), getNamespace(generationContext, asccp.namespaceId()));
         setOptionalDocumentation(parent, asbiep, asccp);
@@ -1248,7 +1251,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
     public Element handleElementBBIE(BbieSummaryRecord bbie, Element eNode) {
         BccSummaryRecord bcc = generationContext.queryBasedBCC(bbie);
-        eNode.setAttribute("name", Utility.second(bcc.den(), true));
+        eNode.setAttribute("name", XmlNameSanitizer.sanitizeNCName(Utility.second(bcc.den(), true)));
         if (option.isBieGuid()) {
             eNode.setAttribute("id", ID_ATTRIBUTE_PREFIX + bbie.getGuid());
         }
@@ -1279,7 +1282,10 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
     public Element handleAttributeBBIE(BbieSummaryRecord bbie, Element eNode) {
         BccSummaryRecord bcc = generationContext.queryBasedBCC(bbie);
-        eNode.setAttribute("name", Utility.second(bcc.den(), false));
+        String sanitizedName = XmlNameSanitizer.sanitizeNCName(Utility.second(bcc.den(), true));
+        eNode.setAttribute("name", hasLength(sanitizedName)
+                ? Character.toLowerCase(sanitizedName.charAt(0)) + sanitizedName.substring(1)
+                : sanitizedName);
         if (option.isBieGuid()) {
             eNode.setAttribute("id", ID_ATTRIBUTE_PREFIX + bbie.getGuid());
         }
@@ -1288,14 +1294,16 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 //        if (bbie.nillable()) {
 //            eNode.setAttribute("nillable", "true");
 //        }
+        boolean required = bbie.cardinality().min() >= 1;
         if (bbie.valueConstraint() != null) {
             if (hasLength(bbie.valueConstraint().fixedValue())) {
                 eNode.setAttribute("fixed", bbie.valueConstraint().fixedValue());
-            } else if (hasLength(bbie.valueConstraint().defaultValue())) {
+            } else if (!required && hasLength(bbie.valueConstraint().defaultValue())) {
+                // Attribute 'default' is not allowed when use="required" in <xsd:attribute>
                 eNode.setAttribute("default", bbie.valueConstraint().defaultValue());
             }
         }
-        if (bbie.cardinality().min() >= 1)
+        if (required)
             eNode.setAttribute("use", "required");
         else
             eNode.setAttribute("use", "optional");
@@ -1334,6 +1342,20 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         return gNode;
     }
 
+    /** The XML Schema built-in types that a length facet (minLength, maxLength) restricts: the string, binary and URI types. */
+    private static final Set<String> LENGTH_FACET_BUILT_IN_TYPES = Set.of(
+            "string", "normalizedString", "token", "language", "Name", "NCName", "NMTOKEN", "NMTOKENS",
+            "ID", "IDREF", "IDREFS", "ENTITY", "ENTITIES", "anyURI", "base64Binary", "hexBinary", "QName", "NOTATION");
+
+    /**
+     * @param builtInType the built-in type with its prefix, such as {@code xsd:integer}
+     * @return whether XML Schema allows the length facets on a restriction of the type
+     */
+    static boolean supportsLengthFacets(String builtInType) {
+        int colon = builtInType.indexOf(':');
+        return LENGTH_FACET_BUILT_IN_TYPES.contains(colon < 0 ? builtInType : builtInType.substring(colon + 1));
+    }
+
     public String addXbtSimpleType(XbtSummaryRecord xbt, Facet facet, String name) {
         if (xbt == null) {
             return null;
@@ -1349,19 +1371,29 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         }
 
         Element restrictionNode = newElement("restriction");
-        String builtInType = xbt.builtInType();
-        if (!builtInType.startsWith(XSD_NAMESPACE.getPrefix())) {
-            builtInType = XSD_NAMESPACE.getPrefix() + ":" + "token";
+        String base = xbt.builtInType();
+        boolean lengthAllowed;
+        if (hasLength(xbt.schemaDefinition())) {
+            // The facets restrict the XBT itself, so what its schema content restricts still holds.
+            addXbtSimpleType(xbt);
+            base = xbtTypeRef(xbt);
+            lengthAllowed = supportsLengthFacets(xbt);
+        } else {
+            if (!base.startsWith(XSD_NAMESPACE.getPrefix())) {
+                base = XSD_NAMESPACE.getPrefix() + ":" + "token";
+            }
+            lengthAllowed = supportsLengthFacets(base);
         }
-        restrictionNode.setAttribute("base", builtInType);
+        restrictionNode.setAttribute("base", base);
         xbtNode.addContent(restrictionNode);
 
-        if (facet.minLength() != null) {
+        // The length facets are not allowed on the numeric, date and time types, so an invalid schema is not written for them.
+        if (lengthAllowed && facet.minLength() != null) {
             Element minLengthNode = newElement("minLength");
             minLengthNode.setAttribute("value", facet.minLength().toString());
             restrictionNode.addContent(minLengthNode);
         }
-        if (facet.maxLength() != null) {
+        if (lengthAllowed && facet.maxLength() != null) {
             Element maxLengthNode = newElement("maxLength");
             maxLengthNode.setAttribute("value", facet.maxLength().toString());
             restrictionNode.addContent(maxLengthNode);
@@ -1375,6 +1407,94 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         schemaNode.addContent(xbtNode);
 
         return qualified(name);
+    }
+
+    /**
+     * Determines length-facet eligibility from the XBT's schema definition when present, falling back to
+     * {@link #builtInAncestorOf(XbtSummaryRecord)} only when no restriction base, list, or union can be resolved.
+     */
+    private boolean supportsLengthFacets(XbtSummaryRecord xbt) {
+        return supportsLengthFacets(xbt, new HashSet<>());
+    }
+
+    private boolean supportsLengthFacets(XbtSummaryRecord xbt, Set<XbtSummaryRecord> visited) {
+        if (xbt == null || !visited.add(xbt)) {
+            return false;
+        }
+        if (hasLength(xbt.schemaDefinition())) {
+            return supportsLengthFacetsFromContent(parseXbtSchemaDefinition(xbt), xbt, visited);
+        }
+        if (xbt.builtInType() != null && xbt.builtInType().startsWith(XSD_NAMESPACE.getPrefix() + ":")) {
+            return supportsLengthFacets(xbt.builtInType());
+        }
+        String ancestor = builtInAncestorOf(xbt);
+        return ancestor != null && supportsLengthFacets(ancestor);
+    }
+
+    private boolean supportsLengthFacetsFromContent(Element simpleTypeBody, XbtSummaryRecord owner,
+                                                    Set<XbtSummaryRecord> visited) {
+        for (Element child : simpleTypeBody.getChildren()) {
+            if (!XSD_NAMESPACE.getURI().equals(child.getNamespaceURI())) {
+                continue;
+            }
+            String childName = child.getName();
+            if ("restriction".equals(childName)) {
+                String restrictionBase = child.getAttributeValue("base");
+                if (hasLength(restrictionBase)) {
+                    restrictionBase = restrictionBase.trim();
+                    int colon = restrictionBase.indexOf(':');
+                    if (colon > 0) {
+                        Namespace ns = child.getNamespace(restrictionBase.substring(0, colon));
+                        if (ns != null && XSD_NAMESPACE.getURI().equals(ns.getURI())) {
+                            return supportsLengthFacets(restrictionBase);
+                        }
+                    }
+                    String localBase = (colon >= 0) ? restrictionBase.substring(colon + 1) : restrictionBase;
+                    XbtSummaryRecord referenced = resolveReferencedXbt(owner, localBase);
+                    if (referenced != null) {
+                        return supportsLengthFacets(referenced, visited);
+                    }
+                } else {
+                    for (Element nested : child.getChildren()) {
+                        if (XSD_NAMESPACE.getURI().equals(nested.getNamespaceURI())
+                                && "simpleType".equals(nested.getName())) {
+                            return supportsLengthFacetsFromContent(nested, owner, visited);
+                        }
+                    }
+                }
+                String ancestor = builtInAncestorOf(owner);
+                return ancestor != null && supportsLengthFacets(ancestor);
+            } else if ("list".equals(childName)) {
+                return true;
+            } else if ("union".equals(childName)) {
+                return false;
+            }
+        }
+        String ancestor = builtInAncestorOf(owner);
+        return ancestor != null && supportsLengthFacets(ancestor);
+    }
+
+    private XbtSummaryRecord resolveReferencedXbt(XbtSummaryRecord owner, String localBase) {
+        if (generationContext == null) {
+            return null;
+        }
+        XbtSummaryRecord parent = (owner.subTypeOfXbtId() != null)
+                ? generationContext.getXbt(owner.subTypeOfXbtId()) : null;
+        if (parent != null && localBase.equals(parent.builtInType())) {
+            return parent;
+        }
+        return generationContext.findXbtByBuiltInType(localBase);
+    }
+
+    /**
+     * @return the closest XML Schema built-in type the XBT is derived from, or null when it is derived from none
+     */
+    private String builtInAncestorOf(XbtSummaryRecord xbt) {
+        XbtSummaryRecord current = xbt;
+        while (current != null && !current.builtInType().startsWith(XSD_NAMESPACE.getPrefix() + ":")) {
+            current = (current.subTypeOfXbtId() != null) ? generationContext.getXbt(current.subTypeOfXbtId()) : null;
+        }
+        return (current != null) ? current.builtInType() : null;
     }
 
     public void addXbtSimpleType(XbtSummaryRecord xbt) {
@@ -1408,6 +1528,18 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             xbtNode.setAttribute("id", ID_ATTRIBUTE_PREFIX + ScoreGuidUtils.randomGuid());
         }
 
+        Element content = parseXbtSchemaDefinition(xbt);
+        for (Content child : content.removeContent()) {
+            xbtNode.addContent(child);
+        }
+
+        if (baseXbt != null && hasLength(baseXbt.schemaDefinition())) {
+            qualifyBaseXbtReferences(xbtNode, baseXbt.builtInType());
+        }
+        return xbtNode;
+    }
+
+    private Element parseXbtSchemaDefinition(XbtSummaryRecord xbt) {
         try {
             StringBuilder sb = new StringBuilder();
             // To read the content, it must has defined 'xsd:schema' as a parent.
@@ -1416,19 +1548,10 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
             sb.append(xbt.schemaDefinition());
             sb.append("</xsd:schema>");
 
-            Element content = new SAXBuilder().build(
-                    new StringReader(sb.toString())).getRootElement();
-            for (Content child : content.removeContent()) {
-                xbtNode.addContent(child);
-            }
+            return new SAXBuilder().build(new StringReader(sb.toString())).getRootElement();
         } catch (JDOMException | IOException e) {
-            throw new IllegalStateException("Error occurs while the schema content loads for " + name, e);
+            throw new IllegalStateException("Error occurs while the schema content loads for " + xbt.builtInType(), e);
         }
-
-        if (baseXbt != null && hasLength(baseXbt.schemaDefinition())) {
-            qualifyBaseXbtReferences(xbtNode, baseXbt.builtInType());
-        }
-        return xbtNode;
     }
 
     /**
@@ -1477,7 +1600,12 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
 
                     generateAgencyList(agencyIdList, agencyListTypeName);
                     if (StringUtils.hasLength(agencyListTypeName)) {
-                        eNode.setAttribute("type", qualified(agencyListTypeName));
+                        if (bbieScList.isEmpty()) {
+                            eNode.setAttribute("type", qualified(agencyListTypeName));
+                        } else {
+                            eNode = generateBDT(bbie, eNode, agencyListTypeName);
+                            eNode = generateSCs(bbie, eNode, bbieScList);
+                        }
                     }
                 } else {
                     if (bbie.primitiveRestriction().xbtManifestId() == null) {
@@ -1508,13 +1636,25 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
                 }
             }
         } else {
-            List<BbieScSummaryRecord> bbieScList = generationContext.queryBBIESCs(bbie);
+            // An XML attribute has a simple type only: it cannot carry the supplementary components as attributes of its own.
+            if (generationContext.queryBBIESCs(bbie).stream().anyMatch(bbieSc -> bbieSc.cardinality().max() != 0)) {
+                logger.warn("The supplementary components of the BBIE {} are not in the schema, because it is an XML attribute.",
+                        bbie.getGuid());
+            }
+            eNode = createAttributeNodeForBBIE(bbie, parent);
+
             CodeListSummaryRecord codeList = generationContext.getCodeList(bbie.primitiveRestriction().codeListManifestId());
-            if (codeList == null) {
+            if (codeList != null) {
+                generateCodeList(codeList, bbie);
+
+                AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
+                String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
+                if (StringUtils.hasLength(codeListTypeName)) {
+                    eNode.setAttribute("type", qualified(codeListTypeName));
+                }
+            } else {
                 AgencyIdListSummaryRecord agencyIdList = generationContext.getAgencyIdList(bbie);
                 if (agencyIdList != null) {
-                    eNode = createAttributeNodeForBBIE(bbie, parent);
-
                     AgencyIdListValueSummaryRecord agencyIdListValue =
                             generationContext.findAgencyIdListValue(agencyIdList.agencyIdListValueManifestId());
                     String agencyListTypeName = getAgencyListTypeName(agencyIdList, agencyIdListValue);
@@ -1523,45 +1663,10 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
                     if (StringUtils.hasLength(agencyListTypeName)) {
                         eNode.setAttribute("type", qualified(agencyListTypeName));
                     }
+                } else if (bbie.primitiveRestriction().xbtManifestId() == null) {
+                    eNode = setBBIE_Attr_Type(bdt, eNode);
                 } else {
-                    if (bbie.primitiveRestriction().xbtManifestId() == null) {
-                        if (bbieScList.isEmpty()) {
-                            eNode = createAttributeNodeForBBIE(bbie, parent);
-                            eNode = setBBIE_Attr_Type(bdt, eNode);
-                        } else {
-                            eNode = generateBDT(bbie, eNode);
-                        }
-                    } else {
-                        if (bbieScList.isEmpty()) {
-                            eNode = createAttributeNodeForBBIE(bbie, parent);
-                            eNode = setBBIE_Attr_Type(bbie, bdt, eNode);
-                        } else {
-                            eNode = generateBDT(bbie, eNode);
-                        }
-                    }
-                }
-            } else {
-                eNode = createAttributeNodeForBBIE(bbie, parent);
-
-                generateCodeList(codeList, bbie);
-
-                if (bbieScList.isEmpty()) {
-                    AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
-                    String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
-                    if (StringUtils.hasLength(codeListTypeName)) {
-                        eNode.setAttribute("type", qualified(codeListTypeName));
-                    }
-                    return eNode;
-                } else {
-                    if (bbie.primitiveRestriction().xbtManifestId() == null) {
-                        eNode = setBBIE_Attr_Type(bdt, eNode);
-                    } else {
-                        AgencyIdListValueSummaryRecord agencyIdListValue = generationContext.findAgencyIdListValue(codeList.agencyIdListValueManifestId());
-                        String codeListTypeName = getCodeListTypeName(codeList, agencyIdListValue);
-                        if (StringUtils.hasLength(codeListTypeName)) {
-                            eNode.setAttribute("type", qualified(codeListTypeName));
-                        }
-                    }
+                    eNode = setBBIE_Attr_Type(bbie, bdt, eNode);
                 }
             }
         }
@@ -1644,11 +1749,13 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
     }
 
     public Element handleBBIESCvalue(BbieScSummaryRecord bbieSc, Element aNode) {
+        boolean required = bbieSc.cardinality().min() >= 1;
         //Handle gSC[i]
         if (bbieSc.valueConstraint() != null) {
             if (hasLength(bbieSc.valueConstraint().fixedValue())) {
                 aNode.setAttribute("fixed", bbieSc.valueConstraint().fixedValue());
-            } else if (hasLength(bbieSc.valueConstraint().defaultValue())) {
+            } else if (!required && hasLength(bbieSc.valueConstraint().defaultValue())) {
+                // Attribute 'default' is not allowed when use="required" in <xsd:attribute>
                 aNode.setAttribute("default", bbieSc.valueConstraint().defaultValue());
             }
         }
@@ -1660,7 +1767,7 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         DtSummaryRecord dt = generationContext.getDt(dtSc.ownerDtManifestId());
         String representationTerm = dtSc.representationTerm();
         String propertyTerm = dtSc.propertyTerm();
-        aNode.setAttribute("name", toName(propertyTerm, representationTerm, rt -> {
+        aNode.setAttribute("name", XmlNameSanitizer.sanitizeNCName(toName(propertyTerm, representationTerm, rt -> {
             if ("Text".equals(rt)) {
                 return "";
             }
@@ -1668,9 +1775,9 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
                 return "ID";
             }
             return rt;
-        }, false));
+        }, false)));
 
-        if (bbieSc.cardinality().min() >= 1) {
+        if (required) {
             aNode.setAttribute("use", "required");
         } else {
             aNode.setAttribute("use", "optional");
@@ -2453,6 +2560,11 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         }
 
         @Override
+        public String getBusinessTerm() {
+            return asbiep.bizTerm();
+        }
+
+        @Override
         public String getRemark() {
             return asbiep.remark();
         }
@@ -2620,6 +2732,11 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         }
 
         @Override
+        public String getBusinessTerm() {
+            return bbiep.bizTerm();
+        }
+
+        @Override
         public String getRemark() {
             return bbiep.remark();
         }
@@ -2707,6 +2824,11 @@ public class BieXMLGenerateExpression implements BieGenerateExpression, Initiali
         @Override
         public String getRepresentationTermName() {
             return dtSc.representationTerm();
+        }
+
+        @Override
+        public String getBusinessTerm() {
+            return bbieSc.bizTerm();
         }
 
         @Override

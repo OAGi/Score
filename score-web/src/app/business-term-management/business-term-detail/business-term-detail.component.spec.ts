@@ -1,6 +1,6 @@
-import {vi} from 'vitest';
-import {of} from 'rxjs';
-import {BusinessTermDetailComponent} from './business-term-detail.component';
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { BusinessTermDetailComponent } from './business-term-detail.component';
 
 /**
  * #1754: the edit form is the client half of the catalog-uniqueness contract. A business term is
@@ -13,7 +13,7 @@ describe('BusinessTermDetailComponent (#1754 uniqueness gating + discard)', () =
 
   function detailCtx(): any {
     const ctx: any = {
-      businessTerm: {businessTermId: 1, businessTerm: 'Ship To', externalReferenceUri: 'http://ref/1'},
+      businessTerm: { businessTermId: 1, businessTerm: 'Ship To', externalReferenceUri: 'http://ref/1' },
       hashCode: 0,
       service: {
         // No checkNameUniqueness — update() must not call it (name alone is not a uniqueness key).
@@ -21,12 +21,12 @@ describe('BusinessTermDetailComponent (#1754 uniqueness gating + discard)', () =
         update: vi.fn().mockReturnValue(of({})),
         delete: vi.fn().mockReturnValue(of({})),
       },
-      snackBar: {open: vi.fn()},
-      router: {navigateByUrl: vi.fn()},
-      titleService: {setTitle: vi.fn(), getTitle: vi.fn()},
+      snackBar: { open: vi.fn() },
+      router: { navigateByUrl: vi.fn() },
+      titleService: { setTitle: vi.fn(), getTitle: vi.fn() },
       confirmDialogService: {
-        newConfig: vi.fn().mockImplementation(() => ({data: {}})),
-        open: vi.fn().mockReturnValue({afterClosed: () => of(undefined)}),
+        newConfig: vi.fn().mockImplementation(() => ({ data: {} })),
+        open: vi.fn().mockReturnValue({ afterClosed: () => of(undefined) }),
       },
     };
     const proto = BusinessTermDetailComponent.prototype as any;
@@ -63,11 +63,11 @@ describe('BusinessTermDetailComponent (#1754 uniqueness gating + discard)', () =
   it('discard removes the term only after the confirmation is accepted; cancel is a no-op', () => {
     const ctx = detailCtx();
 
-    ctx.confirmDialogService.open.mockReturnValue({afterClosed: () => of(false)});
+    ctx.confirmDialogService.open.mockReturnValue({ afterClosed: () => of(false) });
     ctx.discard();
     expect(ctx.service.delete).not.toHaveBeenCalled();
 
-    ctx.confirmDialogService.open.mockReturnValue({afterClosed: () => of(true)});
+    ctx.confirmDialogService.open.mockReturnValue({ afterClosed: () => of(true) });
     ctx.discard();
     expect(ctx.service.delete).toHaveBeenCalledWith(1);
   });

@@ -10,36 +10,17 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.oagi.score.e2e.BaseTest;
 import org.oagi.score.e2e.api.CoreComponentAPI;
 import org.oagi.score.e2e.menu.BIEMenu;
-import org.oagi.score.e2e.obj.ACCObject;
-import org.oagi.score.e2e.obj.ASCCPObject;
-import org.oagi.score.e2e.obj.AppUserObject;
-import org.oagi.score.e2e.obj.BusinessContextObject;
-import org.oagi.score.e2e.obj.LibraryObject;
-import org.oagi.score.e2e.obj.NamespaceObject;
-import org.oagi.score.e2e.obj.OpenAPIDocumentObject;
-import org.oagi.score.e2e.obj.ReleaseObject;
-import org.oagi.score.e2e.obj.TopLevelASBIEPObject;
+import org.oagi.score.e2e.obj.*;
 import org.oagi.score.e2e.page.HomePage;
-import org.oagi.score.e2e.page.oas.AddBIEForOpenAPIDocumentDialog;
-import org.oagi.score.e2e.page.oas.AddOperationForOpenAPIDocumentDialog;
-import org.oagi.score.e2e.page.oas.EditOpenAPIDocumentPage;
-import org.oagi.score.e2e.page.oas.OasSecurityRequirementDialog;
-import org.oagi.score.e2e.page.oas.OasSecuritySchemeDialog;
-import org.oagi.score.e2e.page.oas.OpenAPIDocumentExport;
-import org.oagi.score.e2e.page.oas.OpenAPIDocumentPage;
+import org.oagi.score.e2e.page.oas.*;
 import org.openqa.selenium.WebElement;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oagi.score.e2e.impl.PageHelper.getSnackBarMessage;
-import static org.oagi.score.e2e.impl.PageHelper.getText;
-import static org.oagi.score.e2e.impl.PageHelper.sendKeys;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.oagi.score.e2e.impl.PageHelper.*;
 
 /**
  * Test Case 43.8 - Configure OpenAPI Security Schemes (Issue #1729).

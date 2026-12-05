@@ -1,10 +1,10 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core';
-import {TextFieldModule} from '@angular/cdk/text-field';
-import {FormsModule} from '@angular/forms';
-import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
-import {EMPTY, Subject} from 'rxjs';
-import {catchError, debounceTime, switchMap, takeUntil} from 'rxjs/operators';
-import {FilenameExpressionSuggestions, SettingsApplicationSettingsService} from './domain/settings-application-settings.service';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { TextFieldModule } from '@angular/cdk/text-field';
+import { FormsModule } from '@angular/forms';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, debounceTime, switchMap, takeUntil } from 'rxjs/operators';
+import { FilenameExpressionSuggestions, SettingsApplicationSettingsService } from './domain/settings-application-settings.service';
 
 interface Candidate {
   label: string;
@@ -19,10 +19,10 @@ interface Candidate {
  * which also validates the expression, answers with the completions, so the two cannot disagree.
  */
 @Component({
-  selector: 'score-filename-expression-input',
-  templateUrl: './filename-expression-input.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, MatAutocompleteModule, TextFieldModule]
+  imports: [FormsModule, MatAutocompleteModule, TextFieldModule],
+  selector: 'score-filename-expression-input',
+  templateUrl: './filename-expression-input.component.html'
 })
 export class FilenameExpressionInputComponent implements OnInit, OnDestroy {
 
@@ -49,7 +49,7 @@ export class FilenameExpressionInputComponent implements OnInit, OnDestroy {
     this.request$.pipe(
       debounceTime(150),
       // a newer request supersedes the one in flight, so a late answer never overwrites the suggestions for the caret now
-      switchMap(({text, caret}) => this.settingsService
+      switchMap(({ text, caret }) => this.settingsService
         .suggestFilenameExpression(this.type, text, caret, this.duplicateHandler)
         .pipe(catchError(() => {
           this.candidates = [];
@@ -73,7 +73,7 @@ export class FilenameExpressionInputComponent implements OnInit, OnDestroy {
   requestSuggestions() {
     const input = this.field?.nativeElement;
     if (input) {
-      this.request$.next({text: input.value, caret: input.selectionStart ?? input.value.length});
+      this.request$.next({ text: input.value, caret: input.selectionStart ?? input.value.length });
     }
   }
 

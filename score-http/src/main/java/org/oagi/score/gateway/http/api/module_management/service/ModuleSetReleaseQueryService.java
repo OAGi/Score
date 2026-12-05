@@ -1,13 +1,7 @@
 package org.oagi.score.gateway.http.api.module_management.service;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
+import com.networknt.schema.*;
 import com.networknt.schema.Error;
-import com.networknt.schema.InputFormat;
-import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaLocation;
-import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.dialect.Dialects;
 import org.apache.commons.io.FileUtils;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
@@ -15,15 +9,13 @@ import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
+import org.oagi.score.gateway.http.api.cc_management.service.ComponentWordDictionary;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListManifestId;
 import org.oagi.score.gateway.http.api.export.ExportContext;
-import org.oagi.score.gateway.http.api.export.impl.DefaultExportContextBuilder;
-import org.oagi.score.gateway.http.api.export.impl.ExportSchemaModuleVisitor;
-import org.oagi.score.gateway.http.api.export.impl.JSONExportSchemaModuleVisitor;
-import org.oagi.score.gateway.http.api.export.impl.XMLExportSchemaModuleVisitor;
+import org.oagi.score.gateway.http.api.export.impl.*;
 import org.oagi.score.gateway.http.api.export.model.JsonSchemaNamingStrategy;
-import org.oagi.score.gateway.http.api.export.model.SchemaNamingStrategy;
 import org.oagi.score.gateway.http.api.export.model.SchemaModule;
+import org.oagi.score.gateway.http.api.export.model.SchemaNamingStrategy;
 import org.oagi.score.gateway.http.api.export.model.XmlSchemaNamingStrategy;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.module_management.controller.payload.ExportModuleSetReleaseResponse;
@@ -39,11 +31,14 @@ import org.oagi.score.gateway.http.api.module_management.repository.ModuleSetRel
 import org.oagi.score.gateway.http.api.module_management.repository.criteria.ModuleSetReleaseListFilterCriteria;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.model.event.EventListenerContainer;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Zip;
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RLock;
@@ -57,24 +52,26 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.xml.validation.SchemaFactory;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
 public class ModuleSetReleaseQueryService implements InitializingBean {
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
@@ -131,6 +128,20 @@ public class ModuleSetReleaseQueryService implements InitializingBean {
             ScoreUser requester, ModuleSetReleaseListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
         return moduleSetReleaseQuery(requester).getModuleSetReleaseList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * Like {@link #getModuleSetReleaseList}, but when the name search finds nothing, the list is searched again with its
+     * spelling corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<ModuleSetReleaseListEntryRecord> getModuleSetReleaseListCorrectingSpelling(
+            ScoreUser requester, ModuleSetReleaseListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        return spellingCorrectingSearch.search(
+                getModuleSetReleaseList(requester, filterCriteria, pageRequest), filterCriteria.name(),
+                term -> getModuleSetReleaseList(requester, filterCriteria.withName(term), pageRequest),
+                () -> moduleSetReleaseQuery(requester).getDistinctModuleSetReleaseNameList(),
+                () -> componentWordDictionary.get(requester));
     }
 
     public boolean hasSameNameModuleSetRelease(
@@ -469,10 +480,10 @@ public class ModuleSetReleaseQueryService implements InitializingBean {
 
         String fileName = moduleSet.name().replace(" ", "");
         File baseDirectory = TempFiles.newDirectory();
-        File rootDirectory = new File(baseDirectory, fileName);
-        FileUtils.forceMkdir(rootDirectory);
 
         try {
+            File rootDirectory = ExportFilePaths.moduleSetDirectory(baseDirectory, fileName, moduleSet.name());
+            FileUtils.forceMkdir(rootDirectory);
             List<File> files = exportModuleSetReleaseWithoutCompression(
                     requester, moduleSetReleaseId, rootDirectory, normalizedExpressionOption, expressionVersion);
             File zipFile = Zip.compressionHierarchy(baseDirectory, files);

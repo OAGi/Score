@@ -9,12 +9,15 @@ import org.oagi.score.gateway.http.api.code_list_management.model.*;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.common.model.AccessPrivilege;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface CodeListQueryRepository {
 
@@ -30,6 +33,26 @@ public interface CodeListQueryRepository {
     CodeListSummaryRecord getCodeListSummary(
             CodeListManifestId codeListManifestId);
 
+    /**
+     * The name of the Agency ID List that the value belongs to when that list is in {@code Deleted} state, or
+     * {@code null} when the value is {@code null}, or its list is not deleted.
+     */
+    String getDeletedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId);
+
+    /**
+     * The name of the Agency ID List that the value belongs to when that list is in neither {@code Production} nor
+     * {@code Published} state, or {@code null} when the value is {@code null}, or its list is in one of them.
+     */
+    String getUnfinishedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId);
+
+    /**
+     * Counts the code lists of each release of the library; a release that has none is left out.
+     *
+     * @param access           keeps what the list keeps for it; {@code null} for all.
+     * @param ownedByDeveloper {@code true} or {@code false} to count only the code lists of developers or of end users; {@code null} for all.
+     */
+    List<ReleaseCountRecord> getCodeListCountList(LibraryId libraryId, AccessPrivilege access, Boolean ownedByDeveloper);
+
     List<CodeListSummaryRecord> getCodeListSummaryList();
 
     List<CodeListSummaryRecord> getCodeListSummaryList(ReleaseId releaseId);
@@ -39,22 +62,16 @@ public interface CodeListQueryRepository {
     List<CodeListSummaryRecord> getCodeListSummaryList(LibraryId libraryId, String releaseNum, CcState state);
 
     /**
-     * Returns code lists explicitly linked to the DT, including their related
-     * manifests. Callers must consult {@link #hasCodeListAvailabilityByDtManifestId}
-     * before treating an empty result as an unrestricted release-wide lookup.
+     * Every Code List of the release, with what it takes to decide whether it can be offered for a node and which list of
+     * another release it matches (no values), ordered by manifest.
      */
-    List<CodeListSummaryRecord> availableCodeListByDtManifestId(DtManifestId dtManifestId, List<CcState> states);
+    List<org.oagi.score.gateway.http.api.cc_management.model.ValueListCandidate<CodeListManifestId>> getCodeListCandidateList(ReleaseId releaseId);
 
-    /**
-     * Returns code lists explicitly linked to the DT_SC, including their
-     * related manifests. Callers must consult {@link #hasCodeListAvailabilityByDtScManifestId}
-     * before treating an empty result as an unrestricted release-wide lookup.
-     */
-    List<CodeListSummaryRecord> availableCodeListByDtScManifestId(DtScManifestId dtScManifestId, List<CcState> states);
+    /** The manifest of every Code List that an approved primitive of the DT names, whatever state the list is in. */
+    Set<CodeListManifestId> getNamedCodeListManifestIdsByDtManifestId(DtManifestId dtManifestId);
 
-    boolean hasCodeListAvailabilityByDtManifestId(DtManifestId dtManifestId);
-
-    boolean hasCodeListAvailabilityByDtScManifestId(DtScManifestId dtScManifestId);
+    /** The manifest of every Code List that an approved primitive of the DT_SC names, whatever state the list is in. */
+    Set<CodeListManifestId> getNamedCodeListManifestIdsByDtScManifestId(DtScManifestId dtScManifestId);
 
     /**
      * Returns the top-level BIEs that currently assign the given code list.
@@ -83,6 +100,11 @@ public interface CodeListQueryRepository {
 
     ResultAndCount<CodeListListEntryRecord> getCodeListList(
             CodeListListFilterCriteria filterCriteria, PageRequest pageRequest);
+
+    /**
+     * The distinct names of the code lists of every release, which the list is searched by.
+     */
+    List<String> getDistinctCodeListNameList();
 
     boolean hasRecordsByNamespaceId(NamespaceId namespaceId);
 

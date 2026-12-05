@@ -1,9 +1,5 @@
 package org.oagi.score.gateway.http.api.bie_management.service.generate_expression.openapi;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.json.JsonMapper;
 import com.google.common.collect.ImmutableMap;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListSummaryRecord;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueSummaryRecord;
@@ -18,6 +14,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieSummaryReco
 import org.oagi.score.gateway.http.api.bie_management.model.bbie_sc.BbieScSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.GenerationContext;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper;
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.PrimitiveValues;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccSummaryRecord;
@@ -35,12 +32,17 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.*;
-import static org.springframework.beans.factory.config.ConfigurableBeanFactory.SCOPE_PROTOTYPE;
 
 /**
  * Builds the {@code #/components/schemas} of an OpenAPI document from BIEs: the schema of a top-level BIE and of the
@@ -159,9 +161,15 @@ public class BieOpenApiSchemaBuilder {
             parentRequired.add(name);
         }
 
+        // The Context Definition belongs to this association, so the schema of the reused BIE does not carry it.
+        String reusedDefinition = (reused && bieDefinition) ? asbie.definition() : null;
+
         if (reused) {
             String ref = reference(asbiep);
             properties.put("$ref", ref);
+            if (!isArray && StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+            }
             // A nillable ASBIE that reuses another BIE is nillable like any other ASBIE.
             properties = dialect.asbie(allOf(properties), asbie, isNillable);
         } else {
@@ -202,6 +210,9 @@ public class BieOpenApiSchemaBuilder {
             if (StringUtils.hasLength(description)) {
                 properties.put("description", description);
             }
+            if (StringUtils.hasLength(reusedDefinition)) {
+                properties.put("description", reusedDefinition);
+            }
 
             properties.put("type", "array");
 
@@ -222,8 +233,8 @@ public class BieOpenApiSchemaBuilder {
             properties.put("items", items);
 
             // Issue #1483
-            // make a global property for an array
-            if (reused) {
+            // make a global property for an array, unless it holds the definition of this association
+            if (reused && !StringUtils.hasLength(reusedDefinition)) {
                 properties = makeGlobalPropertyIfArray(resolveReusedSchemaName(asbiep), properties);
             }
         }
@@ -244,8 +255,10 @@ public class BieOpenApiSchemaBuilder {
         }
 
         String nameForList = name + "List";
-        if (!schemas.containsKey(nameForList)) {
-            schemas.put(nameForList, properties);
+        // The array also holds what belongs to one association (such as nillable), so only an identical one is shared.
+        Object shared = schemas.putIfAbsent(nameForList, properties);
+        if (shared != null && !shared.equals(properties)) {
+            return properties;
         }
 
         Map<String, Object> refProperties = new HashMap<>();
@@ -476,6 +489,11 @@ public class BieOpenApiSchemaBuilder {
 
         // Issue #564
         String ref = getReference(bbie, bdt);
+        if (ref == null) {
+            // A code list or an agency ID list value stays a string.
+            PrimitiveValues.adaptValueConstraint(properties, toProperties(xbt).get("type"));
+            PrimitiveValues.adaptExample(properties, toProperties(xbt).get("type"));
+        }
         List<BbieScSummaryRecord> bbieScList = generationContext.queryBBIESCs(bbie)
                 .stream().filter(e -> e.cardinality().max() != 0).collect(Collectors.toList());
         if (bbieScList.isEmpty()) {
@@ -762,6 +780,8 @@ public class BieOpenApiSchemaBuilder {
         }
 
         if (ref == null) {
+            PrimitiveValues.adaptValueConstraint(properties, toProperties(xbt).get("type"));
+            PrimitiveValues.adaptExample(properties, toProperties(xbt).get("type"));
             Map<String, Object> content = applyFacet(toProperties(xbt), bbieSc.facet());
             properties.putAll(content);
         } else {

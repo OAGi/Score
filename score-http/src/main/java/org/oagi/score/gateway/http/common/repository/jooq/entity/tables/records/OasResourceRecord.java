@@ -4,12 +4,12 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records;
 
 
-import java.time.LocalDateTime;
-
 import org.jooq.Record1;
 import org.jooq.impl.UpdatableRecordImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasResource;
+
+import java.time.LocalDateTime;
 
 
 /**
@@ -57,7 +57,8 @@ public class OasResourceRecord extends UpdatableRecordImpl<OasResourceRecord> {
 
     /**
      * Setter for <code>oas_resource.path</code>. The OpenAPI path (resource
-     * name) for this resource; defaults to the BIE name.
+     * name) for this resource; by default made from the business context and
+     * the BIE name. Case-sensitive: /Pets and /pets are two paths.
      */
     public void setPath(String value) {
         set(2, value);
@@ -65,7 +66,8 @@ public class OasResourceRecord extends UpdatableRecordImpl<OasResourceRecord> {
 
     /**
      * Getter for <code>oas_resource.path</code>. The OpenAPI path (resource
-     * name) for this resource; defaults to the BIE name.
+     * name) for this resource; by default made from the business context and
+     * the BIE name. Case-sensitive: /Pets and /pets are two paths.
      */
     public String getPath() {
         return (String) get(2);

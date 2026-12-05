@@ -4,13 +4,13 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records;
 
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
 import org.jooq.Record1;
 import org.jooq.impl.UpdatableRecordImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Asbie;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 
 /**
@@ -268,7 +268,7 @@ public class AsbieRecord extends UpdatableRecordImpl<AsbieRecord> {
 
     /**
      * Setter for <code>asbie.last_updated_by</code>. A foreign key referring to
-     * the user who has last updated the ASBIE record. 
+     * the user who has last updated the ASBIE record.
      */
     public void setLastUpdatedBy(ULong value) {
         set(13, value);
@@ -276,7 +276,7 @@ public class AsbieRecord extends UpdatableRecordImpl<AsbieRecord> {
 
     /**
      * Getter for <code>asbie.last_updated_by</code>. A foreign key referring to
-     * the user who has last updated the ASBIE record. 
+     * the user who has last updated the ASBIE record.
      */
     public ULong getLastUpdatedBy() {
         return (ULong) get(13);

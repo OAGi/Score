@@ -1,8 +1,8 @@
-import type {Signal} from '@angular/core';
-import type {MatSort} from '@angular/material/sort';
-import type {MatTable} from '@angular/material/table';
-import type {QuerySort} from './table-query';
-import type {TableColumnsState} from './table-columns-state';
+import type { Signal } from '@angular/core';
+import type { MatSort } from '@angular/material/sort';
+import type { MatTable } from '@angular/material/table';
+import type { QuerySort } from './table-query';
+import type { TableColumnsState } from './table-columns-state';
 
 /**
  * What `score-table-view` offers to what is placed inside it (column definitions, header cells, cells, the table) and to a page that

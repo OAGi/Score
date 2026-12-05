@@ -1,11 +1,11 @@
-import {NO_ERRORS_SCHEMA} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatDialogRef} from '@angular/material/dialog';
-import {Subject} from 'rxjs';
-import {vi} from 'vitest';
-import {PasskeyOfferDialogComponent} from './passkey-offer-dialog.component';
-import {PasskeyService} from '../../authentication/passkey/passkey.service';
-import {PasskeyCancelledError} from '../../authentication/passkey/passkey';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialogRef } from '@angular/material/dialog';
+import { Subject } from 'rxjs';
+import { vi } from 'vitest';
+import { PasskeyOfferDialogComponent } from './passkey-offer-dialog.component';
+import { PasskeyService } from '../../authentication/passkey/passkey.service';
+import { PasskeyCancelledError } from '../../authentication/passkey/passkey';
 
 describe('PasskeyOfferDialogComponent', () => {
   let fixture: ComponentFixture<PasskeyOfferDialogComponent>;
@@ -18,13 +18,13 @@ describe('PasskeyOfferDialogComponent', () => {
   beforeEach(() => {
     backdrop = new Subject<void>();
     keys = new Subject<{ key: string }>();
-    dialogRef = {close: vi.fn(), disableClose: false, backdropClick: () => backdrop, keydownEvents: () => keys};
-    passkey = {register: vi.fn().mockResolvedValue(undefined)};
+    dialogRef = { close: vi.fn(), disableClose: false, backdropClick: () => backdrop, keydownEvents: () => keys };
+    passkey = { register: vi.fn().mockResolvedValue(undefined) };
     TestBed.configureTestingModule({
-      declarations: [PasskeyOfferDialogComponent],
+      imports: [PasskeyOfferDialogComponent],
       providers: [
-        {provide: MatDialogRef, useValue: dialogRef},
-        {provide: PasskeyService, useValue: passkey}
+        { provide: MatDialogRef, useValue: dialogRef },
+        { provide: PasskeyService, useValue: passkey }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     });
@@ -134,14 +134,14 @@ describe('PasskeyOfferDialogComponent', () => {
 
   describe('closing with Escape or a click outside', () => {
     it('counts as "Not now" before anything was created', () => {
-      keys.next({key: 'Escape'});
+      keys.next({ key: 'Escape' });
       expect(dialogRef.close).toHaveBeenLastCalledWith('later');
       backdrop.next();
       expect(dialogRef.close).toHaveBeenLastCalledWith('later');
     });
 
     it('ignores other keys', () => {
-      keys.next({key: 'a'});
+      keys.next({ key: 'a' });
       expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
@@ -150,7 +150,7 @@ describe('PasskeyOfferDialogComponent', () => {
       }));
       component.create();
 
-      keys.next({key: 'Escape'});
+      keys.next({ key: 'Escape' });
       backdrop.next();
 
       expect(dialogRef.close).not.toHaveBeenCalled();
@@ -158,7 +158,7 @@ describe('PasskeyOfferDialogComponent', () => {
 
     it('counts as done once the passkey exists, not as "Not now"', async () => {
       await component.create();
-      keys.next({key: 'Escape'});
+      keys.next({ key: 'Escape' });
       expect(dialogRef.close).toHaveBeenLastCalledWith('created');
     });
   });

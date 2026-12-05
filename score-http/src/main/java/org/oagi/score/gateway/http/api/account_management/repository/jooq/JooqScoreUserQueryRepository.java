@@ -17,9 +17,7 @@ import static org.jooq.impl.DSL.and;
 import static org.jooq.impl.DSL.noCondition;
 import static org.oagi.score.gateway.http.common.model.ScoreRole.*;
 import static org.oagi.score.gateway.http.common.model.ScoreUser.SYSTEM_USER_ID;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_OAUTH2_USER;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.APP_USER;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.OAUTH2_APP;
+import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 
 public class JooqScoreUserQueryRepository extends JooqBaseRepository implements ScoreUserQueryRepository {
 

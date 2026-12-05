@@ -43,7 +43,7 @@ export function describeFromUserAgent(userAgent: string): BrowserDescription {
           : /Linux/.test(ua) ? 'Linux'
             : undefined;
 
-  return {browser, version, os};
+  return { browser, version, os };
 }
 
 /** Puts the parts together, leaving out what is not known. */

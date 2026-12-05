@@ -33,4 +33,10 @@ public interface AccountQueryRepository {
 
     AppOauth2User getPendingBySub(String providerName, String sub);
 
+    /**
+     * Whether something refers to the user that keeps the account from being removed: data that it created, updated or owns,
+     * or a message that it sent.
+     */
+    boolean hasData(UserId userId);
+
 }

@@ -1,4 +1,4 @@
-import {ReleaseCreateComponent} from './release-create.component';
+import { ReleaseCreateComponent } from './release-create.component';
 
 describe('ReleaseCreateComponent', () => {
   it('should be defined', () => {

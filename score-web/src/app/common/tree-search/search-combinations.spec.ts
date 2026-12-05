@@ -1,14 +1,14 @@
-import {parseSearchExpression} from './search-expression';
-import {PathPattern} from './path-pattern';
-import {predicateTail} from './search-grammar';
-import {BIE_SEARCH_ATTRIBUTES, COMPONENT_SEARCH_ATTRIBUTES, MODEL_BROWSER_SEARCH_ATTRIBUTES, SearchAttribute, suggestSearch} from './search-suggest';
+import { parseSearchExpression } from './search-expression';
+import { PathPattern } from './path-pattern';
+import { predicateTail } from './search-grammar';
+import { BIE_SEARCH_ATTRIBUTES, COMPONENT_SEARCH_ATTRIBUTES, MODEL_BROWSER_SEARCH_ATTRIBUTES, SearchAttribute, suggestSearch } from './search-suggest';
 
 /**
  * Every combination of the parts of a search expression, each judged against an answer worked out here without the parser:
  * comparisons, cardinalities, boolean trees, paths, and what the field suggests (every suggestion, followed to the end).
  */
 
-type Node = {name: string, [attribute: string]: string | number | boolean | undefined};
+type Node = { name: string, [attribute: string]: string | number | boolean | undefined };
 
 /** Whether a node, alone in its tree, is selected by an expression that asks about its attributes only. */
 function selects(expr: string, node: Node): boolean {
@@ -29,15 +29,15 @@ function errorOf(expr: string): string | undefined {
 const OPERATORS = ['=', '!=', '<', '<=', '>', '>='] as const;
 type Operator = typeof OPERATORS[number];
 
-const NODE: Node = {name: 'Code', type: 'ACC', state: 'Published', used: true, deprecated: false, qty: 5, ratio: 2.5, guid: '6f3a', empty: ''};
+const NODE: Node = { name: 'Code', type: 'ACC', state: 'Published', used: true, deprecated: false, qty: 5, ratio: 2.5, guid: '6f3a', empty: '' };
 
 /** How a value is written and what it is: a number, a flag or a text. */
-const VALUES: {written: string, value: string | number | boolean}[] = [
-  {written: 'ACC', value: 'ACC'}, {written: 'acc', value: 'acc'}, {written: '"ACC"', value: 'ACC'}, {written: '\'ACC\'', value: 'ACC'},
-  {written: 'ASCCP', value: 'ASCCP'}, {written: '"Published"', value: 'Published'}, {written: '"published"', value: 'published'},
-  {written: '5', value: 5}, {written: '5.0', value: 5}, {written: '4', value: 4}, {written: '6', value: 6}, {written: '2.5', value: 2.5},
-  {written: '-1', value: -1}, {written: '"5"', value: '5'}, {written: 'true', value: true}, {written: 'false', value: false},
-  {written: 'TRUE', value: true}, {written: '"6f3a"', value: '6f3a'}, {written: '6f3a', value: '6f3a'}, {written: '6', value: 6}
+const VALUES: { written: string, value: string | number | boolean }[] = [
+  { written: 'ACC', value: 'ACC' }, { written: 'acc', value: 'acc' }, { written: '"ACC"', value: 'ACC' }, { written: '\'ACC\'', value: 'ACC' },
+  { written: 'ASCCP', value: 'ASCCP' }, { written: '"Published"', value: 'Published' }, { written: '"published"', value: 'published' },
+  { written: '5', value: 5 }, { written: '5.0', value: 5 }, { written: '4', value: 4 }, { written: '6', value: 6 }, { written: '2.5', value: 2.5 },
+  { written: '-1', value: -1 }, { written: '"5"', value: '5' }, { written: 'true', value: true }, { written: 'false', value: false },
+  { written: 'TRUE', value: true }, { written: '"6f3a"', value: '6f3a' }, { written: '6f3a', value: '6f3a' }, { written: '6', value: 6 }
 ];
 
 const ATTRIBUTES: string[] = ['type', 'state', 'used', 'deprecated', 'qty', 'ratio', 'guid', 'empty', 'missing'];
@@ -80,7 +80,7 @@ describe('every attribute compared with every operator and every value', () => {
   for (const attribute of ATTRIBUTES) {
     for (const operator of OPERATORS) {
       it(`${attribute} ${operator} ...`, () => {
-        for (const {written, value} of VALUES) {
+        for (const { written, value } of VALUES) {
           for (const spacing of [' ', '']) {
             const expr = `*[${attribute}${spacing}${operator}${spacing}${written}]`;
             expect(selects(expr, NODE), expr).toBe(oracle(attribute, operator, value));
@@ -96,39 +96,39 @@ describe('every attribute compared with every operator and every value', () => {
     expect(selects('*[missing]', NODE)).toBe(false);
     expect(selects('*[empty]', NODE)).toBe(false);
     expect(selects('*[qty]', NODE)).toBe(true);
-    expect(selects('*[qty]', {...NODE, qty: 0})).toBe(false);
+    expect(selects('*[qty]', { ...NODE, qty: 0 })).toBe(false);
   });
 
   it('a word that starts with a digit is text, and a guid is text whatever it looks like', () => {
     for (const guid of ['6f3a', '0123', '00000000000000000000000000000001', '1e5', '12ab-9']) {
-      const node = {...NODE, guid};
+      const node = { ...NODE, guid };
       expect(selects(`*[guid = ${guid}]`, node), guid).toBe(true);
       expect(selects(`*[guid = "${guid}"]`, node), guid).toBe(true);
       expect(selects(`*[guid != ${guid}]`, node), guid).toBe(false);
     }
-    expect(selects('*[guid = 1]', {...NODE, guid: '00000000000000000000000000000001'})).toBe(false);
+    expect(selects('*[guid = 1]', { ...NODE, guid: '00000000000000000000000000000001' })).toBe(false);
   });
 });
 
 // ---- cardinality -----------------------------------------------------------------------------------------------------
 
-const RANGES: {written: string, min: number, max: number}[] = [
-  {written: '0..1', min: 0, max: 1}, {written: '1..1', min: 1, max: 1}, {written: '0..0', min: 0, max: 0}, {written: '0..*', min: 0, max: Infinity},
-  {written: '1..*', min: 1, max: Infinity}, {written: '0..unbounded', min: 0, max: Infinity}, {written: '1..UNBOUNDED', min: 1, max: Infinity},
-  {written: '0..∞', min: 0, max: Infinity}, {written: '2..5', min: 2, max: 5}, {written: '"0..1"', min: 0, max: 1},
-  {written: '"1..*"', min: 1, max: Infinity}, {written: '"1 .. 2"', min: 1, max: 2}, {written: 'Optional', min: 0, max: 1},
-  {written: 'optional', min: 0, max: 1}, {written: 'Required', min: 1, max: 1}, {written: 'REQUIRED', min: 1, max: 1},
-  {written: 'Prohibited', min: 0, max: 0}, {written: '"Optional"', min: 0, max: 1}
+const RANGES: { written: string, min: number, max: number }[] = [
+  { written: '0..1', min: 0, max: 1 }, { written: '1..1', min: 1, max: 1 }, { written: '0..0', min: 0, max: 0 }, { written: '0..*', min: 0, max: Infinity },
+  { written: '1..*', min: 1, max: Infinity }, { written: '0..unbounded', min: 0, max: Infinity }, { written: '1..UNBOUNDED', min: 1, max: Infinity },
+  { written: '0..∞', min: 0, max: Infinity }, { written: '2..5', min: 2, max: 5 }, { written: '"0..1"', min: 0, max: 1 },
+  { written: '"1..*"', min: 1, max: Infinity }, { written: '"1 .. 2"', min: 1, max: 2 }, { written: 'Optional', min: 0, max: 1 },
+  { written: 'optional', min: 0, max: 1 }, { written: 'Required', min: 1, max: 1 }, { written: 'REQUIRED', min: 1, max: 1 },
+  { written: 'Prohibited', min: 0, max: 0 }, { written: '"Optional"', min: 0, max: 1 }
 ];
 
-const CARDINALITIES: {min: number, max: number}[] = [{min: 0, max: 1}, {min: 1, max: 1}, {min: 0, max: 0}, {min: 0, max: Infinity},
-  {min: 1, max: Infinity}, {min: 2, max: 5}, {min: 1, max: 2}];
+const CARDINALITIES: { min: number, max: number }[] = [{ min: 0, max: 1 }, { min: 1, max: 1 }, { min: 0, max: 0 }, { min: 0, max: Infinity },
+  { min: 1, max: Infinity }, { min: 2, max: 5 }, { min: 1, max: 2 }];
 
 describe('every cardinality written every way, against every cardinality', () => {
   for (const range of RANGES) {
     it(`cardinality = / != ${range.written}`, () => {
       for (const actual of CARDINALITIES) {
-        const node = {...NODE, cardinality_min: actual.min, cardinality_max: actual.max};
+        const node = { ...NODE, cardinality_min: actual.min, cardinality_max: actual.max };
         const same = actual.min === range.min && actual.max === range.max;
         expect(selects(`*[cardinality = ${range.written}]`, node), `= ${range.written} on ${actual.min}..${actual.max}`).toBe(same);
         expect(selects(`*[cardinality != ${range.written}]`, node), `!= ${range.written} on ${actual.min}..${actual.max}`).toBe(!same);
@@ -159,7 +159,7 @@ describe('every cardinality written every way, against every cardinality', () =>
 
   it('compares the minimum and the maximum as numbers, an unbounded maximum being above every number', () => {
     for (const actual of CARDINALITIES) {
-      const node = {...NODE, cardinality_min: actual.min, cardinality_max: actual.max};
+      const node = { ...NODE, cardinality_min: actual.min, cardinality_max: actual.max };
       for (const operator of OPERATORS) {
         for (const bound of [0, 1, 2, 5, 10]) {
           expect(selects(`*[cardinality_min ${operator} ${bound}]`, node), `min ${operator} ${bound}`).toBe(oracleNumber(actual.min, operator, bound));
@@ -191,28 +191,28 @@ describe('every cardinality written every way, against every cardinality', () =>
 
 // ---- boolean trees ---------------------------------------------------------------------------------------------------
 
-type Tree = {atom: number} | {not: Tree, style: number} | {and: [Tree, Tree]} | {or: [Tree, Tree]};
+type Tree = { atom: number } | { not: Tree, style: number } | { and: [Tree, Tree] } | { or: [Tree, Tree] };
 
 const ATOMS = ['used', 'type = ACC', 'deprecated', 'qty > 9'];
 
 const FACTS: Node[] = [
-  {name: 'A', used: true, type: 'ACC', deprecated: false, qty: 5},
-  {name: 'B', used: false, type: 'ACC', deprecated: true, qty: 12},
-  {name: 'C', used: true, type: 'BCC', deprecated: true, qty: 12},
-  {name: 'D', used: false, type: 'BCC', deprecated: false, qty: 0}
+  { name: 'A', used: true, type: 'ACC', deprecated: false, qty: 5 },
+  { name: 'B', used: false, type: 'ACC', deprecated: true, qty: 12 },
+  { name: 'C', used: true, type: 'BCC', deprecated: true, qty: 12 },
+  { name: 'D', used: false, type: 'BCC', deprecated: false, qty: 0 }
 ];
 
 function trees(depth: number): Tree[] {
-  const atoms: Tree[] = ATOMS.map((_, atom) => ({atom}));
+  const atoms: Tree[] = ATOMS.map((_, atom) => ({ atom }));
   if (depth === 0) {
     return atoms;
   }
   const smaller = trees(depth - 1);
   const built: Tree[] = [...smaller];
-  smaller.forEach(t => [0, 1, 2].forEach(style => built.push({not: t, style})));
+  smaller.forEach(t => [0, 1, 2].forEach(style => built.push({ not: t, style })));
   for (const a of smaller) {
     for (const b of smaller) {
-      built.push({and: [a, b]}, {or: [a, b]});
+      built.push({ and: [a, b] }, { or: [a, b] });
     }
   }
   return built;
@@ -240,7 +240,7 @@ function truth(tree: Tree, fact: Node): boolean {
 }
 
 describe('every boolean tree of the conditions', () => {
-  it('selects what the tree says, for every parenthesization and every kind of not', () => {
+  it('selects what the tree says, for every parenthesization and every type of not', () => {
     const all = trees(2);
     expect(all.length).toBeGreaterThan(300);
     for (const tree of all) {
@@ -254,7 +254,7 @@ describe('every boolean tree of the conditions', () => {
   it('selects what the tree says when the same conditions are written without parentheses where the precedence allows', () => {
     for (const [a, b, c] of [[0, 1, 2], [3, 1, 0], [2, 2, 1], [0, 0, 0]]) {
       for (const fact of FACTS) {
-        const t = (i: number) => truth({atom: i}, fact);
+        const t = (i: number) => truth({ atom: i }, fact);
         expect(selects(`*[${ATOMS[a]} or ${ATOMS[b]} and ${ATOMS[c]}]`, fact)).toBe(t(a) || t(b) && t(c));
         expect(selects(`*[${ATOMS[a]} and ${ATOMS[b]} or ${ATOMS[c]}]`, fact)).toBe(t(a) && t(b) || t(c));
         expect(selects(`*[not ${ATOMS[a]} and ${ATOMS[b]}]`, fact)).toBe(!t(a) && t(b));
@@ -269,8 +269,8 @@ describe('every boolean tree of the conditions', () => {
     for (const [and, or, not] of [['and', 'or', 'not'], ['AND', 'OR', 'NOT'], ['And', 'Or', 'Not']]) {
       for (const fact of FACTS) {
         expect(selects(`*[used ${and} type = ACC ${or} ${not} deprecated]`, fact))
-          .toBe(truth({and: [{atom: 0}, {atom: 1}]}, fact) || !truth({atom: 2}, fact));
-        expect(selects(`*[  used   ${and}   type=ACC  ]`, fact)).toBe(truth({and: [{atom: 0}, {atom: 1}]}, fact));
+          .toBe(truth({ and: [{ atom: 0 }, { atom: 1 }] }, fact) || !truth({ atom: 2 }, fact));
+        expect(selects(`*[  used   ${and}   type=ACC  ]`, fact)).toBe(truth({ and: [{ atom: 0 }, { atom: 1 }] }, fact));
       }
     }
   });
@@ -393,7 +393,7 @@ describe('every suggestion, followed to the end', () => {
   for (const [name, attributes] of SETS) {
     it(`leads to no dead end and no error in ${name}`, () => {
       const seen = new Set<string>();
-      let frontier = [{text: '*[', caret: 2}];
+      let frontier = [{ text: '*[', caret: 2 }];
       let states = 0;
       const closed: string[] = [];
       for (let depth = 0; depth < 5 && states < 600; depth++) {
@@ -429,7 +429,7 @@ describe('every suggestion, followed to the end', () => {
             if ((inserted.match(/"/g) ?? []).length % 2 === 0) {
               expect(predicateTail(inserted.substring(inserted.indexOf('[') + 1)), `${before} + ${item.label}`).toBeDefined();
             }
-            next.push({text, caret});
+            next.push({ text, caret });
           }
           // somewhere to go: a text that is not a condition yet, outside quotes, always has a suggestion, but for a word being typed
           if (tail && !tail.complete && suggestions.items.length === 0) {

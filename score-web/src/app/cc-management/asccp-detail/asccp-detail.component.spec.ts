@@ -1,4 +1,4 @@
-import {AsccpDetailComponent} from './asccp-detail.component';
+import { AsccpDetailComponent } from './asccp-detail.component';
 
 describe('AsccpDetailComponent', () => {
   it('should be defined', () => {

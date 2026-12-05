@@ -348,6 +348,11 @@ public class JooqCodeListCommandRepository
                     .execute();
         }
 
+        // discard assigned Code List in modules
+        dslContext().deleteFrom(MODULE_CODE_LIST_MANIFEST)
+                .where(MODULE_CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(valueOf(codeListDetails.codeListManifestId())))
+                .execute();
+
         // discard corresponding GitHub issue links (issue #1533)
         dslContext().deleteFrom(GITHUB_ISSUE_CODE_LIST_MANIFEST)
                 .where(GITHUB_ISSUE_CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(valueOf(codeListDetails.codeListManifestId())))

@@ -4,33 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -39,6 +16,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeList
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Module.ModulePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleSetRelease.ModuleSetReleasePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.ModuleCodeListManifestRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -119,7 +101,7 @@ public class ModuleCodeListManifest extends TableImpl<ModuleCodeListManifestReco
     }
 
     private ModuleCodeListManifest(Name alias, Table<ModuleCodeListManifestRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("This table assigns a CODE_LIST_MANIFEST to a MODULE within a MODULE_SET_RELEASE, indicating the physical file into which the code list is generated during the expression generation."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("This table assigns a CODE_LIST_MANIFEST to a MODULE within a MODULE_SET_RELEASE, indicating the physical file into which the code list is generated during the expression generation."), TableOptions.table(), where);
     }
 
     /**
@@ -172,7 +154,7 @@ public class ModuleCodeListManifest extends TableImpl<ModuleCodeListManifestReco
 
         @Override
         public ModuleCodeListManifestPath as(Table<?> alias) {
-            return new ModuleCodeListManifestPath(alias.getQualifiedName(), this);
+            return new ModuleCodeListManifestPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -270,7 +252,7 @@ public class ModuleCodeListManifest extends TableImpl<ModuleCodeListManifestReco
 
     @Override
     public ModuleCodeListManifest as(Table<?> alias) {
-        return new ModuleCodeListManifest(alias.getQualifiedName(), this);
+        return new ModuleCodeListManifest(alias.getUnqualifiedName(), this);
     }
 
     /**

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
@@ -21,7 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigInteger;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -40,6 +41,7 @@ class BusinessContextCommandServiceTest {
     private static final BusinessContextId BC_ID = new BusinessContextId(BigInteger.valueOf(5));
     private static final TopLevelAsbiepId TLA_ID = new TopLevelAsbiepId(BigInteger.valueOf(1001));
 
+    private ApplicationConfigurationQueryService configService;
     private ScoreUser requester;
 
     @BeforeEach
@@ -48,7 +50,9 @@ class BusinessContextCommandServiceTest {
         repositoryFactory = mock(RepositoryFactory.class);
         command = mock(BusinessContextCommandRepository.class);
         query = mock(BusinessContextQueryRepository.class);
+        configService = mock(ApplicationConfigurationQueryService.class);
         ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        ReflectionTestUtils.setField(service, "configService", configService);
 
         requester = new ScoreUser(new UserId(BigInteger.valueOf(42)), "tester", "Tester",
                 "tester@example.com", true, List.of(ScoreRole.DEVELOPER));
@@ -93,6 +97,34 @@ class BusinessContextCommandServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.discard(requester, BC_ID));
         verify(command, never()).delete(any());
+    }
+
+    @Test
+    void discard_message_omits_tenants_when_the_tenant_feature_is_off() {
+        when(query.isBusinessContextUsed(BC_ID)).thenReturn(true);
+        when(configService.isTenantEnabled(any())).thenReturn(false);
+
+        var e = assertThrows(IllegalArgumentException.class, () -> service.discard(requester, BC_ID));
+        assertFalse(e.getMessage().toLowerCase().contains("tenant"), e.getMessage());
+    }
+
+    @Test
+    void discard_message_mentions_tenants_when_the_tenant_feature_is_on() {
+        when(query.isBusinessContextUsed(BC_ID)).thenReturn(true);
+        when(configService.isTenantEnabled(any())).thenReturn(true);
+
+        var e = assertThrows(IllegalArgumentException.class, () -> service.discard(requester, BC_ID));
+        assertTrue(e.getMessage().contains("Tenant"), e.getMessage());
+    }
+
+    @Test
+    void bulk_discard_message_omits_tenants_when_the_tenant_feature_is_off() {
+        when(query.isBusinessContextUsed(any())).thenReturn(true);
+        when(configService.isTenantEnabled(any())).thenReturn(false);
+
+        var e = assertThrows(IllegalArgumentException.class,
+                () -> service.discard(requester, List.of(BC_ID)));
+        assertFalse(e.getMessage().toLowerCase().contains("tenant"), e.getMessage());
     }
 
     @Test

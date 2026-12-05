@@ -9,13 +9,11 @@ import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListVa
 import org.oagi.score.gateway.http.api.agency_id_management.repository.AgencyIdListQueryRepository;
 import org.oagi.score.gateway.http.api.bie_management.model.CodeListBieReferenceRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
-import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.repository.jooq.ManifestHistory;
 import org.oagi.score.gateway.http.api.code_list_management.model.*;
 import org.oagi.score.gateway.http.api.code_list_management.repository.CodeListQueryRepository;
 import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.CodeListListFilterCriteria;
@@ -25,18 +23,21 @@ import org.oagi.score.gateway.http.api.log_management.model.LogId;
 import org.oagi.score.gateway.http.api.log_management.model.LogSummaryRecord;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
+import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 
+import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.*;
-import java.util.Comparator;
 import java.util.stream.Collectors;
 
-import org.oagi.score.gateway.http.common.repository.jooq.DefaultModuleSetRelease;
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.cc_management.model.CcState.*;
 import static org.oagi.score.gateway.http.api.log_management.model.LogAction.Revised;
@@ -68,6 +69,42 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
     }
 
     @Override
+    public List<ReleaseCountRecord> getCodeListCountList(LibraryId libraryId, AccessPrivilege access, Boolean ownedByDeveloper) {
+        List<Condition> conditions = new ArrayList<>();
+        conditions.add(RELEASE.LIBRARY_ID.eq(valueOf(libraryId)));
+        if (access != null) {
+            conditions.add(accessCondition(access));
+        }
+        if (ownedByDeveloper != null) {
+            conditions.add(ownedByDeveloperCondition(ownedByDeveloper));
+        }
+        return dslContext().select(RELEASE.RELEASE_NUM, count())
+                .from(CODE_LIST_MANIFEST)
+                .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                .join(RELEASE).on(CODE_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(ownerTable()).on(CODE_LIST.OWNER_USER_ID.eq(ownerTablePk()))
+                .where(conditions)
+                .groupBy(RELEASE.RELEASE_NUM)
+                .fetch(r -> new ReleaseCountRecord(r.get(RELEASE.RELEASE_NUM), r.value2()));
+    }
+
+    /** What the requester can edit (his own) or view (QA or Production, or his own). */
+    private Condition accessCondition(AccessPrivilege access) {
+        Condition own = ownerTablePk().eq(valueOf(requester().userId()));
+        return switch (access) {
+            case CanEdit -> own;
+            case CanView -> or(
+                    CODE_LIST.STATE.in(Arrays.asList(QA, Production).stream().map(e -> e.name()).collect(Collectors.toSet())),
+                    own);
+            default -> noCondition();
+        };
+    }
+
+    private Condition ownedByDeveloperCondition(boolean ownedByDeveloper) {
+        return ownerTable().IS_DEVELOPER.eq((byte) (ownedByDeveloper ? 1 : 0));
+    }
+
+    @Override
     public Map<CodeListManifestId, ReleaseId> getCodeListReleaseIds(Collection<CodeListManifestId> codeListManifestIds) {
         if (codeListManifestIds == null || codeListManifestIds.isEmpty()) {
             return Collections.emptyMap();
@@ -91,6 +128,33 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 .where(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(valueOf(codeListManifestId)))
                 .fetchOne(CODE_LIST_MANIFEST.RELEASE_ID);
         return (releaseId != null) ? new ReleaseId(releaseId.toBigInteger()) : null;
+    }
+
+    @Override
+    public String getDeletedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return agencyIdListNameOfValue(agencyIdListValueManifestId, AGENCY_ID_LIST.STATE.eq(Deleted.name()));
+    }
+
+    @Override
+    public String getUnfinishedAgencyIdListName(AgencyIdListValueManifestId agencyIdListValueManifestId) {
+        return agencyIdListNameOfValue(agencyIdListValueManifestId,
+                AGENCY_ID_LIST.STATE.notIn(Production.name(), Published.name()));
+    }
+
+    private String agencyIdListNameOfValue(AgencyIdListValueManifestId agencyIdListValueManifestId,
+                                           Condition stateCondition) {
+        if (agencyIdListValueManifestId == null) {
+            return null;
+        }
+        return dslContext().select(AGENCY_ID_LIST.NAME)
+                .from(AGENCY_ID_LIST_VALUE_MANIFEST)
+                .join(AGENCY_ID_LIST_MANIFEST).on(
+                        AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID.eq(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_MANIFEST_ID))
+                .join(AGENCY_ID_LIST).on(AGENCY_ID_LIST_MANIFEST.AGENCY_ID_LIST_ID.eq(AGENCY_ID_LIST.AGENCY_ID_LIST_ID))
+                .where(and(
+                        AGENCY_ID_LIST_VALUE_MANIFEST.AGENCY_ID_LIST_VALUE_MANIFEST_ID.eq(valueOf(agencyIdListValueManifestId)),
+                        stateCondition))
+                .fetchOne(AGENCY_ID_LIST.NAME);
     }
 
     @Override
@@ -221,89 +285,63 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
     }
 
     @Override
-    public List<CodeListSummaryRecord> availableCodeListByDtManifestId(DtManifestId dtManifestId, List<CcState> states) {
+    public List<org.oagi.score.gateway.http.api.cc_management.model.ValueListCandidate<CodeListManifestId>> getCodeListCandidateList(ReleaseId releaseId) {
+        if (releaseId == null) {
+            return Collections.emptyList();
+        }
 
-        Result<Record2<ULong, ULong>> result = dslContext().selectDistinct(
+        var owner = ownerTable();
+        return dslContext().select(
                         CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID,
-                        DT_MANIFEST.RELEASE_ID)
+                        CODE_LIST.GUID, CODE_LIST.NAME, CODE_LIST.LIST_ID, CODE_LIST.VERSION_ID, CODE_LIST.STATE,
+                        CODE_LIST_MANIFEST.BASED_CODE_LIST_MANIFEST_ID,
+                        owner.IS_DEVELOPER)
+                .from(CODE_LIST_MANIFEST)
+                .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
+                .join(owner).on(CODE_LIST.OWNER_USER_ID.eq(owner.APP_USER_ID))
+                .where(CODE_LIST_MANIFEST.RELEASE_ID.eq(valueOf(releaseId)))
+                .orderBy(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID)
+                .fetch(record -> new org.oagi.score.gateway.http.api.cc_management.model.ValueListCandidate<>(
+                        new CodeListManifestId(record.get(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID).toBigInteger()),
+                        new Guid(record.get(CODE_LIST.GUID)),
+                        record.get(CODE_LIST.NAME), record.get(CODE_LIST.LIST_ID), record.get(CODE_LIST.VERSION_ID),
+                        null,
+                        CcState.valueOf(record.get(CODE_LIST.STATE)),
+                        (record.get(CODE_LIST_MANIFEST.BASED_CODE_LIST_MANIFEST_ID) != null) ?
+                                new CodeListManifestId(record.get(CODE_LIST_MANIFEST.BASED_CODE_LIST_MANIFEST_ID).toBigInteger()) : null,
+                        (byte) 1 != record.get(owner.IS_DEVELOPER)));
+    }
+
+    @Override
+    public Set<CodeListManifestId> getNamedCodeListManifestIdsByDtManifestId(DtManifestId dtManifestId) {
+        if (dtManifestId == null) {
+            return Collections.emptySet();
+        }
+        return new LinkedHashSet<>(dslContext().selectDistinct(DT_AWD_PRI.CODE_LIST_MANIFEST_ID)
                 .from(DT_MANIFEST)
                 .join(DT_AWD_PRI).on(and(
                         DT_MANIFEST.RELEASE_ID.eq(DT_AWD_PRI.RELEASE_ID),
-                        DT_MANIFEST.DT_ID.eq(DT_AWD_PRI.DT_ID)
-                ))
-                .join(CODE_LIST_MANIFEST).on(and(
-                        DT_AWD_PRI.CODE_LIST_MANIFEST_ID.eq(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID),
-                        DT_MANIFEST.RELEASE_ID.eq(CODE_LIST_MANIFEST.RELEASE_ID)
-                ))
-                .join(CODE_LIST).on(and(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID),
-                        states.isEmpty() ? trueCondition() : CODE_LIST.STATE.in(states)))
+                        DT_MANIFEST.DT_ID.eq(DT_AWD_PRI.DT_ID)))
                 .where(DT_MANIFEST.DT_MANIFEST_ID.eq(valueOf(dtManifestId)))
-                .fetch();
-
-        if (result.size() > 0) {
-            return result.stream().map(e ->
-                            availableCodeListByCodeListManifestId(
-                                    new CodeListManifestId(e.get(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID).toBigInteger()), states))
-                    .flatMap(e -> e.stream())
-                    .distinct()
-                    .sorted(Comparator.comparing(CodeListSummaryRecord::name))
-                    .collect(Collectors.toList());
-
-        }
-        return Collections.emptyList();
+                .and(DT_AWD_PRI.CODE_LIST_MANIFEST_ID.isNotNull())
+                .orderBy(DT_AWD_PRI.CODE_LIST_MANIFEST_ID)
+                .fetch(record -> new CodeListManifestId(record.get(DT_AWD_PRI.CODE_LIST_MANIFEST_ID).toBigInteger())));
     }
 
     @Override
-    public List<CodeListSummaryRecord> availableCodeListByDtScManifestId(DtScManifestId dtScManifestId, List<CcState> states) {
-
-        Result<Record2<ULong, ULong>> result = dslContext().selectDistinct(
-                        CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID,
-                        DT_SC_MANIFEST.RELEASE_ID)
+    public Set<CodeListManifestId> getNamedCodeListManifestIdsByDtScManifestId(DtScManifestId dtScManifestId) {
+        if (dtScManifestId == null) {
+            return Collections.emptySet();
+        }
+        return new LinkedHashSet<>(dslContext().selectDistinct(DT_SC_AWD_PRI.CODE_LIST_MANIFEST_ID)
                 .from(DT_SC_MANIFEST)
                 .join(DT_SC_AWD_PRI).on(and(
                         DT_SC_MANIFEST.RELEASE_ID.eq(DT_SC_AWD_PRI.RELEASE_ID),
-                        DT_SC_MANIFEST.DT_SC_ID.eq(DT_SC_AWD_PRI.DT_SC_ID)
-                ))
-                .join(CODE_LIST_MANIFEST).on(and(
-                        DT_SC_AWD_PRI.CODE_LIST_MANIFEST_ID.eq(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID),
-                        DT_SC_MANIFEST.RELEASE_ID.eq(CODE_LIST_MANIFEST.RELEASE_ID)
-                ))
-                .join(CODE_LIST).on(and(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID),
-                        states.isEmpty() ? trueCondition() : CODE_LIST.STATE.in(states)))
-                .where(DT_SC_MANIFEST.DT_SC_MANIFEST_ID.eq(valueOf(dtScManifestId)))
-                .fetch();
-
-        if (result.size() > 0) {
-            return result.stream().map(e ->
-                            availableCodeListByCodeListManifestId(
-                                    new CodeListManifestId(e.get(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID).toBigInteger()), states))
-                    .flatMap(e -> e.stream())
-                    .distinct()
-                    .sorted(Comparator.comparing(CodeListSummaryRecord::name))
-                    .collect(Collectors.toList());
-
-        }
-        return Collections.emptyList();
-    }
-
-    @Override
-    public boolean hasCodeListAvailabilityByDtManifestId(DtManifestId dtManifestId) {
-        return dtManifestId != null && dslContext().fetchExists(
-                selectOne().from(DT_MANIFEST).join(DT_AWD_PRI).on(and(
-                        DT_MANIFEST.RELEASE_ID.eq(DT_AWD_PRI.RELEASE_ID),
-                        DT_MANIFEST.DT_ID.eq(DT_AWD_PRI.DT_ID)))
-                        .where(DT_MANIFEST.DT_MANIFEST_ID.eq(valueOf(dtManifestId)))
-                        .and(DT_AWD_PRI.CODE_LIST_MANIFEST_ID.isNotNull()));
-    }
-
-    @Override
-    public boolean hasCodeListAvailabilityByDtScManifestId(DtScManifestId dtScManifestId) {
-        return dtScManifestId != null && dslContext().fetchExists(
-                selectOne().from(DT_SC_MANIFEST).join(DT_SC_AWD_PRI).on(and(
-                        DT_SC_MANIFEST.RELEASE_ID.eq(DT_SC_AWD_PRI.RELEASE_ID),
                         DT_SC_MANIFEST.DT_SC_ID.eq(DT_SC_AWD_PRI.DT_SC_ID)))
-                        .where(DT_SC_MANIFEST.DT_SC_MANIFEST_ID.eq(valueOf(dtScManifestId)))
-                        .and(DT_SC_AWD_PRI.CODE_LIST_MANIFEST_ID.isNotNull()));
+                .where(DT_SC_MANIFEST.DT_SC_MANIFEST_ID.eq(valueOf(dtScManifestId)))
+                .and(DT_SC_AWD_PRI.CODE_LIST_MANIFEST_ID.isNotNull())
+                .orderBy(DT_SC_AWD_PRI.CODE_LIST_MANIFEST_ID)
+                .fetch(record -> new CodeListManifestId(record.get(DT_SC_AWD_PRI.CODE_LIST_MANIFEST_ID).toBigInteger())));
     }
 
     /**
@@ -354,51 +392,6 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         finalCodeListState,
                         topLevelAsbiep))
                 .collect(Collectors.toList());
-    }
-
-    private List<CodeListSummaryRecord> availableCodeListByCodeListManifestId(
-            CodeListManifestId codeListManifestId, List<CcState> states) {
-        if (codeListManifestId == null) {
-            return Collections.emptyList();
-        }
-
-        var queryBuilder = new GetCodeListSummaryQueryBuilder();
-        List<CodeListSummaryRecord> availableCodeLists = queryBuilder.select()
-                .where(and(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(valueOf(codeListManifestId)),
-                        states.isEmpty() ? trueCondition() : CODE_LIST.STATE.in(states)))
-                .fetch(queryBuilder.mapper());
-
-        List<CodeListManifestId> associatedCodeLists = dslContext().selectDistinct(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID)
-                .from(CODE_LIST_MANIFEST)
-                .join(CODE_LIST).on(and(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID),
-                        states.isEmpty() ? trueCondition() : CODE_LIST.STATE.in(states)))
-                .where(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.in(
-                        availableCodeLists.stream()
-                                .filter(e -> e.basedCodeListManifestId() != null)
-                                .map(e -> e.basedCodeListManifestId())
-                                .distinct()
-                                .collect(Collectors.toList())
-                ))
-                .fetchStream().map(record ->
-                        new CodeListManifestId(record.get(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID).toBigInteger()))
-                .collect(Collectors.toList());
-
-        List<CodeListSummaryRecord> mergedCodeLists = new ArrayList();
-        mergedCodeLists.addAll(availableCodeLists);
-        for (CodeListManifestId associatedCodeListId : associatedCodeLists) {
-            mergedCodeLists.addAll(
-                    availableCodeListByCodeListManifestId(associatedCodeListId, states)
-            );
-        }
-
-        // #1094: Add Code list which is base availableCodeLists
-        List<CodeListSummaryRecord> baseCodeLists = queryBuilder.select()
-                .where(and(CODE_LIST_MANIFEST.BASED_CODE_LIST_MANIFEST_ID.eq(valueOf(codeListManifestId)),
-                        states.isEmpty() ? trueCondition() : CODE_LIST.STATE.in(states)))
-                .fetch(queryBuilder.mapper());
-
-        mergedCodeLists.addAll(baseCodeLists);
-        return mergedCodeLists.stream().distinct().collect(Collectors.toList());
     }
 
     private List<CodeListValueSummaryRecord> getCodeListValueSummaryList(
@@ -546,6 +539,8 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         new Guid(record.get(CODE_LIST.GUID)),
                         record.get(CODE_LIST.ENUM_TYPE_GUID),
                         (basedCodeListManifestId != null) ? getCodeListSummary(basedCodeListManifestId) : null,
+                        getCodeListReleaseRef(since(codeListManifestId)),
+                        getCodeListReleaseRef(lastChanged(codeListManifestId)),
                         (agencyIdListValueManifestId != null) ? agencyIdListQueryRepository.getAgencyIdListValueSummary(agencyIdListValueManifestId) : null,
                         record.get(CODE_LIST.NAME),
                         record.get(CODE_LIST.LIST_ID),
@@ -591,6 +586,39 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 );
             };
         }
+    }
+
+    private CodeListManifestId since(CodeListManifestId codeListManifestId) {
+        if (codeListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.since(dslContext(), "code_list_manifest", "code_list_manifest_id", "prev_code_list_manifest_id",
+                codeListManifestId.value());
+        return found != null ? new CodeListManifestId(found) : null;
+    }
+
+    private CodeListManifestId lastChanged(CodeListManifestId codeListManifestId) {
+        if (codeListManifestId == null) {
+            return null;
+        }
+        BigInteger found = ManifestHistory.lastChanged(dslContext(), "code_list_manifest", "code_list_manifest_id", "prev_code_list_manifest_id",
+                "code_list_id", codeListManifestId.value());
+        return found != null ? new CodeListManifestId(found) : null;
+    }
+
+    private CodeListReleaseRef getCodeListReleaseRef(CodeListManifestId codeListManifestId) {
+        if (codeListManifestId == null) {
+            return null;
+        }
+        return dslContext().select(concat(fields(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID), libraryFields(), releaseFields()))
+                .from(CODE_LIST_MANIFEST)
+                .join(RELEASE).on(CODE_LIST_MANIFEST.RELEASE_ID.eq(RELEASE.RELEASE_ID))
+                .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
+                .where(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.eq(valueOf(codeListManifestId)))
+                .fetchOne(record -> new CodeListReleaseRef(
+                        new CodeListManifestId(record.get(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID).toBigInteger()),
+                        fetchReleaseSummary(record)
+                ));
     }
 
     @Override
@@ -713,6 +741,8 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         new Guid(record.get(CODE_LIST.as("prev").GUID)),
                         record.get(CODE_LIST.as("prev").ENUM_TYPE_GUID),
                         (basedCodeListManifestId != null) ? getCodeListSummary(basedCodeListManifestId) : null,
+                        getCodeListReleaseRef(since(codeListManifestId)),
+                        getCodeListReleaseRef(lastChanged(codeListManifestId)),
                         (agencyIdListValueManifestId != null) ? agencyIdListQueryRepository.getAgencyIdListValueSummary(agencyIdListValueManifestId) : null,
                         record.get(CODE_LIST.as("prev").NAME),
                         record.get(CODE_LIST.as("prev").LIST_ID),
@@ -973,7 +1003,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
     public ResultAndCount<CodeListListEntryRecord> getCodeListList(
             CodeListListFilterCriteria filterCriteria, PageRequest pageRequest) {
 
-        var queryBuilder = new GetCodeListListQueryBuilder();
+        var queryBuilder = new GetCodeListListQueryBuilder(filterCriteria);
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
@@ -981,7 +1011,33 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
         return new ResultAndCount(result, count);
     }
 
+    @Override
+    public List<String> getDistinctCodeListNameList() {
+        return dslContext().selectDistinct(CODE_LIST.NAME)
+                .from(CODE_LIST)
+                .where(CODE_LIST.NAME.isNotNull())
+                .fetchInto(String.class);
+    }
+
     private class GetCodeListListQueryBuilder {
+
+        private final CodeListListFilterCriteria filterCriteria;
+
+        GetCodeListListQueryBuilder(CodeListListFilterCriteria filterCriteria) {
+            this.filterCriteria = filterCriteria;
+        }
+
+        /** Whether the matches have a score. A quoted query is matched as it is written and has none. */
+        private boolean isRanked() {
+            return hasLength(filterCriteria.name())
+                    && !ContainsFilterBuilder.isQuoted(filterCriteria.name().trim());
+        }
+
+        private List<Field<?>> scoreFields() {
+            return isRanked()
+                    ? List.of(NameMatchScore.ofJoinedWords(filterCriteria.name(), CODE_LIST.NAME).toField().as("score"))
+                    : List.of();
+        }
 
         SelectOnConditionStep<? extends org.jooq.Record> select() {
             return dslContext().select(concat(fields(
@@ -1015,7 +1071,8 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
 
                             CODE_LIST_MANIFEST.PREV_CODE_LIST_MANIFEST_ID,
                             CODE_LIST_MANIFEST.NEXT_CODE_LIST_MANIFEST_ID
-                    ), libraryFields(), releaseFields(), ownerFields(), creatorFields(), updaterFields()))
+                    ), scoreFields().stream(), libraryFields(), releaseFields(), ownerFields(),
+                    creatorFields(), updaterFields()))
                     .from(CODE_LIST_MANIFEST)
                     .join(CODE_LIST).on(CODE_LIST_MANIFEST.CODE_LIST_ID.eq(CODE_LIST.CODE_LIST_ID))
                     .join(releaseTable()).on(releaseTablePk().eq(CODE_LIST_MANIFEST.RELEASE_ID))
@@ -1042,7 +1099,9 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
             conditions.add(RELEASE.RELEASE_ID.eq(valueOf(filterCriteria.releaseId())));
 
             if (hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), CODE_LIST.NAME));
+                conditions.addAll(ContainsFilterBuilder.withAlternatives(
+                        filterCriteria.name(), abbreviations(filterCriteria.libraryId(), filterCriteria.expandTerms()),
+                        q -> ContainsFilterBuilder.containsName(q, CODE_LIST.NAME)));
             }
             if (hasLength(filterCriteria.module())) {
                 conditions.addAll(contains(filterCriteria.module(), MODULE.PATH));
@@ -1060,7 +1119,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 conditions.add(CODE_LIST.EXTENSIBLE_INDICATOR.eq((byte) (filterCriteria.extensible() ? 1 : 0)));
             }
             if (filterCriteria.ownedByDeveloper() != null) {
-                conditions.add(ownerTable().IS_DEVELOPER.eq((byte) (filterCriteria.ownedByDeveloper() ? 1 : 0)));
+                conditions.add(ownedByDeveloperCondition(filterCriteria.ownedByDeveloper()));
             }
             if (filterCriteria.newComponent() != null) {
                 conditions.add(filterCriteria.newComponent() ?
@@ -1068,21 +1127,7 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         or(RELEASE.PREV_RELEASE_ID.isNull(), CODE_LIST_MANIFEST.PREV_CODE_LIST_MANIFEST_ID.isNotNull()));
             }
             if (filterCriteria.access() != null) {
-                switch (filterCriteria.access()) {
-                    case CanEdit:
-                        conditions.add(ownerTablePk().eq(valueOf(requester().userId())));
-                        break;
-
-                    case CanView:
-                        conditions.add(
-                                or(
-                                        CODE_LIST.STATE.in(Arrays.asList(QA, Production)
-                                                .stream().map(e -> e.name()).collect(Collectors.toSet())),
-                                        ownerTablePk().eq(valueOf(requester().userId()))
-                                )
-                        );
-                        break;
-                }
+                conditions.add(accessCondition(filterCriteria.access()));
             }
             if (filterCriteria.namespaces() != null && !filterCriteria.namespaces().isEmpty()) {
                 conditions.add(CODE_LIST.NAMESPACE_ID.in(valueOf(filterCriteria.namespaces())));
@@ -1147,6 +1192,10 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                         field = MODULE.PATH;
                         break;
 
+                    case "state":
+                        field = CODE_LIST.STATE;
+                        break;
+
                     case "lastUpdateTimestamp":
                         field = CODE_LIST.LAST_UPDATE_TIMESTAMP;
                         break;
@@ -1160,6 +1209,17 @@ public class JooqCodeListQueryRepository extends JooqBaseRepository implements C
                 } else {
                     sortFields.add(field.asc());
                 }
+            }
+
+            if (isRanked()) {
+                sortFields.add(field("score").desc());
+                // Rows with equal scores keep one order, so that every page of the list is the same.
+                sortFields.add(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.asc());
+            } else if (sortFields.isEmpty()) {
+                // The screen clears its sort when a text is typed, also for a quoted query, which has no score, and
+                // does not bring it back when the text is erased. The list has its usual order then.
+                sortFields.add(CODE_LIST.LAST_UPDATE_TIMESTAMP.desc());
+                sortFields.add(CODE_LIST_MANIFEST.CODE_LIST_MANIFEST_ID.asc());
             }
 
             return sortFields;

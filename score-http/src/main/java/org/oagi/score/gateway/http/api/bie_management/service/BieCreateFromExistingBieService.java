@@ -242,7 +242,8 @@ public class BieCreateFromExistingBieService implements InitializingBean {
                         ASBIE.IS_NILLABLE.as("nillable"),
                         ASBIE.REMARK,
                         ASBIE.SEQ_KEY,
-                        ASBIE.IS_USED.as("used")).from(ASBIE)
+                        ASBIE.IS_USED.as("used"),
+                        ASBIE.IS_DEPRECATED.as("deprecated")).from(ASBIE)
                 .where(ASBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(ownerTopLevelAsbiepId.value())))
                 .fetchInto(BieCreateFromExistingBieAsbie.class);
     }
@@ -271,7 +272,8 @@ public class BieCreateFromExistingBieService implements InitializingBean {
                         BBIE.FACET_MAX_LENGTH,
                         BBIE.FACET_PATTERN,
                         BBIE.SEQ_KEY,
-                        BBIE.IS_USED.as("used")).from(BBIE)
+                        BBIE.IS_USED.as("used"),
+                        BBIE.IS_DEPRECATED.as("deprecated")).from(BBIE)
                 .where(BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(ownerTopLevelAsbiepId.value())))
                 .fetchInto(BieCreateFromExistingBieBbie.class);
     }
@@ -327,7 +329,8 @@ public class BieCreateFromExistingBieService implements InitializingBean {
                         BBIE_SC.FACET_PATTERN,
                         BBIE_SC.BIZ_TERM,
                         BBIE_SC.DISPLAY_NAME,
-                        BBIE_SC.IS_USED.as("used")).from(BBIE_SC)
+                        BBIE_SC.IS_USED.as("used"),
+                        BBIE_SC.IS_DEPRECATED.as("deprecated")).from(BBIE_SC)
                 .where(BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(ownerTopLevelAsbiepId.value())))
                 .fetchInto(BieCreateFromExistingBieBbieSc.class);
     }
@@ -359,6 +362,7 @@ public class BieCreateFromExistingBieService implements InitializingBean {
         private String remark;
         private double seqKey;
         private boolean used;
+        private boolean deprecated;
 
     }
 
@@ -388,6 +392,7 @@ public class BieCreateFromExistingBieService implements InitializingBean {
         private String facetPattern;
         private double seqKey;
         private boolean used;
+        private boolean deprecated;
 
     }
 
@@ -444,11 +449,13 @@ public class BieCreateFromExistingBieService implements InitializingBean {
         private String bizTerm;
         private String displayName;
         private boolean used;
+        private boolean deprecated;
 
     }
 
     private class BieCreateFromExistingBieContext {
 
+        private final ScoreUser requester;
         private final TopLevelAsbiepSummaryRecord sourceTopLevelAsbiep;
         private TopLevelAsbiepId targetTopLevelAsbiepId;
         private AsbiepId targetAsbiepId;
@@ -478,6 +485,8 @@ public class BieCreateFromExistingBieService implements InitializingBean {
         private final Map<BbieId, List<BieCreateFromExistingBieBbieSc>> bbieToBbieScMap;
 
         public BieCreateFromExistingBieContext(ScoreUser requester, BieCreateFromExistingBieRequestEvent event) {
+
+            this.requester = requester;
 
             var query = query(requester);
 
@@ -660,6 +669,9 @@ public class BieCreateFromExistingBieService implements InitializingBean {
             toAsbiepToAsbieMap.getOrDefault(previousVal, Collections.emptyList()).stream().forEach(asbie -> {
                 asbie.setToAsbiepId(nextVal);
             });
+
+            repositoryFactory.asbiepCommandRepository(requester)
+                    .copyAsbiepSupportingDocumentation(previousVal, nextVal);
         }
 
         private void fireChangeEvent(BbiepId previousVal, BbiepId nextVal) {
@@ -758,6 +770,7 @@ public class BieCreateFromExistingBieService implements InitializingBean {
                             .set(ASBIE.CARDINALITY_MAX, asbie.getCardinalityMax())
                             .set(ASBIE.IS_NILLABLE, (byte) ((asbie.isNillable()) ? 1 : 0))
                             .set(ASBIE.IS_USED, (byte) ((asbie.isUsed()) ? 1 : 0))
+                            .set(ASBIE.IS_DEPRECATED, (byte) ((asbie.isDeprecated()) ? 1 : 0))
                             .set(ASBIE.SEQ_KEY, BigDecimal.valueOf(asbie.getSeqKey()))
                             .set(ASBIE.CREATED_BY, ULong.valueOf(userId.value()))
                             .set(ASBIE.LAST_UPDATED_BY, ULong.valueOf(userId.value()))
@@ -795,6 +808,7 @@ public class BieCreateFromExistingBieService implements InitializingBean {
                             .set(BBIE.IS_NULL, (byte) ((bbie.isNill()) ? 1 : 0))
                             .set(BBIE.SEQ_KEY, BigDecimal.valueOf(bbie.getSeqKey()))
                             .set(BBIE.IS_USED, (byte) ((bbie.isUsed()) ? 1 : 0))
+                            .set(BBIE.IS_DEPRECATED, (byte) ((bbie.isDeprecated()) ? 1 : 0))
                             .set(BBIE.CREATED_BY, ULong.valueOf(userId.value()))
                             .set(BBIE.LAST_UPDATED_BY, ULong.valueOf(userId.value()))
                             .set(BBIE.CREATION_TIMESTAMP, timestamp)
@@ -829,6 +843,7 @@ public class BieCreateFromExistingBieService implements InitializingBean {
                             .set(BBIE_SC.CARDINALITY_MIN, bbieSc.getCardinalityMin())
                             .set(BBIE_SC.CARDINALITY_MAX, bbieSc.getCardinalityMax())
                             .set(BBIE_SC.IS_USED, (byte) ((bbieSc.isUsed()) ? 1 : 0))
+                            .set(BBIE_SC.IS_DEPRECATED, (byte) ((bbieSc.isDeprecated()) ? 1 : 0))
                             .set(BBIE_SC.OWNER_TOP_LEVEL_ASBIEP_ID, ULong.valueOf(targetTopLevelAsbiepId.value()))
                             .set(BBIE.CREATED_BY, ULong.valueOf(userId.value()))
                             .set(BBIE.LAST_UPDATED_BY, ULong.valueOf(userId.value()))

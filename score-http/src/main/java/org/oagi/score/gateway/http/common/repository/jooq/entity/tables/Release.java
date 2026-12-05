@@ -4,33 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
@@ -56,6 +33,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ReleaseD
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.TopLevelAsbiep.TopLevelAsbiepPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.XbtManifest.XbtManifestPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.ReleaseRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -100,7 +82,7 @@ public class Release extends TableImpl<ReleaseRecord> {
 
     /**
      * The column <code>release.release_num</code>. Release number such as 10.0,
-     * 10.1, etc. 
+     * 10.1, etc.
      */
     public final TableField<ReleaseRecord, String> RELEASE_NUM = createField(DSL.name("release_num"), SQLDataType.VARCHAR(45).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "Release number such as 10.0, 10.1, etc. ");
 
@@ -173,7 +155,7 @@ public class Release extends TableImpl<ReleaseRecord> {
     }
 
     private Release(Name alias, Table<ReleaseRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("The is table store the release information."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("The is table store the release information."), TableOptions.table(), where);
     }
 
     /**
@@ -226,7 +208,7 @@ public class Release extends TableImpl<ReleaseRecord> {
 
         @Override
         public ReleasePath as(Table<?> alias) {
-            return new ReleasePath(alias.getQualifiedName(), this);
+            return new ReleasePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -580,7 +562,7 @@ public class Release extends TableImpl<ReleaseRecord> {
 
     @Override
     public Release as(Table<?> alias) {
-        return new Release(alias.getQualifiedName(), this);
+        return new Release(alias.getUnqualifiedName(), this);
     }
 
     /**

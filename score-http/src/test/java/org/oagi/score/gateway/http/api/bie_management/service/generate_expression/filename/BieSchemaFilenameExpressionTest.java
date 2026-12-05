@@ -42,4 +42,29 @@ class BieSchemaFilenameExpressionTest {
     void theConfiguredSeparatorIsUsed() {
         assertEquals("Purchase Order", baseFilename("{BIE Property Term:separator(' ')}"));
     }
+
+    @Test
+    void aSingleBackslashStaysInTheRegularExpressionOfReplace() {
+        assertEquals("Purchase-Order-1_0",
+                baseFilename("{BIE Property Term:separator('-')}(-{BIE Version:replace('\\.', '_')})"));
+    }
+
+    @Test
+    void aDoubleBackslashStillMeansOneBackslashInReplace() {
+        assertEquals("Purchase-Order-1_0",
+                baseFilename("{BIE Property Term:separator('-')}(-{BIE Version:replace('\\\\.', '_')})"));
+    }
+
+    @Test
+    void otherRegularExpressionEscapesKeepTheirBackslash() {
+        assertEquals("PurchaseOrder",
+                baseFilename("{BIE Property Term:replace('\\s+', ''):separator('')}"));
+        assertEquals("Purchase Order",
+                baseFilename("{BIE Property Term:replace('\\d', ''):separator(' ')}"));
+    }
+
+    @Test
+    void anEscapedQuoteIsStillAllowedInAnArgument() {
+        assertEquals("Purchase'Order", baseFilename("{BIE Property Term:separator('\\'')}"));
+    }
 }

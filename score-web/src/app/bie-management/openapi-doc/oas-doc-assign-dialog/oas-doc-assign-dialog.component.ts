@@ -1,45 +1,66 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
-import {SelectionModel} from '@angular/cdk/collections';
-import {EMPTY, from, of, Subject} from 'rxjs';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {catchError, concatMap, debounceTime, finalize, map, switchMap} from 'rxjs/operators';
-import {AssignBieForOasDoc, BieForOasDoc, OasDoc} from '../domain/openapi-doc';
-import {OasOperationProposal} from '../domain/oas-doc-change';
-import {OpenAPIService} from '../domain/openapi.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {ReleaseChoice} from '../../../release-management/domain/release-choice';
-import {ReleaseService} from '../../../release-management/domain/release.service';
-import {AuthService} from '../../../authentication/auth.service';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {BIE_FILTERS as F, BIE_TABLE} from '../../bie-list/domain/bie.table';
-import {createTableColumns, defineTable, ScoreTableViewComponent} from '../../../common/score-table';
-import {LibrarySummary} from '../../../library-management/domain/library';
-import {LibraryChoice} from '../../../library-management/domain/library-choice';
-import {LibraryService} from '../../../library-management/domain/library.service';
-import {BieCompactRowElement} from '../../bie-compact-row/bie-compact-row.component';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { SelectionModel } from '@angular/cdk/collections';
+import { EMPTY, from, of, Subject } from 'rxjs';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { catchError, concatMap, debounceTime, finalize, map, switchMap } from 'rxjs/operators';
+import { AssignBieForOasDoc, BieForOasDoc, OasDoc } from '../domain/openapi-doc';
+import { OasOperationProposal } from '../domain/oas-doc-change';
+import { OpenAPIService } from '../domain/openapi.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { ReleaseChoice } from '../../../release-management/domain/release-choice';
+import { ReleaseService } from '../../../release-management/domain/release.service';
+import { AuthService } from '../../../authentication/auth.service';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { BIE_FILTERS as F, BIE_TABLE } from '../../bie-list/domain/bie.table';
+import { createTableColumns, defineTable, ScoreTableViewComponent } from '../../../common/score-table';
+import { LibrarySummary } from '../../../library-management/domain/library';
+import { LibraryChoice } from '../../../library-management/domain/library-choice';
+import { LibraryService } from '../../../library-management/domain/library.service';
+import { BieCompactRowElement, BieCompactRowComponent } from '../../bie-compact-row/bie-compact-row.component';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { TitleWithLibrarySelector } from '../../../common/title-with-library-selector/title-with-library-selector';
+import { MatSelect } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatError } from '@angular/material/form-field';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { BranchSelectorComponent } from '../../../common/branch-selector/branch-selector.component';
+import { MatDivider } from '@angular/material/list';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { NgStyle, NgTemplateOutlet, DatePipe } from '@angular/common';
+import { MatTooltip } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 const OAS_DOC_ASSIGN_TABLE = defineTable({
   ...BIE_TABLE,
   sortParam: 'sortActive',
   // The verb, the message body and the array indicator are chosen in the table, and not part of the column settings.
   fixed: [
-    {id: 'verb', position: 'end', header: 'Verb'},
-    {id: 'messageBody', position: 'end', header: 'Message Body'},
-    {id: 'arrayIndicator', position: 'end', header: 'Array Indicator'},
+    { id: 'verb', position: 'end', header: 'Verb' },
+    { id: 'messageBody', position: 'end', header: 'Message Body' },
+    { id: 'arrayIndicator', position: 'end', header: 'Array Indicator' },
   ],
   filters: [F.states, F.businessContext, F.version, F.remark, F.owner, F.updater, F.updatedDate,
     // The branch is chosen beside the search box; it is part of the query.
-    {type: 'text', key: 'releaseId', label: 'Branch', hidden: true}],
+    { type: 'text', key: 'releaseId', label: 'Branch', hidden: true }],
 });
 
+/** What the list always applies, and so what decides which branches are offered; not what the user searches by. */
+const FIXED_LIST_PARAMS = { access: 'CanView' };
+
 @Component({
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DialogPageComponent, TitleWithLibrarySelector, MatSelect, FormsModule, MatOption, MatError, MatCheckbox, ScoreTableViewComponent_1, BranchSelectorComponent, MatDivider, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, RouterLink, NgTemplateOutlet, ScoreCompactDefDirective, BieCompactRowComponent, MatButton, MatIcon, DatePipe],
   selector: 'score-oas-doc-assign-dialog',
-  templateUrl: './oas-doc-assign-dialog.component.html',
-  styleUrls: ['./oas-doc-assign-dialog.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrl: './oas-doc-assign-dialog.component.css',
+  templateUrl: './oas-doc-assign-dialog.component.html'
 })
 export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
   private openAPIService = inject(OpenAPIService);
@@ -57,7 +78,8 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
   readonly releaseChoice = new ReleaseChoice(this.auth, 'BIE');
   readonly columns = createTableColumns(OAS_DOC_ASSIGN_TABLE);
   readonly view = viewChild.required<ScoreTableViewComponent<BieForOasDoc>>(ScoreTableViewComponent);
-  selection = new SelectionModel<BieForOasDoc>(true, []);
+  /** Kept across pages, sorts and searches: a row is the same BIE by its ID, as every load makes new rows. */
+  selection = new SelectionModel<BieForOasDoc>(true, [], true, (a, b) => a.topLevelAsbiepId === b.topLevelAsbiepId);
 
   /** The list is of a library and a branch: it waits for them, and loads again when another one is chosen. */
   readonly ready = signal(false);
@@ -95,15 +117,21 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
       });
       list.forEach((elm: BieForOasDoc) => {
         this.businessContextSelection[elm.topLevelAsbiepId] = elm.businessContext;
-        this.verbSelection[elm.topLevelAsbiepId] = elm.verb;
-        this.messageBodySelection[elm.topLevelAsbiepId] = elm.messageBody;
+        // What has been chosen for a selected BIE stays as it was chosen.
+        const selected = this.selectedBie(elm.topLevelAsbiepId);
+        if (selected) {
+          elm.arrayIndicator = selected.arrayIndicator;
+        } else {
+          this.verbSelection[elm.topLevelAsbiepId] = elm.verb;
+          this.messageBodySelection[elm.topLevelAsbiepId] = elm.messageBody;
+        }
       });
-      return {...resp, list};
+      return { ...resp, list };
     }),
     catchError(error => {
       this.businessContextSelection = {};
-      this.verbSelection = {};
-      this.messageBodySelection = {};
+      this.verbSelection = this.ofSelectedBies(this.verbSelection);
+      this.messageBodySelection = this.ofSelectedBies(this.messageBodySelection);
       throw error;
     })
   );
@@ -121,8 +149,8 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
         den: element.den,
         displayName: element.displayName,
         state: element.state,
-        release: {releaseNum: element.releaseNum},
-        owner: {loginId: typeof owner === 'string' ? owner : owner?.loginId},
+        release: { releaseNum: element.releaseNum },
+        owner: { loginId: typeof owner === 'string' ? owner : owner?.loginId },
         version: element.version,
         status: element.status,
         bizTerm: (element as any).bizTerm,
@@ -156,7 +184,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
     this.libraryService.getLibrarySummaryList().subscribe(libraries => {
       this.libraryChoice.init(libraries);
       this.applyLibrary();
-      this.releaseService.getReleaseSummaryList(this.libraryChoice.library?.libraryId, ['Published']).subscribe(releases => {
+      this.releaseService.getReleaseSummaryListWithCount('bies', this.libraryChoice.library?.libraryId, ['Published'], { filter: FIXED_LIST_PARAMS, dropEmpty: true }).subscribe(releases => {
         this.releaseChoice.init(releases.filter(e => !e.workingRelease), 0);
         this.applyRelease();
         this.ready.set(true);
@@ -166,7 +194,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
 
   /** Only what the user can view. */
   private applyLibrary() {
-    this.extraParams.set({libraryId: '' + this.libraryChoice.library?.libraryId, access: 'CanView'});
+    this.extraParams.set({ libraryId: '' + this.libraryChoice.library?.libraryId, ...FIXED_LIST_PARAMS });
   }
 
   private applyRelease() {
@@ -182,13 +210,30 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
 
   onLibraryChange(library: LibrarySummary) {
     this.libraryChoice.choose(library);
-    this.releaseService.getReleaseSummaryList(library.libraryId, ['Published']).subscribe(releases => {
+    this.releaseService.getReleaseSummaryListWithCount('bies', library.libraryId, ['Published'], { filter: FIXED_LIST_PARAMS, dropEmpty: true }).subscribe(releases => {
       this.releaseChoice.init(releases.filter(e => !e.workingRelease));
       this.applyRelease();
       this.selection.clear();
       this.view().onSearch();
       this.applyLibrary();
     });
+  }
+
+  private selectedBie(topLevelAsbiepId: number): BieForOasDoc | undefined {
+    return this.selection.selected.find(row => row.topLevelAsbiepId === topLevelAsbiepId);
+  }
+
+  private ofSelectedBies(choices: {}): {} {
+    return Object.fromEntries(Object.entries(choices).filter(([id]) => !!this.selectedBie(Number(id))));
+  }
+
+  /** The shown row may be another object than the selected one of the same BIE, which is what is added. */
+  onArrayIndicatorChange(row: BieForOasDoc): void {
+    const selected = this.selectedBie(row.topLevelAsbiepId);
+    if (selected) {
+      selected.arrayIndicator = row.arrayIndicator;
+    }
+    this.propose();
   }
 
   /** The verb, the message body or the array indicator of a row was chosen: ask the server again. */
@@ -241,7 +286,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
       concatMap(bieForOasDoc => this.openAPIService.checkBIEReusedAcrossMultipleOperations(bieForOasDoc, this.oasDoc).pipe(
         map(resp => {
           if (resp.errorMessages && resp.errorMessages.length > 0) {
-            this.snackBar.open(resp.errorMessages[0], '', {duration: 5000});
+            this.snackBar.open(resp.errorMessages[0], '', { duration: 5000 });
             return; // skip this BIE, continue the batch
           }
           rows.push(this.draftOf(bieForOasDoc));
@@ -250,7 +295,7 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
       )),
       finalize(() => {
         this.loading = false;
-        this.dialogRef.close({result: {status: 'OK', rows}});
+        this.dialogRef.close({ result: { status: 'OK', rows } });
       })
     ).subscribe();
   }
@@ -291,17 +336,17 @@ export class OasDocAssignDialogComponent implements OnInit, OnDestroy {
   // Retained for the unit spec (#1610): maps a single selection to the shared assignBieForOasDoc field
   // and POSTs it. The Add button uses the serialized addBieForOasDoc() pipeline above.
   doAddBieForOasDoc(bieForOasDoc: BieForOasDoc) {
-      this.assignBieForOasDoc = this.buildAssignPayload(bieForOasDoc);
-      this.openAPIService.assignBieForOasDoc(this.assignBieForOasDoc).subscribe(resp => {
-        this.snackBar.open('Added', '', {
-          duration: 3000,
-        });
-        this.dialogRef.close({
-          result: {
-            status: 'OK'
-          }
-        });
+    this.assignBieForOasDoc = this.buildAssignPayload(bieForOasDoc);
+    this.openAPIService.assignBieForOasDoc(this.assignBieForOasDoc).subscribe(resp => {
+      this.snackBar.open('Added', '', {
+        duration: 3000,
       });
+      this.dialogRef.close({
+        result: {
+          status: 'OK'
+        }
+      });
+    });
   }
 
   onNoClick(): void {

@@ -1,0 +1,42 @@
+:host { display: block; min-width: 0; }
+.work-item { position: relative; overflow: visible; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 0; color: #24292e; background-color: #fff;
+  border: 1px solid #e1e4e8; border-radius: 12px; --mat-card-elevated-container-shape: 12px;
+  font-size: 13px; line-height: 20px;
+  box-shadow: 0 1px 2px rgba(27, 31, 35, .04), 0 4px 12px rgba(27, 31, 35, .04); }
+.component-card-header { padding: 12px 12px 10px; border-bottom: 1px solid #eef0f2; }
+.card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  padding: 6px 0 4px; color: #24292e; font-size: 14px; font-weight: 400; line-height: 1.3; text-decoration: none; }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+.type { position: absolute; top: -10px; left: 12px; z-index: 1; padding: 0 6px; background-color: #fff; color: #24292e;
+  font-size: 12px; font-weight: 500; line-height: 20px; }
+.meta { text-align: right; color: rgba(0, 0, 0, .6); }
+.meta b { color: #24292e; font-weight: 600; }
+.component-card-body { display: flex; flex: 1 1 auto; flex-direction: column; padding: 8px 12px 10px; }
+.details { margin: 0; }
+.pair { margin-bottom: 8px; }
+.empty { color: rgba(0, 0, 0, .38); font-style: italic; }
+dt { color: rgba(0, 0, 0, .6); }
+dd { margin: 2px 0 0; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden;
+  overflow-wrap: anywhere; }
+
+.work-item-skeleton { min-height: 176px; }
+.skeleton-head { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; }
+.skeleton-body { gap: 8px; }
+.sk-block {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f2 25%, #e2e5e9 50%, #eef0f2 75%);
+  background-size: 200% 100%;
+  animation: work-card-shimmer 1.4s ease-in-out infinite;
+}
+.sk-title { width: 78%; height: 18px; }
+.sk-badge { width: 52px; height: 20px; border-radius: 10px; }
+.sk-meta { width: 48px; height: 14px; }
+.sk-label { width: 38%; height: 12px; }
+.sk-line { width: 92%; height: 14px; }
+.sk-line.short { width: 64%; }
+
+@keyframes work-card-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

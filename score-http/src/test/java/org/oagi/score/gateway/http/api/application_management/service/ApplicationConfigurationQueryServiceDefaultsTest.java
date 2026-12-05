@@ -10,6 +10,9 @@ import org.oagi.score.gateway.http.api.application_management.repository.Configu
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
+import org.oagi.score.gateway.http.security.secret.ApplicationSecretCrypto;
+import org.oagi.score.gateway.http.security.secret.ConfigurationSecretCodec;
+import org.oagi.score.gateway.http.security.secret.SecretEncryptionProperties;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigInteger;
@@ -35,6 +38,8 @@ class ApplicationConfigurationQueryServiceDefaultsTest {
         when(repositoryFactory.configurationQueryRepository(requester)).thenReturn(query);
         service = new ApplicationConfigurationQueryService();
         ReflectionTestUtils.setField(service, "repositoryFactory", repositoryFactory);
+        ReflectionTestUtils.setField(service, "secretCodec", new ConfigurationSecretCodec(
+                new ApplicationSecretCrypto(new SecretEncryptionProperties())));
     }
 
     @ParameterizedTest

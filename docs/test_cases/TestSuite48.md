@@ -22,7 +22,7 @@ A session started with a passkey can use the application as a password session c
 A passkey removed on the server can no longer sign in. The sign-in page shows a message about the passkey and the user stays on the sign-in page.
 
 #### Test Assertion #48.1.4
-On an instance without passkey configuration the sign-in page shows no passkey button and no "or" separator, and the username field's autocomplete is `username`.
+On an instance without passkey configuration the sign-in page shows no passkey button, and the username field's autocomplete is `username`. The "or" separator belongs to the other ways to sign in: an instance that offers OAuth2 sign-in shows the separator and its links, and one that does not shows neither. Passkeys and OAuth2 sign-in are independent of each other: with both configured the page shows the passkey button and the OAuth2 links, and an existing user can sign in with a passkey.
 
 #### Test Assertion #48.1.5
 Signing in with a password is unaffected by passkeys and reports the `basic` sign-in method.
@@ -54,7 +54,7 @@ Adding a passkey sends the user a message, "A passkey was added to your account"
 1. Sign in with the password, add a passkey in the account settings, sign out and click the passkey button on the sign-in page. Verify the signed-in account and the `passkey` method. (Assertion [#1](#test-assertion-4811))
 2. Sign in with a passkey, then open the Password and Passkeys pages. Verify both work. (Assertion [#2](#test-assertion-4812))
 3. Add a passkey, remove it on the server, sign out and click the passkey button. Verify the message and that the user is not signed in. (Assertion [#3](#test-assertion-4813))
-4. Open the sign-in page of an instance without passkey configuration. Verify there is no passkey button or separator. (Assertion [#4](#test-assertion-4814))
+4. Open the sign-in page of an instance without passkey configuration. Verify there is no passkey button, and that the "or" separator is shown if and only if the instance offers OAuth2 sign-in. (Assertion [#4](#test-assertion-4814))
 5. Sign in with the password. Verify the account and the `basic` method. (Assertion [#5](#test-assertion-4815))
 6. Sign in with the password, accept the offer, then sign out and sign in with the passkey. (Assertion [#6](#test-assertion-4816))
 7. Sign in with the password, choose "Not now", sign out and sign in with the password again. Verify no offer appears. (Assertion [#7](#test-assertion-4817))

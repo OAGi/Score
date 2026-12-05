@@ -6,6 +6,8 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.module_management.model.*;
 import org.oagi.score.gateway.http.api.module_management.repository.ModuleSetQueryRepository;
 import org.oagi.score.gateway.http.api.module_management.repository.criteria.ModuleSetListFilterCriteria;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
@@ -116,7 +118,8 @@ public class JooqModuleSetQueryRepository extends JooqBaseRepository implements 
         var where = queryBuilder.select().where(
                 queryBuilder.conditions(filterCriteria));
         int count = dslContext().fetchCount(where);
-        List<ModuleSetListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<ModuleSetListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                NameMatchScore.relevanceOrder(filterCriteria.name(), MODULE_SET.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -143,7 +146,7 @@ public class JooqModuleSetQueryRepository extends JooqBaseRepository implements 
 
             conditions.add(LIBRARY.LIBRARY_ID.eq(valueOf(filterCriteria.libraryId())));
             if (StringUtils.hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), MODULE_SET.NAME));
+                conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), MODULE_SET.NAME));
             }
             if (StringUtils.hasLength(filterCriteria.description())) {
                 conditions.addAll(contains(filterCriteria.description(), MODULE_SET.DESCRIPTION));
@@ -196,8 +199,11 @@ public class JooqModuleSetQueryRepository extends JooqBaseRepository implements 
             return sortFields;
         }
 
-        public List<ModuleSetListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest) {
+        public List<ModuleSetListEntryRecord> fetch(SelectConditionStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -256,6 +262,14 @@ public class JooqModuleSetQueryRepository extends JooqBaseRepository implements 
                 .fetchOptionalInto(Integer.class).orElse(0);
 
         return new ModuleSetMetadataRecord(moduleSetId, numberOfDirectories, numberOfFiles);
+    }
+
+    @Override
+    public List<String> getDistinctModuleSetNameList() {
+        return dslContext().selectDistinct(MODULE_SET.NAME)
+                .from(MODULE_SET)
+                .where(MODULE_SET.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

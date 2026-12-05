@@ -1,5 +1,6 @@
 package org.oagi.score.gateway.http.api.code_list_management.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListValueManifestId;
@@ -12,12 +13,9 @@ import org.oagi.score.gateway.http.api.code_list_management.repository.criteria.
 import org.oagi.score.gateway.http.api.code_list_management.service.CodeListQueryService;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.common.model.AccessPrivilege;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticatedPrincipal;
@@ -42,6 +40,20 @@ public class CodeListQueryController {
 
     @Autowired
     private SessionService sessionService;
+
+    @GetMapping(value = "/counts")
+    @Operation(summary = "How many code lists of each release of the library the code list list of a screen shows before the user searches.",
+            description = "Takes the parameters of the code list list that a screen always applies, which say what that list is of, " +
+                    "and none that the user searches by.")
+    public List<ReleaseCountRecord> getCodeListCountList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId,
+            @RequestParam(name = "access", required = false) String access,
+            @RequestParam(name = "ownedByDeveloper", required = false) Boolean ownedByDeveloper) {
+
+        return codeListQueryService.getCodeListCountList(sessionService.asScoreUser(user), libraryId,
+                hasLength(access) ? AccessPrivilege.valueOf(access) : null, ownedByDeveloper);
+    }
 
     @GetMapping(value = "/summaries")
     public List<CodeListSummaryRecord> getCodeListSummaryList(
@@ -79,7 +91,7 @@ public class CodeListQueryController {
     }
 
     @GetMapping()
-    public PageResponse<CodeListListEntryRecord> getCodeListList(
+    public CorrectedPageResponse<CodeListListEntryRecord> getCodeListList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "releaseId") ReleaseId releaseId,
@@ -155,6 +167,12 @@ public class CodeListQueryController {
                     "Example: `-releaseNum,+lastUpdateTimestamp,state` is equivalent to `releaseNum desc, lastUpdateTimestamp asc, state asc`.")
             String orderBy,
 
+            @RequestParam(name = "expandTerms", required = false)
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.")
+            Boolean expandTerms,
+
             @RequestParam(name = "pageIndex", required = false, defaultValue = "0")
             @Parameter(description = "Index of the page to retrieve (zero-based). " +
                     "If a negative value is provided, pagination is ignored and all results are returned.")
@@ -184,20 +202,16 @@ public class CodeListQueryController {
                                 DateRangeCriteria.create(
                                         StringUtils.hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                         StringUtils.hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
-        );
+        ).withExpandTerms(!Boolean.FALSE.equals(expandTerms));
 
         PageRequest pageRequest =
                 (StringUtils.hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = codeListQueryService.getCodeListList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = codeListQueryService.getCodeListListCorrectingSpelling(
+                sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<CodeListListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/check-uniqueness")

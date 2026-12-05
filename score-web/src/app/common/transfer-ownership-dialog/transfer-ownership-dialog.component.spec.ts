@@ -1,4 +1,4 @@
-import {TransferOwnershipDialogComponent} from './transfer-ownership-dialog.component';
+import { TransferOwnershipDialogComponent } from './transfer-ownership-dialog.component';
 
 describe('TransferOwnershipDialogComponent', () => {
   it('should be defined', () => {

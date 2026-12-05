@@ -1,23 +1,32 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {BusinessTermService} from '../domain/business-term.service';
-import {MatDialog} from '@angular/material/dialog';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSort} from '@angular/material/sort';
-import {hashCode, openExternalUrl} from '../../common/utility';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {AssignedBusinessTermDetails} from '../domain/business-term';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BusinessTermService } from '../domain/business-term.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort } from '@angular/material/sort';
+import { hashCode, openExternalUrl } from '../../common/utility';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { AssignedBusinessTermDetails } from '../domain/business-term';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIconButtonSizesModule } from 'mat-icon-button-sizes';
+import { MatIcon } from '@angular/material/icon';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-term-detail',
-  templateUrl: './assigned-business-term-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./assigned-business-term-detail.component.css']
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatIconButton, MatIconButtonSizesModule, MatIcon, MatHint, MatCheckbox, MatButton],
+  selector: 'score-business-term-detail',
+  styleUrl: './assigned-business-term-detail.component.css',
+  templateUrl: './assigned-business-term-detail.component.html'
 })
 export class AssignedBusinessTermDetailComponent implements OnInit {
   private service = inject(BusinessTermService);
@@ -29,18 +38,22 @@ export class AssignedBusinessTermDetailComponent implements OnInit {
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
 
-
   title = 'Edit Business Term Assignment';
   assignedBusinessTerm: AssignedBusinessTermDetails;
   hashCode;
 
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild(MatSort, { static: true }) sort: MatSort;
+  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
   ngOnInit() {
     this.assignedBusinessTerm = new AssignedBusinessTermDetails();
     const assignedBusinessTermId = this.route.snapshot.queryParams.id;
     const bieType = this.route.snapshot.queryParams.type;
+    if (!assignedBusinessTermId || !bieType) {
+      // The assignment is looked up by its type and id in the query, as the list links it.
+      this.redirectToAssignedBusinessTermList();
+      return;
+    }
     this.service.getAssignedBusinessTerm(bieType, assignedBusinessTermId).subscribe(assignedBusinessTerm => {
       if (!assignedBusinessTerm) {
         this.redirectToAssignedBusinessTermList();
@@ -51,7 +64,8 @@ export class AssignedBusinessTermDetailComponent implements OnInit {
       setAppTitleIfPresent(this.titleService, this.assignedBusinessTerm.businessTerm, 'Business Term Assignment');
       this.hashCode = hashCode(this.assignedBusinessTerm);
     }, err => {
-      if (err.status === 404) {
+      // A type the server does not know is answered with 400, as an id that is not a number is with 404.
+      if (err.status === 404 || err.status === 400) {
         this.redirectToAssignedBusinessTermList();
         return;
       }
@@ -79,8 +93,7 @@ export class AssignedBusinessTermDetailComponent implements OnInit {
   isDisabled() {
     return (this.assignedBusinessTerm.assignedBizTermId === undefined || !this.assignedBusinessTerm.assignedBizTermId) ||
       (this.assignedBusinessTerm.bieType !== 'ASBIE' && this.assignedBusinessTerm.bieType !== 'BBIE') ||
-      (this.assignedBusinessTerm.primaryIndicator === undefined) ||
-      (this.assignedBusinessTerm.typeCode === undefined || this.assignedBusinessTerm.typeCode === '');
+      (this.assignedBusinessTerm.primaryIndicator === undefined);
   }
 
   back() {
@@ -89,7 +102,7 @@ export class AssignedBusinessTermDetailComponent implements OnInit {
 
   update() {
     this.checkUniqueness(this.assignedBusinessTerm, (_) => {
-        this.checkIfPrimaryWillBeOverwrittenAndDoUpdate(this.assignedBusinessTerm);
+      this.checkIfPrimaryWillBeOverwrittenAndDoUpdate(this.assignedBusinessTerm);
     });
   }
 

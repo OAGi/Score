@@ -1,0 +1,99 @@
+<score-base-page [loading]="loading" [showToolbar]="false">
+  <div class="settings-layout">
+    <score-settings-menu active="ApplicationSettings:mail-templates"></score-settings-menu>
+    <div class="layout-main">
+      <div class="context-section">
+        <mat-card class="p-0">
+          <mat-toolbar class="bg-white">
+            <span class="title">Mail Templates</span>
+            <span class="library-divider ps-2 pe-2">|</span>
+            <score-column-selector [title]="selectedTitle"
+              [classes]="['f12', 'font-weight-bold']"
+              [columns]="choices"
+              [draggable]="false"
+              [multiple]="false"
+              (columnsChange)="onTemplateChange($event)">
+            </score-column-selector>
+            <span class="flex-11-auto"></span>
+          </mat-toolbar>
+          <mat-card class="mb-2">
+            <mat-card-content class="mat-card-container">
+              <div class="template-intro">
+                These are the mails that the application sends. Each one holds placeholders written
+                <code>${{ '{' }}name{{ '}' }}</code>, which the server fills when it sends the mail. Click a placeholder under the
+                content to put it where the caret is.
+              </div>
+              <!-- The editor is made again for each mail: what it checks the content against is that mail's placeholders. -->
+              @for (t of selectedList; track t.saved.name) {
+                <div class="webpage-setting pt-3">
+                  <!-- On a narrow screen, the content and the preview take turns, as tabs. -->
+                  <nav mat-tab-nav-bar class="pane-tabs" [tabPanel]="panes">
+                    <a mat-tab-link [active]="pane === 'content'" (click)="pane = 'content'">Content</a>
+                    <a mat-tab-link [active]="pane === 'preview'" (click)="pane = 'preview'">Preview</a>
+                  </nav>
+                  <mat-tab-nav-panel #panes>
+                    <div class="mail-panes" [class.preview-closed]="!previewOpen"
+                      [class.show-content]="pane === 'content'" [class.show-preview]="pane === 'preview'">
+                      <section class="pane pane-content">
+                        <div class="pane-header">
+                          <h5 class="subsubhead-heading pane-title">Content</h5>
+                          <span class="pane-status" [class.error]="problems > 0">
+                            {{ problems === 0 ? 'No problems' : problems + (problems === 1 ? ' problem' : ' problems') }}
+                          </span>
+                          <span class="flex-11-auto"></span>
+                          <button mat-button type="button" class="pane-toggle" (click)="previewOpen = !previewOpen">
+                            {{ previewOpen ? 'Hide preview' : 'Show preview' }}
+                          </button>
+                        </div>
+                        <div class="pane-body">
+                          <score-mail-template-editor #editor
+                            [(ngModel)]="t.template" (ngModelChange)="changed(t)"
+                            [placeholders]="placeholderNames(t)"
+                            [html]="t.contentType === 'text/html'"
+                            (problemsChange)="problems = $event"/>
+                        </div>
+                      </section>
+                      <section class="pane pane-preview">
+                        <div class="pane-header">
+                          <h5 class="subsubhead-heading pane-title">Preview</h5>
+                          <span class="pane-status">Sample values</span>
+                        </div>
+                        <div class="pane-body">
+                          @if (t.contentType === 'text/html') {
+                            <iframe class="mail-preview" sandbox="allow-same-origin" title="Preview of the mail"
+                              [srcdoc]="htmlPreview(t)"></iframe>
+                          } @else {
+                            <pre class="mail-preview mail-preview-text">{{ t.preview }}</pre>
+                          }
+                        </div>
+                      </section>
+                    </div>
+                  </mat-tab-nav-panel>
+                  @if (errors(t).template; as error) {
+                    <div class="template-error">{{ error }}</div>
+                  }
+                  <div class="placeholders">
+                    <span class="placeholders-label">Placeholders</span>
+                    @for (p of t.saved.placeholders; track p.name) {
+                      <button type="button" class="placeholder"
+                        [title]="p.description + ' (for example: ' + p.sample + ')'"
+                        (click)="insertPlaceholder(t, p.name, editor)">{{ '${' + p.name + '}' }}</button>
+                    }
+                  </div>
+                </div>
+                <div class="actions pt-3 pb-3">
+                  <button mat-raised-button color="primary" [disabled]="!canSave(t)" (click)="save(t)">
+                    Update
+                  </button>
+                  <button mat-raised-button [disabled]="!isChanged(t)" (click)="revert(t)">
+                    Revert
+                  </button>
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</score-base-page>

@@ -1,13 +1,14 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
-import {MatCheckboxModule} from '@angular/material/checkbox';
-import {MatMenuPanel} from '@angular/material/menu';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {ScoreCommonModule} from '../../../common/score-common.module';
-import {TreeNodeDecorationsComponent} from '../../../common/tree-viewport/tree-node-decorations.component';
-import {TreeNodeDecorator} from '../../../common/tree-viewport/tree-decorator';
-import {TreeViewportComponent} from '../../../common/tree-viewport/tree-viewport.component';
-import {BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDataSourceSearcher} from '../../domain/bie-flat-tree';
-import {BieUpliftSourceFlatNode, BieUpliftTargetFlatNode} from '../domain/bie-uplift';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatMenuPanel } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TreeNodeDecorationsComponent } from '../../../common/tree-viewport/tree-node-decorations.component';
+import { TreeNodeDecorator } from '../../../common/tree-viewport/tree-decorator';
+import { TreeViewportComponent } from '../../../common/tree-viewport/tree-viewport.component';
+import { BieFlatNode, BieFlatNodeDataSource, BieFlatNodeDataSourceSearcher } from '../../domain/bie-flat-tree';
+import { BieUpliftSourceFlatNode, BieUpliftTargetFlatNode } from '../domain/bie-uplift';
+
+import { HighlightSearch } from '../../../common/utility';
 
 /** What the uplift rows (mapping checkbox, reused BIE link) need from the screen that owns the trees. */
 export interface BieUpliftTreeRowHost {
@@ -28,17 +29,17 @@ export interface BieUpliftTreeRowHost {
  * target BIE (where the user maps nodes). Rows are click-to-select; there is no keyboard navigation or copy link.
  */
 @Component({
-  selector: 'score-bie-uplift-tree-viewport',
-  templateUrl: './bie-uplift-tree-viewport.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ScoreCommonModule, MatCheckboxModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent]
+  imports: [TreeViewportComponent, HighlightSearch, MatCheckboxModule, MatTooltipModule, TreeViewportComponent, TreeNodeDecorationsComponent],
+  selector: 'score-bie-uplift-tree-viewport',
+  templateUrl: './bie-uplift-tree-viewport.component.html'
 })
 export class BieUpliftTreeViewportComponent<N extends BieFlatNode = BieFlatNode> {
 
-  @Input({required: true}) side: 'source' | 'target';
-  @Input({required: true}) dataSource: BieFlatNodeDataSource<N>;
-  @Input({required: true}) searcher: BieFlatNodeDataSourceSearcher<N>;
-  @Input({required: true}) host: BieUpliftTreeRowHost;
+  @Input({ required: true }) side: 'source' | 'target';
+  @Input({ required: true }) dataSource: BieFlatNodeDataSource<N>;
+  @Input({ required: true }) searcher: BieFlatNodeDataSourceSearcher<N>;
+  @Input({ required: true }) host: BieUpliftTreeRowHost;
   @Input() selectedNode: N | undefined;
   @Input() height: number;
   @Input() contextMenu: MatMenuPanel;
@@ -48,7 +49,7 @@ export class BieUpliftTreeViewportComponent<N extends BieFlatNode = BieFlatNode>
   @Output() nodeClick = new EventEmitter<N>();
   @Output() contextMenuOpen = new EventEmitter<N>();
 
-  @ViewChild(TreeViewportComponent, {static: true}) tree: TreeViewportComponent<N>;
+  @ViewChild(TreeViewportComponent, { static: true }) tree: TreeViewportComponent<N>;
 
   /** Only a node that has children has a context menu. */
   readonly menuOf = (node: N) => this.dataSource.isExpandable(node) ? this.contextMenu : null;

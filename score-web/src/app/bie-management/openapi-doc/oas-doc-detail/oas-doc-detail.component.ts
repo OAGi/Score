@@ -1,5 +1,5 @@
-import {ChangeDetectionStrategy, Component, DoCheck, HostListener, inject, OnDestroy, OnInit, signal, viewChild} from '@angular/core';
-import {HttpParams} from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DoCheck, effect, ElementRef, HostListener, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import {
   BieForOasDoc,
   BieForOasDocDeleteRequest,
@@ -10,9 +10,9 @@ import {
   SimpleOasDoc,
   toMinorOpenApiVersion
 } from '../domain/openapi-doc';
-import {OasHttpHeaderDirection} from '../domain/openapi-doc';
-import {OpenAPIService} from '../domain/openapi.service';
-import {directionLabel, locationOf, newHttpHeader} from '../domain/oas-doc-http-header-form';
+import { OasHttpHeaderDirection } from '../domain/openapi-doc';
+import { OpenAPIService } from '../domain/openapi.service';
+import { directionLabel, locationOf, newHttpHeader } from '../domain/oas-doc-http-header-form';
 import {
   adaptPresetSchemas,
   adoptServerHeaders,
@@ -25,42 +25,60 @@ import {
   TRACEPARENT_PRESET,
   withdrawPreset
 } from '../domain/oas-doc-http-header-preset';
-import {OasDocChangeChecker} from '../domain/oas-doc-change-checker';
-import {applyDerivedOperations, OasDocChangeResult, OasDocChangeSet, OasDocHeaderEdits, OasDocViolation} from '../domain/oas-doc-change';
-import {FormControl} from '@angular/forms';
-import {httpUrlValidator, optionalEmailValidator} from '../oas-doc-url.validator';
-import {Location} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ErrorStateMatcher} from '@angular/material/core';
-import {defer, forkJoin, of} from 'rxjs';
-import {hashCode, saveAsBlobResponse, saveBranch} from '../../../common/utility';
-import {SelectionModel} from '@angular/cdk/collections';
-import {finalize, map, switchMap, tap} from 'rxjs/operators';
-import {MatDialog, MatDialogConfig} from '@angular/material/dialog';
-import {OasDocAssignDialogComponent} from '../oas-doc-assign-dialog/oas-doc-assign-dialog.component';
-import {OasDocAddOperationDialogComponent} from '../oas-doc-add-operation-dialog/oas-doc-add-operation-dialog.component';
-import {OasDocHttpHeaderDialogComponent} from '../oas-doc-http-header-dialog/oas-doc-http-header-dialog.component';
-import {OasDocSecuritySchemeDialogComponent} from '../oas-doc-security-scheme-dialog/oas-doc-security-scheme-dialog.component';
-import {OasDocSecurityRequirementDialogComponent} from '../oas-doc-security-requirement-dialog/oas-doc-security-requirement-dialog.component';
+import { OasDocChangeChecker } from '../domain/oas-doc-change-checker';
+import { applyDerivedOperations, OasDocChangeResult, OasDocChangeSet, OasDocHeaderEdits, OasDocViolation } from '../domain/oas-doc-change';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { httpUrlValidator, optionalEmailValidator } from '../oas-doc-url.validator';
+import { Location, NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { defer, forkJoin, of } from 'rxjs';
+import { hashCode, saveAsBlobResponse, saveBranch } from '../../../common/utility';
+import { SelectionModel } from '@angular/cdk/collections';
+import { finalize, map, switchMap, tap } from 'rxjs/operators';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { OasDocAssignDialogComponent } from '../oas-doc-assign-dialog/oas-doc-assign-dialog.component';
+import { OasDocAddOperationDialogComponent } from '../oas-doc-add-operation-dialog/oas-doc-add-operation-dialog.component';
+import { OasDocHttpHeaderDialogComponent } from '../oas-doc-http-header-dialog/oas-doc-http-header-dialog.component';
+import { OasDocSecuritySchemeDialogComponent } from '../oas-doc-security-scheme-dialog/oas-doc-security-scheme-dialog.component';
+import { OasDocSecurityRequirementDialogComponent } from '../oas-doc-security-requirement-dialog/oas-doc-security-requirement-dialog.component';
 import {
   OasDocConfirmMessageDialogComponent,
   OasDocConfirmMessageDialogResult
 } from '../oas-doc-confirm-message-dialog/oas-doc-confirm-message-dialog.component';
-import {OAS_DOC_BIE_TABLE} from '../domain/oas-doc-bie.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../../common/score-table';
-import {BusinessContext} from '../../../context-management/business-context/domain/business-context';
-import {BieExpressOption} from '../../bie-express/domain/generate-expression';
-import {BusinessContextService} from '../../../context-management/business-context/domain/business-context.service';
-import {AccountListService} from '../../../account-management/domain/account-list.service';
-import {AuthService} from '../../../authentication/auth.service';
-import {ConfirmDialogService} from '../../../common/confirm-dialog/confirm-dialog.service';
-import {WebPageInfoService} from '../../../basis/basis.service';
-import {PageRequest} from '../../../basis/basis';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../../common/app-title.strategy';
-import {ReleaseSummary} from '../../../release-management/domain/release';
-import {CompactRecord, memoizeRow} from '../../../common/record-compact-row';
+import { OAS_DOC_BIE_TABLE } from '../domain/oas-doc-bie.table';
+import { createTableColumns, inMemoryLoad, ScoreTableViewComponent } from '../../../common/score-table';
+import { BusinessContext } from '../../../context-management/business-context/domain/business-context';
+import { BieExpressOption } from '../../bie-express/domain/generate-expression';
+import { BusinessContextService } from '../../../context-management/business-context/domain/business-context.service';
+import { AccountListService } from '../../../account-management/domain/account-list.service';
+import { AuthService } from '../../../authentication/auth.service';
+import { ConfirmDialogService } from '../../../common/confirm-dialog/confirm-dialog.service';
+import { WebPageInfoService } from '../../../basis/basis.service';
+import { PageRequest } from '../../../basis/basis';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../../common/app-title.strategy';
+import { ReleaseSummary } from '../../../release-management/domain/release';
+import { CompactRecord, memoizeRow } from '../../../common/record-compact-row';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { DetailPageComponent } from '../../../common/detail-page/detail-page.component';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCard, MatCardContent, MatCardHeader } from '@angular/material/card';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../../common/score-table/score-table-view.component';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../../common/score-table/score-column-def.directive';
+import { ScoreCompactDefDirective } from '../../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../../common/record-compact-row/record-compact-row.component';
+import { OasDocCreateComponent } from '../oas-doc-create/oas-doc-create.component';
 
 /**
  * Adding or removing an operation is saved at once when the server says that it can be (as it always was). Set to `false` to leave
@@ -78,11 +96,11 @@ const INFORMATIONAL_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-detail',
-  templateUrl: './oas-doc-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-detail.component.css']
+  imports: [MatProgressSpinner, DetailPageComponent, MatButton, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, FormsModule, ReactiveFormsModule, MatError, MatIcon, MatTooltip, MatIconButton, MatCardHeader, MatToolbar, MatCheckbox, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgTemplateOutlet, ScoreCompactDefDirective, RecordCompactRowComponent],
+  selector: 'score-oas-doc-detail',
+  styleUrl: './oas-doc-detail.component.css',
+  templateUrl: './oas-doc-detail.component.html'
 })
 export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   private bizCtxService = inject(BusinessContextService);
@@ -97,7 +115,6 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   private dialog = inject(MatDialog);
   private titleService = inject(Title);
   webPageInfo = inject(WebPageInfoService);
-
 
   title = 'Edit OpenAPI Document';
   oasDocs: SimpleOasDoc[];
@@ -114,12 +131,12 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
 
   /** What the compact row shows of a BIE of the document: made once for a row. The controls of the endpoint go under it. */
   readonly compactRecord = memoizeRow((bie: BieForOasDoc): CompactRecord => ({
-    badges: bie.releaseNum ? [{text: bie.releaseNum}] : [],
+    badges: bie.releaseNum ? [{ text: bie.releaseNum }] : [],
     title: bie.den,
     link: bie.topLevelAsbiepId ? '/profile_bie/' + bie.topLevelAsbiepId : undefined,
     titleTag: bie.displayName || undefined,
     subtitle: bie.guid,
-    meta: bie.remark ? [{label: 'Remark', value: bie.remark}] : []
+    meta: bie.remark ? [{ label: 'Remark', value: bie.remark }] : []
   }));
 
   readonly columns = createTableColumns(OAS_DOC_BIE_TABLE);
@@ -144,8 +161,8 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   /** The operations are being read from the server. */
   private readonly rowsFetching = signal(false);
   private rowKeySequence = 0;
-  readonly rowClass = (row: BieForOasDoc) => ({'highlight': row.status === 'Duplication'});
-  private readonly pageOfRows = inMemoryLoad(this.columns.def, () => this.rows, {branch: row => row.releaseNum});
+  readonly rowClass = (row: BieForOasDoc) => ({ 'highlight': row.status === 'Duplication' });
+  private readonly pageOfRows = inMemoryLoad(this.columns.def, () => this.rows, { branch: row => row.releaseNum });
   readonly load = (params: HttpParams) => defer(() => this.rowsLoaded ? of(true) : this.fetchRows().pipe(map(() => true))).pipe(
     switchMap(() => this.pageOfRows(params)),
     tap(resp => {
@@ -184,6 +201,35 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       })
     );
   }
+  /** The Endpoint Details action bar has items out of view at the left / at the right: the frame draws a shadow there. */
+  private readonly endpointActions = viewChild<ElementRef<HTMLElement>>('endpointActions');
+  readonly actionsMoreStart = signal(false);
+  readonly actionsMoreEnd = signal(false);
+
+  constructor() {
+    effect(onCleanup => {
+      const scroller = this.endpointActions()?.nativeElement;
+      if (!scroller) {
+        this.actionsMoreStart.set(false);
+        this.actionsMoreEnd.set(false);
+        return;
+      }
+      const update = () => {
+        this.actionsMoreStart.set(scroller.scrollLeft > 1);
+        this.actionsMoreEnd.set(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+      };
+      update();
+      scroller.addEventListener('scroll', update, { passive: true });
+      const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : undefined;
+      observer?.observe(scroller);
+      Array.from(scroller.children).forEach(child => observer?.observe(child));
+      onCleanup(() => {
+        scroller.removeEventListener('scroll', update);
+        observer?.disconnect();
+      });
+    });
+  }
+
   loading = false;
   isUpdating: boolean;
   option: BieExpressOption;
@@ -196,9 +242,9 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   // and cancels the dialog without a BIE we must revert the selector to its previously committed value —
   // this WeakMap remembers that value per row (seeded on load, refreshed on every commit).
   errorResponseBodyTypeOptions: { value: string; label: string }[] = [
-    {value: 'NONE', label: 'No Response Body'},
-    {value: 'PROBLEM_DETAILS', label: 'IETF Problem Details'},
-    {value: 'CONFIRM_MESSAGE', label: 'OAGi Confirm Message'}
+    { value: 'NONE', label: 'No Response Body' },
+    { value: 'PROBLEM_DETAILS', label: 'IETF Problem Details' },
+    { value: 'CONFIRM_MESSAGE', label: 'OAGi Confirm Message' }
   ];
   private committedErrorResponseBodyType = new WeakMap<BieForOasDoc, string>();
 
@@ -243,7 +289,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       const key = (operation ?? '') + '\n' + violation.message;
       if (!seen.has(key)) {
         seen.add(key);
-        lines.push({operation, message: violation.message});
+        lines.push({ operation, message: violation.message });
       }
     }
     return lines;
@@ -268,16 +314,16 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   operationIdErrorStateMatcher(row: BieForOasDoc): ErrorStateMatcher {
-    return {isErrorState: () => !(row.operationId || '').trim() || !!this.violationOf(row, 'operationId')};
+    return { isErrorState: () => !(row.operationId || '').trim() || !!this.violationOf(row, 'operationId') };
   }
 
   bodySlotErrorStateMatcher(row: BieForOasDoc): ErrorStateMatcher {
-    return {isErrorState: () => !!this.violationOf(row, 'messageBody')};
+    return { isErrorState: () => !!this.violationOf(row, 'messageBody') };
   }
 
   /** The Resource Name is in error when it is not a path, and where it makes a second body of the endpoint. */
   resourceNameErrorStateMatcher(row: BieForOasDoc): ErrorStateMatcher {
-    return {isErrorState: () => !!this.violationOf(row, 'resourceName') || !!this.violationOf(row, 'messageBody')};
+    return { isErrorState: () => !!this.violationOf(row, 'resourceName') || !!this.violationOf(row, 'messageBody') };
   }
 
   /** Asks the server whenever the user has changed anything: of the document, of an operation of any page, or of the entries. */
@@ -307,13 +353,13 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       case 'valid':
         this.updateAfterAddPending = false;
         if (this.isChanged() && !this.isDisabled(this.oasDoc)) {
-          this.saveChanges(() => this.snackBar.open(this.updateAfterAddMessage, '', {duration: 3000}));
+          this.saveChanges(() => this.snackBar.open(this.updateAfterAddMessage, '', { duration: 3000 }));
         }
         break;
       case 'invalid':
       case 'failed':
         this.updateAfterAddPending = false;
-        this.snackBar.open('It cannot be saved as it is. Fix what is marked, then click Update.', '', {duration: 5000});
+        this.snackBar.open('It cannot be saved as it is. Fix what is marked, then click Update.', '', { duration: 5000 });
         break;
       default:
         break; // the server has not answered yet
@@ -350,7 +396,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   private fieldsHash(oasDoc: OasDoc): string {
-    return hashCode({...oasDoc, httpHeaders: undefined});
+    return hashCode({ ...oasDoc, httpHeaders: undefined });
   }
 
   /** What the user has changed and has not saved (nothing, when the document is just opened: the server judges the document as it is). */
@@ -455,10 +501,10 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
     this.savedHttpHeadersHash = hashCode(oasDoc.httpHeaders);
     this.oasDoc = oasDoc;
     // The fields that are checked are controls: the document's value goes in here, and the control's goes back to the document on input.
-    this.contactUrl.setValue(oasDoc.contactUrl, {emitEvent: false});
-    this.contactEmail.setValue(oasDoc.contactEmail, {emitEvent: false});
-    this.licenseUrl.setValue(oasDoc.licenseUrl, {emitEvent: false});
-    this.termServiceUrl.setValue(oasDoc.termsOfService, {emitEvent: false});
+    this.contactUrl.setValue(oasDoc.contactUrl, { emitEvent: false });
+    this.contactEmail.setValue(oasDoc.contactEmail, { emitEvent: false });
+    this.licenseUrl.setValue(oasDoc.licenseUrl, { emitEvent: false });
+    this.termServiceUrl.setValue(oasDoc.termsOfService, { emitEvent: false });
     this.savedFieldsHash = this.fieldsHash(oasDoc);
     this.headerEdits.reset(oasDoc.httpHeaders);
     this.changeChecker.reset();
@@ -505,13 +551,13 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   enableTraceparent() {
     this.fetchOperationIds().subscribe(operationIds => {
       this.operationIds = operationIds;
-      const {added, requestParameters, responseHeaders} = offerPreset(this.oasDoc, TRACEPARENT_PRESET, operationIds,
+      const { added, requestParameters, responseHeaders } = offerPreset(this.oasDoc, TRACEPARENT_PRESET, operationIds,
         this.isOpenApi31());
       linkHeadersToRows(this.oasDoc, this.rows);
       this.snackBar.open(added.length === 0
         ? 'Every operation has traceparent already.'
         : 'traceparent is added (' + requestParameters + ' request parameter' + (requestParameters === 1 ? '' : 's')
-        + ' and ' + responseHeaders + ' response header' + (responseHeaders === 1 ? '' : 's') + ').', '', {duration: 4000});
+        + ' and ' + responseHeaders + ' response header' + (responseHeaders === 1 ? '' : 's') + ').', '', { duration: 4000 });
     });
   }
 
@@ -522,12 +568,12 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   disableTraceparent() {
-    const {removed, requestParameters, responseHeaders} = withdrawPreset(this.oasDoc, TRACEPARENT_PRESET);
+    const { removed, requestParameters, responseHeaders } = withdrawPreset(this.oasDoc, TRACEPARENT_PRESET);
     linkHeadersToRows(this.oasDoc, this.rows);
     this.snackBar.open(removed === 0
       ? 'No operation has traceparent.'
       : 'traceparent is removed (' + requestParameters + ' request parameter' + (requestParameters === 1 ? '' : 's')
-      + ' and ' + responseHeaders + ' response header' + (responseHeaders === 1 ? '' : 's') + ').', '', {duration: 4000});
+      + ' and ' + responseHeaders + ' response header' + (responseHeaders === 1 ? '' : 's') + ').', '', { duration: 4000 });
   }
 
   headersOf = headersOf;
@@ -592,10 +638,10 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
 
   // Issue #1729: selectable security scheme types (OpenAPI 3.0).
   securitySchemeTypes = [
-    {value: 'apiKey', label: 'API Key'},
-    {value: 'http', label: 'HTTP'},
-    {value: 'oauth2', label: 'OAuth 2.0'},
-    {value: 'openIdConnect', label: 'OpenID Connect'}
+    { value: 'apiKey', label: 'API Key' },
+    { value: 'http', label: 'HTTP' },
+    { value: 'oauth2', label: 'OAuth 2.0' },
+    { value: 'openIdConnect', label: 'OpenID Connect' }
   ];
 
   // The document's Security Schemes (empty = default OAuth2).
@@ -641,13 +687,13 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
     // Deep copy so Cancel discards edits; existingNames excludes the scheme being edited.
     const working: OasSecurityScheme = scheme
       ? JSON.parse(JSON.stringify(scheme))
-      : ({type: 'apiKey'} as OasSecurityScheme);
+      : ({ type: 'apiKey' } as OasSecurityScheme);
     const existingNames = this.securitySchemes
       .filter((_, i) => i !== index)
       .map(s => s.schemeName)
       .filter(n => !!n);
     const dialogConfig = new MatDialogConfig();
-    dialogConfig.data = {scheme: working, isNew, existingNames};
+    dialogConfig.data = { scheme: working, isNew, existingNames };
     dialogConfig.width = '720px';
     dialogConfig.maxHeight = '85vh';
     dialogConfig.autoFocus = false;
@@ -678,6 +724,13 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
               }
             });
           }
+          // Prune scopes that are no longer valid for the edited scheme (e.g. removed/renamed
+          // oauth2 scopes, or a scheme type change from oauth2 to apiKey/http) in both document-level and
+          // operation-level requirements.
+          this.oasDoc.securityRequirements = this.pruneSecurityRequirementScopes(this.oasDoc.securityRequirements, result);
+          this.rows.forEach(row => {
+            row.securityRequirements = this.pruneSecurityRequirementScopes(row.securityRequirements, result);
+          });
         }
       });
   }
@@ -856,7 +909,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
     // A BIE-backed operation carries its own release, so lock the picker's Branch to it (as before).
     if (row.releaseId) {
       this.openConfirmMessageDialogWith(row, handler, undefined,
-        {releaseId: row.releaseId, releaseNum: row.releaseNum});
+        { releaseId: row.releaseId, releaseNum: row.releaseNum });
       return;
     }
     // A bodyless operation has no release of its own. In a document that spans MULTIPLE releases a single
@@ -871,7 +924,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       } else {
         const only = selectableReleases[0];
         this.openConfirmMessageDialogWith(row, handler, undefined,
-          {releaseId: only ? only.releaseId : undefined, releaseNum: only ? only.releaseNum : undefined});
+          { releaseId: only ? only.releaseId : undefined, releaseNum: only ? only.releaseNum : undefined });
       }
     });
   }
@@ -917,7 +970,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   private bulkBodyTypeLabel(value: string): string {
-    return (this.errorResponseBodyTypeOptions.find(o => o.value === value) || {label: value}).label;
+    return (this.errorResponseBodyTypeOptions.find(o => o.value === value) || { label: value }).label;
   }
 
   // Issue #1347: document-level "apply to all" of the Error Response Body Type. This is a SERVER-SIDE
@@ -935,7 +988,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
     const bodyType = this.bulkErrorResponseBodyType;
     this.persistChangesThen(() => {
       if (bodyType !== 'CONFIRM_MESSAGE') {
-        this.sendBulkErrorResponse({errorResponseBodyType: bodyType});
+        this.sendBulkErrorResponse({ errorResponseBodyType: bodyType });
         return;
       }
       // Confirm Message is release-bound: fetch the whole document's releases (without disturbing the
@@ -992,7 +1045,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       return;
     }
     if (this.updateDisabled) {
-      this.snackBar.open(this.cannotSaveMessage(), '', {duration: 5000});
+      this.snackBar.open(this.cannotSaveMessage(), '', { duration: 5000 });
       return;
     }
     this.saveChanges(() => onDone());
@@ -1022,7 +1075,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       .pipe(finalize(() => this.loading = false))
       .subscribe(() => {
         this.snackBar.open('Applied "' + this.bulkBodyTypeLabel(payload.errorResponseBodyType) + '" to all operations.',
-          '', {duration: 3000});
+          '', { duration: 3000 });
         this.loadBieListForOasDoc();
       });
   }
@@ -1064,8 +1117,50 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
   private renameSecurityRequirements(requirements: OasSecurityRequirement[], oldName: string, newName: string): OasSecurityRequirement[] {
     return (requirements || []).map(req => ({
       anonymous: req.anonymous,
-      schemes: (req.schemes || []).map(s => s.schemeName === oldName ? {...s, schemeName: newName} : s)
+      schemes: (req.schemes || []).map(s => s.schemeName === oldName ? { ...s, schemeName: newName } : s)
     }));
+  }
+
+  // Remove scopes from requirement entries referencing the edited scheme when they are no
+  // longer valid for that scheme (non-oauth2/non-openIdConnect clears all scopes; oauth2 keeps only
+  // scopes declared across its flows; openIdConnect keeps existing scopes).
+  private pruneSecurityRequirementScopes(requirements: OasSecurityRequirement[], scheme: OasSecurityScheme): OasSecurityRequirement[] {
+    const schemeName = scheme?.schemeName;
+    if (!schemeName || !requirements || requirements.length === 0 || scheme.type === 'openIdConnect') {
+      return requirements || [];
+    }
+    const declaredScopes = scheme.type === 'oauth2' ? this.collectOAuth2Scopes(scheme) : null;
+    return requirements.map(req => {
+      if (!req || req.anonymous || !req.schemes || req.schemes.length === 0) {
+        return req;
+      }
+      let changed = false;
+      const schemes = req.schemes.map(entry => {
+        if (!entry || entry.schemeName !== schemeName || !entry.scopes || entry.scopes.length === 0) {
+          return entry;
+        }
+        const nextScopes = declaredScopes
+          ? entry.scopes.filter(scope => declaredScopes.has((scope || '').trim()))
+          : [];
+        if (nextScopes.length === entry.scopes.length) {
+          return entry;
+        }
+        changed = true;
+        return { ...entry, scopes: nextScopes };
+      });
+      return changed ? { ...req, schemes } : req;
+    });
+  }
+
+  private collectOAuth2Scopes(scheme: OasSecurityScheme): Set<string> {
+    const declaredScopes = new Set<string>();
+    (scheme?.flows || []).forEach(flow => (flow?.scopes || []).forEach(scope => {
+      const name = (scope?.scopeName || '').trim();
+      if (name) {
+        declaredScopes.add(name);
+      }
+    }));
+    return declaredScopes;
   }
 
   getPath(commands?: any[]): string {
@@ -1218,11 +1313,11 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
       return;
     }
     this.saveChanges(changeSet => {
-      this.snackBar.open('Updated', '', {duration: 3000});
+      this.snackBar.open('Updated', '', { duration: 3000 });
       if (changeSet.operations.length > 0) {
         this.openAPIService.checkBIEReusedAcrossOperationsAfterUpdate(this.oasDoc).subscribe(resp => {
           if (resp.errorMessages && resp.errorMessages.length > 0) {
-            this.snackBar.open(resp.errorMessages[0], '', {duration: 5000});
+            this.snackBar.open(resp.errorMessages[0], '', { duration: 5000 });
           }
         }, _ => {
         });
@@ -1360,7 +1455,7 @@ export class OasDocDetailComponent implements OnInit, DoCheck, OnDestroy {
     $event.stopPropagation();
 
     const dialogConfig = new MatDialogConfig();
-    dialogConfig.data = {oasDoc: this.oasDoc};
+    dialogConfig.data = { oasDoc: this.oasDoc };
     dialogConfig.autoFocus = false;
     dialogConfig.width = '600px';
 

@@ -9,6 +9,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt.DtSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
 import org.oagi.score.gateway.http.common.util.Utility;
+import org.oagi.score.gateway.http.common.util.XmlNameSanitizer;
 import org.oagi.score.gateway.http.common.util.string.LiteralCaseStringConverter;
 import org.oagi.score.gateway.http.common.util.string.PascalCaseStringConverter;
 
@@ -24,22 +25,23 @@ public class XmlSchemaNamingStrategy implements SchemaNamingStrategy {
 
     @Override
     public String accName(AccSummaryRecord acc) {
-        return Utility.toCamelCase(acc.objectClassTerm());
+        return XmlNameSanitizer.sanitizeNCName(Utility.toCamelCase(acc.objectClassTerm()));
     }
 
     @Override
     public String asccpName(AsccpSummaryRecord asccp) {
-        return Utility.toCamelCase(asccp.propertyTerm());
+        return XmlNameSanitizer.sanitizeNCName(Utility.toCamelCase(asccp.propertyTerm()));
     }
 
     @Override
     public String asccpTypeName(AsccpSummaryRecord asccp, AccSummaryRecord roleOfAcc) {
-        return Utility.toCamelCase(asccp.den().substring((asccp.propertyTerm() + ". ").length())) + "Type";
+        String baseName = Utility.toCamelCase(asccp.den().substring((asccp.propertyTerm() + ". ").length()));
+        return XmlNameSanitizer.sanitizeNCName(baseName) + "Type";
     }
 
     @Override
     public String bccpName(BccpSummaryRecord bccp) {
-        return bccp.propertyTerm().replaceAll(" ", "").replace("Identifier", "ID");
+        return XmlNameSanitizer.sanitizeNCName(bccp.propertyTerm().replaceAll(" ", "").replace("Identifier", "ID"));
     }
 
     @Override
@@ -76,7 +78,7 @@ public class XmlSchemaNamingStrategy implements SchemaNamingStrategy {
             representationSuffix = "";
         }
 
-        return lowerCamel(semanticWords) + representationSuffix;
+        return XmlNameSanitizer.sanitizeNCName(lowerCamel(semanticWords) + representationSuffix);
     }
 
     @Override
@@ -87,17 +89,17 @@ public class XmlSchemaNamingStrategy implements SchemaNamingStrategy {
         } else if (dtName.endsWith("ContentIDType")) {
             dtName = dtName.substring(0, dtName.length() - "IDType".length()) + "Type";
         }
-        return dtName + ((dt.sixDigitId() != null) ? "_" + dt.sixDigitId() : "");
+        return XmlNameSanitizer.sanitizeNCName(dtName + ((dt.sixDigitId() != null) ? "_" + dt.sixDigitId() : ""));
     }
 
     @Override
     public String agencyIdListName(AgencyIdListSummaryRecord agencyIdList) {
-        return literalCase(agencyIdList.name());
+        return XmlNameSanitizer.sanitizeNCName(literalCase(agencyIdList.name()));
     }
 
     @Override
     public String codeListName(CodeListSummaryRecord codeList) {
-        return literalCase(codeList.name());
+        return XmlNameSanitizer.sanitizeNCName(literalCase(codeList.name()));
     }
 
     private String literalCase(String value) {

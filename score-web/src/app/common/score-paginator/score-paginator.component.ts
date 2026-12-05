@@ -1,12 +1,12 @@
-import {ChangeDetectionStrategy, Component, forwardRef, inject, signal, ViewEncapsulation} from '@angular/core';
-import {MatFormField} from '@angular/material/form-field';
-import {MatIconButton} from '@angular/material/button';
-import {MatOption} from '@angular/material/core';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSelect, MatSelectTrigger} from '@angular/material/select';
-import {MatTooltip} from '@angular/material/tooltip';
-import {AuthService} from '../../authentication/auth.service';
-import {loadProperty, saveProperty} from '../utility';
+import { ChangeDetectionStrategy, Component, forwardRef, inject, signal, ViewEncapsulation } from '@angular/core';
+import { MatFormField } from '@angular/material/form-field';
+import { MatIconButton } from '@angular/material/button';
+import { MatOption } from '@angular/material/core';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSelect, MatSelectTrigger } from '@angular/material/select';
+import { MatTooltip } from '@angular/material/tooltip';
+import { AuthService } from '../../authentication/auth.service';
+import { loadProperty, saveProperty } from '../utility';
 
 /** The most items a user can ask for in one page by typing a size in. */
 export const MAX_PAGE_SIZE = 1000;
@@ -22,19 +22,19 @@ export const CUSTOM_PAGE_SIZE_KEY = 'Paginator-CustomPageSize';
  * field is. A size typed in must be a positive whole number, and one above `MAX_PAGE_SIZE` is `MAX_PAGE_SIZE`.
  */
 @Component({
-  selector: 'score-paginator',
-  exportAs: 'scorePaginator',
-  templateUrl: './score-paginator.component.html',
-  styleUrl: './score-paginator.component.css',
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {'class': 'mat-mdc-paginator', 'role': 'group'},
+  encapsulation: ViewEncapsulation.None,
+  exportAs: 'scorePaginator',
+  host: { 'class': 'mat-mdc-paginator', 'role': 'group' },
   imports: [MatFormField, MatSelect, MatSelectTrigger, MatOption, MatIconButton, MatTooltip],
-  providers: [{provide: MatPaginator, useExisting: forwardRef(() => ScorePaginator)}],
+  providers: [{ provide: MatPaginator, useExisting: forwardRef(() => ScorePaginator) }],
+  selector: 'score-paginator',
+  styleUrl: './score-paginator.component.css',
+  templateUrl: './score-paginator.component.html',
 })
 export class ScorePaginator extends MatPaginator {
 
-  private readonly auth = inject(AuthService, {optional: true});
+  private readonly auth = inject(AuthService, { optional: true });
 
   protected readonly maxPageSize = MAX_PAGE_SIZE;
 

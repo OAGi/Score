@@ -1,8 +1,8 @@
-import {withDefaultFlags} from './agency-id-list';
+import { withDefaultFlags } from './agency-id-list';
 
 describe('withDefaultFlags', () => {
   it('reads the flags the server returns as isDeveloperDefault and isUserDefault', () => {
-    const value = withDefaultFlags({guid: 'g', value: 'v', isDeveloperDefault: true, isUserDefault: false});
+    const value = withDefaultFlags({ guid: 'g', value: 'v', isDeveloperDefault: true, isUserDefault: false });
 
     expect(value.developerDefault).toBe(true);
     expect(value.userDefault).toBe(false);
@@ -12,7 +12,7 @@ describe('withDefaultFlags', () => {
   });
 
   it('keeps the flags of a value that already uses the web names', () => {
-    const value = withDefaultFlags({developerDefault: false, userDefault: true});
+    const value = withDefaultFlags({ developerDefault: false, userDefault: true });
 
     expect(value.developerDefault).toBe(false);
     expect(value.userDefault).toBe(true);

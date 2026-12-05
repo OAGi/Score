@@ -24,8 +24,8 @@ import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
 
 /**
  * In the multi-tenant mode a user sees the BIEs whose business contexts are connected to the user's tenants, and an Admin
@@ -71,6 +71,21 @@ class AdminSeesEveryTenantBieTest {
             // The mocked connection returns no rows; only the statements it received matter here.
         }
         return sql.stream().anyMatch(s -> s.contains("`tenant_business_ctx`"));
+    }
+
+    @Test
+    void theBieListIsFilteredByWhetherTheOwnerIsADeveloperOnlyWhenAsked() {
+        for (Boolean ownedByDeveloper : new Boolean[]{true, false, null}) {
+            var repo = repository(user(ScoreRole.DEVELOPER));
+            try {
+                repo.getBieList(BieListFilterCriteria.builder(new LibraryId(BigInteger.ONE), List.of(new ReleaseId(BigInteger.ONE)))
+                        .ownedByDeveloper(ownedByDeveloper).build(), new PageRequest(-1, -1, List.of()));
+            } catch (RuntimeException ignored) {
+                // The mocked connection returns no rows; only the statements it received matter here.
+            }
+            org.junit.jupiter.api.Assertions.assertEquals(ownedByDeveloper != null,
+                    sql.stream().anyMatch(s -> s.contains("`owner`.`is_developer` = ?")), sql.toString());
+        }
     }
 
     @Test

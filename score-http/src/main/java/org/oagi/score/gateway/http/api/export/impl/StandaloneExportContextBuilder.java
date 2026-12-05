@@ -27,10 +27,9 @@ import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 import org.springframework.data.util.Pair;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.oagi.score.gateway.http.api.export.model.Namespace.newNamespace;
@@ -124,14 +123,37 @@ public class StandaloneExportContextBuilder implements SchemaModuleTraversal {
 
         String path = getPath(asccpManifestId);
         DefaultExportContext context = new DefaultExportContext();
-        this.schemaModuleMap.values().forEach(module -> {
-            String prefix = module.getNamespace().getNamespacePrefix();
-            module.setPath((StringUtils.hasLength(prefix)) ? path + "_" + prefix : path);
-            context.addSchemaModule(module);
-        });
+        String rootNamespaceUri = (asccp != null) ? requireNamespace(asccp).uri() : null;
+        Set<String> usedPaths = new HashSet<>();
+        // The root namespace is named first so that it keeps the plain file name; the rest follow in URI order.
+        this.schemaModuleMap.entrySet().stream()
+                .sorted(Comparator.<Map.Entry<String, SchemaModule>, Boolean>comparing(
+                                e -> !Objects.equals(e.getKey(), rootNamespaceUri))
+                        .thenComparing(Map.Entry::getKey))
+                .map(Map.Entry::getValue)
+                .forEach(module -> {
+                    String prefix = module.getNamespace().getNamespacePrefix();
+                    module.setPath(uniquePath(
+                            (StringUtils.hasLength(prefix)) ? path + "_" + prefix : path, usedPaths));
+                    context.addSchemaModule(module);
+                });
 
         return context;
     }
+
+    /**
+     * Namespaces without a prefix, or sharing one, would otherwise be written to the same file.
+     */
+    private static String uniquePath(String basePath, Set<String> usedPaths) {
+        String path = basePath;
+        // File names are compared without regard to letter case, as some file systems do.
+        for (int n = 2; !usedPaths.add(path.toLowerCase(Locale.ROOT)); n++) {
+            path = basePath + "_ns" + n;
+        }
+        return path;
+    }
+
+    private static final Pattern UNSAFE_PATH_CHARS = Pattern.compile("[\\s/\\\\:*?\"<>|#%\\[\\]{}^`\\p{Cntrl}]");
 
     private String getPath(AsccpManifestId asccpManifestId) {
         AsccpSummaryRecord asccp = ccDocument.getAsccp(asccpManifestId);
@@ -144,15 +166,28 @@ public class StandaloneExportContextBuilder implements SchemaModuleTraversal {
         } else {
             term = asccp.propertyTerm() + roleOfAcc.objectClassTerm();
         }
-        String path = term.replaceAll(" ", "").replace("Identifier", "ID");
+        // the path is the name of one file, so leave out spaces and what a file name or URI reference cannot hold
+        String basePath = sanitizePath(term);
+        String path = basePath;
         synchronized (pathCounter) {
-            int count = pathCounter.getOrDefault(path, 0);
+            int count = pathCounter.getOrDefault(basePath, 0);
             if (count > 0) {
-                path = path + "_" + count;
+                path = basePath + "_" + count;
             }
-            pathCounter.put(path, count + 1);
+            pathCounter.put(basePath, count + 1);
         }
         return path;
+    }
+
+    static String sanitizePath(String term) {
+        if (term == null) {
+            return "Schema";
+        }
+        String sanitized = UNSAFE_PATH_CHARS.matcher(term).replaceAll("").replace("Identifier", "ID");
+        if (sanitized.isEmpty() || sanitized.chars().allMatch(c -> c == '.')) {
+            return "Schema";
+        }
+        return sanitized;
     }
 
     private void addASCCP(SchemaModule parentSchemaModule, AsccpManifestId asccpManifestId, boolean ignoreReusableIndicator) {

@@ -128,6 +128,7 @@ What a user sees follows what an Admin does on `Admin > Tenant`: after the busin
 2. Four business contexts: one connected to A, one connected to B, one connected to no tenant.
 3. Four BIEs: one assigned the business context of A, one the business context of B, one both of these, and one the business context of no tenant.
 4. For step 5, a user of a third tenant, a business context not yet connected to it and a BIE assigned that business context.
+5. The branch of `View/Edit BIE` is chosen among the published branches in which the user can view a BIE. A user who sees no BIE of the branch (the user of no tenant, or the user before the business context is connected to the tenant) is not offered the branch, and nothing is listed for him.
 
 ### Test Step:
 1. Sign in as the end user of A, open `BIE > View/Edit BIE`, choose the branch of the test and search by the business contexts of the test. Verify that the BIE of A and the BIE of both tenants are listed, and no other. (Assertion [#1](#test-assertion-4941))

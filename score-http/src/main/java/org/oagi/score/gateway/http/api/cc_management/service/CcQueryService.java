@@ -2,9 +2,11 @@ package org.oagi.score.gateway.http.api.cc_management.service;
 
 import com.google.common.collect.Streams;
 import org.apache.commons.lang3.tuple.Pair;
+import org.oagi.score.gateway.http.api.abbreviation.service.AbbreviationDictionary;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChangesResponse;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcRefactorValidationResponse;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.CcOwnershipSubject;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
@@ -38,9 +40,12 @@ import org.oagi.score.gateway.http.api.graph.model.CoreComponentGraphContext;
 import org.oagi.score.gateway.http.api.graph.model.Node;
 import org.oagi.score.gateway.http.api.graph.repository.GraphContextRepository;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
+import org.oagi.score.gateway.http.common.filter.NameWordDictionary;
+import org.oagi.score.gateway.http.common.filter.SpellingCorrectingSearch;
 import org.oagi.score.gateway.http.common.model.PageRequest;
 import org.oagi.score.gateway.http.common.model.ResultAndCount;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.model.SpellingCorrectedResult;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +53,7 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -66,6 +72,11 @@ public class CcQueryService {
 
     @Autowired
     private GraphContextRepository graphContextRepository;
+
+    private final SpellingCorrectingSearch spellingCorrectingSearch = new SpellingCorrectingSearch();
+
+    @Autowired
+    private ComponentWordDictionary componentWordDictionary;
 
     private AccQueryRepository accQueryRepository(ScoreUser requester) {
         return repositoryFactory.accQueryRepository(requester);
@@ -94,6 +105,37 @@ public class CcQueryService {
 
         var ccQuery = repositoryFactory.ccQueryRepository(requester);
         return ccQuery.getCcList(filterCriteria, pageRequest);
+    }
+
+    /**
+     * The corrections of a search that found nothing among rows that the browser has, by the rules of the lists that
+     * the server searches: it is corrected to words of the given names only, and a word of a component is kept.
+     */
+    public List<String> getSpellingSuggestions(ScoreUser requester, String query, List<String> names) {
+        if (!hasLength(query) || names == null || names.isEmpty()) {
+            return List.of();
+        }
+        return new NameWordDictionary(names).suggest(query, componentWordDictionary.get(requester));
+    }
+
+    /**
+     * Like {@link #getCcList}, but when the search term finds nothing, the list is searched again with the spelling
+     * of the term corrected, see {@link SpellingCorrectingSearch}.
+     */
+    public SpellingCorrectedResult<CcListEntryRecord> getCcListCorrectingSpelling(
+            ScoreUser requester, CcListFilterCriteria filterCriteria, PageRequest pageRequest) {
+
+        String searchTerm = filterCriteria.searchTerm();
+        // An "AI:" search does not search for the words of its term.
+        boolean aiSearch = searchTerm != null && searchTerm.startsWith("AI:");
+        AbbreviationDictionary abbreviations = aiSearch || filterCriteria.plainTextSearch() || !filterCriteria.expandTerms()
+                ? AbbreviationDictionary.EMPTY
+                : repositoryFactory.abbreviationDictionaryOf(requester, filterCriteria.releaseId());
+        return spellingCorrectingSearch.search(
+                getCcList(requester, filterCriteria, pageRequest), aiSearch ? null : searchTerm,
+                term -> getCcList(requester, filterCriteria.withSearchTerm(term), pageRequest),
+                () -> repositoryFactory.ccQueryRepository(requester).getDistinctDenList(),
+                () -> null, abbreviations);
     }
 
     public List<CcListEntryRecord> getBaseAccList(
@@ -150,6 +192,49 @@ public class CcQueryService {
             throw new EmptyResultDataAccessException(1);
         }
         return dtScManifestDetails;
+    }
+
+    /**
+     * Finds the core component that a mail about its ownership is about.
+     *
+     * @param type one of {@code ACC}, {@code ASCCP}, {@code BCCP} and {@code DT}, in any case
+     * @throws IllegalArgumentException when the type is not one of them, or no such core component exists
+     */
+    public CcOwnershipSubject getOwnershipSubject(ScoreUser requester, String type, BigInteger manifestId) {
+        if (type == null || manifestId == null) {
+            throw new IllegalArgumentException("The type and the manifest ID of the core component are required.");
+        }
+        switch (type.toUpperCase()) {
+            case "ACC" -> {
+                AccSummaryRecord acc = accQueryRepository(requester).getAccSummary(AccManifestId.from(manifestId));
+                if (acc != null) {
+                    return new CcOwnershipSubject("ACC", manifestId, acc.den(), acc.library(), acc.release(), acc.owner(), acc.state());
+                }
+            }
+            case "ASCCP" -> {
+                AsccpSummaryRecord asccp = repositoryFactory.asccpQueryRepository(requester)
+                        .getAsccpSummary(AsccpManifestId.from(manifestId));
+                if (asccp != null) {
+                    return new CcOwnershipSubject("ASCCP", manifestId, asccp.den(), asccp.library(), asccp.release(), asccp.owner(), asccp.state());
+                }
+            }
+            case "BCCP" -> {
+                BccpSummaryRecord bccp = repositoryFactory.bccpQueryRepository(requester)
+                        .getBccpSummary(BccpManifestId.from(manifestId));
+                if (bccp != null) {
+                    return new CcOwnershipSubject("BCCP", manifestId, bccp.den(), bccp.library(), bccp.release(), bccp.owner(), bccp.state());
+                }
+            }
+            case "DT" -> {
+                DtSummaryRecord dt = repositoryFactory.dtQueryRepository(requester)
+                        .getDtSummary(DtManifestId.from(manifestId));
+                if (dt != null) {
+                    return new CcOwnershipSubject("DT", manifestId, dt.den(), dt.library(), dt.release(), dt.owner(), dt.state());
+                }
+            }
+            default -> throw new IllegalArgumentException("Unknown core component type: " + type);
+        }
+        throw new IllegalArgumentException("Not found the core component.");
     }
 
     public AccDetailsRecord getAccDetails(ScoreUser requester, AccManifestId accManifestId) {

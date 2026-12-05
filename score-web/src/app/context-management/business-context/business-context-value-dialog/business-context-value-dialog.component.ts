@@ -1,34 +1,66 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {BusinessContextValue} from '../domain/business-context';
-import {ContextSchemeSummary, ContextSchemeValueListRequest, ContextSchemeValueSummary} from '../../context-scheme/domain/context-scheme';
-import {ContextSchemeService} from '../../context-scheme/domain/context-scheme.service';
-import {hashCode} from '../../../common/utility';
-import {forkJoin, ReplaySubject} from 'rxjs';
-import {ContextCategoryService} from '../../context-category/domain/context-category.service';
-import {ContextCategorySummary} from '../../context-category/domain/context-category';
-import {PageRequest} from '../../../basis/basis';
-import {FormControl} from '@angular/forms';
-import {finalize} from 'rxjs/operators';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogClose } from '@angular/material/dialog';
+import { BusinessContextValue } from '../domain/business-context';
+import { ContextSchemeSummary, ContextSchemeValueListRequest, ContextSchemeValueSummary } from '../../context-scheme/domain/context-scheme';
+import { ContextSchemeService } from '../../context-scheme/domain/context-scheme.service';
+import { hashCode } from '../../../common/utility';
+import { forkJoin, ReplaySubject } from 'rxjs';
+import { ContextCategoryService } from '../../context-category/domain/context-category.service';
+import { ContextCategorySummary } from '../../context-category/domain/context-category';
+import { PageRequest } from '../../../basis/basis';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatSelectSearchComponent } from 'ngx-mat-select-search';
+import { MatInput } from '@angular/material/input';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { AsyncPipe } from '@angular/common';
+
+const SCROLL_EPSILON = 4;
 
 @Component({
-  standalone: false,
-  selector: 'score-business-context-value-dialog',
-  templateUrl: './business-context-value-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./business-context-value-dialog.component.css']
+  imports: [DialogPageComponent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatSelectSearchComponent, ReactiveFormsModule, MatInput, MatTooltip, MatButton, MatDialogClose, MatIcon, AsyncPipe],
+  selector: 'score-business-context-value-dialog',
+  styleUrl: './business-context-value-dialog.component.css',
+  templateUrl: './business-context-value-dialog.component.html'
 })
-export class BusinessContextValueDialogComponent implements OnInit {
+export class BusinessContextValueDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   dialogRef = inject<MatDialogRef<BusinessContextValueDialogComponent>>(MatDialogRef);
   private contextCategoryService = inject(ContextCategoryService);
   private contextSchemeService = inject(ContextSchemeService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly ngZone = inject(NgZone);
   businessContextValue = inject<BusinessContextValue>(MAT_DIALOG_DATA);
 
+  @ViewChild('cardsWrapper') cardsWrapper?: ElementRef<HTMLDivElement>;
 
   isLoading;
   isAddAction;
   actionName;
   hashCode;
+
+  canScrollLeft = false;
+  canScrollRight = false;
+
+  private resizeObserver?: ResizeObserver;
 
   contextCategoryList: ContextCategorySummary[] = [];
   contextCategoryListFilterCtrl: FormControl = new FormControl();
@@ -138,6 +170,69 @@ export class BusinessContextValueDialogComponent implements OnInit {
       });
   }
 
+  ngAfterViewInit(): void {
+    const wrapper = this.cardsWrapper?.nativeElement;
+    if (wrapper && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.ngZone.run(() => this.updateScrollState());
+      });
+      this.resizeObserver.observe(wrapper);
+    }
+    this.scheduleScrollUpdate();
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  onScroll(): void {
+    this.updateScrollState();
+  }
+
+  scrollByCard(direction: -1 | 1): void {
+    const wrapper = this.cardsWrapper?.nativeElement;
+    if (!wrapper) {
+      return;
+    }
+    const firstSlide = wrapper.querySelector('.card-slide') as HTMLElement | null;
+    const track = wrapper.querySelector('.value-cards') as HTMLElement | null;
+    const gap = track && typeof getComputedStyle === 'function'
+      ? parseFloat(getComputedStyle(track).columnGap || '0') || 0
+      : 0;
+    const step = (firstSlide?.offsetWidth || wrapper.clientWidth) + gap;
+    if (typeof wrapper.scrollBy === 'function') {
+      wrapper.scrollBy({ left: direction * step, behavior: 'smooth' });
+    } else {
+      wrapper.scrollLeft += direction * step;
+    }
+  }
+
+  updateScrollState(): void {
+    const wrapper = this.cardsWrapper?.nativeElement;
+    if (!wrapper) {
+      return;
+    }
+    const maxScrollLeft = wrapper.scrollWidth - wrapper.clientWidth;
+    const nextLeft = wrapper.scrollLeft > SCROLL_EPSILON;
+    const nextRight = maxScrollLeft > SCROLL_EPSILON && wrapper.scrollLeft < maxScrollLeft - SCROLL_EPSILON;
+    if (nextLeft !== this.canScrollLeft || nextRight !== this.canScrollRight) {
+      this.canScrollLeft = nextLeft;
+      this.canScrollRight = nextRight;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private scheduleScrollUpdate(): void {
+    const run = () => {
+      this.ngZone.run(() => this.updateScrollState());
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(run);
+    } else {
+      setTimeout(run, 0);
+    }
+  }
+
   filterCtxCategories() {
     let search = this.contextCategoryListFilterCtrl.value;
     if (!search) {
@@ -151,97 +246,58 @@ export class BusinessContextValueDialogComponent implements OnInit {
     );
   }
 
+  private schemesInScope(): ContextSchemeSummary[] {
+    return this.contextSchemeList
+      .filter(e => e.contextCategory.contextCategoryId === this.businessContextValue.contextCategoryId);
+  }
+
+  private valuesInScope(): ContextSchemeValueSummary[] {
+    return this.contextSchemeValueList
+      .filter(e => e.contextSchemeId === this.businessContextValue.contextSchemeId);
+  }
+
   filterCtxSchemes() {
     let search = this.contextSchemeListFilterCtrl.value;
     if (!search) {
-      this.filteredContextSchemeList.next(this.contextSchemeList.slice());
+      this.filteredContextSchemeList.next(this.schemesInScope());
       return;
     } else {
       search = search.toLowerCase();
     }
     this.filteredContextSchemeList.next(
-        this.contextSchemeList.filter(contextScheme =>
-            contextScheme.schemeName.toLowerCase().indexOf(search) > -1 ||
-            contextScheme.schemeId.toLowerCase().indexOf(search) > -1 ||
-            contextScheme.schemeAgencyId.toLowerCase().indexOf(search) > -1)
+      this.schemesInScope().filter(contextScheme =>
+        contextScheme.schemeName.toLowerCase().indexOf(search) > -1 ||
+        contextScheme.schemeId.toLowerCase().indexOf(search) > -1 ||
+        contextScheme.schemeAgencyId.toLowerCase().indexOf(search) > -1)
     );
   }
 
   filterCtxSchemeValues() {
     let search = this.contextSchemeValueListFilterCtrl.value;
     if (!search) {
-      this.filteredContextSchemeValueList.next(this.contextSchemeValueList.slice());
+      this.filteredContextSchemeValueList.next(this.valuesInScope());
       return;
     } else {
       search = search.toLowerCase();
     }
+    // Meaning is optional, so a value can have none.
     this.filteredContextSchemeValueList.next(
-        this.contextSchemeValueList.filter(contextSchemeValue =>
-            contextSchemeValue.value.toLowerCase().indexOf(search) > -1 ||
-            contextSchemeValue.meaning.toLowerCase().indexOf(search) > -1)
+      this.valuesInScope().filter(contextSchemeValue =>
+        contextSchemeValue.value.toLowerCase().indexOf(search) > -1 ||
+        (contextSchemeValue.meaning ?? '').toLowerCase().indexOf(search) > -1)
     );
   }
 
   resetCtxCategories() {
-    this.contextCategoryListFilterCtrl.valueChanges
-      .subscribe(() => {
-        let search = this.contextCategoryListFilterCtrl.value;
-        if (!search) {
-          this.filteredContextCategoryList.next(this.contextCategoryList.slice());
-          return;
-        } else {
-          search = search.toLowerCase();
-        }
-        this.filteredContextCategoryList.next(
-          this.contextCategoryList.filter(e => e.name.toLowerCase().indexOf(search) > -1)
-        );
-      });
     this.filteredContextCategoryList.next(this.contextCategoryList.slice());
   }
 
   resetCtxSchemes() {
-    const contextScheme = this.contextSchemeList
-      .filter(e => e.contextCategory.contextCategoryId === this.businessContextValue.contextCategoryId);
-
-    this.contextSchemeListFilterCtrl.valueChanges
-      .subscribe(() => {
-        let search = this.contextSchemeListFilterCtrl.value;
-        if (!search) {
-          this.filteredContextSchemeList.next(contextScheme.slice());
-          return;
-        } else {
-          search = search.toLowerCase();
-        }
-        this.filteredContextSchemeList.next(
-            contextScheme.filter(e =>
-                e.schemeName.toLowerCase().indexOf(search) > -1 ||
-                e.schemeId.toLowerCase().indexOf(search) > -1 ||
-                e.schemeAgencyId.toLowerCase().indexOf(search) > -1)
-        );
-      });
-    this.filteredContextSchemeList.next(contextScheme.slice());
+    this.filteredContextSchemeList.next(this.schemesInScope());
   }
 
   resetCtxSchemeValues() {
-    const contextSchemeValueList = this.contextSchemeValueList
-      .filter(e => e.contextSchemeId === this.businessContextValue.contextSchemeId);
-
-    this.contextSchemeValueListFilterCtrl.valueChanges
-      .subscribe(() => {
-        let search = this.contextSchemeValueListFilterCtrl.value;
-        if (!search) {
-          this.filteredContextSchemeValueList.next(contextSchemeValueList.slice());
-          return;
-        } else {
-          search = search.toLowerCase();
-        }
-        this.filteredContextSchemeValueList.next(
-            contextSchemeValueList.filter(e =>
-                e.value.toLowerCase().indexOf(search) > -1 ||
-                e.meaning.toLowerCase().indexOf(search) > -1)
-        );
-      });
-    this.filteredContextSchemeValueList.next(contextSchemeValueList.slice());
+    this.filteredContextSchemeValueList.next(this.valuesInScope());
   }
 
   isDisabled() {

@@ -1,7 +1,7 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {BieListDialogComponent} from './bie-list-dialog.component';
-import {base64Encode} from '../../common/utility';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BieListDialogComponent } from './bie-list-dialog.component';
+import { base64Encode } from '../../common/utility';
 
 describe('BieListDialogComponent', () => {
   it('should be defined', () => {
@@ -10,7 +10,7 @@ describe('BieListDialogComponent', () => {
 
   it('links the reusing BIE with the display path as a base64 query', () => {
     const link = BieListDialogComponent.prototype.getRouteLink.call({},
-      {reusingTopLevelAsbiepId: 12, displayPath: 'a > b'} as any);
+      { reusingTopLevelAsbiepId: 12, displayPath: 'a > b' } as any);
     expect(link).toBe('/profile_bie/12?q=' + base64Encode('a > b'));
   });
 

@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.jooq;
 
-import org.oagi.score.gateway.http.common.util.DenUtils;
 import jakarta.annotation.Nullable;
 import org.jooq.DSLContext;
 import org.jooq.UpdateSetFirstStep;
@@ -12,6 +11,7 @@ import org.oagi.score.gateway.http.api.cc_management.model.CcType;
 import org.oagi.score.gateway.http.api.cc_management.model.Definition;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.*;
 import org.oagi.score.gateway.http.api.cc_management.repository.AsccpCommandRepository;
 import org.oagi.score.gateway.http.api.log_management.model.LogAction;
@@ -22,12 +22,11 @@ import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AccRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AsccpManifestRecord;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.AsccpRecord;
+import org.oagi.score.gateway.http.common.util.DenUtils;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 
-import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 
@@ -147,7 +146,7 @@ public class JooqAsccpCommandRepository extends JooqBaseRepository implements As
                     .execute();
         }
         if (definition != null) {
-            if (asccp.definition() == null || compare(asccp.definition().content(), definition.content()) != 0) {
+            if (asccp.definition() == null ? hasLength(definition.content()) : compare(asccp.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ASCCP.DEFINITION, definition.content());
@@ -156,7 +155,7 @@ public class JooqAsccpCommandRepository extends JooqBaseRepository implements As
                             .setNull(ASCCP.DEFINITION);
                 }
             }
-            if (asccp.definition() == null || compare(asccp.definition().source(), definition.source()) != 0) {
+            if (asccp.definition() == null ? hasLength(definition.source()) : compare(asccp.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(ASCCP.DEFINITION_SOURCE, definition.source());
@@ -455,6 +454,15 @@ public class JooqAsccpCommandRepository extends JooqBaseRepository implements As
                 .set(ASCC.TO_ASCCP_ID, valueOf(asccp.prevAsccpId()))
                 .where(ASCC.TO_ASCCP_ID.eq(valueOf(asccp.asccpId())))
                 .execute();
+
+        // the names of the ASCCs that point to the ASCCP are made of its name, and of its role, which are back to the
+        // previous revision
+        var accCommand = repositoryFactory().accCommandRepository(requester());
+        dslContext().select(ASCC_MANIFEST.ASCC_MANIFEST_ID)
+                .from(ASCC_MANIFEST)
+                .where(ASCC_MANIFEST.TO_ASCCP_MANIFEST_ID.eq(valueOf(asccp.asccpManifestId())))
+                .fetch(ASCC_MANIFEST.ASCC_MANIFEST_ID)
+                .forEach(asccManifestId -> accCommand.syncDen(new AsccManifestId(asccManifestId.toBigInteger())));
 
         // what refers to the ASCCP was marked as in conflict when it was revised; now that it refers to the
         // restored record again, it is not in conflict any more

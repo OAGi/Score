@@ -1,22 +1,22 @@
 package org.oagi.score.gateway.http.api.business_term_management.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.oagi.score.gateway.http.api.bie_management.model.BieState;
 import org.oagi.score.gateway.http.api.bie_management.model.asbie.AsbieId;
 import org.oagi.score.gateway.http.api.bie_management.model.bbie.BbieId;
+import org.oagi.score.gateway.http.api.bie_management.service.BieQueryService;
 import org.oagi.score.gateway.http.api.business_term_management.model.*;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AsbieBbieListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.AssignedBusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.repository.criteria.BusinessTermListFilterCriteria;
 import org.oagi.score.gateway.http.api.business_term_management.service.BusinessTermQueryService;
+import org.oagi.score.gateway.http.api.context_management.business_context.model.BusinessContextId;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
+import org.oagi.score.gateway.http.api.release_management.model.ReleaseCountRecord;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
-import org.oagi.score.gateway.http.common.model.AccessPrivilege;
-import org.oagi.score.gateway.http.common.model.DateRangeCriteria;
-import org.oagi.score.gateway.http.common.model.NotFoundException;
-import org.oagi.score.gateway.http.common.model.PageRequest;
-import org.oagi.score.gateway.http.common.model.PageResponse;
+import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.configuration.security.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -46,13 +46,16 @@ public class BusinessTermQueryController {
     private BusinessTermQueryService businessTermQueryService;
 
     @Autowired
+    private BieQueryService bieQueryService;
+
+    @Autowired
     private SessionService sessionService;
 
     @Autowired
     private ResourceLoader resourceLoader;
 
     @GetMapping()
-    public PageResponse<BusinessTermListEntryRecord> getBusinessTermList(
+    public CorrectedPageResponse<BusinessTermListEntryRecord> getBusinessTermList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @RequestParam(name = "businessTerm", required = false) String term,
@@ -65,6 +68,19 @@ public class BusinessTermQueryController {
             @RequestParam(name = "searchByCC", required = false) Boolean searchByCC,
             @RequestParam(name = "byAssignedAsbieIdList", required = false) String byAssignedAsbieIdList,
             @RequestParam(name = "byAssignedBbieIdList", required = false) String byAssignedBbieIdList,
+
+            @RequestParam(name = "usedOnAsbieId", required = false)
+            @Parameter(description = "Counts, for each term, the BIEs that have it on the same component as this ASBIE.")
+            AsbieId usedOnAsbieId,
+            @RequestParam(name = "usedOnBbieId", required = false)
+            @Parameter(description = "Counts, for each term, the BIEs that have it on the same component as this BBIE.")
+            BbieId usedOnBbieId,
+            @RequestParam(name = "businessContextIdList", required = false)
+            @Parameter(description = "Comma-separated business context ids: only the terms assigned in a BIE that has one of them.")
+            String businessContextIdList,
+            @RequestParam(name = "releaseIdList", required = false)
+            @Parameter(description = "Comma-separated release ids: only the terms assigned in a BIE of one of them.")
+            String releaseIdList,
 
             @RequestParam(name = "updaterLoginIdList", required = false)
             @Parameter(description = "Comma-separated list of login IDs of updaters to filter the results.")
@@ -129,21 +145,28 @@ public class BusinessTermQueryController {
                         (hasLength(updateStart) || hasLength(updateEnd)) ?
                                 DateRangeCriteria.create(
                                         hasLength(updateStart) ? Long.valueOf(updateStart) : null,
-                                        hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
+                                        hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null,
+                usedOnAsbieId, usedOnBbieId,
+                separate(businessContextIdList).map(e -> BusinessContextId.from(e)).collect(toSet()),
+                separate(releaseIdList).map(e -> ReleaseId.from(e)).collect(toSet())
         );
 
         PageRequest pageRequest =
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessTermQueryService.getBusinessTermList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = businessTermQueryService.getBusinessTermListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<BusinessTermListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
+    }
+
+    @GetMapping(value = "/counts")
+    @Operation(summary = "How many BIEs of each release of the library have a business term assigned, whatever the filters of the list are.")
+    public List<ReleaseCountRecord> getBieWithBusinessTermCountList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestParam(name = "libraryId") LibraryId libraryId) {
+
+        return bieQueryService.getBieWithBusinessTermCountList(sessionService.asScoreUser(user), libraryId);
     }
 
     @GetMapping(value = "/check-uniqueness")
@@ -170,8 +193,16 @@ public class BusinessTermQueryController {
         return businessTermDetails;
     }
 
+    @GetMapping(value = "/{businessTermId:[\\d]+}/where-used")
+    public List<BusinessTermUsageRecord> getBusinessTermUsageList(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @PathVariable("businessTermId") BusinessTermId businessTermId) {
+
+        return businessTermQueryService.getBusinessTermUsageList(sessionService.asScoreUser(user), businessTermId);
+    }
+
     @GetMapping(value = "/assign")
-    public PageResponse<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
+    public CorrectedPageResponse<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "bieId", required = false) BigInteger bieId,
             @RequestParam(name = "bieDen", required = false) String bieDen,
@@ -252,15 +283,10 @@ public class BusinessTermQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessTermQueryService.getAssignedBusinessTermList(
+        var searchResult = businessTermQueryService.getAssignedBusinessTermListCorrectingSpelling(
                 sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<AssignedBusinessTermListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/assign/check-uniqueness")
@@ -316,7 +342,7 @@ public class BusinessTermQueryController {
     }
 
     @GetMapping(value = "/asbie-bbie")
-    public PageResponse<AsbieBbieListEntryRecord> getAsbieAndBbieList(
+    public CorrectedPageResponse<AsbieBbieListEntryRecord> getAsbieAndBbieList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
             @RequestParam(name = "libraryId") LibraryId libraryId,
             @RequestParam(name = "releaseIds", required = false) String releaseIds,
@@ -413,14 +439,9 @@ public class BusinessTermQueryController {
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = businessTermQueryService.getAsbieBbieList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = businessTermQueryService.getAsbieBbieListCorrectingSpelling(sessionService.asScoreUser(user), filterCriteria, pageRequest);
 
-        PageResponse<AsbieBbieListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+        return CorrectedPageResponse.of(searchResult, pageRequest);
     }
 
     @GetMapping(value = "/asbie-bbie/confirm")
@@ -444,9 +465,9 @@ public class BusinessTermQueryController {
     public ResponseEntity getTemplateFile(
             @AuthenticationPrincipal AuthenticatedPrincipal user) {
 
-        // #1752 - H1: apply the same feature-flag gate as the other endpoints, even though this one
+        // #1752 - H1: apply the same gate as the other import endpoints, even though this one
         // serves a static classpath resource rather than touching the repository.
-        businessTermQueryService.assertBusinessTermEnabled(sessionService.asScoreUser(user));
+        businessTermQueryService.assertBusinessTermManageable(sessionService.asScoreUser(user));
 
         String templateName = "businessTermTemplateWithExample.csv";
         Resource resource = resourceLoader.getResource("classpath:" + templateName);

@@ -18,12 +18,13 @@ import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseState;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.*;
 import org.oagi.score.gateway.http.common.repository.jooq.JooqBaseRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.springframework.util.StringUtils;
 
-import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.time.ZoneId;
 import java.util.*;
@@ -157,7 +158,9 @@ public class JooqBiePackageQueryRepository extends JooqBaseRepository implements
                         queryBuilder.conditions(filterCriteria))
                 .groupBy(BIE_PACKAGE.BIE_PACKAGE_ID);
         int count = dslContext().fetchCount(where);
-        List<BiePackageListEntryRecord> result = queryBuilder.fetch(where, pageRequest);
+        List<BiePackageListEntryRecord> result = queryBuilder.fetch(where, pageRequest,
+                filterCriteria.plainTextSearch() ? List.of() :
+                        NameMatchScore.relevanceOrder(filterCriteria.name(), BIE_PACKAGE.NAME));
         return new ResultAndCount(result, count);
     }
 
@@ -206,7 +209,11 @@ public class JooqBiePackageQueryRepository extends JooqBaseRepository implements
                 conditions.add(LIBRARY.LIBRARY_ID.eq(valueOf(filterCriteria.libraryId())));
             }
             if (hasLength(filterCriteria.name())) {
-                conditions.addAll(contains(filterCriteria.name(), BIE_PACKAGE.NAME));
+                if (filterCriteria.plainTextSearch()) {
+                    conditions.addAll(contains(filterCriteria.name(), BIE_PACKAGE.NAME));
+                } else {
+                    conditions.addAll(ContainsFilterBuilder.containsName(filterCriteria.name(), BIE_PACKAGE.NAME));
+                }
             }
             if (hasLength(filterCriteria.versionId())) {
                 conditions.addAll(contains(filterCriteria.versionId(), BIE_PACKAGE.VERSION_ID));
@@ -310,8 +317,11 @@ public class JooqBiePackageQueryRepository extends JooqBaseRepository implements
             return sortFields;
         }
 
-        public List<BiePackageListEntryRecord> fetch(SelectHavingStep<?> conditionStep, PageRequest pageRequest) {
+        public List<BiePackageListEntryRecord> fetch(SelectHavingStep<?> conditionStep, PageRequest pageRequest, List<SortField<?>> searchOrder) {
             var sortFields = sortFields(pageRequest);
+            if (sortFields.isEmpty()) {
+                sortFields = searchOrder;
+            }
             SelectFinalStep<? extends org.jooq.Record> finalStep;
             if (sortFields == null || sortFields.isEmpty()) {
                 if (pageRequest.isPagination()) {
@@ -613,6 +623,7 @@ public class JooqBiePackageQueryRepository extends JooqBaseRepository implements
                     TOP_LEVEL_ASBIEP.STATUS,
                     ASBIEP.BIZ_TERM,
                     ASBIEP.REMARK,
+                    ASBIEP.DEFINITION,
                     TOP_LEVEL_ASBIEP.STATE,
                     TOP_LEVEL_ASBIEP.IS_DEPRECATED,
                     TOP_LEVEL_ASBIEP.DEPRECATED_REASON,
@@ -872,6 +883,7 @@ public class JooqBiePackageQueryRepository extends JooqBaseRepository implements
                         record.get(TOP_LEVEL_ASBIEP.STATUS),
                         record.get(ASBIEP.BIZ_TERM),
                         record.get(ASBIEP.REMARK),
+                        record.get(ASBIEP.DEFINITION),
                         bizCtxQuery.getBusinessContextSummaryList(topLevelAsbiepId),
                         state,
                         AccessPrivilege.toAccessPrivilege(requester(), owner.userId(), state),
@@ -920,6 +932,14 @@ public class JooqBiePackageQueryRepository extends JooqBaseRepository implements
                         BIE_PACKAGE.VERSION_NAME.eq(biePackage.versionName())
                 ))
                 .fetchOptionalInto(Integer.class).orElse(0) > 0;
+    }
+
+    @Override
+    public List<String> getDistinctBiePackageNameList() {
+        return dslContext().selectDistinct(BIE_PACKAGE.NAME)
+                .from(BIE_PACKAGE)
+                .where(BIE_PACKAGE.NAME.isNotNull())
+                .fetchInto(String.class);
     }
 
 }

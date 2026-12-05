@@ -10,13 +10,12 @@ import org.oagi.score.gateway.http.api.agency_id_management.service.AgencyIdList
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcChangesResponse;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcRefactorValidationResponse;
 import org.oagi.score.gateway.http.api.cc_management.controller.payload.CcVerifyAppendResponse;
+import org.oagi.score.gateway.http.api.cc_management.controller.payload.SpellingSuggestionRequest;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListEntryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
-import org.oagi.score.gateway.http.api.cc_management.validator.AccStructureChangeValidationService;
-import org.oagi.score.gateway.http.api.cc_management.validator.StructureChangeReport;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -27,6 +26,8 @@ import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
+import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchRequest;
+import org.oagi.score.gateway.http.api.cc_management.model.cc_search.CcSearchResponse;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtAwdPriSummaryRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtDetailsRecord;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
@@ -36,7 +37,10 @@ import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScDetailsReco
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
 import org.oagi.score.gateway.http.api.cc_management.repository.criteria.CcListFilterCriteria;
 import org.oagi.score.gateway.http.api.cc_management.service.CcQueryService;
+import org.oagi.score.gateway.http.api.cc_management.service.CcSearchService;
 import org.oagi.score.gateway.http.api.cc_management.service.dsl.CcQueryInterpreter;
+import org.oagi.score.gateway.http.api.cc_management.validator.AccStructureChangeValidationService;
+import org.oagi.score.gateway.http.api.cc_management.validator.StructureChangeReport;
 import org.oagi.score.gateway.http.api.code_list_management.model.CodeListSummaryRecord;
 import org.oagi.score.gateway.http.api.code_list_management.service.CodeListQueryService;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
@@ -62,12 +66,7 @@ import java.math.BigInteger;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toSet;
@@ -96,6 +95,9 @@ public class CcQueryController {
     private AgencyIdListQueryService agencyIdListQueryService;
 
     @Autowired
+    private CcSearchService ccSearchService;
+
+    @Autowired
     private SessionService sessionService;
 
     @Autowired
@@ -104,10 +106,35 @@ public class CcQueryController {
     @Autowired
     private PlantUmlService plantUmlService;
 
+    @Operation(summary = "The search terms to try for a search that found nothing among rows that the browser has, "
+            + "the likeliest first; empty when there is nothing to correct.")
+    @PostMapping(value = "/spelling-suggestions", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<String> getSpellingSuggestions(
+            @AuthenticationPrincipal AuthenticatedPrincipal user,
+            @RequestBody SpellingSuggestionRequest request) {
+
+        return ccQueryService.getSpellingSuggestions(
+                sessionService.asScoreUser(user), request.query(), request.names());
+    }
+
+    @Operation(
+            summary = "Find the Core Components of a release by their text",
+            description = "Answers the server-side predicates of a core component tree search (the definitions): "
+                    + "for each predicate, the components of the release of the tree's root it holds for."
+    )
+    @PostMapping(value = "/search-nodes", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public CcSearchResponse searchNodes(
+            @AuthenticationPrincipal AuthenticatedPrincipal requester,
+            @RequestBody CcSearchRequest request) {
+        return ccSearchService.searchNodes(sessionService.asScoreUser(requester), request);
+    }
+
     @Operation(
             summary = "Retrieve a paginated list of Core Components",
             description = "Returns a paginated list of Core Components based on the specified filter criteria. "
-                    + "Supports various filtering options including library, release, name, module, type, and state."
+                    + "Supports various filtering options including library, release, name, module, type, and state. "
+                    + "When a DEN or name search finds nothing, the list is of a spelling correction of it, "
+                    + "which `correctedQuery` tells."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successful retrieval of Core Component list"),
@@ -116,7 +143,7 @@ public class CcQueryController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping()
-    public PageResponse<CcListEntryRecord> getCcList(
+    public CorrectedPageResponse<CcListEntryRecord> getCcList(
             @AuthenticationPrincipal AuthenticatedPrincipal user,
 
             @Parameter(description = "Library ID to filter Core Components.")
@@ -139,6 +166,10 @@ public class CcQueryController {
 
             @Parameter(description = "Component types filter (comma-separated). Example: `ACC,ASCCP`.", required = false)
             @RequestParam(name = "types", required = false) String types,
+
+            @Parameter(description = "Data type kinds filter (comma-separated). `BDT` or `CDT` alone narrows the data "
+                    + "types to that kind; other values are ignored.", required = false)
+            @RequestParam(name = "dtTypes", required = false) String dtTypes,
 
             @Parameter(description = "States filter (comma-separated). Example: `WIP,Published`.", required = false)
             @RequestParam(name = "states", required = false) String states,
@@ -202,6 +233,11 @@ public class CcQueryController {
             @Parameter(description = "Sorting criteria for the results. Example: `-releaseNum,+lastUpdateTimestamp,state`.", required = false)
             @RequestParam(name = "orderBy", required = false) String orderBy,
 
+            @Parameter(description = "Search the name also with the terms that mean the same, such as the abbreviations "
+                    + "of the library (default true). A response lists in `alsoSearchedAs` the terms that were searched "
+                    + "as well; `false` searches the name as it is written.", required = false)
+            @RequestParam(name = "expandTerms", required = false) Boolean expandTerms,
+
             @Parameter(description = "Index of the page to retrieve (zero-based). "
                     + "If negative, pagination is ignored and all results are returned.", required = false)
             @RequestParam(name = "pageIndex", required = false) Integer pageIndex,
@@ -236,6 +272,7 @@ public class CcQueryController {
                         .commonlyUsed(hasLength(commonlyUsed) ? ("true".equalsIgnoreCase(commonlyUsed) ? true : false) : null)
                         .newComponent(hasLength(newComponent) ? ("true".equalsIgnoreCase(newComponent) ? true : false) : null)
                         .isBIEUsable(hasLength(isBIEUsable) ? ("true".equalsIgnoreCase(isBIEUsable) ? true : false) : null)
+                        .bdt(parseBdt(dtTypes))
                         .ownerLoginIdList(separate(ownerLoginIdList).collect(toSet()))
                         .updaterLoginIdList(separate(updaterLoginIdList).collect(toSet()))
                         .lastUpdatedTimestampRange(
@@ -246,20 +283,24 @@ public class CcQueryController {
                                                         hasLength(updateStart) ? Long.valueOf(updateStart) : null,
                                                         hasLength(updateEnd) ? Long.valueOf(updateEnd) : null) : null
                         )
+                        .expandTerms(!Boolean.FALSE.equals(expandTerms))
                         .build();
 
         PageRequest pageRequest =
                 (hasLength(orderBy)) ? pageRequest(pageIndex, pageSize, orderBy) :
                         pageRequest(pageIndex, pageSize, sortActive, sortDirection);
 
-        var resultAndCount = ccQueryService.getCcList(sessionService.asScoreUser(user), filterCriteria, pageRequest);
+        var searchResult = ccQueryService.getCcListCorrectingSpelling(requester, filterCriteria, pageRequest);
+        return CorrectedPageResponse.of(searchResult, pageRequest);
+    }
 
-        PageResponse<CcListEntryRecord> response = new PageResponse<>();
-        response.setList(resultAndCount.result());
-        response.setPage(pageRequest.pageIndex());
-        response.setSize(pageRequest.pageSize());
-        response.setLength(resultAndCount.count());
-        return response;
+    /** True for BDTs only, false for CDTs only, and null when `dtTypes` names both or neither. */
+    static Boolean parseBdt(String dtTypes) {
+        Set<String> kinds = separate(dtTypes)
+                .map(String::trim)
+                .filter(e -> "BDT".equals(e) || "CDT".equals(e))
+                .collect(toSet());
+        return (kinds.size() == 1) ? kinds.contains("BDT") : null;
     }
 
     private Set<AsccpType> parseAsccpTypes(String asccpTypes) {

@@ -5,11 +5,7 @@ import org.jooq.Record;
 
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Gives a database back as it was before a test that commits: what was written since {@link #capture} is deleted, and what stays

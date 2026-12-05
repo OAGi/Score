@@ -10,11 +10,7 @@ import org.oagi.score.gateway.http.api.oas_management.model.OasSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.OasDocHttpHeaderRecord;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.Objects;
+import java.util.*;
 
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.ScoreGuidUtils.randomGuid;

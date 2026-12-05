@@ -4,34 +4,10 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.Index;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Indexes;
@@ -42,6 +18,11 @@ import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccpMani
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BieUsageRule.BieUsageRulePath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.TopLevelAsbiep.TopLevelAsbiepPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.BbiepRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -139,7 +120,7 @@ public class Bbiep extends TableImpl<BbiepRecord> {
 
     /**
      * The column <code>bbiep.last_updated_by</code>. A foreign key referring to
-     * the last user who has updated the BBIEP record. 
+     * the last user who has updated the BBIEP record.
      */
     public final TableField<BbiepRecord, ULong> LAST_UPDATED_BY = createField(DSL.name("last_updated_by"), SQLDataType.BIGINTUNSIGNED.nullable(false), this, "A foreign key referring to the last user who has updated the BBIEP record. ");
 
@@ -167,7 +148,7 @@ public class Bbiep extends TableImpl<BbiepRecord> {
     }
 
     private Bbiep(Name alias, Table<BbiepRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("BBIEP represents the usage of basic property in a specific business context. It is a contextualization of a BCCP."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("BBIEP represents the usage of basic property in a specific business context. It is a contextualization of a BCCP."), TableOptions.table(), where);
     }
 
     /**
@@ -220,7 +201,7 @@ public class Bbiep extends TableImpl<BbiepRecord> {
 
         @Override
         public BbiepPath as(Table<?> alias) {
-            return new BbiepPath(alias.getQualifiedName(), this);
+            return new BbiepPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -336,7 +317,7 @@ public class Bbiep extends TableImpl<BbiepRecord> {
 
     @Override
     public Bbiep as(Table<?> alias) {
-        return new Bbiep(alias.getQualifiedName(), this);
+        return new Bbiep(alias.getUnqualifiedName(), this);
     }
 
     /**

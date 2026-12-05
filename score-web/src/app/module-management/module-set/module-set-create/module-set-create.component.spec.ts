@@ -1,5 +1,5 @@
-import {ModuleSetCreateComponent} from './module-set-create.component';
-import {ModuleSet} from '../../domain/module';
+import { ModuleSetCreateComponent } from './module-set-create.component';
+import { ModuleSet } from '../../domain/module';
 
 describe('ModuleSetCreateComponent', () => {
   it('should be defined', () => {
@@ -15,8 +15,8 @@ describe('ModuleSetCreateComponent', () => {
       const component: any = {
         moduleSet,
         releaseList: [],
-        releaseListFilterCtrl: {valueChanges: {subscribe: () => ({})}, setValue: () => {}},
-        filteredReleaseList: {next: () => {}},
+        releaseListFilterCtrl: { valueChanges: { subscribe: () => ({}) }, setValue: () => {} },
+        filteredReleaseList: { next: () => {} },
       };
 
       ModuleSetCreateComponent.prototype.initReleases.call(component, []);

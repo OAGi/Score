@@ -1,4 +1,4 @@
-import {CreateAsccpDialogComponent} from './create-asccp-dialog.component';
+import { CreateAsccpDialogComponent } from './create-asccp-dialog.component';
 
 describe('CreateAsccpDialogComponent', () => {
   it('should be defined', () => {

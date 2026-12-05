@@ -1,16 +1,15 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
+import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepSummaryRecord;
 import org.oagi.score.gateway.http.api.bie_management.model.expression.BieGenerateExpressionResult;
 import org.oagi.score.gateway.http.api.bie_management.model.expression.GenerateExpressionOption;
-import org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationQueryService;
 import org.oagi.score.gateway.http.api.bie_management.repository.BieQueryRepository;
+import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.*;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.avro.BieAvroGenerateExpression;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.filename.BieSchemaFilenameStrategy;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.filename.ExpressionBasedFilenameStrategy;
-import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.*;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.json.BieJSONGenerateExpression;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.json.Json202012Dialect;
 import org.oagi.score.gateway.http.api.bie_management.service.generate_expression.json.JsonDraft04Dialect;
@@ -23,6 +22,7 @@ import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
 import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 import org.oagi.score.gateway.http.common.util.StringUtils;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Zip;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,12 +35,9 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationProperties.*;
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.camelCase;
 import static org.oagi.score.gateway.http.api.bie_management.service.generate_expression.Helper.convertIdentifierToId;
-import static org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationProperties.BIE_PACKAGE_SCHEMA_FILENAME_DUPLICATE_HANDLER_EXPRESSION_CONFIG_PARAM_NAME;
-import static org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationProperties.BIE_PACKAGE_SCHEMA_FILENAME_EXPRESSION_CONFIG_PARAM_NAME;
-import static org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationProperties.BIE_SCHEMA_FILENAME_DUPLICATE_HANDLER_EXPRESSION_CONFIG_PARAM_NAME;
-import static org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationProperties.BIE_SCHEMA_FILENAME_EXPRESSION_CONFIG_PARAM_NAME;
 
 /**
  * Coordinates BIE schema generation for selected top-level ASBIEPs.

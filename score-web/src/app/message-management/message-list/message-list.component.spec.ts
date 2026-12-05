@@ -1,4 +1,4 @@
-import {MessageListComponent} from './message-list.component';
+import { MessageListComponent } from './message-list.component';
 
 describe('MessageListComponent', () => {
   it('should be defined', () => {

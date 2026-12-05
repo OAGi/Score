@@ -11,7 +11,8 @@ import org.oagi.score.gateway.http.api.oas_management.controller.payload.*;
 import org.oagi.score.gateway.http.api.oas_management.model.*;
 import org.oagi.score.gateway.http.api.oas_management.repository.OasDocQueryRepository;
 import org.oagi.score.gateway.http.api.oas_management.repository.criteria.SelectBieForOasDocListArguments;
-import org.oagi.score.gateway.http.common.model.AccessControl;
+import org.oagi.score.gateway.http.common.filter.ContainsFilterBuilder;
+import org.oagi.score.gateway.http.common.filter.NameMatchScore;
 import org.oagi.score.gateway.http.common.model.PageResponse;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.model.SortDirection;
@@ -28,8 +29,6 @@ import java.util.stream.Collectors;
 
 import static org.jooq.impl.DSL.and;
 import static org.jooq.impl.DSL.or;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.DEVELOPER;
-import static org.oagi.score.gateway.http.common.model.ScoreRole.END_USER;
 import static org.oagi.score.gateway.http.common.model.SortDirection.ASC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
 import static org.oagi.score.gateway.http.common.util.DSLUtils.contains;
@@ -91,7 +90,6 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
         };
     }
 
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public GetOasDocResponse getOasDoc(
             GetOasDocRequest request) throws ScoreDataAccessException {
         OasDoc oasDoc = null;
@@ -235,7 +233,7 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
             }
         }
         if (StringUtils.hasLength(request.getTitle())) {
-            conditions.addAll(contains(request.getTitle(), OAS_DOC.TITLE));
+            conditions.addAll(ContainsFilterBuilder.containsName(request.getTitle(), OAS_DOC.TITLE));
         }
         if (StringUtils.hasLength(request.getOpenAPIVersion())) {
             conditions.addAll(contains(request.getOpenAPIVersion(), OAS_DOC.OPEN_API_VERSION));
@@ -306,13 +304,15 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public GetOasDocListResponse getOasDocList(
             GetOasDocListRequest request) throws ScoreDataAccessException {
         Collection<Condition> conditions = getConditions(request);
         SelectConditionStep conditionStep = select().where(conditions);
 
         List<SortField<?>> sortFields = getSortFields(request);
+        if (sortFields.isEmpty() && StringUtils.hasLength(request.getTitle())) {
+            sortFields = NameMatchScore.relevanceOrder(request.getTitle(), OAS_DOC.TITLE);
+        }
         int length = dslContext().fetchCount(conditionStep);
         SelectFinalStep finalStep;
         if (sortFields == null || sortFields.isEmpty()) {
@@ -339,7 +339,6 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public GetOasOperationResponse getOasOperation(GetOasOperationRequest request) throws ScoreDataAccessException {
         OasOperation oasOperation = null;
         OasResourceId oasResourceId = request.getOasResourceId();
@@ -387,7 +386,6 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public GetOasRequestTableResponse getOasRequestTable(GetOasRequestTableRequest request) throws ScoreDataAccessException {
         OasRequest oasRequest = null;
         OasRequestRecord oasRequestRecord = null;
@@ -443,7 +441,6 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
     }
 
     @Override
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public GetOasResponseTableResponse getOasResponseTable(GetOasResponseTableRequest request) throws ScoreDataAccessException {
         OasResponse oasResponse = null;
         OasResponseRecord oasResponseRecord = null;
@@ -495,7 +492,6 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
         };
     }
 
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public boolean checkOasDocUniqueness(OasDoc oasDoc)
             throws ScoreDataAccessException {
 
@@ -527,7 +523,6 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
                 : or(field.isNull(), field.eq(""));
     }
 
-    @AccessControl(requiredAnyRole = {DEVELOPER, END_USER})
     public boolean checkOasDocTitleUniqueness(OasDoc oasDoc)
             throws ScoreDataAccessException {
 
@@ -591,6 +586,14 @@ public class JooqOasDocQueryRepository extends JooqBaseRepository
                 .join(LIBRARY).on(RELEASE.LIBRARY_ID.eq(LIBRARY.LIBRARY_ID))
                 .join(BIZ_CTX_ASSIGNMENT).on(TOP_LEVEL_ASBIEP.TOP_LEVEL_ASBIEP_ID.eq(BIZ_CTX_ASSIGNMENT.TOP_LEVEL_ASBIEP_ID))
                 .join(BIZ_CTX).on(BIZ_CTX_ASSIGNMENT.BIZ_CTX_ID.eq(BIZ_CTX.BIZ_CTX_ID));
+    }
+
+    @Override
+    public List<String> getDistinctOasDocTitleList() {
+        return dslContext().selectDistinct(OAS_DOC.TITLE)
+                .from(OAS_DOC)
+                .where(OAS_DOC.TITLE.isNotNull())
+                .fetchInto(String.class);
     }
 
     private RecordMapper<Record, BieForOasDoc> mapperForSelectBieForOasDoc() {

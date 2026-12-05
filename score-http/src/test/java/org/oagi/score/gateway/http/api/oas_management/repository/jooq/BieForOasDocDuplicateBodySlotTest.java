@@ -7,9 +7,7 @@ import org.oagi.score.gateway.http.api.oas_management.model.OasOperationId;
 import java.math.BigInteger;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Issue #1492 (Option 2): inline-edit duplicate-body-slot guard

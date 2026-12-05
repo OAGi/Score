@@ -1,12 +1,12 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ListPageComponent} from './list-page.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ListPageComponent } from './list-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ListPageComponent],
   template: `
-    <score-list-page [title]="title" [subtitle]="subtitle" [spacer]="spacer">
+    <score-list-page [title]="title" [subtitle]="subtitle" [spacer]="spacer" [actionsShown]="actionsShown">
       @if (customTitle) {
         <ng-container ngProjectAs="[listTitle]"><span class="custom-title">Library</span></ng-container>
       }
@@ -29,6 +29,7 @@ class HostComponent {
   subtitle = '';
   customTitle = false;
   actionBar = false;
+  actionsShown: boolean | null = null;
 }
 
 describe('ListPageComponent', () => {
@@ -93,5 +94,23 @@ describe('ListPageComponent', () => {
     detect();
     expect(el('mat-toolbar span.title')).toBeNull();
     expect(el('mat-toolbar span.custom-title')).toBeTruthy();
+  });
+
+  it('toggles conditional action-bar host classes from actionsShown', () => {
+    detect();
+    const page = el('score-list-page')!;
+    expect(page.classList.contains('actions-conditional')).toBe(false);
+    expect(page.classList.contains('actions-shown')).toBe(false);
+    expect(el('.actions-sentinel')).toBeTruthy();
+
+    host.actionsShown = false;
+    detect();
+    expect(page.classList.contains('actions-conditional')).toBe(true);
+    expect(page.classList.contains('actions-shown')).toBe(false);
+
+    host.actionsShown = true;
+    detect();
+    expect(page.classList.contains('actions-conditional')).toBe(true);
+    expect(page.classList.contains('actions-shown')).toBe(true);
   });
 });

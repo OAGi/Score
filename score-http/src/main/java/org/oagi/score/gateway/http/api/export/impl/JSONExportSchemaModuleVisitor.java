@@ -1,9 +1,5 @@
 package org.oagi.score.gateway.http.api.export.impl;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.json.JsonMapper;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
@@ -31,21 +27,19 @@ import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceSummaryRecord;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtManifestId;
 import org.oagi.score.gateway.http.api.xbt_management.model.XbtSummaryRecord;
-import org.oagi.score.gateway.http.common.util.Utility;
 import org.springframework.data.util.Pair;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
 import static org.oagi.score.gateway.http.common.ScoreConstants.ANY_ASCCP_DEN;
 
 public class JSONExportSchemaModuleVisitor implements ExportSchemaModuleVisitor {
@@ -92,7 +86,7 @@ public class JSONExportSchemaModuleVisitor implements ExportSchemaModuleVisitor 
         this.definitions = new LinkedHashMap<>();
         this.globalElementProperties = new LinkedHashMap<>();
 
-        this.moduleFile = new File(baseDir, schemaModule.getPath() + ".json").getCanonicalFile();
+        this.moduleFile = ExportFilePaths.moduleFile(baseDir, schemaModule.getPath(), ".json");
 
         document.put("$schema", JSON_SCHEMA_URI);
         document.put("$id", FilenameUtils.separatorsToUnix(schemaModule.getPath()) + ".json");
@@ -319,7 +313,9 @@ public class JSONExportSchemaModuleVisitor implements ExportSchemaModuleVisitor 
             schema.putAll(builder.toRootSchema());
         }
 
-        if (!builder.additionalProperties && !extendable) {
+        // A group is combined into other types through 'allOf', where its 'unevaluatedProperties' would not see
+        // the properties of the other members. The combining type closes the object instead.
+        if (!builder.additionalProperties && !extendable && !acc.isGroup()) {
             schema.put("unevaluatedProperties", false);
         }
         applyMetadata(schema, acc.getDefinition(), acc.getTypeName());

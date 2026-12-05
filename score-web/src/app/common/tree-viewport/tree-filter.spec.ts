@@ -1,5 +1,5 @@
-import {describe, expect, it, vi} from 'vitest';
-import {TreeFilterChange, TreeFilterSet, TreeNodeFilter} from './tree-filter';
+import { describe, expect, it, vi } from 'vitest';
+import { TreeFilterChange, TreeFilterSet, TreeNodeFilter } from './tree-filter';
 
 interface N {
   name: string;
@@ -7,14 +7,14 @@ interface N {
   children: N[];
 }
 
-const node = (name: string, on = false, children: N[] = []): N => ({name, on, children});
+const node = (name: string, on = false, children: N[] = []): N => ({ name, on, children });
 
 function filter(id: string, keepAncestors = false): TreeNodeFilter<N> {
-  return {id, active: false, keepAncestors, accepts: n => !!n.on};
+  return { id, active: false, keepAncestors, accepts: n => !!n.on };
 }
 
-function setOf(options: {exempt?: (n: N) => boolean, identityOf?: (n: N) => unknown} = {}) {
-  return new TreeFilterSet<N>({childrenOf: n => n.children, ...options});
+function setOf(options: { exempt?: (n: N) => boolean, identityOf?: (n: N) => unknown } = {}) {
+  return new TreeFilterSet<N>({ childrenOf: n => n.children, ...options });
 }
 
 describe('TreeFilterSet', () => {
@@ -47,8 +47,8 @@ describe('TreeFilterSet', () => {
 
   it('shows a node only when every filter that is on lets it stay', () => {
     const set = setOf();
-    set.add({id: 'first', active: false, accepts: n => n.name !== 'x'});
-    set.add({id: 'second', active: false, accepts: n => n.name !== 'y'});
+    set.add({ id: 'first', active: false, accepts: n => n.name !== 'x' });
+    set.add({ id: 'second', active: false, accepts: n => n.name !== 'y' });
     const [x, y, z] = [node('x'), node('y'), node('z')];
     set.setActive('first', true);
     expect(set.visibleChildren([x, y, z])).toEqual([y, z]);
@@ -60,7 +60,7 @@ describe('TreeFilterSet', () => {
 
   it('shows an exempt node whatever the filters say, but does not let it pass them', () => {
     const exempt = node('found');
-    const set = setOf({exempt: n => n === exempt});
+    const set = setOf({ exempt: n => n === exempt });
     set.add(filter('f'));
     set.setActive('f', true);
     expect(set.visible(exempt)).toBe(true);
@@ -88,8 +88,8 @@ describe('TreeFilterSet', () => {
 
   it('tells nodes apart by the identity it is given', () => {
     const place = node('a');
-    const wrapper = {name: 'wrapper', children: [] as N[]};
-    const set = setOf({identityOf: n => n === wrapper ? place : n});
+    const wrapper = { name: 'wrapper', children: [] as N[] };
+    const set = setOf({ identityOf: n => n === wrapper ? place : n });
     const f = filter('f', true);
     set.add(f);
     // The wrapper and what it wraps are one place: it is visited once, and the walk ends.
@@ -102,7 +102,7 @@ describe('TreeFilterSet', () => {
 
   it('never loads a branch: it only looks at the children it is given', () => {
     const childrenOf = vi.fn((n: N) => n.children);
-    const set = new TreeFilterSet<N>({childrenOf});
+    const set = new TreeFilterSet<N>({ childrenOf });
     set.add(filter('f', true));
     set.setActive('f', true);
     expect(set.visible(node('leaf'))).toBe(false);
@@ -120,7 +120,7 @@ describe('TreeFilterSet', () => {
     expect(set.setActive('f', true)).toBe(false);
     expect(set.setActive('f', false)).toBe(true);
 
-    expect(changes).toEqual([{filter: f, active: true}, {filter: f, active: false}]);
+    expect(changes).toEqual([{ filter: f, active: true }, { filter: f, active: false }]);
     expect(set.isActive('f')).toBe(false);
   });
 

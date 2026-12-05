@@ -117,51 +117,79 @@
   <div class="p-3">
     <mat-card>
       <mat-card-content class="mat-card-container">
-        <div class="row">
-          <div class="col-2">
-            <mat-form-field matTooltip="Code List">
-              <mat-label>Core Component</mat-label>
-              <input matInput value="Code List" [disabled]="true">
-            </mat-form-field>
-          </div>
-          <div class="col-2">
+        <div class="cl-meta-grid">
+          <div>
             <mat-form-field>
-              <mat-label>GUID</mat-label>
-              <input matInput maxlength="41"
-                [(ngModel)]="codeList.guid" [disabled]="true">
+              <mat-label>Library</mat-label>
+              <input matInput [value]="codeList?.library?.name || ''" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>Release</mat-label>
               <input matInput [(ngModel)]="codeList.release.releaseNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div class="cl-meta-pair">
+            @if (codeList.since) {
+              <div (click)="openInNewTab('/code_list/' + codeList.since.codeListManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Since</mat-label>
+                  <input matInput [value]="codeList.since.release?.releaseNum || ''" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
+            @if (codeList.lastChanged) {
+              <div (click)="openInNewTab('/code_list/' + codeList.lastChanged.codeListManifestId)"
+                style="cursor: pointer;">
+                <mat-form-field>
+                  <mat-label>Last Changed</mat-label>
+                  <input matInput [value]="codeList.lastChanged.release?.releaseNum || ''" [disabled]="true"
+                    style="pointer-events: none;">
+                </mat-form-field>
+              </div>
+            }
+          </div>
+          <div>
             <mat-form-field>
               <mat-label>Revision</mat-label>
               <input matInput [(ngModel)]="codeList.log.revisionNum" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             <mat-form-field>
               <mat-label>State</mat-label>
               <input matInput [(ngModel)]="codeList.state" [disabled]="true">
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div>
             @if (codeList && codeList.owner) {
               <mat-form-field>
                 <mat-label>Owner</mat-label>
-                <input matInput [(ngModel)]="codeList.owner.username" [disabled]="true">
+                <input matInput [(ngModel)]="codeList.owner.loginId" [matTooltip]="codeList.owner.username" [disabled]="true">
               </mat-form-field>
             }
           </div>
         </div>
 
         <div class="row">
+          <div class="col-12 col-sm-4 col-lg-2">
+            <mat-form-field matTooltip="Code List">
+              <mat-label>Core Component</mat-label>
+              <input matInput value="Code List" [disabled]="true">
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-sm-8 col-lg-4">
+            <mat-form-field>
+              <mat-label>GUID</mat-label>
+              <input matInput maxlength="41"
+                [(ngModel)]="codeList.guid" [disabled]="true">
+            </mat-form-field>
+          </div>
           @if (!!codeList.based && !!codeList.based.codeListManifestId) {
-            <div class="col-2">
+            <div class="col-12 col-lg-6">
               <mat-form-field>
                 <mat-label>Based Code List</mat-label>
                 <input matInput required data-id="codeList.basedCodeList" [(ngModel)]="codeList.based.name"
@@ -169,21 +197,24 @@
               </mat-form-field>
             </div>
           }
-          <div class="col-2">
+        </div>
+
+        <div class="row">
+          <div class="col-12 col-md-6 col-xl-3">
             <mat-form-field>
               <mat-label>Name</mat-label>
               <input matInput required data-id="codeList.name" [(ngModel)]="codeList.name" maxlength="100"
                 [disabled]="access !== 'CanEdit' || hasRevision"/>
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div class="col-12 col-md-6 col-xl-3">
             <mat-form-field>
               <mat-label>List ID</mat-label>
               <input matInput required data-id="codeList.listId" [(ngModel)]="codeList.listId" maxlength="100"
                 [disabled]="access !== 'CanEdit' || hasRevision"/>
             </mat-form-field>
           </div>
-          <div class="col-2">
+          <div class="col-6 col-md-4 col-xl-2">
             <mat-form-field>
               <mat-label>Version</mat-label>
               <input matInput required data-id="codeList.version" [(ngModel)]="codeList.versionId" maxlength="100"
@@ -191,7 +222,7 @@
             </mat-form-field>
           </div>
           @if (!userRoles.includes('developer')) {
-            <div class="col-2">
+            <div class="col-6 col-md-4 col-xl-2">
               <mat-form-field>
                 <mat-label>Remark</mat-label>
                 <input matInput data-id="codeList.remark" [(ngModel)]="codeList.remark" maxlength="225"
@@ -199,7 +230,7 @@
               </mat-form-field>
             </div>
           }
-          <div class="col-2">
+          <div class="col-6 col-md-4 col-xl-2 cl-checkbox-col">
             <mat-checkbox color="primary"
               data-id="codeList.deprecated" [(ngModel)]="codeList.deprecated"
               [disabled]="access !== 'CanEdit' || !canDeprecate">
@@ -208,8 +239,8 @@
           </div>
         </div>
 
-        <div class="row">
-          <div class="col-4" style="padding-top: 5px;">
+        <div class="cl-lower-grid">
+          <div class="cl-definition" style="padding-top: 5px;">
             @if (codeList.definition) {
               <mat-form-field>
                 <mat-label>Definition</mat-label>
@@ -218,96 +249,104 @@
               </mat-form-field>
             }
           </div>
-          <div class="col-8">
-            <div class="row">
-              <div class="col-6">
-                <mat-form-field>
-                  <mat-label>Agency ID List</mat-label>
-                  <score-mat-select clearLabel="Clear Agency ID List" data-id="codeList.agencyIdListManifestId" [(ngModel)]="agencyIdList"
-                    placeholder="Agency ID List" (ngModelChange)="onAgencyIdListChange()"
-                    [disabled]="access !== 'CanEdit' || hasRevision">
-                    <mat-option>
-                      <ngx-mat-select-search [formControl]="agencyListFilterCtrl"
-                        [placeholderLabel]="'Search...'"
-                        [noEntriesFoundLabel]="'No matching Agency ID List found.'">
-                      </ngx-mat-select-search>
-                    </mat-option>
-                    @for (agencyIdList of filteredAgencyLists | async; track agencyIdList) {
-                      <mat-option
-                        [value]="agencyIdList">
-                        <span>{{ agencyIdList.name + (agencyIdList.state === 'Deleted' ? ' (Deleted)' : '')}}</span>
-                      </mat-option>
-                    }
-                  </score-mat-select>
-                </mat-form-field>
-              </div>
-              <div class="col-6">
-                <mat-form-field>
-                  <mat-label>Agency ID List Value</mat-label>
-                  <score-mat-select clearLabel="Clear Agency ID List Value" data-id="codeList.agencyIdListValueManifestId" [(ngModel)]="codeList.agencyIdListValue.agencyIdListValueManifestId"
-                    placeholder="Agency ID List Value" [required]="!!agencyIdList"
-                    [disabled]="access !== 'CanEdit' || hasRevision || !agencyIdList">
-                    <mat-option>
-                      <ngx-mat-select-search [formControl]="agencyListValueFilterCtrl"
-                        [placeholderLabel]="'Search...'"
-                        [noEntriesFoundLabel]="'No matching Agency ID List Value found.'">
-                      </ngx-mat-select-search>
-                    </mat-option>
-                    @for (agencyIdListValue of filteredAgencyListValues | async; track agencyIdListValue) {
-                      <mat-option
-                        [value]="agencyIdListValue.agencyIdListValueManifestId">
-                        {{ agencyIdListValue.name }} ({{ agencyIdListValue.value }})
-                      </mat-option>
-                    }
-                  </score-mat-select>
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-6">
-                @if (codeList.definition) {
-                  <mat-form-field>
-                    <mat-label>Definition Source</mat-label>
-                    <input matInput data-id="codeList.definitionSource" [(ngModel)]="codeList.definition.source" maxlength="100"
-                      [disabled]="access !== 'CanEdit'"/>
-                  </mat-form-field>
+          <div class="cl-definition-source">
+            @if (codeList.definition) {
+              <mat-form-field>
+                <mat-label>Definition Source</mat-label>
+                <input matInput data-id="codeList.definitionSource" [(ngModel)]="codeList.definition.source" maxlength="100"
+                  [disabled]="access !== 'CanEdit'"/>
+              </mat-form-field>
+            }
+          </div>
+          <div class="cl-agency-id-list">
+            <mat-form-field>
+              <mat-label>Agency ID List</mat-label>
+              <score-mat-select clearLabel="Clear Agency ID List" data-id="codeList.agencyIdListManifestId" [(ngModel)]="agencyIdList"
+                placeholder="Agency ID List" (ngModelChange)="onAgencyIdListChange()"
+                [disabled]="access !== 'CanEdit' || hasRevision">
+                <mat-option>
+                  <ngx-mat-select-search [formControl]="agencyListFilterCtrl"
+                    [placeholderLabel]="'Search...'"
+                    [noEntriesFoundLabel]="'No matching Agency ID List found.'">
+                  </ngx-mat-select-search>
+                </mat-option>
+                @for (agencyIdList of filteredAgencyLists | async; track agencyIdList) {
+                  <mat-option
+                    [value]="agencyIdList">
+                    <span>{{ agencyIdList.name + (agencyIdList.state === 'Deleted' ? ' (Deleted)' : '')}}</span>
+                  </mat-option>
                 }
-              </div>
-              <div class="col-6">
+              </score-mat-select>
+            </mat-form-field>
+          </div>
+          <div class="cl-agency-id-list-value">
+            <mat-form-field>
+              <mat-label>Agency ID List Value</mat-label>
+              <score-mat-select clearLabel="Clear Agency ID List Value" data-id="codeList.agencyIdListValueManifestId" [(ngModel)]="codeList.agencyIdListValue.agencyIdListValueManifestId"
+                placeholder="Agency ID List Value" [required]="!!agencyIdList"
+                [disabled]="access !== 'CanEdit' || hasRevision || !agencyIdList">
+                <mat-option>
+                  <ngx-mat-select-search [formControl]="agencyListValueFilterCtrl"
+                    [placeholderLabel]="'Search...'"
+                    [noEntriesFoundLabel]="'No matching Agency ID List Value found.'">
+                  </ngx-mat-select-search>
+                </mat-option>
+                @for (agencyIdListValue of filteredAgencyListValues | async; track agencyIdListValue) {
+                  <mat-option
+                    [value]="agencyIdListValue.agencyIdListValueManifestId">
+                    {{ agencyIdListValue.name }} ({{ agencyIdListValue.value }})
+                  </mat-option>
+                }
+              </score-mat-select>
+            </mat-form-field>
+          </div>
+          @if (hasUnavailableAgencyIdListValue) {
+            <div class="cl-unavailable-agency" data-id="codeList.unavailableAgencyIdListValue">
+              <small class="text-danger">
+                This Code List refers to the Agency ID List Value
+                {{ codeList.agencyIdListValue.name }} ({{ codeList.agencyIdListValue.value }}),
+                whose Agency ID List is deleted or not available. It is kept as it is when you update.
                 @if (access === 'CanEdit' && !hasRevision) {
-                  <mat-form-field>
-                    <mat-label>Namespace</mat-label>
-                    <mat-select data-id="codeList.namespace" placeholder="Namespace"
-                      [(ngModel)]="codeList.namespace.namespaceId"
-                      [required]="true">
-                      <mat-option>
-                        <ngx-mat-select-search [formControl]="namespaceListFilterCtrl"
-                          [placeholderLabel]="'Search...'"
-                        [noEntriesFoundLabel]="'No matching namespace found.'"></ngx-mat-select-search>
-                      </mat-option>
-                      @for (namespace of filteredNamespaceList | async; track namespace) {
-                        <mat-option [value]="namespace.namespaceId">
-                          {{ namespace.uri }}
-                        </mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
+                  Choose another Agency ID List, or
+                  <a href="javascript:void(0)"
+                     (click)="clearUnavailableAgencyIdListValue()">clear the reference</a>.
                 }
-                @if (access !== 'CanEdit' || hasRevision) {
-                  <mat-form-field>
-                    <mat-label>Namespace</mat-label>
-                    <mat-select data-id="codeList.namespace" placeholder="Namespace"
-                      [(ngModel)]="codeList.namespace.namespaceId"
-                      [required]="true" [disabled]="true">
-                      @for (namespace of getSelectableNamespaces(codeList.namespace.namespaceId); track namespace) {
-                        <mat-option
-                        [value]="namespace.namespaceId">{{ namespace.uri }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                }
-              </div>
+              </small>
             </div>
+          }
+          <div class="cl-namespace">
+            @if (access === 'CanEdit' && !hasRevision) {
+              <mat-form-field>
+                <mat-label>Namespace</mat-label>
+                <mat-select data-id="codeList.namespace" placeholder="Namespace"
+                  [(ngModel)]="codeList.namespace.namespaceId"
+                  [required]="true">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="namespaceListFilterCtrl"
+                      [placeholderLabel]="'Search...'"
+                    [noEntriesFoundLabel]="'No matching namespace found.'"></ngx-mat-select-search>
+                  </mat-option>
+                  @for (namespace of filteredNamespaceList | async; track namespace) {
+                    <mat-option [value]="namespace.namespaceId">
+                      {{ namespace.uri }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            @if (access !== 'CanEdit' || hasRevision) {
+              <mat-form-field>
+                <mat-label>Namespace</mat-label>
+                <mat-select data-id="codeList.namespace" placeholder="Namespace"
+                  [(ngModel)]="codeList.namespace.namespaceId"
+                  [required]="true" [disabled]="true">
+                  @for (namespace of getSelectableNamespaces(codeList.namespace.namespaceId); track namespace) {
+                    <mat-option
+                    [value]="namespace.namespaceId">{{ namespace.uri }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
           </div>
         </div>
 
@@ -349,7 +388,7 @@
       }
     </mat-toolbar>
     <mat-card>
-      <score-table-view emptyMessage="No Code List Value" #tableView [table]="columns" [load]="load" [selection]="access === 'CanEdit' ? selection : undefined"
+      <score-table-view searchClearsSort emptyMessage="No Code List Value" #tableView [table]="columns" [load]="load" [selection]="access === 'CanEdit' ? selection : undefined"
         [rowKey]="rowKey" [rowSelectable]="rowSelectable" [allRows]="allRows"
         [syncUrl]="false" [selectOnRowClick]="false" rowHover pageFromResponse (rowClick)="openDialog($any($event))">
 

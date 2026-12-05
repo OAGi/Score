@@ -1,15 +1,15 @@
-import {Component, OnDestroy, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
-import {MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatTableDataSource} from '@angular/material/table';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSort} from '@angular/material/sort';
-import {MatStepper} from '@angular/material/stepper';
-import {SelectionModel} from '@angular/cdk/collections';
-import {HttpErrorResponse} from '@angular/common/http';
-import {saveAs} from 'file-saver';
-import {Subscription} from 'rxjs';
-import {finalize} from 'rxjs/operators';
+import { Component, OnDestroy, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { MatDialogRef } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { MatStepper, MatStep } from '@angular/material/stepper';
+import { SelectionModel } from '@angular/cdk/collections';
+import { HttpErrorResponse } from '@angular/common/http';
+import { saveAs } from 'file-saver';
+import { Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 import {
   BatchImportResult,
@@ -21,18 +21,65 @@ import {
   TargetField,
   UriMode,
 } from './business-term-import.model';
-import {autoDetect, buildImportRows, isMappingComplete} from './business-term-import.mapping';
-import {isValidUri, validateImportRow} from './business-term-import.validation';
-import {BusinessTermService} from '../domain/business-term.service';
+import { autoDetect, buildImportRows, isMappingComplete } from './business-term-import.mapping';
+import { hasAllowedUriScheme, isValidUri, validateImportRow } from './business-term-import.validation';
+import { BusinessTermService } from '../domain/business-term.service';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import { MatCardContent } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { NgClass } from '@angular/common';
+import { MatButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatButtonToggleGroup, MatButtonToggle } from '@angular/material/button-toggle';
+import { MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 type ImportPhase = 'upload' | 'map' | 'preview' | 'result';
 
 @Component({
-  standalone: false,
-  selector: 'score-business-term-import-dialog',
-  templateUrl: './business-term-import-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./business-term-import-dialog.component.scss'],
+  imports: [
+    DialogPageComponent,
+    MatStepper,
+    MatStep,
+    MatCardContent,
+    MatIcon,
+    MatTooltip,
+    NgClass,
+    MatButton,
+    MatProgressSpinner,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    FormsModule,
+    MatOption,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+    MatInput,
+    MatError,
+    MatTable,
+    MatSort,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatCheckbox,
+    MatCellDef,
+    MatCell,
+    MatSortHeader,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow,
+    MatPaginator,
+  ],
+  selector: 'score-business-term-import-dialog',
+  styleUrl: './business-term-import-dialog.component.scss',
+  templateUrl: './business-term-import-dialog.component.html',
 })
 export class BusinessTermImportDialogComponent implements OnDestroy {
   private service = inject(BusinessTermService);
@@ -41,10 +88,10 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
 
   phase: ImportPhase = 'upload';
   readonly phases: { key: ImportPhase; label: string }[] = [
-    {key: 'upload', label: 'Upload file'},
-    {key: 'map', label: 'Map columns'},
-    {key: 'preview', label: 'Review & select'},
-    {key: 'result', label: 'Result'},
+    { key: 'upload', label: 'Upload file' },
+    { key: 'map', label: 'Map columns' },
+    { key: 'preview', label: 'Review & select' },
+    { key: 'result', label: 'Result' },
   ];
 
   // --- Step 1: file selection ---
@@ -62,10 +109,10 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
   // --- Step 2: column mapping ---
   mapping: ColumnMapping | null = null;
   readonly targetFields: { key: TargetField; label: string; required?: boolean }[] = [
-    {key: 'businessTerm', label: 'Business Term', required: true},
-    {key: 'externalReferenceId', label: 'External Reference ID'},
-    {key: 'definition', label: 'Definition'},
-    {key: 'comment', label: 'Comment'},
+    { key: 'businessTerm', label: 'Business Term', required: true },
+    { key: 'externalReferenceId', label: 'External Reference ID' },
+    { key: 'definition', label: 'Definition' },
+    { key: 'comment', label: 'Comment' },
   ];
 
   // --- Step 3: preview ---
@@ -101,7 +148,9 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
     }
   }
 
-  @ViewChild(MatStepper, {static: true}) private stepper: MatStepper;
+  private dismissSubs = new Subscription();
+
+  @ViewChild(MatStepper, { static: true }) private stepper: MatStepper;
 
   constructor() {
     // Sort case-insensitively on the bound row field (cells are editable text inputs).
@@ -112,12 +161,23 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
     this.selectionSub = this.selection.changed.subscribe(() => {
       this.selectedCount = this.selection.selected.length;
     });
+    // Escape and a backdrop click would close the dialog with no result, so the list would not reload after an
+    // import. Take them over and close through close(), which hands the result to the list.
+    this.dialogRef.disableClose = true;
+    this.dismissSubs.add(this.dialogRef.keydownEvents().subscribe(event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.dismiss();
+      }
+    }));
+    this.dismissSubs.add(this.dialogRef.backdropClick().subscribe(() => this.dismiss()));
   }
 
   ngOnDestroy() {
     this.selectionSub?.unsubscribe();
     this.importSub?.unsubscribe();
     this.parseSub?.unsubscribe();
+    this.dismissSubs.unsubscribe();
   }
 
   get currentPhaseIndex(): number {
@@ -172,7 +232,7 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
       // would silently grey out). Keep the current file and report via snackbar; only fall back
       // to the inline error when nothing is selected yet (drop-zone still visible).
       if (this.selectedFile) {
-        this.snackBar.open(rejection, '', {duration: 5000});
+        this.snackBar.open(rejection, '', { duration: 5000 });
       } else {
         this.parseError = rejection;
       }
@@ -312,7 +372,7 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
       return false;
     }
     const base = (this.mapping.uriBase || '').trim();
-    return base.length > 0 && !isValidUri(base);
+    return base.length > 0 && !(isValidUri(base) && hasAllowedUriScheme(base));
   }
 
   get canProceedFromMapping(): boolean {
@@ -433,7 +493,7 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
   }
 
   isStepEditable(index: number): boolean {
-    return !this.result && index < this.currentPhaseIndex;
+    return !this.importing && !this.result && index < this.currentPhaseIndex;
   }
 
   onStepSelectionChange(index: number) {
@@ -501,7 +561,7 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
         this.stepForward();
       },
       error: (err) => {
-        this.snackBar.open(this.errorMessage(err, 'The import failed.'), '', {duration: 5000});
+        this.snackBar.open(this.errorMessage(err, 'The import failed.'), '', { duration: 5000 });
       },
     });
   }
@@ -514,9 +574,16 @@ export class BusinessTermImportDialogComponent implements OnDestroy {
 
   downloadTemplate() {
     this.service.downloadCSV().subscribe((buffer) => {
-      const data: Blob = new Blob([buffer], {type: 'text/csv;charset=utf-8'});
+      const data: Blob = new Blob([buffer], { type: 'text/csv;charset=utf-8' });
       saveAs(data, 'businessTermTemplateWithExample.csv');
     });
+  }
+
+  /** Escape and a backdrop click: ignored while the import runs, so that its result is not lost. */
+  dismiss() {
+    if (!this.importing) {
+      this.close();
+    }
   }
 
   close() {

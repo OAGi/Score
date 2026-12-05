@@ -1,6 +1,5 @@
 package org.oagi.score.gateway.http.api.release_management.service;
 
-import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.apache.commons.io.FileUtils;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -10,6 +9,7 @@ import org.oagi.score.gateway.http.api.release_management.model.MigrationInfo;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseSummaryRecord;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
+import org.oagi.score.gateway.http.common.util.TempFiles;
 import org.oagi.score.gateway.http.common.util.Zip;
 import org.springframework.core.io.ResourceLoader;
 
@@ -19,10 +19,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -83,6 +80,13 @@ public class MigrationScriptGenerator {
         writer.println("-- Migration script for " + release.releaseNum());
         writer.println("-- ");
         writer.println("-- Author: " + user.username());
+        writer.println("-- ");
+        writer.println("-- Accounts: the developers' accounts are in this script without their passwords, e-mail addresses,");
+        writer.println("-- organizations and administrator rights (the password is empty: it cannot be used to sign in).");
+        writer.println("-- Update from Release Package keeps the password, e-mail address, organization, administrator right");
+        writer.println("-- and enabled state that an existing developer account has. Running this script directly against a");
+        writer.println("-- database does not: it replaces the accounts numbered below " + delta + " with the values below, so the");
+        writer.println("-- passwords that those accounts have are lost.");
         writer.println("-- " + headerLine);
         writer.println("");
         writer.println("SET FOREIGN_KEY_CHECKS = 0;");
@@ -184,7 +188,8 @@ public class MigrationScriptGenerator {
         dumpData(writer, "agency_id_list_value_manifest", false);
         dumpData(writer, "app_user", false,
                 () -> dslContext.resultQuery("SELECT `app_user`.* FROM `app_user` " +
-                        "WHERE `app_user`.`app_user_id` < " + delta + " AND `app_user`.`app_user_id` > 1"));
+                        "WHERE `app_user`.`app_user_id` < " + delta + " AND `app_user`.`app_user_id` > 1"),
+                defaultMaximumRowsInStatement, APP_USER_COLUMNS);
         dumpData(writer, "ascc", false);
         dumpData(writer, "ascc_manifest", false);
         dumpData(writer, "asccp", false);
@@ -267,6 +272,37 @@ public class MigrationScriptGenerator {
 
     private void dumpData(PrintWriter writer, String tableName, boolean includeTableStructure,
                           Supplier<ResultQuery<Record>> resultQuerySupplier, int maximumRowsInStatement) throws IOException {
+        dumpData(writer, tableName, includeTableStructure, resultQuerySupplier, maximumRowsInStatement, null);
+    }
+
+    /**
+     * The accounts that the records of the developers refer to (who created and updated a core component) travel with the
+     * script, but not what lets anyone sign in as them or reach them: every column is decided here, and a column that is added
+     * to the table later is not exported until it is added here. A value of {@code null} exports the column as it is; any other
+     * value is the SQL that is exported in its place.
+     */
+    static final Map<String, String> APP_USER_COLUMNS = appUserColumns();
+
+    private static Map<String, String> appUserColumns() {
+        Map<String, String> columns = new LinkedHashMap<>();
+        columns.put("app_user_id", null);
+        columns.put("login_id", null);
+        // The empty string is what the account of the system has, and what the application reads as "no password".
+        columns.put("password", "''");
+        columns.put("name", null);
+        columns.put("organization", "NULL");
+        columns.put("email", "NULL");
+        columns.put("email_verified", "0");
+        columns.put("email_verified_timestamp", "NULL");
+        columns.put("is_developer", null);
+        columns.put("is_admin", "0");
+        columns.put("is_enabled", null);
+        return Collections.unmodifiableMap(columns);
+    }
+
+    private void dumpData(PrintWriter writer, String tableName, boolean includeTableStructure,
+                          Supplier<ResultQuery<Record>> resultQuerySupplier, int maximumRowsInStatement,
+                          Map<String, String> exportedColumns) throws IOException {
 
         if (resultQuerySupplier == null) {
             resultQuerySupplier = () -> dslContext.resultQuery("SELECT `" + tableName + "`.* FROM `" + tableName +
@@ -295,9 +331,13 @@ public class MigrationScriptGenerator {
         writer.println("LOCK TABLES `" + tableName + "` WRITE;");
         writer.println("/*!40000 ALTER TABLE `" + tableName + "` DISABLE KEYS */;");
 
+        // Only the tables of the schema in use: a schema that was kept (a backup) has tables of the same names.
         List<org.jooq.Record> columns = dslContext.resultQuery(
                 "SELECT `column_name`, `data_type` FROM `information_schema`.`columns` " +
-                        "WHERE `table_name` = '" + tableName + "'").fetch();
+                        "WHERE `table_schema` = DATABASE() AND `table_name` = '" + tableName + "' " +
+                        "ORDER BY `ordinal_position`").fetch().stream()
+                .filter(column -> exportedColumns == null || exportedColumns.containsKey(column.get("column_name", String.class)))
+                .collect(Collectors.toList());
 
         String columnsStr = columns.stream()
                 .map(e -> "`" + e.get("column_name", String.class) + "`")
@@ -310,7 +350,8 @@ public class MigrationScriptGenerator {
             for (org.jooq.Record column : columns) {
                 Object val = record.get(column.get("column_name", String.class));
                 String dataType = column.get("data_type", String.class);
-                list.add(toString(val, dataType));
+                String replacement = (exportedColumns != null) ? exportedColumns.get(column.get("column_name", String.class)) : null;
+                list.add(replacement != null ? replacement : toString(val, dataType));
             }
 
             values.add("(" + list.stream().collect(Collectors.joining(",")) + ")");

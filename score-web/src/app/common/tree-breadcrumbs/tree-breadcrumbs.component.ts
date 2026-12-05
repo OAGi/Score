@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, AfterViewChecked, Component, ElementRef, EventEmitter, Input, Output, ViewChild} from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewChecked, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 
 export interface TreeBreadcrumbNode {
   name: string;
@@ -7,10 +7,10 @@ export interface TreeBreadcrumbNode {
 
 /** Path from the root to the selected tree node; keeps the last (current) item visible when the path overflows. */
 @Component({
-  selector: 'score-tree-breadcrumbs',
-  templateUrl: './tree-breadcrumbs.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  host: {style: 'display: contents'}
+  host: { style: 'display: contents' },
+  selector: 'score-tree-breadcrumbs',
+  templateUrl: './tree-breadcrumbs.component.html'
 })
 export class TreeBreadcrumbsComponent<N extends TreeBreadcrumbNode = TreeBreadcrumbNode> implements AfterViewChecked {
 

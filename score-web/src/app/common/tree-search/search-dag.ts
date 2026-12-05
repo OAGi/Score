@@ -1,4 +1,4 @@
-import {AttrValue} from './search-expression';
+import { AttrValue } from './search-expression';
 
 /**
  * A tree whose repeated subtrees are stored once: record `i` stands for every tree node that shows the same component,
@@ -32,8 +32,8 @@ export function sameSearchDag(a: SearchDag, b: SearchDag): boolean {
   if (a === b) {
     return true;
   }
-  const same = <T>(x: ArrayLike<T> | undefined, y: ArrayLike<T> | undefined): boolean =>
-    x === y || (!!x && !!y && x.length === y.length && Array.prototype.every.call(x, (value, i) => value === y[i]));
+  const same = <T>(x: ArrayLike<T> | undefined, y: ArrayLike<T> | undefined, equal: (p: T, q: T) => boolean = (p, q) => p === q): boolean =>
+    x === y || (!!x && !!y && x.length === y.length && Array.prototype.every.call(x, (value, i) => equal(value, y[i])));
   if (a.names.length !== b.names.length || !a.names.every((names, i) => same(names, b.names[i]))) {
     return false;
   }
@@ -43,7 +43,10 @@ export function sameSearchDag(a: SearchDag, b: SearchDag): boolean {
   const attributesA = a.attributes ?? {};
   const attributesB = b.attributes ?? {};
   const attributeNames = Object.keys(attributesA);
-  return attributeNames.length === Object.keys(attributesB).length && attributeNames.every(name => same(attributesA[name], attributesB[name]));
+  // a multiple valued attribute (`tag`) has a list on every build of the DAG, which is the same value when it holds the same items
+  const sameValue = (x: AttrValue, y: AttrValue): boolean => x === y || (Array.isArray(x) && Array.isArray(y) && same(x, y));
+  return attributeNames.length === Object.keys(attributesB).length &&
+    attributeNames.every(name => same(attributesA[name], attributesB[name], sameValue));
 }
 
 /** Builds a `SearchDag` record by record; a record is identified by a key so that equal components are shared. */
@@ -60,10 +63,10 @@ export class SearchDagBuilder {
    * The record of the key, creating it (with the given names) when it is new; `created` tells which. The record shows
    * the component `identityKey` (by default, its own key): records with the same one are the same component.
    */
-  record(key: string, names: string[], identityKey = key, attributes?: Record<string, AttrValue>): {index: number, created: boolean} {
+  record(key: string, names: string[], identityKey = key, attributes?: Record<string, AttrValue>): { index: number, created: boolean } {
     const existing = this.indexByKey.get(key);
     if (existing !== undefined) {
-      return {index: existing, created: false};
+      return { index: existing, created: false };
     }
     const index = this.names.length;
     this.indexByKey.set(key, index);
@@ -74,7 +77,7 @@ export class SearchDagBuilder {
       this.identityByKey.set(identityKey, this.identityByKey.size);
     }
     this.identities.push(this.identityByKey.get(identityKey));
-    return {index, created: true};
+    return { index, created: true };
   }
 
   indexOf(key: string): number | undefined {
@@ -105,6 +108,6 @@ export class SearchDagBuilder {
         (attributes[attribute] ??= new Array(this.names.length).fill(undefined))[i] = record[attribute];
       }
     });
-    return {names: this.names, childStart, childList, identity: Int32Array.from(this.identities), attributes};
+    return { names: this.names, childStart, childList, identity: Int32Array.from(this.identities), attributes };
   }
 }

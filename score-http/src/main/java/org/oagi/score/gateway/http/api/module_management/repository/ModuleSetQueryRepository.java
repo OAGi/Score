@@ -19,4 +19,7 @@ public interface ModuleSetQueryRepository {
 
     ModuleSetMetadataRecord getModuleSetMetadata(ModuleSetId moduleSetId);
 
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctModuleSetNameList();
+
 }

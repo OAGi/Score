@@ -79,6 +79,16 @@ public interface BieJsonSchemaDialect {
     /** The keys moved from a BBIE schema into its {@code content} sub-schema when the BBIE has SCs. */
     List<String> scContentCopyKeys();
 
+    /** The {@code type} of the definition that {@code ref} points to, or null when there is none. */
+    default Object referencedType(String ref, Map<String, Object> definitions) {
+        String prefix = definitionRef("");
+        if (ref == null || !ref.startsWith(prefix)) {
+            return null;
+        }
+        return (definitions.get(ref.substring(prefix.length())) instanceof Map<?, ?> definition) ?
+                definition.get("type") : null;
+    }
+
     // ---- node hooks ---------------------------------------------------------------------------
 
     /** ABIE: composes the alternatives of a Choice ABIE into {@code parent}. */

@@ -1,18 +1,18 @@
-import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import {
   BieListEntry,
   BieListRequest,
   normalizeBasedTopLevelAsbiepIds,
   SummaryBieInfo
 } from './bie-list';
-import {PageResponse} from '../../../basis/basis';
-import {SUPPRESS_ERROR_ALERT} from '../../../authentication/auth.service';
-import {StateDependencySelection, StateDependencyTarget} from '../../domain/state-dependency-target';
+import { CorrectedPageResponse, PageResponse } from '../../../basis/basis';
+import { SUPPRESS_ERROR_ALERT } from '../../../authentication/auth.service';
+import { StateDependencySelection, StateDependencyTarget } from '../../domain/state-dependency-target';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class BieListService {
   private http = inject(HttpClient);
 
@@ -53,8 +53,10 @@ export class BieListService {
   }
 
   getBieListWithRequest(request: BieListRequest): Observable<PageResponse<BieListEntry>> {
-    let params = new HttpParams()
-      .set('libraryId', '' + request.library.libraryId);
+    let params = new HttpParams();
+    if (!!request.library) {
+      params = params.set('libraryId', '' + request.library.libraryId);
+    }
 
     if (!!request.page.sortActive && !!request.page.sortDirection) {
       params = params.set('orderBy', ((request.page.sortDirection === 'desc') ? '-' : '+') + request.page.sortActive);
@@ -127,30 +129,30 @@ export class BieListService {
   }
 
   /** A page of the list, for the parameters that the endpoint takes (`score-table-view` builds them). */
-  getBieListPage(params: HttpParams): Observable<PageResponse<BieListEntry>> {
-    return this.http.get<PageResponse<BieListEntry>>('/api/bies', {params}).pipe(
-        map((res: PageResponse<BieListEntry>) => ({
-          ...res,
-          list: res.list.map(elm => ({
-            ...elm,
-            source: (!!elm.source) ? {
-              ...elm.source,
-              when: new Date(elm.source.when),
-            } : undefined,
-            based: (!!elm.based) ? {
-              ...elm.based,
-              when: new Date(elm.based.when),
-            } : undefined,
-            created: {
-              ...elm.created,
-              when: new Date(elm.created.when),
-            },
-            lastUpdated: {
-              ...elm.lastUpdated,
-              when: new Date(elm.lastUpdated.when),
-            }
-          }))
+  getBieListPage(params: HttpParams): Observable<CorrectedPageResponse<BieListEntry>> {
+    return this.http.get<CorrectedPageResponse<BieListEntry>>('/api/bies', { params }).pipe(
+      map((res: CorrectedPageResponse<BieListEntry>) => ({
+        ...res,
+        list: res.list.map(elm => ({
+          ...elm,
+          source: (!!elm.source) ? {
+            ...elm.source,
+            when: new Date(elm.source.when),
+          } : undefined,
+          based: (!!elm.based) ? {
+            ...elm.based,
+            when: new Date(elm.based.when),
+          } : undefined,
+          created: {
+            ...elm.created,
+            when: new Date(elm.created.when),
+          },
+          lastUpdated: {
+            ...elm.lastUpdated,
+            when: new Date(elm.lastUpdated.when),
+          }
         }))
+      }))
     );
   }
 
@@ -158,6 +160,9 @@ export class BieListService {
     const request = new BieListRequest();
     request.page.pageSize = 1;
     request.topLevelAsbiepIds = [topLevelAsbiepId,];
+    // The BIE is looked up by its ID alone, whichever library it is in and whether or not it is deprecated.
+    request.library = undefined;
+    request.deprecated = [];
     return this.getBieListWithRequest(request)
       .pipe(map(resp => (resp.length !== 0) ? resp.list[0] : undefined));
   }
@@ -172,15 +177,14 @@ export class BieListService {
   }
 
   transferOwnership(topLevelAsbiepIds: number, targetLoginId: string,
-                    sendNotification?: boolean, mailParameters?: any): Observable<any> {
+                    sendNotification?: boolean): Observable<any> {
     let url = '/api/profile_bie/' + topLevelAsbiepIds + '/transfer_ownership';
     if (sendNotification !== undefined) {
       url += '?sendNotification=' + ((sendNotification) ? 'true' : 'false');
     }
     return this.http.post<any>(url, {
       topLevelAsbiepIds,
-      targetLoginId,
-      parameters: mailParameters
+      targetLoginId
     });
   }
 

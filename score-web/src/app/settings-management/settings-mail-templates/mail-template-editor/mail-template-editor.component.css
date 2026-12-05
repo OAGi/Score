@@ -1,0 +1,29 @@
+/* The editor fills the box that the page gives it, so that it is as high as the preview next to it. */
+:host {
+  display: block;
+  height: 100%;
+}
+
+.mail-template-editor-host {
+  border: 1px solid #767676;
+  border-radius: 2px;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+}
+
+.mail-template-editor-host.has-problems {
+  border-color: #f44336;
+}
+
+.mail-template-editor-host ::ng-deep .cm-editor {
+  height: 100%;
+}
+
+.mail-template-editor-host ::ng-deep .cm-editor.cm-focused {
+  outline: 2px solid #1976d2;
+}
+
+.mail-template-editor-host.has-problems ::ng-deep .cm-editor.cm-focused {
+  outline-color: #f44336;
+}

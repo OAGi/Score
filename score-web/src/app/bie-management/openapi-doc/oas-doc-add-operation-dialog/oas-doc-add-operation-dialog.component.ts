@@ -1,10 +1,18 @@
-import {Component, Inject, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {OpenAPIService} from '../domain/openapi.service';
-import {AddOperationForOasDoc, BieForOasDoc, OasDoc} from '../domain/openapi-doc';
-import {OasOperationProposal} from '../domain/oas-doc-change';
-import {of, Subject} from 'rxjs';
-import {debounceTime, switchMap} from 'rxjs/operators';
+import { Component, Inject, inject, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { OpenAPIService } from '../domain/openapi.service';
+import { AddOperationForOasDoc, BieForOasDoc, OasDoc } from '../domain/openapi-doc';
+import { OasOperationProposal } from '../domain/oas-doc-change';
+import { of, Subject } from 'rxjs';
+import { debounceTime, switchMap } from 'rxjs/operators';
+import { DialogPageComponent } from '../../../common/dialog-page/dialog-page.component';
+import { MatFormField, MatLabel, MatHint, MatError } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * Issue #1730: Dialog to add an API operation (endpoint) that does NOT reference a BIE.
@@ -12,11 +20,11 @@ import {debounceTime, switchMap} from 'rxjs/operators';
  * status code is derived from the verb at generation time (DELETE -> 202, PATCH -> 204).
  */
 @Component({
-  standalone: false,
-  selector: 'score-oas-doc-add-operation-dialog',
-  templateUrl: './oas-doc-add-operation-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./oas-doc-add-operation-dialog.component.css']
+  imports: [DialogPageComponent, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatHint, MatError, MatButton, MatIcon],
+  selector: 'score-oas-doc-add-operation-dialog',
+  styleUrl: './oas-doc-add-operation-dialog.component.css',
+  templateUrl: './oas-doc-add-operation-dialog.component.html'
 })
 export class OasDocAddOperationDialogComponent implements OnDestroy {
   private dialogRef = inject(MatDialogRef<OasDocAddOperationDialogComponent>);
@@ -81,7 +89,7 @@ export class OasDocAddOperationDialogComponent implements OnDestroy {
   }
 
   // Material only shows <mat-error> in an error state; this input has no validator, so drive it from what the server says.
-  resourceNameErrorStateMatcher = {isErrorState: (): boolean => !!this.resourceNameError};
+  resourceNameErrorStateMatcher = { isErrorState: (): boolean => !!this.resourceNameError };
 
   /** Why the server says that the Resource Name is not one. */
   get resourceNameError(): string {
@@ -122,6 +130,6 @@ export class OasDocAddOperationDialogComponent implements OnDestroy {
     // an operation without a BIE has no name to make: what the user gave is what the server is told
     row.touch('resourceName');
     row.touch('operationId');
-    this.dialogRef.close({rows: [row]});
+    this.dialogRef.close({ rows: [row] });
   }
 }

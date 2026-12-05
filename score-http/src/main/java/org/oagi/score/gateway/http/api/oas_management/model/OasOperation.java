@@ -3,7 +3,6 @@ package org.oagi.score.gateway.http.api.oas_management.model;
 import org.oagi.score.gateway.http.api.account_management.model.UserSummaryRecord;
 import org.oagi.score.gateway.http.common.model.base.Auditable;
 
-import java.math.BigInteger;
 import java.util.Date;
 
 public class OasOperation extends Auditable {

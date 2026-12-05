@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.time.LocalDateTime;
 
 import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.api.application_management.service.ApplicationConfigurationProperties.NAVBAR_BRAND_CONFIG_PARAM_NAME;
@@ -102,45 +101,65 @@ public class FixDatabaseRecordInitializer implements InitializingBean {
         }
     }
 
+    /**
+     * The 'Confirm' ASCCP was once tagged as a 'Noun' instead of a 'Verb'. Only that association is repaired;
+     * any other tag of the ASCCP is the user's own.
+     */
     private void issue1476() {
-        boolean nonVerbConfirmExists = dslContext.selectCount()
+        ULong verbTagId = findTagId("Verb");
+        ULong nounTagId = findTagId("Noun");
+        if (verbTagId == null || nounTagId == null) {
+            return;
+        }
+
+        List<ULong> nounConfirmAsccpManifestIdList = dslContext.select(ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID)
                 .from(ASCCP_MANIFEST_TAG)
-                .join(TAG).on(ASCCP_MANIFEST_TAG.TAG_ID.eq(TAG.TAG_ID))
                 .join(ASCCP_MANIFEST).on(ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID.eq(ASCCP_MANIFEST.ASCCP_MANIFEST_ID))
                 .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
                 .join(NAMESPACE).on(ASCCP.NAMESPACE_ID.eq(NAMESPACE.NAMESPACE_ID))
                 .where(and(
-                        TAG.NAME.notEqual("Verb"),
+                        ASCCP_MANIFEST_TAG.TAG_ID.eq(nounTagId),
                         ASCCP.PROPERTY_TERM.eq("Confirm"),
                         NAMESPACE.URI.eq("http://www.openapplications.org/oagis/10")
                 ))
-                .fetchOneInto(Integer.class) > 0;
-        if (!nonVerbConfirmExists) {
+                .fetchInto(ULong.class);
+        if (nounConfirmAsccpManifestIdList.isEmpty()) {
             return;
         }
 
         logger.info("Issue #1476 - Tagging 'Confirm' ASCCP as a 'Verb'.");
 
-        // 'Confirm' ASCCP should be tagged as a 'Verb'.
-        List<ULong> confirmAsccpManifestIdList = dslContext.select(ASCCP_MANIFEST.ASCCP_MANIFEST_ID)
-                .from(ASCCP_MANIFEST)
-                .join(ASCCP).on(ASCCP_MANIFEST.ASCCP_ID.eq(ASCCP.ASCCP_ID))
-                .join(NAMESPACE).on(ASCCP.NAMESPACE_ID.eq(NAMESPACE.NAMESPACE_ID))
+        // A manifest that is already tagged as a 'Verb' only loses the 'Noun' tag: a tag is attached once.
+        List<ULong> verbAsccpManifestIdList = dslContext.select(ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID)
+                .from(ASCCP_MANIFEST_TAG)
                 .where(and(
-                        ASCCP.PROPERTY_TERM.eq("Confirm"),
-                        NAMESPACE.URI.eq("http://www.openapplications.org/oagis/10")
+                        ASCCP_MANIFEST_TAG.TAG_ID.eq(verbTagId),
+                        ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID.in(nounConfirmAsccpManifestIdList)
                 ))
                 .fetchInto(ULong.class);
-
-        ULong verbTagId = dslContext.select(TAG.TAG_ID)
-                .from(TAG)
-                .where(TAG.NAME.eq("Verb"))
-                .fetchOneInto(ULong.class);
+        if (!verbAsccpManifestIdList.isEmpty()) {
+            dslContext.deleteFrom(ASCCP_MANIFEST_TAG)
+                    .where(and(
+                            ASCCP_MANIFEST_TAG.TAG_ID.eq(nounTagId),
+                            ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID.in(verbAsccpManifestIdList)
+                    ))
+                    .execute();
+        }
 
         dslContext.update(ASCCP_MANIFEST_TAG)
                 .set(ASCCP_MANIFEST_TAG.TAG_ID, verbTagId)
-                .where(ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID.in(confirmAsccpManifestIdList))
+                .where(and(
+                        ASCCP_MANIFEST_TAG.TAG_ID.eq(nounTagId),
+                        ASCCP_MANIFEST_TAG.ASCCP_MANIFEST_ID.in(nounConfirmAsccpManifestIdList)
+                ))
                 .execute();
+    }
+
+    private ULong findTagId(String name) {
+        return dslContext.select(TAG.TAG_ID)
+                .from(TAG)
+                .where(TAG.NAME.eq(name))
+                .fetchOneInto(ULong.class);
     }
 
     private void changeValueColumnInConfigurationTable() {

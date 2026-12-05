@@ -2,15 +2,9 @@ package org.oagi.score.gateway.http.api.oas_management.service;
 
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocHttpHeader;
 import org.oagi.score.gateway.http.api.oas_management.model.OasDocViolation;
-
 import org.oagi.score.gateway.http.api.oas_management.service.generate_openapi_expression.HttpHeaderObjects;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
@@ -69,9 +63,28 @@ public final class OasDocHttpHeaderPolicy {
         return violations;
     }
 
+    /**
+     * Give the header the form it is checked and kept in: the name trimmed, a blank content media type as none and a path
+     * parameter required. To be done before a header is saved.
+     */
+    static void normalize(OasDocHttpHeader header) {
+        header.setName(header.getName() == null ? "" : header.getName().trim());
+        String mediaType = header.getContentMediaType() == null ? null : header.getContentMediaType().trim();
+        header.setContentMediaType(mediaType == null || mediaType.isEmpty() ? null : mediaType);
+        // OpenAPI: a path parameter MUST be required
+        if (header.getDirection() == OasDocHttpHeader.Direction.REQUEST && "path".equals(header.getIn())) {
+            header.setRequired(true);
+        }
+    }
+
+    /** What is said of a header without a schema. */
+    static String schemaRequired(String name) {
+        return "The schema of the HTTP header '" + name + "' is required.";
+    }
+
     private static void check(OasDocHttpHeader header, String openApiVersion, Set<String> uses) {
-        String name = header.getName() == null ? "" : header.getName().trim();
-        header.setName(name);
+        normalize(header);
+        String name = header.getName();
         if (header.getDirection() == null) {
             throw new IllegalArgumentException("The HTTP header '" + name
                     + "' must be a request parameter or a response header.");
@@ -79,7 +92,7 @@ public final class OasDocHttpHeaderPolicy {
         String in = validateLocation(header, name);
         validateSerialization(header, name, in);
         if (header.getSchema() == null) {
-            throw new IllegalArgumentException("The schema of the HTTP header '" + name + "' is required.");
+            throw new IllegalArgumentException(schemaRequired(name));
         }
 
         // a header name is case-insensitive, the name of a query parameter, a path parameter or a cookie is not
@@ -212,8 +225,6 @@ public final class OasDocHttpHeaderPolicy {
 
     /** A value is serialized with a style or with content, not with both. */
     private static void validateSerialization(OasDocHttpHeader header, String name, String in) {
-        String mediaType = header.getContentMediaType() == null ? null : header.getContentMediaType().trim();
-        header.setContentMediaType(mediaType == null || mediaType.isEmpty() ? null : mediaType);
         boolean query = "query".equals(in) && header.getDirection() == OasDocHttpHeader.Direction.REQUEST;
         if (header.getContentMediaType() != null) {
             if (!MEDIA_TYPE.matcher(header.getContentMediaType()).matches()) {
@@ -280,8 +291,6 @@ public final class OasDocHttpHeaderPolicy {
                 if (!PATH_PARAMETER_NAME.matcher(name).matches()) {
                     throw new IllegalArgumentException("Invalid path parameter name: '" + name + "'.");
                 }
-                // OpenAPI: a path parameter MUST be required
-                header.setRequired(true);
             }
             default -> {
             }

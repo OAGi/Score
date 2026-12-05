@@ -1,4 +1,4 @@
-import {BusinessContext} from '../../../context-management/business-context/domain/business-context';
+import { BusinessContext } from '../../../context-management/business-context/domain/business-context';
 import {
   AbieDetail,
   AsbieDetail,
@@ -9,8 +9,8 @@ import {
   BieEditNodeDetail,
   ChangeListener
 } from '../../domain/bie-flat-tree';
-import {hashCode4Array} from '../../../common/utility';
-import {BieForOasDoc} from '../../openapi-doc/domain/openapi-doc';
+import { hashCode4Array } from '../../../common/utility';
+import { BieForOasDoc } from '../../openapi-doc/domain/openapi-doc';
 
 export class BieEditNode {
   ccManifestId: number;
@@ -314,8 +314,8 @@ export class UsedBie {
   cardinalityMin: number;
   cardinalityMax: number;
   deprecated: boolean;
-  /** The definition of the ASBIE, BBIE or BBIE_SC itself (its Context Definition). */
-  definition?: string;
+  /** Whether the ASBIE or BBIE is nillable (always false for a BBIE_SC). */
+  nillable: boolean;
 
   constructor(obj) {
     this.used = obj && obj.used;
@@ -328,7 +328,7 @@ export class UsedBie {
     this.cardinalityMin = obj && obj.cardinalityMin || 0;
     this.cardinalityMax = obj && obj.cardinalityMax || 0;
     this.deprecated = obj && obj.deprecated || false;
-    this.definition = obj && obj.definition || undefined;
+    this.nillable = obj && obj.nillable || false;
   }
 }
 

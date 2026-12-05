@@ -30,8 +30,8 @@ import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.session.MapSessionRepository;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.session.SessionRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
@@ -42,15 +42,8 @@ import java.lang.reflect.Type;
 import java.math.BigInteger;
 import java.security.Principal;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -181,6 +174,41 @@ class WebSocketStompEndToEndTest {
         String next(long millis) throws InterruptedException {
             return received.poll(millis, TimeUnit.MILLISECONDS);
         }
+
+        /** Sends a SEND frame; true if the connection is still open after a quiet moment, false after an ERROR frame. */
+        boolean send(String destination, String body) throws Exception {
+            session.send(destination, body);
+            Thread.sleep(700);
+            return errors.isEmpty() && session.isConnected();
+        }
+    }
+
+    /**
+     * A signed-in client that writes the frames itself, as a client that is not the web page can: the frames that it
+     * sends and the ERROR frames that it gets back.
+     */
+    private class RawClient {
+        final BlockingQueue<String> frames = new LinkedBlockingQueue<>();
+        final org.springframework.web.socket.WebSocketSession session;
+
+        RawClient(String user) throws Exception {
+            WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
+            headers.add("X-Test-User", user);
+            session = new StandardWebSocketClient().execute(
+                    new org.springframework.web.socket.handler.TextWebSocketHandler() {
+                        @Override
+                        protected void handleTextMessage(org.springframework.web.socket.WebSocketSession s,
+                                                         org.springframework.web.socket.TextMessage message) {
+                            frames.add(message.getPayload());
+                        }
+                    }, headers, java.net.URI.create("ws://localhost:" + port + "/ws")).get(10, TimeUnit.SECONDS);
+            send("CONNECT\naccept-version:1.2\nhost:localhost\n\n");
+            assertTrue(frames.poll(5, TimeUnit.SECONDS).startsWith("CONNECTED"));
+        }
+
+        void send(String frame) throws Exception {
+            session.sendMessage(new org.springframework.web.socket.TextMessage(frame + "\0"));
+        }
     }
 
     @Test
@@ -236,6 +264,50 @@ class WebSocketStompEndToEndTest {
         Client mallory = new Client("mallory");
         assertFalse(mallory.subscribe("/topic/message/victim"));
         assertNotNull(mallory.errors.poll(3, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void aClientCannotPublishToATopic() throws Exception {
+        Client victim = new Client("victim");
+        assertTrue(victim.subscribe("/topic/acc/1"));
+        assertTrue(victim.subscribe(WebSocketAuthorizationInterceptor.messageTopicOf("victim")));
+        Client mallory = new Client("mallory");
+
+        assertFalse(mallory.send("/topic/acc/1", "{\"action\":\"ChangeState\"}"));
+        assertNotNull(mallory.errors.poll(3, TimeUnit.SECONDS));
+        Client mallory2 = new Client("mallory");
+        assertFalse(mallory2.send(WebSocketAuthorizationInterceptor.messageTopicOf("victim"), "forged"));
+
+        assertNull(victim.next(500));
+    }
+
+    @Test
+    void aClientCannotPublishToATopicWithAMessageFrame() throws Exception {
+        Client victim = new Client("victim");
+        assertTrue(victim.subscribe("/topic/acc/1"));
+        RawClient mallory = new RawClient("mallory");
+
+        mallory.send("MESSAGE\ndestination:/topic/acc/1\ncontent-type:text/plain\nmessage-id:1\nsubscription:1\n\nforged");
+
+        assertNull(victim.next(1000));
+    }
+
+    @Test
+    void aClientCannotSendToAnApplicationDestinationEither() throws Exception {
+        Client client = new Client("ben.craker");
+
+        assertFalse(client.send("/app/anything", "no application destination takes it"));
+        assertNotNull(client.errors.poll(3, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void theServerStillPublishesToTheClientsThatSubscribed() throws Exception {
+        Client client = new Client("ben.craker");
+        assertTrue(client.subscribe("/topic/acc/3"));
+
+        template.convertAndSend("/topic/acc/3", "from the server");
+
+        assertEquals("/topic/acc/3|from the server", client.next(3000));
     }
 
     @Test

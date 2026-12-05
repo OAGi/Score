@@ -54,11 +54,15 @@ public class JooqCommentQueryRepository extends JooqBaseRepository implements Co
                     .join(creatorTable()).on(COMMENT.CREATED_BY.eq(creatorTablePk()));
         }
 
+        /**
+         * The text of a hidden (deleted) comment stays in the table, but is not given out: the readers are told that the
+         * comment is hidden, and get no text.
+         */
         RecordMapper<Record, CommentRecord> mapper() {
             return record -> new CommentRecord(
                     new CommentId(record.get(COMMENT.COMMENT_ID).toBigInteger()),
-                    record.get(COMMENT.COMMENT_),
-                    (byte) 1 == record.get(COMMENT.IS_HIDDEN),
+                    isHidden(record) ? null : record.get(COMMENT.COMMENT_),
+                    isHidden(record),
                     (record.get(COMMENT.PREV_COMMENT_ID) != null) ? new CommentId(
                             record.get(COMMENT.PREV_COMMENT_ID).toBigInteger()) : null,
                     new WhoAndWhen(
@@ -70,6 +74,10 @@ public class JooqCommentQueryRepository extends JooqBaseRepository implements Co
                             toDate(record.get(COMMENT.LAST_UPDATE_TIMESTAMP))
                     )
             );
+        }
+
+        private boolean isHidden(Record record) {
+            return (byte) 1 == record.get(COMMENT.IS_HIDDEN);
         }
 
     }

@@ -1,4 +1,4 @@
-import {formatJson, minifyJson} from './json-format';
+import { formatJson, minifyJson } from './json-format';
 
 describe('JSON format', () => {
   it('indents each level with two spaces', () => {
@@ -20,8 +20,8 @@ describe('JSON format', () => {
   });
 
   it('leaves a blank text blank, which is not an error', () => {
-    expect(formatJson('')).toEqual({text: ''});
-    expect(formatJson('  \n ')).toEqual({text: ''});
+    expect(formatJson('')).toEqual({ text: '' });
+    expect(formatJson('  \n ')).toEqual({ text: '' });
   });
 
   it('says why a text is not JSON, and gives no text', () => {

@@ -1,4 +1,4 @@
-import {PendingDetailComponent} from './pending-detail.component';
+import { PendingDetailComponent } from './pending-detail.component';
 
 describe('PendingDetailComponent', () => {
   it('should be defined', () => {

@@ -1,12 +1,12 @@
-import {Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ValidationLocation, ValidationReport, ValidationSession, Violation} from '../../validation/validation';
-import {ValidationPanelComponent} from './validation-panel.component';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ValidationLocation, ValidationReport, ValidationSession, Violation } from '../../validation/validation';
+import { ValidationPanelComponent } from './validation-panel.component';
 
 function location(label: string, address: string, role?: string): ValidationLocation {
   return {
     label, role,
-    path: address.split('>').map(part => ({type: part.split('-')[0], manifestId: part.split('-')[1]}))
+    path: address.split('>').map(part => ({ type: part.split('-')[0], manifestId: part.split('-')[1] }))
   };
 }
 
@@ -14,12 +14,12 @@ function violation(severity: 'ERROR' | 'WARNING' | 'INFO', message: string, loca
                    subject?: string): Violation {
   return {
     ruleId: 'RULE-1', severity, message, params: {}, locations,
-    subject: subject ? {type: 'ACC', id: '9', label: subject} : null
+    subject: subject ? { type: 'ACC', id: '9', label: subject } : null
   };
 }
 
 function reportOf(...violations: Violation[]): ValidationReport {
-  return {subject: {type: 'ACC', id: '1'}, validatedAt: '', violations, status: 'HAS_ERRORS'};
+  return { subject: { type: 'ACC', id: '1' }, validatedAt: '', violations, status: 'HAS_ERRORS' };
 }
 
 @Component({
@@ -28,7 +28,7 @@ function reportOf(...violations: Violation[]): ValidationReport {
     <score-validation-panel [session]="session" [title]="title" [height]="height" [decision]="decision" [note]="note"
                             (locationSelect)="selected.push($event)" (closed)="closed = closed + 1"
                             (heightChange)="heights.push($event)" (proceed)="proceeded = proceeded + 1"
-                            (cancel)="cancelled = cancelled + 1"/>`
+                            (cancelled)="cancelled = cancelled + 1"/>`
 })
 class HostComponent {
   session = new ValidationSession();
@@ -64,7 +64,7 @@ describe('ValidationPanelComponent', () => {
   const rows = () => Array.from(root.querySelectorAll<HTMLElement>('.violation'));
   const panel = () => root.querySelector<HTMLElement>('.validation-panel');
   const key = (name: string) => {
-    const event = new KeyboardEvent('keydown', {key: name, cancelable: true, bubbles: true});
+    const event = new KeyboardEvent('keydown', { key: name, cancelable: true, bubbles: true });
     panel().dispatchEvent(event);
     fixture.detectChanges();
     return event;
@@ -356,12 +356,12 @@ describe('ValidationPanelComponent', () => {
 
   describe('its height', () => {
     const drag = (clientY: number) => {
-      panel().querySelector<HTMLElement>('.resize-handle').dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}));
-      document.dispatchEvent(new MouseEvent('mousemove', {clientY}));
+      panel().querySelector<HTMLElement>('.resize-handle').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      document.dispatchEvent(new MouseEvent('mousemove', { clientY }));
     };
 
     beforeEach(() => {
-      Object.defineProperty(window, 'innerHeight', {configurable: true, value: 800});
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
     });
 
     it('follows the mouse while the handle is held', () => {
@@ -393,7 +393,7 @@ describe('ValidationPanelComponent', () => {
       drag(500);
 
       document.dispatchEvent(new MouseEvent('mouseup'));
-      document.dispatchEvent(new MouseEvent('mousemove', {clientY: 400}));
+      document.dispatchEvent(new MouseEvent('mousemove', { clientY: 400 }));
 
       expect(host.heights).toEqual([300]);
     });
@@ -401,7 +401,7 @@ describe('ValidationPanelComponent', () => {
     it('does not change while the handle is not held', () => {
       render(reportOf(violation('ERROR', 'a')));
 
-      document.dispatchEvent(new MouseEvent('mousemove', {clientY: 400}));
+      document.dispatchEvent(new MouseEvent('mousemove', { clientY: 400 }));
 
       expect(host.heights).toEqual([]);
     });

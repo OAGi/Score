@@ -105,4 +105,7 @@ public interface NamespaceQueryRepository {
      */
     boolean hasDuplicatePrefixExcludingCurrent(NamespaceId namespaceId, String prefix);
 
+    /** The URIs of the list, for correcting the spelling of a search. */
+    List<String> getDistinctNamespaceUriList();
+
 }

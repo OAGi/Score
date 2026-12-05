@@ -1,35 +1,44 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, viewChild} from '@angular/core';
-import {faRecycle} from '@fortawesome/free-solid-svg-icons';
-import {AuthService} from '../../authentication/auth.service';
-import {base64Encode} from '../../common/utility';
-import {BieReportService} from './domain/bie-report.service';
-import {ReuseReport} from './domain/bie-report';
-import {saveAs} from 'file-saver';
-import {WebPageInfoService} from '../../basis/basis.service';
-import {BIE_REUSE_REPORT_TABLE} from './bie-report.table';
-import {createTableColumns, inMemoryLoad, ScoreTableViewComponent} from '../../common/score-table';
-import {CompactRecord, memoizeRow} from '../../common/record-compact-row';
-import {reuseCompactRecord} from './domain/reuse-compact';
+import { ChangeDetectionStrategy, Component, inject, OnInit, viewChild } from '@angular/core';
+import { faRecycle } from '@fortawesome/free-solid-svg-icons';
+import { AuthService } from '../../authentication/auth.service';
+import { base64Encode } from '../../common/utility';
+import { BieReportService } from './domain/bie-report.service';
+import { ReuseReport } from './domain/bie-report';
+import { saveAs } from 'file-saver';
+import { WebPageInfoService } from '../../basis/basis.service';
+import { BIE_REUSE_REPORT_TABLE } from './bie-report.table';
+import { createTableColumns, inMemoryLoad, ScoreTableViewComponent } from '../../common/score-table';
+import { CompactRecord, memoizeRow } from '../../common/record-compact-row';
+import { reuseCompactRecord } from './domain/reuse-compact';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { MatButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
+import { ScoreTableViewComponent as ScoreTableViewComponent_1 } from '../../common/score-table/score-table-view.component';
+import { MatColumnDef, MatCellDef, MatCell } from '@angular/material/table';
+import { ScoreColumnDefDirective, ScoreCellDefDirective, ScoreCellDirective } from '../../common/score-table/score-column-def.directive';
+import { NgStyle } from '@angular/common';
+import { MatTooltip } from '@angular/material/tooltip';
+import { ScoreCompactDefDirective } from '../../common/score-table/score-compact-def.directive';
+import { RecordCompactRowComponent } from '../../common/record-compact-row/record-compact-row.component';
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-report',
-  templateUrl: './bie-report.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-report.component.css']
+  imports: [DetailPageComponent, MatButton, MatCard, ScoreTableViewComponent_1, MatColumnDef, ScoreColumnDefDirective, MatCellDef, ScoreCellDefDirective, MatCell, ScoreCellDirective, NgStyle, MatTooltip, ScoreCompactDefDirective, RecordCompactRowComponent],
+  selector: 'score-bie-report',
+  styleUrl: './bie-report.component.css',
+  templateUrl: './bie-report.component.html'
 })
 export class BieReportComponent implements OnInit {
   private service = inject(BieReportService);
   private auth = inject(AuthService);
   webPageInfo = inject(WebPageInfoService);
 
-
   faRecycle = faRecycle;
   title = 'Reuse Report';
 
   /** What the compact row shows of the BIE that reuses, and of the BIE that is reused: made once for a row. */
   readonly reusingRecord = memoizeRow((report: ReuseReport) => reuseCompactRecord('reusing', report, this.isAccessibleLeft(report) ? {
-    path: '/profile_bie/' + report.reusingTopLevelAsbiepId, queryParams: {q: base64Encode(report.displayPath)}
+    path: '/profile_bie/' + report.reusingTopLevelAsbiepId, queryParams: { q: base64Encode(report.displayPath) }
   } : undefined));
   readonly reusedRecord = memoizeRow((report: ReuseReport) => reuseCompactRecord('reused', report, this.isAccessibleRight(report) ? {
     path: '/profile_bie/' + report.reusedTopLevelAsbiepId
@@ -86,7 +95,7 @@ export class BieReportComponent implements OnInit {
   }
 
   download() {
-    const blob = new Blob([this.convertToCsv()], {type: 'application/csv'});
+    const blob = new Blob([this.convertToCsv()], { type: 'application/csv' });
     saveAs(blob, 'reuse-report.csv');
   }
 }

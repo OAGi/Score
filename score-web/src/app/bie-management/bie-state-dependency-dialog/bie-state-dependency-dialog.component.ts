@@ -1,14 +1,20 @@
 import { Component, QueryList, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {MatTable} from '@angular/material/table';
-import {Observable} from 'rxjs';
-import {WebPageInfoService} from '../../basis/basis.service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { Observable } from 'rxjs';
+import { WebPageInfoService } from '../../basis/basis.service';
 import {
   StateDependencyIssue,
   StateDependencyRelation,
   StateDependencySelection,
   StateDependencyTarget
 } from '../domain/state-dependency-target';
+import { DialogPageComponent } from '../../common/dialog-page/dialog-page.component';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatTooltip } from '@angular/material/tooltip';
+import { NgStyle } from '@angular/common';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * Data contract passed into the dependency dialog.
@@ -21,11 +27,11 @@ export interface BieStateDependencyDialogData {
 }
 
 @Component({
-  standalone: false,
-  selector: 'score-bie-state-dependency-dialog',
-  templateUrl: './bie-state-dependency-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./bie-state-dependency-dialog.component.css']
+  imports: [DialogPageComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCheckbox, MatCellDef, MatCell, MatTooltip, NgStyle, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatButton, MatIcon],
+  selector: 'score-bie-state-dependency-dialog',
+  styleUrl: './bie-state-dependency-dialog.component.css',
+  templateUrl: './bie-state-dependency-dialog.component.html'
 })
 export class BieStateDependencyDialogComponent {
   dialogRef = inject<MatDialogRef<BieStateDependencyDialogComponent>>(MatDialogRef);

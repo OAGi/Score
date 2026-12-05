@@ -1,4 +1,4 @@
-import {OasDocHttpHeader, OasHttpHeaderDirection, OasParameterLocation, OasSchemaObject} from './openapi-doc';
+import { OasDocHttpHeader, OasHttpHeaderDirection, OasParameterLocation, OasSchemaObject } from './openapi-doc';
 
 /**
  * Issue #1791: what the dialog of an HTTP header of an OpenAPI Document lets one enter, and what it makes of it. The
@@ -9,10 +9,10 @@ import {OasDocHttpHeader, OasHttpHeaderDirection, OasParameterLocation, OasSchem
 export const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 
 export const PARAMETER_LOCATIONS: { value: OasParameterLocation; label: string }[] = [
-  {value: 'query', label: 'query'},
-  {value: 'header', label: 'header'},
-  {value: 'path', label: 'path'},
-  {value: 'cookie', label: 'cookie'}
+  { value: 'query', label: 'query' },
+  { value: 'header', label: 'header' },
+  { value: 'path', label: 'path' },
+  { value: 'cookie', label: 'cookie' }
 ];
 
 // OpenAPI: such a request parameter, or a response header named Content-Type, SHALL be ignored.
@@ -103,7 +103,7 @@ function typeOfValue(value: any): string {
  * What is valid but probably not meant: a header named Cookie (OpenAPI: use the cookie location), and an example that is
  * not of the type the schema says (OpenAPI: the example SHOULD match the schema).
  */
-export function valueWarnings(header: {name: string; direction: OasHttpHeaderDirection | undefined; in?: OasParameterLocation},
+export function valueWarnings(header: { name: string; direction: OasHttpHeaderDirection | undefined; in?: OasParameterLocation },
                               schema: OasSchemaObject | undefined, example: any, serialization: Serialization): string[] {
   const warnings: string[] = [];
   if (header.direction === 'REQUEST' && (header.in ?? 'header') === 'header' && (header.name || '').trim().toLowerCase() === 'cookie') {
@@ -228,9 +228,9 @@ export function newHttpHeader(direction: OasHttpHeaderDirection, oasOperationId?
     oasOperationId,
     name: '',
     description: '',
-    schema: {type: 'string'},
+    schema: { type: 'string' },
     direction,
-    ...(direction === 'REQUEST' ? {in: 'query' as OasParameterLocation} : {}),
+    ...(direction === 'REQUEST' ? { in: 'query' as OasParameterLocation } : {}),
     required: false
   };
 }
@@ -241,7 +241,7 @@ export function directionLabel(direction: OasHttpHeaderDirection): string {
 }
 
 export function schemaToText(schema: OasSchemaObject | undefined): string {
-  return JSON.stringify(schema ?? {type: 'string'}, null, 2);
+  return JSON.stringify(schema ?? { type: 'string' }, null, 2);
 }
 
 export function exampleToText(example: any): string {
@@ -251,21 +251,21 @@ export function exampleToText(example: any): string {
 /** The schema a text holds: a JSON object, which is a Schema Object (or, in OpenAPI 3.0, a Reference Object). */
 export function parseSchemaText(text: string): { schema?: OasSchemaObject; error?: string } {
   if (!text || !text.trim()) {
-    return {error: 'The schema is required.'};
+    return { error: 'The schema is required.' };
   }
   let parsed: any;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return {error: 'The schema is not valid JSON.'};
+    return { error: 'The schema is not valid JSON.' };
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return {error: 'The schema must be a JSON object, such as {"type": "string"} or {"$ref": "#/components/schemas/X"}.'};
+    return { error: 'The schema must be a JSON object, such as {"type": "string"} or {"$ref": "#/components/schemas/X"}.' };
   }
   if ('$ref' in parsed && !(typeof parsed.$ref === 'string' && parsed.$ref.trim())) {
-    return {error: 'The $ref of the schema must be a non-blank string.'};
+    return { error: 'The $ref of the schema must be a non-blank string.' };
   }
-  return {schema: parsed};
+  return { schema: parsed };
 }
 
 /** The example a text holds: any JSON value, or nothing when the text is blank. */
@@ -277,9 +277,9 @@ export function parseExampleText(text: string): { example?: any; error?: string 
   try {
     parsed = JSON.parse(text);
   } catch {
-    return {error: 'The example must be a JSON value: "text" in quotes, a number, true, false, an array or an object.'};
+    return { error: 'The example must be a JSON value: "text" in quotes, a number, true, false, an array or an object.' };
   }
-  return parsed === null ? {error: 'Leave the example empty for none.'} : {example: parsed};
+  return parsed === null ? { error: 'Leave the example empty for none.' } : { example: parsed };
 }
 
 /** What is wrong with the draft, given the other headers that are in the document. */

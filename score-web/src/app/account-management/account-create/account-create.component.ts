@@ -1,16 +1,23 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {AccountListService} from '../domain/account-list.service';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AccountList} from '../domain/accounts';
-import {PendingAccount} from '../domain/pending-list';
+import { AccountListService } from '../domain/account-list.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AccountList } from '../domain/accounts';
+import { PendingAccount } from '../domain/pending-list';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-account-create',
-  templateUrl: './account-create.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./account-create.component.css']
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatCheckbox, MatError, MatButton],
+  selector: 'score-account-create',
+  styleUrl: './account-create.component.css',
+  templateUrl: './account-create.component.html'
 })
 export class AccountCreateComponent implements OnInit {
   private service = inject(AccountListService);
@@ -70,12 +77,14 @@ export class AccountCreateComponent implements OnInit {
   changeLogin(loginId: string) {
     this.enable = false;
 
-    if (!loginId) {
+    if (!loginId?.trim()) {
       return;
     }
 
     this.service.getAccountNames().subscribe(resp => {
-      if (resp.indexOf(loginId) > -1) {
+      // Login IDs are not case-sensitive in the database.
+      const wanted = loginId.trim().toLowerCase();
+      if (resp.some(name => name.toLowerCase() === wanted)) {
         this.snackBar.open('This Login ID is already taken.', '', {
           duration: 3000,
         });

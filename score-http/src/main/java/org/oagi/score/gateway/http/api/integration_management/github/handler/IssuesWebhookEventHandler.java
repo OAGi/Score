@@ -1,11 +1,11 @@
 package org.oagi.score.gateway.http.api.integration_management.github.handler;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import org.oagi.score.gateway.http.api.integration_management.github.model.event.GitHubIssueWebhookEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Handles GitHub {@code issues} events <em>asynchronously</em>: it extracts the affected issue and

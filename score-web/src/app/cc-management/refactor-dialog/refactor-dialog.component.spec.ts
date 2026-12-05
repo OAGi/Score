@@ -1,4 +1,4 @@
-import {RefactorDialogComponent} from './refactor-dialog.component';
+import { RefactorDialogComponent } from './refactor-dialog.component';
 
 describe('RefactorDialogComponent', () => {
   it('should be defined', () => {

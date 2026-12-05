@@ -136,4 +136,7 @@ public interface ContextSchemeQueryRepository {
     java.util.Set<ContextSchemeValueId> findUsedContextSchemeValueIds(
             java.util.Collection<ContextSchemeValueId> contextSchemeValueIds);
 
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctContextSchemeNameList();
+
 }

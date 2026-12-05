@@ -1,28 +1,21 @@
 package org.oagi.score.gateway.http.api.cc_management.propagation;
 
-import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
-
-import org.oagi.score.gateway.http.cache.RecordChangeKeyResolver;
-import org.oagi.score.gateway.http.cache.TestRecordKeys;
-
-
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static org.oagi.score.gateway.http.change.TestIds.event;
-import static org.oagi.score.gateway.http.change.TestIds.id;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.asccp.AsccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.bccp.BccpManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.DtManifestId;
 import org.oagi.score.gateway.http.api.cc_management.repository.jooq.JooqCcDependencyLookup;
-import org.oagi.score.gateway.http.change.ChangeEvent;
-import org.oagi.score.gateway.http.change.RecordType;
+import org.oagi.score.gateway.http.cache.RecordChangeKeyResolver;
+import org.oagi.score.gateway.http.cache.TestRecordKeys;
 import org.oagi.score.gateway.http.change.propagation.PropagationEngine;
 import org.oagi.score.gateway.http.change.propagation.PropagationResult;
 import org.oagi.score.gateway.http.common.TestDataSource;
@@ -35,6 +28,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.oagi.score.gateway.http.change.TestIds.event;
 
 /**
  * The reverse lookups against the development database, and the worked example end to end with the real data: the keys the

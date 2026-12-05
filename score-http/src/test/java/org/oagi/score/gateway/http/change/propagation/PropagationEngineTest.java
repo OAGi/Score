@@ -1,14 +1,11 @@
 package org.oagi.score.gateway.http.change.propagation;
 
+import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.AccountRecordTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.CcRecordTypes;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryRecordTypes;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseRecordTypes;
 import org.oagi.score.gateway.http.api.tag_management.model.TagRecordTypes;
-
-import org.junit.jupiter.api.Test;
-import static org.oagi.score.gateway.http.change.TestIds.event;
-import static org.oagi.score.gateway.http.change.TestIds.id;
 import org.oagi.score.gateway.http.change.ChangeEvent;
 import org.oagi.score.gateway.http.change.RecordType;
 
@@ -16,10 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.oagi.score.gateway.http.change.TestIds.event;
+import static org.oagi.score.gateway.http.change.TestIds.id;
 
 /** The engine with handlers of its own: it knows nothing of core components or of a cache. */
 class PropagationEngineTest {

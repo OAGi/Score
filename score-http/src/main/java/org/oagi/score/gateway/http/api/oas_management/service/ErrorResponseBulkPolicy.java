@@ -4,11 +4,7 @@ import org.oagi.score.gateway.http.api.oas_management.model.OpenAPIErrorResponse
 import org.oagi.score.gateway.http.api.oas_management.model.OperationErrorResponseAssignment;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Issue #1347: the pure decision logic for the document-level Error Response Body Type — kept free of

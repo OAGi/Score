@@ -4,32 +4,17 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.Identity;
-import org.jooq.Name;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.*;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.ConfigurationRecord;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -82,7 +67,7 @@ public class Configuration extends TableImpl<ConfigurationRecord> {
     }
 
     private Configuration(Name alias, Table<ConfigurationRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("The table stores configuration properties of the application."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("The table stores configuration properties of the application."), TableOptions.table(), where);
     }
 
     /**
@@ -138,7 +123,7 @@ public class Configuration extends TableImpl<ConfigurationRecord> {
 
     @Override
     public Configuration as(Table<?> alias) {
-        return new Configuration(alias.getQualifiedName(), this);
+        return new Configuration(alias.getUnqualifiedName(), this);
     }
 
     /**

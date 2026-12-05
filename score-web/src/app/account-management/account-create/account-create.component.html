@@ -1,4 +1,4 @@
-<score-detail-page [title]="title">
+<score-detail-page [title]="title" [actionsShown]="!isDisabled()">
   <score-detail-card cardClass="mb-2">
     @if (isLinkOauth2()) {
       <div class="detail-pending">

@@ -1,6 +1,6 @@
-<score-list-page [title]="title" [subtitle]="subtitle">
+<score-list-page [title]="title" [subtitle]="subtitle" [actionsShown]="!isCreateDisabled()">
   <score-table-view emptyMessage="No Business Term" #tableView [table]="columns" [load]="load" [ready]="ready()" [syncUrl]="false"
-    [selection]="selection" [rowKey]="rowKey" [columnSelector]="false" searchClearsSort rowHover>
+    [selection]="selection" [rowKey]="rowKey" singleSelect [columnSelector]="false" searchClearsSort rowHover>
 
     <ng-container scoreColumnDef="businessTerm">
       <td score-cell *scoreCellDef="let element">

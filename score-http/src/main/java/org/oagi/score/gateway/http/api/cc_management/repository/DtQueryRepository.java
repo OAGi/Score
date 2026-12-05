@@ -2,17 +2,14 @@ package org.oagi.score.gateway.http.api.cc_management.repository;
 
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.*;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScAwdPriSummaryRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScDetailsRecord;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScManifestId;
-import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.DtScSummaryRecord;
+import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.*;
 import org.oagi.score.gateway.http.api.library_management.model.LibraryId;
 import org.oagi.score.gateway.http.api.namespace_management.model.NamespaceId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleaseId;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface DtQueryRepository {
 
@@ -43,6 +40,12 @@ public interface DtQueryRepository {
 
     DtAwdPriSummaryRecord getDefaultDtAwdPriSummary(DtManifestId dtManifestId);
 
+    /**
+     * The allowed primitive each data type of the release starts with (see {@link DefaultAwdPriRule}), by data type. A
+     * data type that has no allowed primitive to start with has no entry.
+     */
+    Map<DtId, DtAwdPriSummaryRecord> getDefaultDtAwdPriSummaryMap(ReleaseId releaseId);
+
     List<DtAwdPriDetailsRecord> getDefaultPrimitiveValues(String representationTerm);
 
 
@@ -71,6 +74,9 @@ public interface DtQueryRepository {
     List<DtScAwdPriSummaryRecord> getDtScAwdPriSummaryListByDtScIds(Collection<DtScId> dtScIds);
 
     DtScAwdPriSummaryRecord getDefaultDtScAwdPriSummary(DtScManifestId dtScManifestId);
+
+    /** Like {@link #getDefaultDtAwdPriSummaryMap}, for the supplementary components of the release. */
+    Map<DtScId, DtScAwdPriSummaryRecord> getDefaultDtScAwdPriSummaryMap(ReleaseId releaseId);
 
     boolean hasRecordsByNamespaceId(NamespaceId namespaceId);
 

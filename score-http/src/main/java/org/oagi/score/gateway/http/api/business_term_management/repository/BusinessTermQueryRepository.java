@@ -44,6 +44,9 @@ public interface BusinessTermQueryRepository {
     ResultAndCount<AssignedBusinessTermListEntryRecord> getAssignedBusinessTermList(
             AssignedBusinessTermListFilterCriteria filterCriteria, PageRequest pageRequest);
 
+    List<AssignedBusinessTermSummaryRecord> getAssignedBusinessTermSummaryList(
+            Collection<AsbieId> asbieIdList, Collection<BbieId> bbieIdList);
+
     boolean checkAssignmentUniqueness(
             AsbieId asbieId, BusinessTermId businessTermId, String typeCode,
             AsbieBusinessTermId exceptAsbieBusinessTermId);
@@ -55,6 +58,8 @@ public interface BusinessTermQueryRepository {
     AssignedBusinessTermDetailsRecord getAssignedBusinessTermDetails(AsbieBusinessTermId asbieBusinessTermId);
 
     AssignedBusinessTermDetailsRecord getAssignedBusinessTermDetails(BbieBusinessTermId bbieBusinessTermId);
+
+    List<BusinessTermUsageRecord> getBusinessTermUsageList(BusinessTermId businessTermId);
 
     ResultAndCount<AsbieBbieListEntryRecord> getAsbieBbieList(
             AsbieBbieListFilterCriteria filterCriteria, PageRequest pageRequest);
@@ -77,5 +82,8 @@ public interface BusinessTermQueryRepository {
 
     /** Issue #1312: resolves the owning top-level ASBIEP of a BBIE business-term assignment. */
     TopLevelAsbiepId getOwnerTopLevelAsbiepId(BbieBusinessTermId bbieBusinessTermId);
+
+    /** The business terms of the list, for correcting the spelling of a search. */
+    List<String> getDistinctBusinessTermNameList();
 
 }

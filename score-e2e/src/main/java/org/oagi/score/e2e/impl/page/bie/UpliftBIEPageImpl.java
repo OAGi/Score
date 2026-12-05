@@ -1,7 +1,6 @@
 package org.oagi.score.e2e.impl.page.bie;
 
 import org.oagi.score.e2e.impl.PageHelper;
-import org.oagi.score.e2e.impl.page.BasePageImpl;
 import org.oagi.score.e2e.impl.page.BaseSearchBarPageImpl;
 import org.oagi.score.e2e.page.BasePage;
 import org.oagi.score.e2e.page.bie.UpliftBIEPage;

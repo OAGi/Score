@@ -20,4 +20,7 @@ public interface TenantQueryRepository {
 
     PageResponse<Tenant> getAllTenantsRole(TenantListRequest tenantRequest);
 
+    /** The names of the list, for correcting the spelling of a search. */
+    List<String> getDistinctTenantNameList();
+
 }

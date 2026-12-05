@@ -1,18 +1,23 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {interval, merge, Subject, switchMap, takeUntil} from 'rxjs';
-import {ModuleService} from '../../../domain/module.service';
-import {ModuleSetReleaseValidateResponse} from '../../../domain/module';
-import {Clipboard} from '@angular/cdk/clipboard';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {HttpErrorResponse} from '@angular/common/http';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { interval, merge, Subject, switchMap, takeUntil } from 'rxjs';
+import { ModuleService } from '../../../domain/module.service';
+import { ModuleSetReleaseValidateResponse } from '../../../domain/module';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DialogPageComponent } from '../../../../common/dialog-page/dialog-page.component';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  standalone: false,
-  selector: 'score-module-set-release-validation-dialog',
-  templateUrl: './module-set-release-validation-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./module-set-release-validation-dialog.component.css']
+  imports: [DialogPageComponent, MatProgressBar, MatCard, MatCardContent, MatButton, MatIcon],
+  selector: 'score-module-set-release-validation-dialog',
+  styleUrl: './module-set-release-validation-dialog.component.css',
+  templateUrl: './module-set-release-validation-dialog.component.html'
 })
 export class ModuleSetReleaseValidationDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ModuleSetReleaseValidationDialogComponent>>(MatDialogRef);
@@ -20,7 +25,6 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
   clipboard = inject(Clipboard);
   snackBar = inject(MatSnackBar);
   data = inject(MAT_DIALOG_DATA);
-
 
   determinate: boolean;
   resp: ModuleSetReleaseValidateResponse;
@@ -31,7 +35,7 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
     this.resp = new ModuleSetReleaseValidateResponse();
     this.resp.progress = 0;
     this.resp.length = 0;
-    this.resp.results = {} as any;
+    this.resp.results = new Map<string, string>();
   }
 
   ngOnInit(): void {
@@ -47,6 +51,7 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
       ).subscribe({
         next: (res) => {
           this.resp = res;
+          this.resp.results = new Map(Object.entries(res.results ?? {}));
           this.determinate = true;
           if (res.done) {
             closeTimer$.next('Done');
@@ -54,7 +59,7 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
         },
         error: (res: HttpErrorResponse) => {
           this.resp.done = true;
-          this.resp.results[resp.requestId] = res.message;
+          this.resp.results.set(resp.requestId, res.message);
         }
       });
     });
@@ -72,7 +77,7 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
       return [];
     }
 
-    return Object.keys(this.resp.results);
+    return Array.from(this.resp.results.keys());
   }
 
   get invalidKeys(): string[] {
@@ -84,7 +89,7 @@ export class ModuleSetReleaseValidationDialogComponent implements OnInit {
   }
 
   value(key: string): string {
-    return this.resp.results[key];
+    return this.resp.results.get(key) ?? '';
   }
 
   copyToClipboard() {

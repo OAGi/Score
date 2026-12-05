@@ -1,5 +1,5 @@
-import {OasDoc, OasDocHttpHeader, OasHttpHeaderDirection, OasSchemaObject} from './openapi-doc';
-import {locationOf} from './oas-doc-http-header-form';
+import { OasDoc, OasDocHttpHeader, OasHttpHeaderDirection, OasSchemaObject } from './openapi-doc';
+import { locationOf } from './oas-doc-http-header-form';
 
 /**
  * Issue #1791: the HTTP header presets of an OpenAPI Document. A preset is only known here: the server stores
@@ -68,13 +68,13 @@ export function schemaForVersion(schema: OasSchemaObject, openApi31: boolean): O
   const examples = schema['examples'];
   if (openApi31 && hasExample) {
     // a schema that has its own examples keeps them; the example is dropped
-    const {example, ...rest} = schema;
-    return Array.isArray(examples) ? rest : {...rest, examples: [example]};
+    const { example, ...rest } = schema;
+    return Array.isArray(examples) ? rest : { ...rest, examples: [example] };
   }
   if (!openApi31 && Array.isArray(examples) && examples.length > 0) {
     // OpenAPI 3.0 has the example only: the first of the examples (a preset has one)
-    const {examples: _examples, ...rest} = schema;
-    return hasExample ? rest : {...rest, example: examples[0]};
+    const { examples: _examples, ...rest } = schema;
+    return hasExample ? rest : { ...rest, example: examples[0] };
   }
   return schema;
 }
@@ -153,7 +153,7 @@ export function sortHeaders(oasDoc: OasDoc): void {
  */
 export function offerPreset(oasDoc: OasDoc, preset: OasDocHttpHeaderPreset, oasOperationIds: number[],
                             openApi31 = false): OasDocHttpHeaderOffer {
-  const offer: OasDocHttpHeaderOffer = {added: [], skipped: [], requestParameters: 0, responseHeaders: 0};
+  const offer: OasDocHttpHeaderOffer = { added: [], skipped: [], requestParameters: 0, responseHeaders: 0 };
   oasDoc.httpHeaders = oasDoc.httpHeaders || [];
   for (const oasOperationId of new Set(oasOperationIds)) {
     const missing = preset.headers.filter(presetHeader => !hasPresetHeader(oasDoc, presetHeader, oasOperationId));
@@ -163,7 +163,7 @@ export function offerPreset(oasDoc: OasDoc, preset: OasDocHttpHeaderPreset, oasO
       // a copy, so that a document never shares the schema object of the preset
       missing.forEach(presetHeader => {
         const copy = JSON.parse(JSON.stringify(presetHeader));
-        oasDoc.httpHeaders.push({...copy, schema: schemaForVersion(copy.schema, openApi31), oasOperationId});
+        oasDoc.httpHeaders.push({ ...copy, schema: schemaForVersion(copy.schema, openApi31), oasOperationId });
       });
       offer.requestParameters += missing.filter(presetHeader => presetHeader.direction === 'REQUEST').length;
       offer.responseHeaders += missing.filter(presetHeader => presetHeader.direction === 'RESPONSE').length;

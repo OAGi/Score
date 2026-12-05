@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.cc_management.repository.criteria;
 
 import jakarta.annotation.Nullable;
+import lombok.With;
 import org.oagi.score.gateway.http.api.cc_management.model.CcListTypes;
 import org.oagi.score.gateway.http.api.cc_management.model.CcState;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
@@ -39,10 +40,45 @@ public record CcListFilterCriteria(
         @Nullable Boolean commonlyUsed,
         @Nullable Boolean newComponent,
         @Nullable Boolean isBIEUsable,
+        // Narrows the data types: true to the BDTs, false to the CDTs (the data types without a based one).
+        @Nullable Boolean bdt,
 
         @Nullable Collection<String> ownerLoginIdList,
         @Nullable Collection<String> updaterLoginIdList,
-        @Nullable DateRangeCriteria lastUpdatedTimestampRange) {
+        @Nullable DateRangeCriteria lastUpdatedTimestampRange,
+        // The search of the external API, which is no screen: a name has to contain the words of the term as they are
+        // written, and the matches are ordered by how close the text is to the term.
+        @With boolean plainTextSearch,
+        // Whether a name is also searched with the terms that mean the same, such as the abbreviations of the library.
+        @With boolean expandTerms) {
+
+    /**
+     * The term that the components are searched by: the DEN filter, or the Name filter.
+     */
+    @Nullable
+    public String searchTerm() {
+        return (den != null && !den.isEmpty()) ? den : name;
+    }
+
+    /**
+     * The same criteria with another {@link #searchTerm()}.
+     */
+    public CcListFilterCriteria withSearchTerm(String searchTerm) {
+        boolean byDen = den != null && !den.isEmpty();
+        return new CcListFilterCriteria(
+                releaseId,
+                byDen ? name : searchTerm,
+                byDen ? searchTerm : den, definition,
+                module, types, states, tags,
+                namespaceIds,
+                componentTypes, asccpTypes,
+                asccpManifestIds, excludes,
+                deprecated, reusable, commonlyUsed, newComponent, isBIEUsable, bdt,
+                ownerLoginIdList,
+                updaterLoginIdList,
+                lastUpdatedTimestampRange,
+                plainTextSearch, expandTerms);
+    }
 
     public static Builder builder(ReleaseId releaseId) {
         return new Builder(releaseId);
@@ -67,9 +103,11 @@ public record CcListFilterCriteria(
         private Boolean commonlyUsed;
         private Boolean newComponent;
         private Boolean isBIEUsable;
+        private Boolean bdt;
         private Collection<String> ownerLoginIdList = Collections.emptyList();
         private Collection<String> updaterLoginIdList = Collections.emptyList();
         private DateRangeCriteria lastUpdatedTimestampRange;
+        private boolean expandTerms = true;
 
         public Builder(ReleaseId releaseId) {
             this.releaseId = releaseId;
@@ -160,6 +198,11 @@ public record CcListFilterCriteria(
             return this;
         }
 
+        public Builder bdt(Boolean bdt) {
+            this.bdt = bdt;
+            return this;
+        }
+
         public Builder ownerLoginIdList(Collection<String> ownerLoginIdList) {
             this.ownerLoginIdList = ownerLoginIdList;
             return this;
@@ -175,6 +218,11 @@ public record CcListFilterCriteria(
             return this;
         }
 
+        public Builder expandTerms(boolean expandTerms) {
+            this.expandTerms = expandTerms;
+            return this;
+        }
+
         public CcListFilterCriteria build() {
             return new CcListFilterCriteria(
                     releaseId,
@@ -184,10 +232,12 @@ public record CcListFilterCriteria(
                     namespaceIds,
                     componentTypes, asccpTypes,
                     asccpManifestIds, excludes,
-                    deprecated, reusable, commonlyUsed, newComponent, isBIEUsable,
+                    deprecated, reusable, commonlyUsed, newComponent, isBIEUsable, bdt,
                     ownerLoginIdList,
                     updaterLoginIdList,
-                    lastUpdatedTimestampRange
+                    lastUpdatedTimestampRange,
+                    false,
+                    expandTerms
             );
         }
     }

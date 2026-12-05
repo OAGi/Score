@@ -7,6 +7,7 @@ import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
 import org.oagi.score.gateway.http.api.agency_id_management.model.AgencyIdListManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.*;
+import org.oagi.score.gateway.http.api.cc_management.model.bcc.BccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.dt.*;
 import org.oagi.score.gateway.http.api.cc_management.model.dt_sc.*;
 import org.oagi.score.gateway.http.api.cc_management.repository.DtCommandRepository;
@@ -25,25 +26,12 @@ import org.oagi.score.gateway.http.common.util.ScoreGuidUtils;
 import org.oagi.score.gateway.http.common.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.apache.commons.lang3.StringUtils.compare;
-import static org.jooq.impl.DSL.and;
-import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.max;
-import static org.jooq.impl.DSL.notExists;
-import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.*;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.Tables.*;
-import static org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Acc.ACC;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Bccp.BCCP;
 import static org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccpManifest.BCCP_MANIFEST;
 import static org.springframework.util.StringUtils.hasLength;
@@ -636,11 +624,6 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
                 moreStep = ((moreStep != null) ? moreStep : firstStep)
                         .setNull(DT.QUALIFIER);
             }
-
-            dslContext().update(DT_MANIFEST)
-                    .set(DT_MANIFEST.DEN, newDen)
-                    .where(DT_MANIFEST.DT_MANIFEST_ID.eq(valueOf(dtManifestId)))
-                    .execute();
         }
         if (sixDigitId != null && compare(dt.sixDigitId(), sixDigitId) != 0) {
             if (hasLength(sixDigitId)) {
@@ -664,7 +647,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
             }
         }
         if (definition != null) {
-            if (dt.definition() == null || compare(dt.definition().content(), definition.content()) != 0) {
+            if (dt.definition() == null ? StringUtils.hasLength(definition.content()) : compare(dt.definition().content(), definition.content()) != 0) {
                 if (StringUtils.hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT.DEFINITION, definition.content());
@@ -673,7 +656,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
                             .setNull(DT.DEFINITION);
                 }
             }
-            if (dt.definition() == null || compare(dt.definition().source(), definition.source()) != 0) {
+            if (dt.definition() == null ? StringUtils.hasLength(definition.source()) : compare(dt.definition().source(), definition.source()) != 0) {
                 if (StringUtils.hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT.DEFINITION_SOURCE, definition.source());
@@ -706,35 +689,39 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
         }
 
         if (denChanged) {
-            for (Record3<ULong, ULong, String> bccp : dslContext().select(BCCP_MANIFEST.BCCP_MANIFEST_ID, BCCP.BCCP_ID, BCCP.PROPERTY_TERM)
-                    .from(BCCP_MANIFEST)
-                    .join(BCCP).on(BCCP_MANIFEST.BCCP_ID.eq(BCCP.BCCP_ID))
-                    .where(BCCP_MANIFEST.BDT_MANIFEST_ID.eq(valueOf(dtManifestId)))
-                    .fetch()) {
-
-                String newBccpDen = DenUtils.bccpDen(bccp.get(BCCP.PROPERTY_TERM), newDen);
-                dslContext().update(BCCP_MANIFEST)
-                        .set(BCCP_MANIFEST.DEN, newBccpDen)
-                        .where(BCCP_MANIFEST.BCCP_MANIFEST_ID.eq(bccp.get(BCCP_MANIFEST.BCCP_MANIFEST_ID)))
-                        .execute();
-
-                for (Record2<ULong, String> bcc : dslContext().select(BCC_MANIFEST.BCC_MANIFEST_ID, ACC.OBJECT_CLASS_TERM)
-                        .from(BCC_MANIFEST)
-                        .join(ACC_MANIFEST).on(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
-                        .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
-                        .where(BCC_MANIFEST.TO_BCCP_MANIFEST_ID.eq(bccp.get(BCCP_MANIFEST.BCCP_MANIFEST_ID)))
-                        .fetch()) {
-
-                    String newBccDen = DenUtils.bccDen(bcc.get(ACC.OBJECT_CLASS_TERM), newBccpDen);
-                    dslContext().update(BCC_MANIFEST)
-                            .set(BCC_MANIFEST.DEN, newBccDen)
-                            .where(BCC_MANIFEST.BCC_MANIFEST_ID.eq(bcc.get(BCC_MANIFEST.BCC_MANIFEST_ID)))
-                            .execute();
-                }
-            }
+            syncDensAfterTheDen(dtManifestId, newDen);
         }
 
         return numOfUpdatedRecords == 1;
+    }
+
+    /**
+     * The names that are made of the name of the Data Type, written again for it: the DEN of the Data Type, the DENs of the
+     * BCCPs that use it, and the DENs of the BCCs that point to those (by {@code syncDen} of the ACC repository). A rename
+     * of the qualifier does it, and so does the cancel of a revision that renamed, which is back to the name of the
+     * previous revision.
+     */
+    private void syncDensAfterTheDen(DtManifestId dtManifestId, String newDen) {
+        dslContext().update(DT_MANIFEST)
+                .set(DT_MANIFEST.DEN, newDen)
+                .where(DT_MANIFEST.DT_MANIFEST_ID.eq(valueOf(dtManifestId)))
+                .execute();
+
+        var accCommand = repositoryFactory().accCommandRepository(requester());
+        for (Record2<ULong, String> bccp : dslContext().select(BCCP_MANIFEST.BCCP_MANIFEST_ID, BCCP.PROPERTY_TERM)
+                .from(BCCP_MANIFEST)
+                .join(BCCP).on(BCCP_MANIFEST.BCCP_ID.eq(BCCP.BCCP_ID))
+                .where(BCCP_MANIFEST.BDT_MANIFEST_ID.eq(valueOf(dtManifestId)))
+                .fetch()) {
+            dslContext().update(BCCP_MANIFEST)
+                    .set(BCCP_MANIFEST.DEN, DenUtils.bccpDen(bccp.get(BCCP.PROPERTY_TERM), newDen))
+                    .where(BCCP_MANIFEST.BCCP_MANIFEST_ID.eq(bccp.get(BCCP_MANIFEST.BCCP_MANIFEST_ID)))
+                    .execute();
+            dslContext().select(BCC_MANIFEST.BCC_MANIFEST_ID).from(BCC_MANIFEST)
+                    .where(BCC_MANIFEST.TO_BCCP_MANIFEST_ID.eq(bccp.get(BCCP_MANIFEST.BCCP_MANIFEST_ID)))
+                    .fetch(BCC_MANIFEST.BCC_MANIFEST_ID)
+                    .forEach(id -> accCommand.syncDen(new BccManifestId(id.toBigInteger())));
+        }
     }
 
     @Override
@@ -869,7 +856,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
             }
         }
         if (definition != null) {
-            if (dtSc.definition() == null || compare(dtSc.definition().content(), definition.content()) != 0) {
+            if (dtSc.definition() == null ? StringUtils.hasLength(definition.content()) : compare(dtSc.definition().content(), definition.content()) != 0) {
                 if (hasLength(definition.content())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT_SC.DEFINITION, definition.content());
@@ -878,7 +865,7 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
                             .setNull(DT_SC.DEFINITION);
                 }
             }
-            if (dtSc.definition() == null || compare(dtSc.definition().source(), definition.source()) != 0) {
+            if (dtSc.definition() == null ? StringUtils.hasLength(definition.source()) : compare(dtSc.definition().source(), definition.source()) != 0) {
                 if (hasLength(definition.source())) {
                     moreStep = ((moreStep != null) ? moreStep : firstStep)
                             .set(DT_SC.DEFINITION_SOURCE, definition.source());
@@ -1219,6 +1206,9 @@ public class JooqDtCommandRepository extends JooqBaseRepository implements DtCom
                 .set(BCCP.BDT_ID, prevDtRecord.getDtId())
                 .where(BCCP.BDT_ID.eq(valueOf(dt.dtId())))
                 .execute();
+
+        // the names that are made of the name of the Data Type go back to the name of the previous revision
+        syncDensAfterTheDen(dt.dtManifestId(), DenUtils.dtDen(prevDtRecord.getQualifier_(), prevDtRecord.getDataTypeTerm()));
         dslContext().update(DT)
                 .set(DT.BASED_DT_ID, prevDtRecord.getDtId())
                 .where(DT.BASED_DT_ID.eq(valueOf(dt.dtId())))

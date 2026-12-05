@@ -1,20 +1,25 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Location} from '@angular/common';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import {switchMap} from 'rxjs/operators';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {hashCode} from '../../common/utility';
-import {TenantListService} from '../domain/tenant-list.service';
-import {TenantInfo} from '../domain/tenants';
-import {ConfirmDialogService} from '../../common/confirm-dialog/confirm-dialog.service';
-import {Title} from '@angular/platform-browser';
-import {setAppTitleIfPresent} from '../../common/app-title.strategy';
-
+import { Location } from '@angular/common';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { switchMap } from 'rxjs/operators';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { hashCode } from '../../common/utility';
+import { TenantListService } from '../domain/tenant-list.service';
+import { TenantInfo } from '../domain/tenants';
+import { ConfirmDialogService } from '../../common/confirm-dialog/confirm-dialog.service';
+import { Title } from '@angular/platform-browser';
+import { setAppTitleIfPresent } from '../../common/app-title.strategy';
+import { DetailPageComponent } from '../../common/detail-page/detail-page.component';
+import { DetailCardComponent } from '../../common/detail-card/detail-card.component';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  standalone: false,
-  selector: 'score-tenant-update-component',
   changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [DetailPageComponent, DetailCardComponent, MatFormField, MatLabel, MatInput, FormsModule, MatButton],
+  selector: 'score-tenant-update-component',
   templateUrl: './tenant-update.component.html'
 })
 export class UpdateTenantComponent implements OnInit {
@@ -25,7 +30,6 @@ export class UpdateTenantComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private confirmDialogService = inject(ConfirmDialogService);
   private titleService = inject(Title);
-
 
   title = 'Edit Tenant';
   tenant: TenantInfo;
@@ -41,6 +45,10 @@ export class UpdateTenantComponent implements OnInit {
       this.hashCode = hashCode(resp);
       this.tenant = resp;
       setAppTitleIfPresent(this.titleService, this.tenant.name, 'Tenant');
+    }, err => {
+      this.snackBar.open(err.status === 403 ? 'You do not have access permission.'
+        : (err.status === 404 ? 'The requested tenant is unavailable.' : 'Something\'s wrong.'), '', { duration: 3000 });
+      this.router.navigateByUrl('/tenant');
     });
   }
 

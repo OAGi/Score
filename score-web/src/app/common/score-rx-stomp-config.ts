@@ -1,5 +1,5 @@
-import {RxStompConfig} from '@stomp/rx-stomp';
-import {environment} from '../../environments/environment';
+import { RxStompConfig } from '@stomp/rx-stomp';
+import { environment } from '../../environments/environment';
 
 
 export const scoreRxStompConfig: RxStompConfig = {

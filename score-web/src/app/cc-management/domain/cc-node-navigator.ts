@@ -1,5 +1,5 @@
-import {locationAddress, ValidationLocation} from '../../validation/validation';
-import {CcFlatNode, CcFlatNodeDataSource} from './cc-flat-tree';
+import { locationAddress, ValidationLocation } from '../../validation/validation';
+import { CcFlatNode, CcFlatNodeDataSource } from './cc-flat-tree';
 
 /**
  * The node of the tree that a validation location is about, found by its address (ids, not names): every node knows the

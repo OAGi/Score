@@ -1,7 +1,7 @@
-import {Component, HostListener, Input, OnInit, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy} from '@angular/core';
+import { Component, HostListener, Input, OnInit, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 
-import {FormsModule} from '@angular/forms';
-import {GithubIntegrationService, GithubStatus, LinkedIssue} from '../domain/github-integration.service';
+import { FormsModule } from '@angular/forms';
+import { GithubIntegrationService, GithubStatus, LinkedIssue } from '../domain/github-integration.service';
 
 /**
  * GitHub box shown on a Core Component detail (issue #1533).
@@ -11,12 +11,11 @@ import {GithubIntegrationService, GithubStatus, LinkedIssue} from '../domain/git
  * - Otherwise: shows linked issues read-only.
  */
 @Component({
-  standalone: true,
-  selector: 'score-github-issue-box',
-  imports: [FormsModule],
-  templateUrl: './github-issue-box.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./github-issue-box.component.css'],
+  imports: [FormsModule],
+  selector: 'score-github-issue-box',
+  styleUrl: './github-issue-box.component.css',
+  templateUrl: './github-issue-box.component.html',
 })
 export class GithubIssueBoxComponent implements OnInit, OnChanges {
   @Input() manifestId!: number;
@@ -73,7 +72,7 @@ export class GithubIssueBoxComponent implements OnInit, OnChanges {
         }
       },
       error: () => {
-        this.status = {enabled: false, connected: false};
+        this.status = { enabled: false, connected: false };
         this.loading = false;
       },
     });
@@ -114,7 +113,7 @@ export class GithubIssueBoxComponent implements OnInit, OnChanges {
   }
 
   get connectHref(): string {
-    const {pathname, search, hash} = window.location;
+    const { pathname, search, hash } = window.location;
     return this.service.connectUrl(pathname + search + hash);
   }
 
@@ -229,7 +228,7 @@ export class GithubIssueBoxComponent implements OnInit, OnChanges {
         || (this.issues.length === 0 && !this.status?.projectSyncAvailable)) {
       return;
     }
-    const refs = this.issues.map((i) => ({owner: i.repoOwner, repo: i.repoName, number: i.issueNumber}));
+    const refs = this.issues.map((i) => ({ owner: i.repoOwner, repo: i.repoName, number: i.issueNumber }));
     this.service.getProjectAccessStatus(refs).subscribe({
       next: (s) => {
         this.projectConfigured = !!s?.projectConfigured;
@@ -318,22 +317,22 @@ export class GithubIssueBoxComponent implements OnInit, OnChanges {
     return (issue.labels || []).slice(shown).map((l) => l.name).join(', ');
   }
 
-  private parseInput(value: string): {number: number; owner?: string; repo?: string} | null {
+  private parseInput(value: string): { number: number; owner?: string; repo?: string } | null {
     if (!value) {
       return null;
     }
     const s = value.trim();
     let m = s.match(/github\.com\/([^/]+)\/([^/]+)\/issues\/(\d+)/i);
     if (m) {
-      return {owner: m[1], repo: m[2], number: parseInt(m[3], 10)};
+      return { owner: m[1], repo: m[2], number: parseInt(m[3], 10) };
     }
     m = s.match(/^([^/\s]+)\/([^/#\s]+)#(\d+)$/);
     if (m) {
-      return {owner: m[1], repo: m[2], number: parseInt(m[3], 10)};
+      return { owner: m[1], repo: m[2], number: parseInt(m[3], 10) };
     }
     m = s.match(/^#?(\d+)$/);
     if (m) {
-      return {number: parseInt(m[1], 10)};
+      return { number: parseInt(m[1], 10) };
     }
     return null;
   }

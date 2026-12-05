@@ -1,6 +1,7 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
 import lombok.Data;
+import org.apache.commons.lang3.tuple.Pair;
 import org.jooq.DSLContext;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
@@ -18,6 +19,7 @@ import org.oagi.score.gateway.http.api.bie_management.model.event.BieCopyRequest
 import org.oagi.score.gateway.http.api.bie_management.repository.BusinessInformationEntityRepository;
 import org.oagi.score.gateway.http.api.bie_management.repository.criteria.InsertBizCtxAssignmentArguments;
 import org.oagi.score.gateway.http.api.bie_management.repository.criteria.InsertTopLevelAsbiepArguments;
+import org.oagi.score.gateway.http.api.business_term_management.service.BusinessTermCommandService;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.AccManifestId;
 import org.oagi.score.gateway.http.api.cc_management.model.acc.OagisComponentType;
 import org.oagi.score.gateway.http.api.cc_management.model.ascc.AsccManifestId;
@@ -52,6 +54,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +99,9 @@ public class BieCopyService implements InitializingBean {
 
     @Autowired
     private PlatformTransactionManager transactionManager;
+
+    @Autowired
+    private BusinessTermCommandService businessTermCommandService;
 
     private final String INTERESTED_EVENT_NAME = "bieCopyRequestEvent";
     private BieCommandService bieCommandService;
@@ -486,6 +492,9 @@ public class BieCopyService implements InitializingBean {
         private final List<BieCopyBbieSc> bbieScList;
         private final Map<BbieId, List<BieCopyBbieSc>> bbieToBbieScMap;
 
+        private final List<Pair<AsbieId, AsbieId>> copiedAsbieIdPairs = new ArrayList<>();
+        private final List<Pair<BbieId, BbieId>> copiedBbieIdPairs = new ArrayList<>();
+
         public BieCopyContext(ScoreUser requester, BieCopyRequestEvent bieCopyRequestEvent) {
             var query = repositoryFactory.topLevelAsbiepQueryRepository(requester);
 
@@ -556,6 +565,9 @@ public class BieCopyService implements InitializingBean {
                 AsbieId previousAsbieId = asbie.getAsbieId();
                 AsbieId nextAsbieId = insertAsbie(asbie);
 
+                if (asbie.isUsed()) {
+                    copiedAsbieIdPairs.add(Pair.of(previousAsbieId, nextAsbieId));
+                }
                 fireChangeEvent(previousAsbieId, nextAsbieId);
             }
 
@@ -563,6 +575,9 @@ public class BieCopyService implements InitializingBean {
                 BbieId previousBbieId = bbie.getBbieId();
                 BbieId nextBbieId = insertBbie(bbie);
 
+                if (bbie.isUsed()) {
+                    copiedBbieIdPairs.add(Pair.of(previousBbieId, nextBbieId));
+                }
                 fireChangeEvent(previousBbieId, nextBbieId);
             }
 
@@ -576,6 +591,10 @@ public class BieCopyService implements InitializingBean {
             // Issue #869
             if (isDeveloper) {
                 removeBIEofEUEG();
+            }
+
+            if (businessTermCommandService != null && (!copiedAsbieIdPairs.isEmpty() || !copiedBbieIdPairs.isEmpty())) {
+                businessTermCommandService.copyBusinessTermAssignments(requester, copiedAsbieIdPairs, copiedBbieIdPairs);
             }
 
             repository.updateState(copiedTopLevelAsbiepId, BieState.WIP);
@@ -598,17 +617,23 @@ public class BieCopyService implements InitializingBean {
                             .fetchInto(ULong.class)))
                     .execute();
 
+            List<ULong> bbieIdList = dslContext.select(BBIE.BBIE_ID)
+                    .from(BBIE)
+                    .join(BCC_MANIFEST).on(BBIE.BASED_BCC_MANIFEST_ID.eq(BCC_MANIFEST.BCC_MANIFEST_ID))
+                    .join(ACC_MANIFEST).on(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
+                    .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
+                    .where(and(
+                            BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(copiedTopLevelAsbiepId.value())),
+                            ACC.OAGIS_COMPONENT_TYPE.eq(OagisComponentType.UserExtensionGroup.getValue())
+                    ))
+                    .fetchInto(ULong.class);
+
+            // The supplementary components refer to their BBIE, so they go first.
+            dslContext.deleteFrom(BBIE_SC)
+                    .where(BBIE_SC.BBIE_ID.in(bbieIdList))
+                    .execute();
             dslContext.deleteFrom(BBIE)
-                    .where(BBIE.BBIE_ID.in(dslContext.select(BBIE.BBIE_ID)
-                            .from(BBIE)
-                            .join(BCC_MANIFEST).on(BBIE.BASED_BCC_MANIFEST_ID.eq(BCC_MANIFEST.BCC_MANIFEST_ID))
-                            .join(ACC_MANIFEST).on(BCC_MANIFEST.FROM_ACC_MANIFEST_ID.eq(ACC_MANIFEST.ACC_MANIFEST_ID))
-                            .join(ACC).on(ACC_MANIFEST.ACC_ID.eq(ACC.ACC_ID))
-                            .where(and(
-                                    BBIE.OWNER_TOP_LEVEL_ASBIEP_ID.eq(ULong.valueOf(copiedTopLevelAsbiepId.value())),
-                                    ACC.OAGIS_COMPONENT_TYPE.eq(OagisComponentType.UserExtensionGroup.getValue())
-                            ))
-                            .fetchInto(ULong.class)))
+                    .where(BBIE.BBIE_ID.in(bbieIdList))
                     .execute();
         }
 

@@ -79,7 +79,7 @@ export function applyViewOrder<T>(list: T[],
                                   weightOf: (n: T) => number | undefined,
                                   nameOf: (n: T) => string): T[] {
   return list
-    .map((n, i) => ({n, i}))
+    .map((n, i) => ({ n, i }))
     .sort((a, b) => {
       const wa = weightOf(a.n);
       const wb = weightOf(b.n);

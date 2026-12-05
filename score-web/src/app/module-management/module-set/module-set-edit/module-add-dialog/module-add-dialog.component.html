@@ -17,6 +17,9 @@
           <mat-form-field>
             <mat-label>Name</mat-label>
             <input [(ngModel)]="module.name" data-id="module.name" matInput maxlength="100" required/>
+            @if (nameError(module.name); as error) {
+              <mat-hint class="text-danger">{{ error }}</mat-hint>
+            }
           </mat-form-field>
           <mat-form-field>
             <mat-label>Namespace</mat-label>
@@ -54,6 +57,9 @@
           <mat-form-field>
             <mat-label>Name</mat-label>
             <input [(ngModel)]="moduleDir.name" data-id="moduleDir.name" matInput maxlength="100" required/>
+            @if (nameError(moduleDir.name); as error) {
+              <mat-hint class="text-danger">{{ error }}</mat-hint>
+            }
           </mat-form-field>
           <button (click)="onCreateModuleDir()" [disabled]="!canCreateModuleDir()" color="primary" mat-raised-button>
             <mat-icon>check</mat-icon>
@@ -79,35 +85,11 @@
             </mat-select>
           </mat-form-field>
           @if (!!selectedModuleSetId) {
-            <div class="finder-wrapper">
-              <div class="finder-content">
-                @for (tile of tiles; track tile) {
-                  <div class="finder-grid">
-                    <div class="finder-grid-left">
-                      @for (element of tile.elements; track element) {
-                        <div class="grid-element">
-                          <div (click)="onClickElement(tile, element)"
-                            [ngClass]="{'grid-element-content': true, 'selected': tile.current === element, 'copy-blocked': isCopyBlocked(element)}">
-                            @if (element.directory) {
-                              <mat-icon class="float-start" inline=true>folder_open</mat-icon>
-                            }
-                            @if (!element.directory) {
-                              <mat-icon class="float-start" inline=true>insert_drive_file</mat-icon>
-                            }
-                            <div class="float-start element-title">
-                              <span>{{ element.name }}</span>
-                            </div>
-                            @if (isCopyBlocked(element)) {
-                              <mat-icon class="float-end" inline=true>block</mat-icon>
-                            }
-                          </div>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
+            <score-module-finder
+              [tiles]="tiles"
+              [isBlocked]="isCopyBlockedFn"
+              (elementClick)="onClickElement($event.tile, $event.element)">
+            </score-module-finder>
           }
           @if (isCopyBlocked(selected)) {
             <div class="copy-blocked-hint mb-2" role="alert">

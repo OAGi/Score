@@ -1,6 +1,5 @@
 package org.oagi.score.e2e.page.core_component;
 
-import org.oagi.score.e2e.obj.AppUserObject;
 import org.oagi.score.e2e.page.Page;
 import org.oagi.score.e2e.page.SearchBarPage;
 import org.openqa.selenium.WebElement;

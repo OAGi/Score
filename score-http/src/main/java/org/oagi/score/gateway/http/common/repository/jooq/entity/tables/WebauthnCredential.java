@@ -4,38 +4,20 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity.tables;
 
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import org.jooq.Condition;
-import org.jooq.Field;
-import org.jooq.ForeignKey;
-import org.jooq.Identity;
-import org.jooq.InverseForeignKey;
-import org.jooq.Name;
-import org.jooq.Path;
-import org.jooq.PlainSQL;
-import org.jooq.QueryPart;
+import org.jooq.*;
 import org.jooq.Record;
-import org.jooq.SQL;
-import org.jooq.Schema;
-import org.jooq.Stringly;
-import org.jooq.Table;
-import org.jooq.TableField;
-import org.jooq.TableLike;
-import org.jooq.TableOptions;
-import org.jooq.UniqueKey;
-import org.jooq.impl.DSL;
+import org.jooq.impl.*;
 import org.jooq.impl.Internal;
-import org.jooq.impl.SQLDataType;
-import org.jooq.impl.TableImpl;
 import org.jooq.types.ULong;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.DefaultSchema;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.Keys;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AppWebauthnUser.AppWebauthnUserPath;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.records.WebauthnCredentialRecord;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 
 /**
@@ -182,7 +164,7 @@ public class WebauthnCredential extends TableImpl<WebauthnCredentialRecord> {
     }
 
     private WebauthnCredential(Name alias, Table<WebauthnCredentialRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment("Registered passkeys (WebAuthn credentials) of local accounts."), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment("Registered passkeys (WebAuthn credentials) of local accounts."), TableOptions.table(), where);
     }
 
     /**
@@ -235,7 +217,7 @@ public class WebauthnCredential extends TableImpl<WebauthnCredentialRecord> {
 
         @Override
         public WebauthnCredentialPath as(Table<?> alias) {
-            return new WebauthnCredentialPath(alias.getQualifiedName(), this);
+            return new WebauthnCredentialPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -288,7 +270,7 @@ public class WebauthnCredential extends TableImpl<WebauthnCredentialRecord> {
 
     @Override
     public WebauthnCredential as(Table<?> alias) {
-        return new WebauthnCredential(alias.getQualifiedName(), this);
+        return new WebauthnCredential(alias.getUnqualifiedName(), this);
     }
 
     /**

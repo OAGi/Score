@@ -1,0 +1,65 @@
+<div class="finder-container">
+  <div class="finder-shell" [class.has-overflow]="canScrollLeft || canScrollRight">
+    @if (canScrollLeft) {
+      <button type="button"
+              class="finder-nav-btn finder-nav-left"
+              aria-label="Scroll modules left"
+              (click)="scrollByColumn(-1)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+    }
+
+    <div #finderWrapper class="finder-wrapper" (scroll)="onScroll()" (scrollend)="onScroll()">
+      <div class="finder-content">
+        @for (tile of tiles; track tile) {
+          <div class="finder-grid">
+            <div class="finder-grid-left">
+              @for (element of tile.elements; track element) {
+                <div class="grid-element">
+                  <div (click)="onElementClick(tile, element)"
+                       [ngClass]="{'grid-element-content': true, 'selected': tile.current === element, 'copy-blocked': isElementBlocked(element)}"
+                       [title]="element.name">
+                    @if (element.directory) {
+                      <mat-icon inline="true">folder_open</mat-icon>
+                    }
+                    @if (!element.directory) {
+                      <mat-icon inline="true">insert_drive_file</mat-icon>
+                    }
+                    <div class="element-title">
+                      <span>{{ element.name }}</span>
+                    </div>
+                    @if (isElementBlocked(element)) {
+                      <mat-icon inline="true" class="element-blocked-icon">block</mat-icon>
+                    }
+                    @if (editable) {
+                      <mat-icon (click)="onEditClick(tile, element)" [inline]="true" class="element-edit-icon">edit</mat-icon>
+                    }
+                  </div>
+                </div>
+              }
+              @if (editable) {
+                <div class="grid-element">
+                  <div (click)="onAddClick(tile)" class="grid-element-content">
+                    <mat-icon inline="true">add</mat-icon>
+                    <div class="element-title">
+                      <span>Add</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (canScrollRight) {
+      <button type="button"
+              class="finder-nav-btn finder-nav-right"
+              aria-label="Scroll modules right"
+              (click)="scrollByColumn(1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    }
+  </div>
+</div>

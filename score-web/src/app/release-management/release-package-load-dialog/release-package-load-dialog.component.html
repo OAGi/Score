@@ -1,0 +1,236 @@
+<score-dialog-page title="Update from Release Package">
+  <div class="dialog-form pane">
+    @switch (step()) {
+
+      <!-- ============ Step 1: the package comes ============ -->
+      @case ('package') {
+        @if (settings()?.available === false) {
+          <div class="problems">
+            <b>Updating from a release package cannot be done here.</b>
+            <div>The database account of the application is not allowed to create databases. Please contact your administrator.</div>
+            @if (settings()?.grantStatements?.length) {
+              <div class="mt-2">The administrator of the database can allow it by running the following as the root user of the database:</div>
+              <div class="grant-statements">
+                <button mat-icon-button type="button" class="copy-button" matTooltip="Copy" aria-label="Copy"
+                        (click)="copyGrantStatements()">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+                <pre>{{ settings()?.grantStatements?.join('\n\n') }}</pre>
+              </div>
+            }
+          </div>
+        } @else {
+        <div class="notice warning mt-0" role="alert">
+          <mat-icon>warning</mat-icon>
+          <span>Make a backup of the database before updating from a release package. Please contact your administrator for it.</span>
+        </div>
+        <div class="package-pane">
+          <input #fileInput type="file" class="file-input" accept=".zip,application/zip" (change)="onFileChosen($event)">
+          @if (sending()) {
+            <div>
+              <div>Sending <b>{{ upload()?.fileName }}</b>
+                @if (receivingPercent !== null) {
+                  — {{ formatBytes(upload()?.bytes ?? 0) }} of {{ formatBytes(upload()?.totalBytes ?? 0) }}
+                }
+              </div>
+              <mat-progress-bar [mode]="receivingPercent === null ? 'indeterminate' : 'determinate'"
+                                [value]="receivingPercent ?? 0"></mat-progress-bar>
+            </div>
+          } @else {
+            <div class="drop-zone" [class.drag-over]="dragOver()"
+                 (click)="fileInput.click()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+              <mat-icon class="drop-icon">cloud_upload</mat-icon>
+              <div>Drop a release package (.zip) here, or click to choose one</div>
+            </div>
+          }
+        </div>
+
+        @if (undoable; as last) {
+          <ng-container [ngTemplateOutlet]="undoBox" [ngTemplateOutletContext]="{$implicit: last}"></ng-container>
+        }
+        }
+      }
+
+      <!-- ============ Step 2: what is in the way ============ -->
+      @case ('check') {
+        <div>
+          <div><b>{{ upload()?.fileName }}</b>
+            <span class="meta"> — {{ formatBytes(upload()?.bytes ?? 0) }}</span></div>
+          @if (checking()) {
+            <div class="pt-3">Looking at the package; nothing is changed by that.</div>
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          } @else if (preflight(); as report) {
+            <div class="meta pt-1">Format version {{ report.version }}</div>
+            @if (libraries().length) {
+              <div class="libraries-scroll">
+                <table class="libraries">
+                  <thead>
+                    <tr><th>Library</th><th>Latest release in the package</th><th>Latest release now in use</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (library of libraries(); track library.name) {
+                      <tr [class.behind]="library.behind">
+                        <td>{{ library.name }}</td>
+                        <td [class.changes]="library.packageRelease !== library.currentRelease"
+                            [class.absent]="library.packageRelease === null">{{ library.packageRelease ?? 'Not in the package' }}</td>
+                        <td [class.absent]="library.currentRelease === null">{{ library.currentRelease ?? 'Not yet in use' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @if (report.ok) {
+              <div class="ok-line pt-3">
+                <mat-icon>check_circle</mat-icon>
+                <span>The update can go ahead. The package is loaded beside the data in use and put in place at the end. Users cannot
+                  save for a short while at the end, and their work is kept.</span>
+              </div>
+            } @else {
+              <div class="pt-3"><b>The update cannot go ahead:</b></div>
+              <ul class="problems">
+                @for (problem of report.problems; track problem) {
+                  <li>{{ problem }}</li>
+                }
+              </ul>
+            }
+          }
+        </div>
+      }
+
+      <!-- ============ Step 3: the load ============ -->
+      @case ('load') {
+        @if (job(); as current) {
+          <div>
+            @if (current.active && !isUndo(current)) {
+              <div class="notice mt-0" role="status">
+                <mat-icon>info</mat-icon>
+                <span>You can close this window; the update goes on. Open it again from the release list to see how it goes.</span>
+              </div>
+            }
+            <div [class.pt-3]="current.active && !isUndo(current)"><b>{{ current.releaseNum ?? current.packageFileName }}</b>
+              <span class="meta"> — {{ current.packageFileName }} · Job number {{ current.id }}</span></div>
+
+            @if (current.active && !isUndo(current)) {
+              <mat-progress-bar class="mt-3" [mode]="current.state === 'SWAPPING' ? 'indeterminate' : 'determinate'"
+                                [value]="loadProgress(current.state)"></mat-progress-bar>
+              <div class="meta pt-2">{{ current.message }}{{ dots() }}</div>
+            } @else if (current.active) {
+              <div class="pt-3">Undoing the update…</div>
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+              <div class="meta pt-2">{{ current.message }}</div>
+            } @else if (current.state === 'SUCCEEDED') {
+              <div class="ok-line pt-3">
+                <mat-icon>check_circle</mat-icon>
+                <span>The update is done.</span>
+              </div>
+              <div class="meta pt-2">{{ current.message }}</div>
+            } @else if (current.state === 'ROLLED_BACK') {
+              <div class="ok-line pt-3">
+                <mat-icon>history</mat-icon>
+                <span>The update is undone: the data from before the update is in use again.</span>
+              </div>
+              <div class="meta pt-2">{{ current.message }}</div>
+            } @else {
+              <div class="error-line">
+                <mat-icon>error</mat-icon>
+                <span>The update failed. {{ current.message }}</span>
+              </div>
+              <div class="meta pt-2">The data in use was not changed, unless the message above says otherwise.</div>
+            }
+
+            @if (logLines().length) {
+              <mat-expansion-panel class="server-log" hideToggle="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Progress details</mat-panel-title>
+                  <mat-panel-description><span class="server-log-latest">{{ lastLogLine()?.message }}</span></mat-panel-description>
+                </mat-expansion-panel-header>
+                <div #logBox class="server-log-lines">
+                  @for (line of logLines(); track line.number) {
+                    <div class="log-line" [class.warn]="line.level === 'WARN'" [class.error]="line.level === 'ERROR'">
+                      <span class="log-time">{{ line.time | date: 'HH:mm:ss' }}</span>
+                      <span class="log-level">{{ line.level }}</span>
+                      <span class="log-message">{{ line.message }}</span>
+                    </div>
+                  }
+                </div>
+              </mat-expansion-panel>
+            }
+
+            @if (current.state === 'SUCCEEDED') {
+              <ng-container [ngTemplateOutlet]="undoBox" [ngTemplateOutletContext]="{$implicit: current}"></ng-container>
+            }
+          </div>
+        }
+      }
+    }
+
+    @if (error(); as message) {
+      <div class="error-line">
+        <mat-icon>error</mat-icon>
+        <span>{{ message }}</span>
+      </div>
+    }
+  </div>
+
+  <ng-template #undoBox let-last>
+    <div class="recent-job">
+      <div>
+        <div>The update <b>{{ last.releaseNum ?? last.packageFileName }}</b> succeeded
+          ({{ last.lastUpdateTimestamp | date: 'yyyy-MM-dd HH:mm' }}). Until the data kept from before the update is discarded, the update can be undone.</div>
+        <div class="pt-1">If you do not need to undo it, the data is kept for {{ retentionText }} after the update and is removed
+          from the database automatically at about {{ expiresAt(last) | date: 'yyyy-MM-dd HH:mm' }}. You can also delete it now; the update can then no longer be undone.</div>
+      </div>
+      <span class="recent-job-actions">
+        <button mat-stroked-button type="button" [disabled]="discarding()" (click)="rollback(last)">Undo</button>
+        <button mat-stroked-button type="button" color="warn" [disabled]="discarding()" (click)="discard(last)">Delete</button>
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-container ngProjectAs="[dialogActions]">
+    @switch (step()) {
+      @case ('package') {
+        <button mat-raised-button type="button" (click)="close()">
+          <mat-icon>close</mat-icon>
+          <span class="ps-2">Close</span>
+        </button>
+      }
+      @case ('check') {
+        <button mat-raised-button type="button" [disabled]="starting()" (click)="chooseAnother()">
+          <mat-icon>arrow_back</mat-icon>
+          <span class="ps-2">Back</span>
+        </button>
+        @if (!preflight()?.ok) {
+          <button mat-raised-button type="button" [disabled]="checking() || starting()" (click)="checkPackage()">
+            <mat-icon>refresh</mat-icon>
+            <span class="ps-2">Check again</span>
+          </button>
+        }
+        <button mat-raised-button color="primary" type="button"
+                [disabled]="!preflight()?.ok || checking() || starting()" (click)="startLoad()">
+          @if (starting()) {
+            <mat-spinner [diameter]="18"></mat-spinner>
+          } @else {
+            <mat-icon>play_arrow</mat-icon>
+          }
+          <span class="ps-2">Update</span>
+        </button>
+      }
+      @case ('load') {
+        @if (job(); as current) {
+          @if (!current.active && current.state !== 'SUCCEEDED' && current.state !== 'ROLLED_BACK') {
+            <button mat-raised-button type="button" (click)="backToStart()">
+              <mat-icon>arrow_back</mat-icon>
+              <span class="ps-2">Back</span>
+            </button>
+          }
+        }
+        <button mat-raised-button type="button" (click)="close()">
+          <mat-icon>close</mat-icon>
+          <span class="ps-2">Close</span>
+        </button>
+      }
+    }
+  </ng-container>
+</score-dialog-page>

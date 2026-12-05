@@ -7,7 +7,6 @@ import org.oagi.score.e2e.obj.BusinessContextObject;
 import org.oagi.score.e2e.obj.TenantObject;
 import org.oagi.score.e2e.page.HomePage;
 import org.oagi.score.e2e.page.admin.TenantBusinessContextPage;
-import org.oagi.score.e2e.page.admin.TenantPage;
 import org.oagi.score.e2e.page.admin.TenantUserPage;
 import org.openqa.selenium.By;
 

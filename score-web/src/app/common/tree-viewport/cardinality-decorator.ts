@@ -1,5 +1,5 @@
-import {TreeNodeDecoration} from './tree-decorator';
-import {HideableDecorator, HidePreference} from './hideable-decorator';
+import { TreeNodeDecoration } from './tree-decorator';
+import { HideableDecorator, HidePreference } from './hideable-decorator';
 
 /** What a node needs to have for its cardinality to be shown. */
 export interface CardinalityNode {

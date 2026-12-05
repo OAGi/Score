@@ -2,21 +2,148 @@
   display: block;
 }
 
-.textarea-container {
-  position: relative;
+.tree-detail-container {
+  container-type: inline-size;
 }
 
-.textarea-container textarea {
+/* Responsive 6-item metadata row (Library, Release, Since / Last Changed, Revision, State, Owner):
+   - Wide (>= 760px): 6 equal columns with 24px gutter, aligning with the 2/4/6 row below.
+   - Medium (440px–759px): 3 + 3 balanced rows.
+   - Mobile (< 440px): 2 + 2 + 2 balanced rows. */
+.cc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+@container (max-width: 759px) {
+  .cc-meta-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+}
+
+@container (max-width: 439px) {
+  .cc-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+}
+
+.cc-meta-grid > *,
+.cc-identity-grid > * {
+  min-width: 0;
+}
+
+.cc-meta-grid mat-form-field,
+.cc-identity-grid mat-form-field {
   width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  padding-right: 26px;
 }
 
-/* The copy button is the panel's own; the screen's generate / undo buttons are projected into the same container. */
-.textarea-container ::ng-deep button,
+/* Identity row (Core Component, GUID, DEN) — synchronized with .cc-meta-grid container breakpoints:
+   - Wide (>= 760px): 1:2:3 on a 6-column track, pixel-aligned with the 6-column metadata row above.
+   - Medium (440px–759px): Core Component (1) + GUID (2) on line 1, DEN full-width on line 2,
+     pixel-aligned with the 3+3 metadata rows above.
+   - Mobile (< 440px): single full-width column so GUID and DEN never clip. */
+.cc-identity-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.cc-identity-grid > :nth-child(1) {
+  grid-column: span 1;
+}
+
+.cc-identity-grid > :nth-child(2) {
+  grid-column: span 2;
+}
+
+.cc-identity-grid > :nth-child(3) {
+  grid-column: span 3;
+}
+
+@container (max-width: 759px) {
+  .cc-identity-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+
+  .cc-identity-grid > :nth-child(1) {
+    grid-column: span 1;
+  }
+
+  .cc-identity-grid > :nth-child(2) {
+    grid-column: span 2;
+  }
+
+  .cc-identity-grid > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 439px) {
+  .cc-identity-grid {
+    grid-template-columns: 1fr;
+    gap: 0 12px;
+  }
+
+  .cc-identity-grid > :nth-child(1),
+  .cc-identity-grid > :nth-child(2),
+  .cc-identity-grid > :nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+.cc-meta-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cc-meta-pair:has(> :nth-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+}
+
+.cc-meta-pair > * {
+  min-width: 0;
+}
+
+/* The screen's generate / undo buttons for Object Class Term are projected into this container. */
 .object-class-term-container ::ng-deep button {
   position: absolute;
   top: 0;
   right: 0;
+}
+
+:host ::ng-deep .cc-suffix-field .mat-mdc-form-field-infix {
+  min-width: 0 !important;
+  overflow: hidden;
+}
+
+:host ::ng-deep .cc-suffix-field .mat-mdc-form-field-icon-suffix {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.cc-suffix-btn.mat-mdc-icon-button {
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+  --mat-icon-button-state-layer-size: 20px;
+  --mdc-icon-button-state-layer-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-suffix-btn.mat-mdc-icon-button > .mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
 }

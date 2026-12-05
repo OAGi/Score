@@ -23,6 +23,8 @@ import org.springframework.util.StringUtils;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -78,16 +80,16 @@ public class Helper {
 
         sb.append(CODE_LIST_NAME_PREFIX);
         if (agencyIdListValue != null) {
-            sb.append(agencyIdListValue.value()).append('_');
+            sb.append(toTypeNamePart(agencyIdListValue.value())).append('_');
         } else {
             sb.append('_');
         }
-        sb.append(codeList.versionId()).append('_');
+        sb.append(toTypeNamePart(codeList.versionId())).append('_');
         String name = codeList.name();
         if (StringUtils.hasLength(name)) {
-            sb.append(nameConverter.apply(name)).append("ContentType").append('_');
+            sb.append(toTypeNameOfList(nameConverter.apply(name))).append("ContentType").append('_');
         }
-        sb.append(codeList.listId());
+        sb.append(toTypeNamePart(codeList.listId()));
 
         return sb.toString().replaceAll(" ", "_");
     }
@@ -108,18 +110,57 @@ public class Helper {
          * Issue #589
          */
         if (agencyIdListValue != null) {
-            sb.append(agencyIdListValue.value()).append('_');
+            sb.append(toTypeNamePart(agencyIdListValue.value())).append('_');
         } else {
             sb.append('_');
         }
-        sb.append(agencyIdList.versionId()).append('_');
+        sb.append(toTypeNamePart(agencyIdList.versionId())).append('_');
         String name = agencyIdList.name();
         if (StringUtils.hasLength(name)) {
-            sb.append(nameConverter.apply(name)).append("ContentType").append('_');
+            sb.append(toTypeNameOfList(nameConverter.apply(name))).append("ContentType").append('_');
         }
-        sb.append(agencyIdList.listId());
+        sb.append(toTypeNamePart(agencyIdList.listId()));
 
         return sb.toString().replaceAll(" ", "_");
+    }
+
+    /** What both an XML name and an OpenAPI component name allow. A space becomes {@code _}, as it always has. */
+    private static final Pattern NOT_ALLOWED_IN_A_TYPE_NAME = Pattern.compile("[^A-Za-z0-9._ -]");
+
+    /**
+     * A value as typed by a user, as a part of the name of a type. A value that is allowed stays as it is. One that is not
+     * gets its other characters replaced, with a hash of what it was, so that two lists that differ only in those characters
+     * keep different names.
+     */
+    private static String toTypeNamePart(String value) {
+        if (value == null) {
+            return null;
+        }
+        Matcher notAllowed = NOT_ALLOWED_IN_A_TYPE_NAME.matcher(value);
+        if (!notAllowed.find()) {
+            return value;
+        }
+        return notAllowed.replaceAll("_") + "_" + Integer.toHexString(value.hashCode());
+    }
+
+    /** As above, but for the name of a list, of which the letters and digits of any language stay as they are. */
+    private static final Pattern NOT_ALLOWED_IN_A_LIST_NAME = Pattern.compile("[^\\p{L}\\p{M}\\p{Nd}._ -]");
+
+    /**
+     * The converted name of a list, as a part of the name of a type. Like {@link #toTypeNamePart(String)}, but with no
+     * {@code _} doubled or at either end, because the name of an OpenAPI schema is split at each {@code _} and an empty
+     * part is refused.
+     */
+    private static String toTypeNameOfList(String name) {
+        Matcher notAllowed = NOT_ALLOWED_IN_A_LIST_NAME.matcher(name);
+        if (!notAllowed.find()) {
+            return name;
+        }
+        String replaced = notAllowed.replaceAll("_").replace(' ', '_');
+        return Stream.concat(
+                        Arrays.stream(replaced.split("_")).filter(StringUtils::hasLength),
+                        Stream.of(Integer.toHexString(name.hashCode())))
+                .collect(Collectors.joining("_"));
     }
 
     public static String convertIdentifierToId(String str) {

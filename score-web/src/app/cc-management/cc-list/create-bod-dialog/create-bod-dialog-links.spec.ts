@@ -1,5 +1,5 @@
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** The Verb and Noun rows of the Create BOD dialog are ASCCPs, so they link to the ASCCP page. */
 describe('create-bod-dialog template', () => {

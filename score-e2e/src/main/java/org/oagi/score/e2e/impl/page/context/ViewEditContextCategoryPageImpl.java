@@ -1,6 +1,5 @@
 package org.oagi.score.e2e.impl.page.context;
 
-import org.oagi.score.e2e.impl.page.BasePageImpl;
 import org.oagi.score.e2e.impl.page.BaseSearchBarPageImpl;
 import org.oagi.score.e2e.obj.ContextCategoryObject;
 import org.oagi.score.e2e.page.BasePage;

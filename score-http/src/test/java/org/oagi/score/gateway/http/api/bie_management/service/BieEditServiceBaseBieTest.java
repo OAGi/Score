@@ -1,7 +1,7 @@
 package org.oagi.score.gateway.http.api.bie_management.service;
 
-import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 import org.junit.jupiter.api.Test;
+import org.oagi.score.gateway.http.api.bie_management.model.TopLevelAsbiepId;
 
 import java.math.BigInteger;
 import java.util.HashMap;

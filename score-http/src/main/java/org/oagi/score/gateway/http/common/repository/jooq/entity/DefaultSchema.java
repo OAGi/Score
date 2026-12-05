@@ -4,142 +4,16 @@
 package org.oagi.score.gateway.http.common.repository.jooq.entity;
 
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.jooq.Catalog;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SchemaImpl;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Abie;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Acc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AccManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AccManifestTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AgencyIdList;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AgencyIdListManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AgencyIdListValue;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AgencyIdListValueManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AppOauth2User;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AppUser;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AppWebauthnUser;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Asbie;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsbieBizterm;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Asbiep;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsbiepSupportDoc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Ascc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccBizterm;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Asccp;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.AsccpManifestTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Bbie;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BbieBizterm;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BbieSc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Bbiep;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Bcc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccBizterm;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Bccp;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BccpManifestTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BiePackage;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BiePackageTopLevelAsbiep;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BieUsageRule;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BieUserExtRevision;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BieViewOrder;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BizCtx;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BizCtxAssignment;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BizCtxValue;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BlobContent;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BlobContentManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.BusinessTerm;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CdtPri;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeList;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeListManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeListValue;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CodeListValueManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Comment;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Configuration;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CtxCategory;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CtxScheme;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.CtxSchemeValue;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Dt;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtAwdPri;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtManifestTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtSc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtScAwdPri;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtScManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.DtUsageRule;
+import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.*;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Exception;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.FlywaySchemaHistory;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssue;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssueAccManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssueAgencyIdListManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssueAsccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssueBccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssueCodeListManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.GithubIssueDtManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Library;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Log;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Message;
 import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Module;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleAccManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleAgencyIdListManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleAsccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleBccpManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleBlobContentManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleCodeListManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleDtManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleSet;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleSetRelease;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ModuleXbtManifest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Namespace;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasDoc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasDocHttpHeader;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasDocSecurity;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasDocSecurityScope;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasDocTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasExample;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasExternalDoc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasExternalDocDoc;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasHttpHeader;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasMediaType;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasMessageBody;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasOauthFlow;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasOauthScope;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasOperation;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasOperationSecurity;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasOperationSecurityScope;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasParameter;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasParameterLink;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasRequest;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasRequestParameter;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasResource;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasResourceTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasResponse;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasResponseHeaders;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasSecurityScheme;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasServer;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasServerVariable;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.OasTag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Oauth2App;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Oauth2AppScope;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.RecordChangeLog;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Release;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.ReleaseDep;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.SeqKey;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Tag;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Tenant;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.TenantBusinessCtx;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.TextTemplate;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.TopLevelAsbiep;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.UsageRule;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.UsageRuleExpression;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.UserTenant;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.WebauthnCredential;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.Xbt;
-import org.oagi.score.gateway.http.common.repository.jooq.entity.tables.XbtManifest;
+
+import java.util.Arrays;
+import java.util.List;
 
 
 /**
@@ -160,7 +34,7 @@ public class DefaultSchema extends SchemaImpl {
      * contextualized ACC. The context is represented by the BUSINESS_CTX_ID
      * column that refers to a business context. Each ABIE must have a business
      * context and a based ACC.
-     * 
+     *
      * It should be noted that, per design document, there is no corresponding
      * ABIE created for an ACC which will not show up in the instance document
      * such as ACCs of OAGIS_COMPONENT_TYPE "SEMANTIC_GROUP",
@@ -172,11 +46,11 @@ public class DefaultSchema extends SchemaImpl {
      * The ACC table holds information about complex data structured concepts.
      * For example, OAGIS's Components, Nouns, and BODs are captured in the ACC
      * table.
-     * 
+     *
      * Note that only Extension is supported when deriving ACC from another ACC.
      * (So if there is a restriction needed, maybe that concept should placed
      * higher in the derivation hierarchy rather than lower.)
-     * 
+     *
      * In OAGIS, all XSD extensions will be treated as a qualification of an
      * ACC.
      */
@@ -272,7 +146,7 @@ public class DefaultSchema extends SchemaImpl {
 
     /**
      * An ASCC represents a relationship/association between two ACCs through an
-     * ASCCP. 
+     * ASCCP.
      */
     public final Ascc ASCC = Ascc.ASCC;
 
@@ -333,7 +207,7 @@ public class DefaultSchema extends SchemaImpl {
      * Because there is no single table that is a contextualized counterpart of
      * the DT table (which stores both CDT and BDT), The context specific
      * constraints associated with the DT are stored in the BBIE table, while
-     * this table stores the constraints associated with the DT's SCs. 
+     * this table stores the constraints associated with the DT's SCs.
      */
     public final BbieSc BBIE_SC = BbieSc.BBIE_SC;
 
@@ -345,7 +219,7 @@ public class DefaultSchema extends SchemaImpl {
 
     /**
      * A BCC represents a relationship/association between an ACC and a BCCP. It
-     * creates a data element for an ACC. 
+     * creates a data element for an ACC.
      */
     public final Bcc BCC = Bcc.BCC;
 
@@ -590,7 +464,7 @@ public class DefaultSchema extends SchemaImpl {
      * This table represents the supplementary component (SC) of a DT. Revision
      * is not tracked at the supplementary component. It is considered intrinsic
      * part of the DT. In other words, when a new revision of a DT is created a
-     * new set of supplementary components is created along with it. 
+     * new set of supplementary components is created along with it.
      */
     public final DtSc DT_SC = DtSc.DT_SC;
 
@@ -781,6 +655,12 @@ public class DefaultSchema extends SchemaImpl {
      * generation.
      */
     public final ModuleXbtManifest MODULE_XBT_MANIFEST = ModuleXbtManifest.MODULE_XBT_MANIFEST;
+
+    /**
+     * The rows that are locked, by name, to coordinate processes through the
+     * database. A lock whose row is missing does not lock anything.
+     */
+    public final NamedLock NAMED_LOCK = NamedLock.NAMED_LOCK;
 
     /**
      * This table stores information about a namespace. Namespace is the
@@ -1033,6 +913,12 @@ public class DefaultSchema extends SchemaImpl {
     public final ReleaseDep RELEASE_DEP = ReleaseDep.RELEASE_DEP;
 
     /**
+     * The loads of release packages, each into a schema of its own, to be
+     * swapped for the schema the application serves.
+     */
+    public final ReleasePackageLoadJob RELEASE_PACKAGE_LOAD_JOB = ReleasePackageLoadJob.RELEASE_PACKAGE_LOAD_JOB;
+
+    /**
      * This table stores the ordering of the associations (ASCC and BCC) that
      * belong to an ACC. Each record points, through FROM_ACC_MANIFEST_ID, to
      * the owning ACC via ACC_MANIFEST and, through exactly one of
@@ -1217,6 +1103,7 @@ public class DefaultSchema extends SchemaImpl {
             ModuleSet.MODULE_SET,
             ModuleSetRelease.MODULE_SET_RELEASE,
             ModuleXbtManifest.MODULE_XBT_MANIFEST,
+            NamedLock.NAMED_LOCK,
             Namespace.NAMESPACE,
             OasDoc.OAS_DOC,
             OasDocHttpHeader.OAS_DOC_HTTP_HEADER,
@@ -1251,6 +1138,7 @@ public class DefaultSchema extends SchemaImpl {
             RecordChangeLog.RECORD_CHANGE_LOG,
             Release.RELEASE,
             ReleaseDep.RELEASE_DEP,
+            ReleasePackageLoadJob.RELEASE_PACKAGE_LOAD_JOB,
             SeqKey.SEQ_KEY,
             Tag.TAG,
             Tenant.TENANT,

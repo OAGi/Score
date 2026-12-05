@@ -1,0 +1,10 @@
+<div class="table-skeleton" aria-busy="true" aria-label="Loading table">
+  @for (row of rowSlots; track row) {
+    <div class="table-skeleton-row" [style.grid-template-columns]="'2fr repeat(' + (columns - 1) + ', 1fr)'" aria-hidden="true">
+      <span class="sk-block sk-col-user"></span>
+      @for (col of numSlots; track col) {
+        <span class="sk-block sk-col-num"></span>
+      }
+    </div>
+  }
+</div>
