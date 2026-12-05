@@ -72,7 +72,7 @@ class ReleasePackageInfoLoaderTest {
     @Test
     void keysOfANewerFormatAreLeftAlone() throws Exception {
         Info info = load(file("1.2",
-                "\"schema_version\": \"3.6.1\", \"app_version\": \"3.6.2-dev\", \"schema_fingerprint\": \"abc\",",
+                "\"schema_version\": \"3.6.1\", \"app_version\": \"3.6.2\", \"schema_fingerprint\": \"abc\",",
                 ", \"columns\": [{\"name\": \"acc_id\", \"data_type\": \"bigint\", \"nullable\": false, \"has_default\": false}]",
                 "8361"));
 
