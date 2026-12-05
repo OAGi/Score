@@ -26,7 +26,7 @@ cd "$HOME"
 if docker compose version >/dev/null 2>&1; then DC="docker compose"; else DC="docker-compose"; fi
 db="$($DC ps -q db)"
 [ -n "$db" ] || { echo "no db container" >&2; exit 1; }
-sql() { docker exec -i "$db" sh -c 'exec mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" "$@"' sh "$@"; }
+sql() { docker exec -i "$db" sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$@"' sh "$@"; }
 hosts="$(sql -N -B -e "SELECT Host FROM mysql.user WHERE User='oagi'")"
 [ -n "$hosts" ] || { echo "no 'oagi' database user" >&2; exit 1; }
 while IFS= read -r host; do

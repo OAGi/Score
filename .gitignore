@@ -23,8 +23,6 @@ ql-test
 *.sql
 # but keep Flyway migration scripts under version control
 !score-http/src/main/resources/db/migration/*.sql
-# and the grants the database image runs at its first start
-!score-repo/docker/00-grant-oagi.sql
 hr_open
 hr_open_standards
 b2mml
