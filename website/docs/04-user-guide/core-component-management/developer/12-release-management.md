@@ -288,3 +288,29 @@ When the update is done, the release list is loaded again.
 If the update fails, the data in use is not changed, unless the message of the dialog says otherwise.
 The dialog shows an "Undo" button for the latest update that succeeded; it brings back the data from before the update.
 The update can be undone within the retention period (7 days by default).
+
+### Settings of the update
+
+These server settings (environment variables of the backend; see
+[Development Setup](../../../06-contributing/development-setup.md#other-backend-settings) for the naming rule)
+are rarely changed. Durations are ISO-8601.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `score.release-package-load.max-package-size` | `1073741824` (1 GiB) | Largest package, in bytes. |
+| `score.release-package-load.upload-directory` | *(empty: temp directory)* | Where uploaded packages wait for loading. |
+| `score.release-package-load.upload-ttl` | `PT6H` | How long a package that was not loaded is kept. |
+| `score.release-package-load.upload-sweep-interval` | `PT15M` | How often expired uploads are deleted. |
+| `score.release-package-load.delta` | `100000000` | Number from which the users' records are numbered in a loaded package. |
+| `score.release-package-load.lock-wait` | `PT30S` | How long the swap waits for a lock another connection holds before it is given up. |
+| `score.release-package-load.drain-wait` | `PT60S` | How long an update waits for running writers to finish before it is given up (nothing is changed). |
+| `score.release-package-load.write-wait` | `PT60S` | How long a writer waits while writing is stopped before it is refused. |
+| `score.release-package-load.stale-after` | `PT2H` | How long an update may stand still before it is taken to have been abandoned. |
+| `score.release-package-load.retention` | `P7D` | How long the schemas kept for an undo are retained. |
+| `score.release-package-load.purge-interval` | `PT1H` | How often updates older than the retention are discarded. |
+| `score.release-package-load.purge-initial-delay` | `PT5M` | Delay from start to the first purge. |
+| `score.release-package-load.recovery-interval` | `PT10M` | How often abandoned updates are taken back. |
+| `score.release-package-load.recovery-initial-delay` | `PT2M` | Delay from start to the first recovery. |
+| `score.release.in-progress-timeout` | `PT30M` | How long an unfinished release may run before it is taken to have been abandoned. |
+| `score.release.recovery-interval` | `PT5M` | How often abandoned releases are recovered. |
+| `score.release.recovery-initial-delay` | `PT1M` | Delay from start to the first recovery. |

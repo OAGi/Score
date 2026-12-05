@@ -24,7 +24,10 @@ backend:
   makes every passkey registered for the old value stop working.
 - `SCORE_PASSKEY_ALLOWED_ORIGINS` lists the addresses users open in the browser, with scheme and
   port. Plain `http` is accepted only for `localhost`.
-- `SCORE_APP_SECRET_KEY` is recommended: use the same value on every backend instance.
+- `SCORE_APP_SECRET_KEY` is optional but recommended: it keeps the answers of the username lookup
+  (for names that have no account) the same across restarts, so they cannot be told apart from real
+  ones. Use the same value on every backend instance. The same key encrypts the SMTP secrets, so
+  once those are stored, do not change it.
 - The values are validated at startup; a mistake stops the application with an error that says why.
 - Behind a reverse proxy, pass the browser's `Origin` header on unchanged and set
   `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`) — see

@@ -115,6 +115,36 @@ corresponding variables before running, e.g.:
 DB_HOST=127.0.0.1 DB_PORT=3306 DB_USERNAME=oagi DB_PASSWORD=<your-db-password> ./mvnw spring-boot:run
 ```
 
+#### Other backend settings
+
+The backend has more settings than these. All of them are optional, so the steps above work
+without setting any. Set them the same way, as environment variables before starting the backend
+(on Windows, use `set NAME=value` instead of `export NAME=value`). The defaults are in
+`score-http/src/main/resources/application.yml`, and `application-dev.yml` overrides some of them
+while the `dev` profile is active (which it is with `spring-boot:run`):
+
+- The log levels (`LOG_LEVEL_*`) are fixed — `org.oagi.score`, Spring Security, WebSocket,
+  messaging and jOOQ at `DEBUG`, everything else at `INFO` — so those variables have no effect.
+- `SCORE_CORS_ALLOWED_ORIGINS` defaults to `http://localhost:4200,http://127.0.0.1:4200`.
+- Redis is not emptied at start-up (see [Redis](../02-getting-started/deployment.md#redis)).
+
+Every Spring Boot property can also be set as an environment variable by upper-casing its name and
+replacing `.` and `-` with `_` (for example, `score.cache.batch-size` becomes
+`SCORE_CACHE_BATCH_SIZE`). Durations are written as `30s`, `10m`, `24h`, `90d` or in ISO-8601
+(`PT30S`, `P3D`), and sizes as `20MB`, `1GB`.
+
+The settings are described where they are used; the same variables apply to the `backend`
+service of a Docker deployment:
+
+| Settings | Where |
+|---|---|
+| Database connection pool, log levels, CORS, Redis (Sentinel, Cluster), cache, uploads and background jobs | [Deployment](../02-getting-started/deployment.md) |
+| Passkey sign-in, rate limits, trusted proxies | [Passkey Setup](../02-getting-started/passkey-setup.md) and [Passkey Sign-in](../04-user-guide/08-passkey-sign-in.md#administrator-setup) |
+| Bearer-token access (`RS_JWK_SET_URI`, `RS_ALLOWED_TYPES`) | [Installation with Docker](../02-getting-started/installation-docker.md) and [OIDC Setup](../02-getting-started/oidc-setup.md) |
+| Web address (`SCORE_WEB_BASE_URL`), ownership-transfer link validity, SMTP secrets (`SCORE_APP_SECRET_KEY`) | [Application Settings](../04-user-guide/administration/06-application-settings.md) |
+| GitHub integration and Projects board sync | [GitHub integration → Administrator setup](../04-user-guide/core-component-management/developer/github-integration/05-administrator-setup.md) |
+| Loading a release package (`score.release-package-load.*`, `score.release.*`) | [Release management](../04-user-guide/core-component-management/developer/12-release-management.md#settings-of-the-update) |
+
 #### Database migrations (Flyway)
 
 The backend manages its own schema with **Flyway** on startup
