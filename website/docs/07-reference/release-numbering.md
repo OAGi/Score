@@ -4,8 +4,8 @@ sidebar_position: 2
 ---
 
 connectCenter releases are numbered with up to four fields separated by dots: `MAJOR.MINOR.PATCH`
-(for example `3.6.1`), and `MAJOR.MINOR.PATCH.HOTFIX` for a hotfix. Each release is published as a
-Git tag (`v3.6.1`). This page explains what the fields mean and what a release contains; the same
+(for example `3.6.2`), and `MAJOR.MINOR.PATCH.HOTFIX` for a hotfix. Each release is published as a
+Git tag (`v3.6.2`). This page explains what the fields mean and what a release contains; the same
 scheme is described on the
 [Score Release Numbering Scheme wiki page](https://github.com/OAGi/Score/wiki/Score-Release-Numbering-Scheme).
 

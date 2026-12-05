@@ -12,7 +12,7 @@ connectCenter stores all of its persistent application data — libraries, core 
 | Application database (`oagi` schema) | `db` service, named volume `db-volume` at `/var/lib/mysql` | **Yes — this is the source of truth** |
 | Redis cache / session store | `redis` service, named volume `redis-volume` at `/data` | Usually not — see below |
 
-The `db` service runs a MariaDB-based image (`oagi1docker/srt-repo:3.6.1`, built on `mariadb:11.8.9`). The connectCenter backend connects to it over JDBC using a MariaDB driver, against a database named `oagi` by default.
+The `db` service runs a MariaDB-based image (`oagi1docker/srt-repo:3.6.2`, built on `mariadb:11.8.10`). The connectCenter backend connects to it over JDBC using a MariaDB driver, against a database named `oagi` by default.
 
 :::tip[Redis is a cache, not the source of truth]
 The `redis` service (`redis:7.4`) is used for caching and session state. It can be rebuilt from the application database and from user re-authentication, so it normally does **not** need to be backed up. Restoring only the `db` data is sufficient to recover a connectCenter instance. Expect users to be logged out after a restore.
@@ -23,10 +23,10 @@ The `redis` service (`redis:7.4`) is used for caching and session state. It can 
 The commands below use the database name `oagi` and the application user `oagi`. The `db` service takes its credentials from environment variables:
 
 ```text
-MYSQL_DATABASE=oagi
-MYSQL_USER=oagi
-MYSQL_PASSWORD=<your-db-password>         # placeholder — set your own value
-MYSQL_ROOT_PASSWORD=<your-root-password>  # placeholder — set your own value
+MARIADB_DATABASE=oagi
+MARIADB_USER=oagi
+MARIADB_PASSWORD=<your-db-password>         # placeholder — set your own value
+MARIADB_ROOT_PASSWORD=<your-root-password>  # placeholder — set your own value
 ```
 
 :::warning[Do not assume the default password]
@@ -94,12 +94,12 @@ If no MySQL/MariaDB client is installed on the host, run MariaDB's dump tool *in
 
 ```bash
 docker compose exec -T db sh -c \
-  'mariadb-dump --user="$MYSQL_USER" --password="$MYSQL_PASSWORD" \
+  'mariadb-dump --user="$MARIADB_USER" --password="$MARIADB_PASSWORD" \
      --default-character-set=utf8 --routines --skip-triggers \
-     "$MYSQL_DATABASE"' > score_backup.sql
+     "$MARIADB_DATABASE"' > score_backup.sql
 ```
 
-`-T` disables pseudo-TTY allocation so the redirected output is not corrupted, and the single quotes ensure the `$MYSQL_*` variables are expanded inside the container, not by your host shell. For unattended (cron) host-side backups, keep the password in a client option file readable only by the backup user (`--defaults-extra-file=...`, mode `600`) rather than on the command line.
+`-T` disables pseudo-TTY allocation so the redirected output is not corrupted, and the single quotes ensure the `$MARIADB_*` variables are expanded inside the container, not by your host shell. For unattended (cron) host-side backups, keep the password in a client option file readable only by the backup user (`--defaults-extra-file=...`, mode `600`) rather than on the command line.
 
 ### 3. Restart connectCenter
 
@@ -150,7 +150,7 @@ Without a host client, stream the file into the container the same way as the ba
 
 ```bash
 docker compose exec -T db sh -c \
-  'mariadb --user="$MYSQL_USER" --password="$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+  'mariadb --user="$MARIADB_USER" --password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"' \
   < score_backup.sql
 ```
 

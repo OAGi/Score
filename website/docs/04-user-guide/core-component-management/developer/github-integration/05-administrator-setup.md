@@ -50,7 +50,7 @@ The following environment variables configure the integration.
 | `GITHUB_OAUTH_SCOPE` | `repo` | Base OAuth scope requested at connect time. |
 | `SCORE_GITHUB_DEFAULT_REPO_URL` | `https://github.com/OAGi/oagis` | Default repository the issue-link box offers. |
 | `GITHUB_REDIRECT_URI` | `http://localhost:4200/api/integration/github/callback` | OAuth callback URL; must match the OAuth App's registered callback. |
-| `SCORE_WEB_BASE_URL` | `http://localhost:4200` | The SPA base the callback returns the user to. |
+| `SCORE_GITHUB_WEB_BASE_URL` | *(empty)* | The SPA base the callback returns the user to. When empty, `SCORE_WEB_BASE_URL` (the address of the web application, which the links in e-mails are built from as well) is used. When that is empty too, the GitHub integration is not available (it is not shown). |
 | `GITHUB_WEBHOOK_SECRET` | *(empty)* | HMAC-SHA256 secret verifying inbound webhook payloads. |
 | `SCORE_GITHUB_PROJECT_ENABLED` | `false` | On/off for Projects v2 board column sync. |
 | `SCORE_GITHUB_PROJECT_URL` | `https://github.com/orgs/OAGi/projects/8` | The target Projects v2 board. |

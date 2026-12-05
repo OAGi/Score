@@ -17,7 +17,7 @@ This tab provides analytics about BIEs and comprises the following panels:
 -  "My BIEs by states".
    This panel displays the number of BIEs owned by the current user by state for the selected branch.
 
--  "BIEs by users and states".
+-  "BIEs by users".
    This panel displays the number of BIEs by user and by state.
    It also includes a "User" filter.
    To narrow the results, click the "User" field and select one or more users.

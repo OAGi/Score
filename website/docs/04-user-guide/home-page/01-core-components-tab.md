@@ -18,7 +18,7 @@ This tab provides analytics about core components and comprises the following pa
 -  "My core components by states".
    This panel displays the number of core components owned by the current user by state.
 
--  "Core components by users and states".
+-  "Core components by users".
    This panel displays the number of core components by user and by state.
    Because the counts on this tab are made for the *Working* branch, the links open the "Core Component" page on the *Working* branch.
    The user name in the first column links to the "Core Component" page filtered by that owner.

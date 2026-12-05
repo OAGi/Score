@@ -25,7 +25,7 @@ This tab comprises the following panels:
    This panel displays the number of user extensions owned by the current user by state for the selected branch.
    This panel is displayed only to end users.
 
--  "User Extensions by users and states".
+-  "User Extensions by users".
    This panel displays the number of user extensions by user and by state.
    It includes a "User" filter.
    To narrow the results, click the "User" field and select one or more users.

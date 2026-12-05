@@ -4,12 +4,129 @@ sidebar_position: 1
 toc_max_heading_level: 2
 ---
 
-What's new in the **3.6** line — the latest release of the line is **3.6.1**. connectCenter
+What's new in the **3.6** line — the latest release of the line is **3.6.2**. connectCenter
 follows [Semantic Versioning](./release-numbering.md); each change below links to its GitHub
 issue. The same history — including releases before 3.6.0 — is maintained on the
 [Release Detail wiki](https://github.com/OAGi/Score/wiki/Release-Detail) and the
 [GitHub releases](https://github.com/OAGi/Score/releases). Documentation for the previous line is
 available from the version selector (**3.5.3**).
+
+## 3.6.2
+
+This release introduces loading a release package into a running connectCenter and a redesigned Home
+page built around the signed-in user's own work. It also adds ownership transfer requests with
+editable mail templates, improves the tree search, and includes fixes for Core Components, BIE, Code
+Lists, schema export and OpenAPI Documents. The platform is refreshed with Spring Boot 4.2.0 and
+Angular 22.3.0.
+
+### Enhancements
+
+#### Release package load
+
+- [Issue #1758 - Integrate the OAGIS data-loader into connectCenter — isolated, drift-resilient release migration loads](https://github.com/OAGi/Score/issues/1758)
+
+  > An administrator can upload a release package, check it, load it in the background, and undo the
+  > update within the retention period (7 days by default). The package is loaded into a schema of
+  > its own and swapped in only when the checks pass. See
+  > [Update from a release package](../04-user-guide/core-component-management/developer/12-release-management.md#update-from-a-release-package).
+
+#### Home page and performance
+
+- [Issue #1915 - Redesign the Home page around my own work](https://github.com/OAGi/Score/issues/1915)
+
+- [Issue #1918 - Open the first page faster by loading each part of the application only when it is needed](https://github.com/OAGi/Score/issues/1918)
+
+#### Search
+
+- [Issue #1909 - Search the text, business terms and value domains of a BIE in the tree search, and check the search against the database](https://github.com/OAGi/Score/issues/1909)
+
+  > The tree search can test the definitions, remark, example, default and fixed values and business
+  > terms on the server. See
+  > [Text searched on the server](../04-user-guide/core-component-management/03-search-and-browse-cc-library.md#text-searched-on-the-server).
+
+#### Business Term
+
+- [Issue #1916 - Show which BIEs use a business term (Where Used) from the Business Term list, and check it with tests](https://github.com/OAGi/Score/issues/1916)
+
+#### User interface
+
+- [Issue #1917 - Offer only the branches that have BIEs or code lists in the Branch choices](https://github.com/OAGi/Score/issues/1917)
+
+#### Mail and account
+
+- An administrator can edit the [mail templates](../04-user-guide/administration/06-application-settings.md#mail-templates).
+- A user can ask the owner to transfer a BIE, a BIE Package or a core component (**Request
+  Ownership Transfer**, which needs Email-Based Workflows).
+- The [SMTP settings](../04-user-guide/administration/06-application-settings.md#smtp-settings)
+  support OAuth2 sign-in, a fixed From address, timeouts and TLS options.
+
+### Bug fixes
+
+#### BIE
+
+- [Issue #844 - Schema generated from BIE should include version information for the BIE version from the BIE meta data](https://github.com/OAGi/Score/issues/844)
+
+#### Additional fixes
+
+This release also includes many smaller fixes, including:
+
+- Core Components and BIE: copying or uplifting a BIE keeps its business terms, Reset detail keeps
+  the base BIE's restrictions, a BIE can no longer reuse itself, and cancelling or discarding is
+  refused where it would leave references behind.
+- Code Lists: the Agency ID List Value is kept when a list is deleted, and Production moves are
+  checked against the Agency ID List state.
+- Schema export: length facets, default values, fixed values and examples are written correctly,
+  and zip entries and file names are safe and consistent.
+- OpenAPI: Security Scheme scopes are pruned on edit, and two operations can no longer share an
+  endpoint.
+- Security: the GitHub OAuth callback is bound to the user who started it, the migration script no
+  longer carries passwords and e-mail addresses, and the WebSocket endpoint refuses client
+  messages.
+
+### Platform updates
+
+- Spring Boot upgraded from 4.1.2 to 4.2.0, Spring AI from 2.0.2 to 2.1.0, and jOOQ from 3.21.9 to
+  3.21.10
+- score-web upgraded from Angular 22.2.5 to 22.3.0
+- Tomcat upgraded from 11.0.27 to 11.0.29, MariaDB from 11.8.9 to 11.8.10, and nginx-unprivileged
+  from 1.31.8 to 1.31.10
+- Routine library and security updates
+
+### Upgrade note
+
+Before proceeding with the upgrade, we strongly recommend **backing up your data**. Database
+version management is handled by Flyway. On first startup the backend automatically applies the
+`V3_6_2` migration — which adds the tables for the release package load and restyles the mail
+templates — so you do not need to manually apply a database migration SQL script.
+
+- **Release package load**: the database account used by connectCenter must be allowed to manage
+  the `<schema>_load_%`, `<schema>_backup_%` and `<schema>_discarded_%` schemas, where `<schema>`
+  is the name of the database that connectCenter serves (`oagi` by default). A new `srt-repo`
+  `3.6.2` volume grants this to `MARIADB_USER` for `MARIADB_DATABASE` at its first start. An
+  existing volume is not changed, whichever image it runs with; see
+  [Upgrading to 3.6.x](../05-operations/upgrade.md#upgrading-to-36x) for the statements to run.
+- **E-mail**: set `SCORE_WEB_BASE_URL` to the public address of the web application. Without it,
+  e-mails that hold a link are not sent and the GitHub integration is not available.
+
+### Docker environment
+
+If you are running connectCenter in a Docker environment, update the following image tags:
+
+- `srt-web` to `3.6.2`
+- `srt-http-gateway` to `3.6.2`
+- `srt-repo` to `3.6.2`
+- `redis` to `7.4`
+
+> **Note on `srt-repo`:** `srt-repo` `3.6.2` is built from MariaDB 11.8.10 and now sets its
+> defaults with `MARIADB_DATABASE`, `MARIADB_USER`, `MARIADB_PASSWORD` and `MARIADB_ROOT_PASSWORD`
+> instead of the `MYSQL_*` variables. When you create a new volume, set the `MARIADB_*` variables to
+> change them. A script at the first start grants `MARIADB_USER` the privileges for the release
+> package load. An existing volume is not changed, so it needs the `GRANT` statements to use the
+> release package load. The seed data and schema are unchanged, so an existing installation keeps
+> working with an earlier `srt-repo`. A new installation should use `3.6.2`.
+
+See [Installation with Docker](../02-getting-started/installation-docker.md) for an example
+`docker-compose.yml`.
 
 ## 3.6.1
 

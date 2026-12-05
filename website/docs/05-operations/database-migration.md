@@ -87,16 +87,16 @@ schema-migration chain and should not be run as upgrades:
 ## How and when initialization runs
 
 The `srt-repo` image is built from `score-repo/docker/Dockerfile`, which is
-based on `mariadb:11.8.9` (MariaDB, MySQL-compatible) and copies the
+based on `mariadb:11.8.10` (MariaDB, MySQL-compatible) and copies the
 `oagis.sql` seed dump (the current, fully-migrated schema plus seed content)
 into the MariaDB init hook (password values shown as placeholders):
 
 ```dockerfile
-FROM --platform=linux/amd64 mariadb:11.8.9
-ENV MYSQL_DATABASE=oagi
-ENV MYSQL_USER=oagi
-ENV MYSQL_PASSWORD=<your-db-password>
-ENV MYSQL_ROOT_PASSWORD=<your-root-password>
+FROM --platform=linux/amd64 mariadb:11.8.10
+ENV MARIADB_DATABASE=oagi
+ENV MARIADB_USER=oagi
+ENV MARIADB_PASSWORD=<your-db-password>
+ENV MARIADB_ROOT_PASSWORD=<your-root-password>
 ADD oagis.sql /docker-entrypoint-initdb.d/oagis.sql
 ```
 
@@ -127,7 +127,7 @@ MariaDB port `3306` on the same host port and stores data in the `db-volume`:
 
 ```yaml
 db:
-  image: oagi1docker/srt-repo:3.6.1
+  image: oagi1docker/srt-repo:3.6.2
   ports:
     - 3306:3306
   volumes:
@@ -145,11 +145,11 @@ docker compose ps db
 
 # Apply a single migration script to the `oagi` database
 docker compose exec -T db sh -c \
-  'mariadb --user="$MYSQL_USER" --password="$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+  'mariadb --user="$MARIADB_USER" --password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"' \
   < score-repo/scripts/mig_3.4.2_to_3.5.0.sql
 ```
 
-The single quotes matter: they make the `$MYSQL_*` variables expand *inside*
+The single quotes matter: they make the `$MARIADB_*` variables expand *inside*
 the container — which already knows its own credentials — so no password
 appears on your command line or in your shell history.
 
@@ -157,7 +157,7 @@ If you prefer `docker` directly, resolve the container id first:
 
 ```bash
 docker exec -i $(docker compose ps -q db) sh -c \
-  'mariadb --user="$MYSQL_USER" --password="$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+  'mariadb --user="$MARIADB_USER" --password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"' \
   < score-repo/scripts/mig_3.4.2_to_3.5.0.sql
 ```
 

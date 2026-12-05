@@ -40,8 +40,8 @@ The core backend, built as a **WAR** with packages under
 
 - **Java 21+** — the project compiles with `maven.compiler.release` set to
   `21` (see `score-http/pom.xml`).
-- **Spring Boot 4.1.x** — the Maven parent is
-  `spring-boot-starter-parent:4.1.2` (Spring Framework 7, Spring Security 7,
+- **Spring Boot 4.2.x** — the Maven parent is
+  `spring-boot-starter-parent:4.2.0` (Spring Framework 7, Spring Security 7,
   Jackson 3, Jakarta EE 11). The WAR runs on **Tomcat 11** (Servlet 6.1).
   Familiarity with Spring MVC, Spring Security (OAuth2 client + resource
   server), Spring Session, and Spring WebSocket is useful.
@@ -68,8 +68,8 @@ the backend. `score-http` does not use MCP; the MCP SDK is excluded from the bui
 
 The single-page web application.
 
-- **Angular ~22.2** — `score-web/package.json` pins `@angular/core` to
-  `~22.2.5`. (The published `score-web` version is `3.6.1`.) Component
+- **Angular ~22.3** — `score-web/package.json` pins `@angular/core` to
+  `~22.3.0`. (The published `score-web` version is `3.6.2`.) Component
   architecture, RxJS, and Angular Material are core to this module.
 - **TypeScript ~6.0** — all frontend code is TypeScript.
 - **Node.js 22.22.3+, 24.15+ or 26+** — the `engines` field accepts

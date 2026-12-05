@@ -90,7 +90,7 @@ const config: Config = {
           lastVersion: 'current',
           versions: {
             current: {
-              label: '3.6.1',
+              label: '3.6.2',
               path: '',
             },
             '3.5.x': {

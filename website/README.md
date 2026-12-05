@@ -23,7 +23,7 @@ website/
 
 Sources: the User Guide pages were converted from the Sphinx/reStructuredText guide in
 `../docs/user_guide`; the Getting Started / Architecture / Operations / Contributing / Reference
-pages were authored from the codebase and config of the **v3.6.1** release (the 3.5.x snapshot from **v3.5.3**); the wiki content
+pages were authored from the codebase and config of the **v3.6.2** release (the 3.5.x snapshot from **v3.5.3**); the wiki content
 was rewritten for the current product.
 
 ## Local development
@@ -50,7 +50,7 @@ switches between them; each entry is labelled with the latest patch of its line 
 
 | Version | Source | URL |
 |---|---|---|
-| **3.6.1** (latest 3.6.x) | `docs/` | `/Score/` |
+| **3.6.2** (latest 3.6.x) | `docs/` | `/Score/` |
 | **3.5.3** (latest 3.5.x) | `versioned_docs/version-3.5.x/` | `/Score/3.5/` |
 
 A **patch** release does not create a version: update the docs of its line in place (image tags,

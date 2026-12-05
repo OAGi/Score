@@ -55,12 +55,13 @@ verify it can be restored — it is your only way back if something goes wrong. 
 
 Version 3.6.0 is a platform release, so read these notes before upgrading from 3.5.x. Version 3.6.1
 adds only the `V3_6_1` Flyway migration (the tables and columns for the HTTP headers of an
-OpenAPI Document), which is also applied automatically:
+OpenAPI Document), and version 3.6.2 the `V3_6_2` one (the tables for the release package load, and
+the restyled mail templates); both are applied automatically:
 
 - **Database.** The `V3_6_0` Flyway migration is applied automatically on first start. It adds the
   passkey tables, lookup indexes on the default-primitive tables, a faster `levenshtein`
   function, and some missing column comments. It needs no manual step.
-- **Runtime.** The backend now runs on Java 21, Spring Boot 4.1 and Tomcat 11 inside the
+- **Runtime.** The backend now runs on Java 21, Spring Boot 4.2 and Tomcat 11 inside the
   `srt-http-gateway` image, and the front end is built on Angular 22. Docker deployments need no
   change; a deployment that runs the WAR on its own Tomcat must move to **Tomcat 11 / Java 21**.
 - **Everyone is signed out.** The backend clears Redis on startup, so after any deployment users
@@ -71,6 +72,34 @@ OpenAPI Document), which is also applied automatically:
 - **Record cache.** The core-component record cache now defaults to an in-JVM Caffeine cache
   instead of Redis (`spring.cache.type`). Leave it unless you have a reason to share it through
   Redis.
+- **Release package load (3.6.2).** The database account of connectCenter must be allowed to
+  manage the schemas `<database>_load_%`, `<database>_backup_%` and `<database>_discarded_%`, where
+  `<database>` is the database connectCenter serves (`oagi` by default). A new `srt-repo` `3.6.2`
+  volume grants this at its first start; an existing volume is not changed, whichever image it runs
+  with, so run the statements below **as the database `root` user** (not as the connectCenter
+  account). **Update from Release Package** shows the exact statements for your configuration.
+
+  ```bash
+  docker exec -it <db-container> sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+  ```
+
+  ```sql
+  -- Staging: the release package is loaded and checked in a new schema, which replaces 'oagi' only when everything is right.
+  GRANT ALL PRIVILEGES ON `oagi\_load\_%`.* TO 'oagi'@'%';
+  -- Backup: the previous 'oagi' is renamed to this when an update is applied, and kept so that the update can be undone.
+  GRANT ALL PRIVILEGES ON `oagi\_backup\_%`.* TO 'oagi'@'%';
+  -- Undo: when an update is undone, what was loaded is moved to this schema and dropped with it.
+  GRANT ALL PRIVILEGES ON `oagi\_discarded\_%`.* TO 'oagi'@'%';
+  ```
+
+  Replace `oagi` with the database name and the user in use, and `%` with the host the user is
+  known by. (If the database was started from an existing `srt-repo` volume, the root password is
+  the one the volume was created with.)
+- **E-mail (3.6.2).** Set `SCORE_WEB_BASE_URL` to the public address of the web application.
+  Without it, e-mails that hold a link are not sent and the GitHub integration is not available.
+- **`srt-repo` variables (3.6.2).** The image sets its defaults with `MARIADB_DATABASE`,
+  `MARIADB_USER`, `MARIADB_PASSWORD` and `MARIADB_ROOT_PASSWORD` instead of `MYSQL_*`; set the
+  `MARIADB_*` variables when you create a new volume.
 - **Optional.** [Passkey sign-in](../02-getting-started/passkey-setup.md) stays off until you set
   its environment variables.
 
