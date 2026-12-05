@@ -1,4 +1,4 @@
-FROM mariadb:11.8.9
+FROM mariadb:11.8.10
 
 LABEL maintainer="Hakju Oh <hakju.oh@nist.gov>"
 
