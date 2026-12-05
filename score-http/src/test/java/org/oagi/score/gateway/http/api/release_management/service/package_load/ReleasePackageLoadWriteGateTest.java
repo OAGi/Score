@@ -19,6 +19,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.GenericContainer;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
@@ -55,8 +56,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 class ReleasePackageLoadWriteGateTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root").withDatabaseName("oagi");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
+
+    /** The database of the application of this test, apart from those of the tests that share the server. */
+    private static final String DB = "oagi_gate";
 
     @Container
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
@@ -68,13 +71,14 @@ class ReleasePackageLoadWriteGateTest {
 
     @DynamicPropertySource
     static void application(DynamicPropertyRegistry registry) throws SQLException {
+        SharedMariaDb.createDatabase(DB);
         try (Connection root = DriverManager.getConnection(url("mysql"), "root", MARIADB.getPassword()); Statement statement = root.createStatement()) {
             statement.execute("CREATE USER IF NOT EXISTS '" + APPLICATION_USER + "'@'%' IDENTIFIED BY '" + APPLICATION_PASSWORD + "'");
             statement.execute("GRANT ALL PRIVILEGES ON `oagi%`.* TO '" + APPLICATION_USER + "'@'%'");
         }
         registry.add("DB_HOST", MARIADB::getHost);
         registry.add("DB_PORT", () -> MARIADB.getMappedPort(3306));
-        registry.add("DB_DATABASE", () -> "oagi");
+        registry.add("DB_DATABASE", () -> DB);
         registry.add("DB_USERNAME", () -> APPLICATION_USER);
         registry.add("DB_PASSWORD", () -> APPLICATION_PASSWORD);
         registry.add("REDIS_HOST", REDIS::getHost);
@@ -145,8 +149,8 @@ class ReleasePackageLoadWriteGateTest {
 
     @BeforeEach
     void freshInstance() throws Exception {
-        root = DriverManager.getConnection(url("oagi"), "root", MARIADB.getPassword());
-        for (String schema : strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'oagi\\_%'")) {
+        root = DriverManager.getConnection(url(DB), "root", MARIADB.getPassword());
+        for (String schema : strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE '" + DB + "\\_%'")) {
             sql("DROP DATABASE `" + schema + "`");
         }
         freeze.afterFreeze = null;
@@ -323,11 +327,11 @@ class ReleasePackageLoadWriteGateTest {
         assertEquals(WORKERS, writersDone.get());
         // All five writes are in the schema that is served now (the one that was swapped in), and none is in the one that was swapped out.
         assertEquals(List.of("w0", "w1", "w2", "w3", "w4"),
-                strings("SELECT name FROM oagi.configuration WHERE type = 'test' AND name LIKE 'w%' ORDER BY name"));
+                strings("SELECT name FROM " + DB + ".configuration WHERE type = 'test' AND name LIKE 'w%' ORDER BY name"));
         assertEquals(0, strings("SELECT name FROM " + job.backupSchema() + ".configuration WHERE name LIKE 'w%'").size());
-        assertEquals(List.of("mine"), strings("SELECT value FROM oagi.configuration WHERE name = 'setting'"));
+        assertEquals(List.of("mine"), strings("SELECT value FROM " + DB + ".configuration WHERE name = 'setting'"));
         for (int i = 0; i < WORKERS; i++) {
-            assertEquals(List.of("written-w" + i), strings("SELECT value FROM oagi.configuration WHERE name = 'w" + i + "'"));
+            assertEquals(List.of("written-w" + i), strings("SELECT value FROM " + DB + ".configuration WHERE name = 'w" + i + "'"));
         }
         // Readers that come after it read what is served now: the same, from every one.
         Set<String> after = new HashSet<>();
@@ -369,7 +373,7 @@ class ReleasePackageLoadWriteGateTest {
 
         assertEquals(ReleasePackageLoadState.SUCCEEDED, job.state(), job.message());
         assertEquals(1, freeze.frozen.get());
-        assertEquals(List.of("was at work"), strings("SELECT value FROM oagi.configuration WHERE name = 'in-flight'"),
+        assertEquals(List.of("was at work"), strings("SELECT value FROM " + DB + ".configuration WHERE name = 'in-flight'"),
                 "what the writer that was waited for wrote is in the schema that was swapped in");
     }
 
@@ -380,7 +384,7 @@ class ReleasePackageLoadWriteGateTest {
 
         write("after");
 
-        assertEquals(List.of("written-after"), strings("SELECT value FROM oagi.configuration WHERE name = 'after'"));
+        assertEquals(List.of("written-after"), strings("SELECT value FROM " + DB + ".configuration WHERE name = 'after'"));
     }
 
     @Test
@@ -391,7 +395,7 @@ class ReleasePackageLoadWriteGateTest {
 
             assertEquals(ReleasePackageLoadState.FAILED, job.state());
             assertTrue(job.message().contains("could not be paused"), job.message());
-            assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
+            assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
         } finally {
             sql("INSERT INTO named_lock (lock_name) VALUES ('write_gate')");
         }

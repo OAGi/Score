@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
@@ -27,8 +28,10 @@ import java.time.Duration;
 @Import(ReleasePackageLoadRecordingWriteFreeze.Configuration.class)
 class ReleasePackageLoadRoundTripTest extends AbstractRoundTripTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root").withDatabaseName("oagi");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
+
+    /** The database of the application of this test, apart from those of the tests that share the server. */
+    private static final String DB = "oagi_rt";
 
     @Container
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
@@ -37,13 +40,14 @@ class ReleasePackageLoadRoundTripTest extends AbstractRoundTripTest {
 
     @DynamicPropertySource
     static void application(DynamicPropertyRegistry registry) throws SQLException {
+        SharedMariaDb.createDatabase(DB);
         try (Connection admin = DriverManager.getConnection(url("mysql"), "root", MARIADB.getPassword()); Statement statement = admin.createStatement()) {
             statement.execute("CREATE USER IF NOT EXISTS 'oagi_app'@'%' IDENTIFIED BY 'app-secret'");
             statement.execute("GRANT ALL PRIVILEGES ON `oagi%`.* TO 'oagi_app'@'%'");
         }
         registry.add("DB_HOST", MARIADB::getHost);
         registry.add("DB_PORT", () -> MARIADB.getMappedPort(3306));
-        registry.add("DB_DATABASE", () -> "oagi");
+        registry.add("DB_DATABASE", () -> DB);
         registry.add("DB_USERNAME", () -> "oagi_app");
         registry.add("DB_PASSWORD", () -> "app-secret");
         registry.add("REDIS_HOST", REDIS::getHost);
@@ -55,9 +59,14 @@ class ReleasePackageLoadRoundTripTest extends AbstractRoundTripTest {
     }
 
     @Override
+    String database() {
+        return DB;
+    }
+
+    @Override
     Connection root() throws SQLException {
         if (root == null || root.isClosed()) {
-            root = DriverManager.getConnection(url("oagi"), "root", MARIADB.getPassword());
+            root = DriverManager.getConnection(url(DB), "root", MARIADB.getPassword());
         }
         return root;
     }

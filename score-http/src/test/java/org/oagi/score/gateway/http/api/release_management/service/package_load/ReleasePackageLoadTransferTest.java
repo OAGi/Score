@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
@@ -43,8 +44,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 class ReleasePackageLoadTransferTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root").withDatabaseName("oagi");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
+
+    /** The database of the application of this test, apart from those of the tests that share the server. */
+    private static final String DB = "oagi_xfer";
 
     @Container
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
@@ -56,13 +59,14 @@ class ReleasePackageLoadTransferTest {
 
     @DynamicPropertySource
     static void application(DynamicPropertyRegistry registry) throws SQLException {
+        SharedMariaDb.createDatabase(DB);
         try (Connection root = DriverManager.getConnection(url("mysql"), "root", MARIADB.getPassword()); Statement statement = root.createStatement()) {
             statement.execute("CREATE USER IF NOT EXISTS '" + APPLICATION_USER + "'@'%' IDENTIFIED BY '" + APPLICATION_PASSWORD + "'");
             statement.execute("GRANT ALL PRIVILEGES ON `oagi%`.* TO '" + APPLICATION_USER + "'@'%'");
         }
         registry.add("DB_HOST", MARIADB::getHost);
         registry.add("DB_PORT", () -> MARIADB.getMappedPort(3306));
-        registry.add("DB_DATABASE", () -> "oagi");
+        registry.add("DB_DATABASE", () -> DB);
         registry.add("DB_USERNAME", () -> APPLICATION_USER);
         registry.add("DB_PASSWORD", () -> APPLICATION_PASSWORD);
         registry.add("REDIS_HOST", REDIS::getHost);
@@ -88,8 +92,8 @@ class ReleasePackageLoadTransferTest {
 
     @BeforeEach
     void freshInstance() throws Exception {
-        root = DriverManager.getConnection(url("oagi"), "root", MARIADB.getPassword());
-        for (String schema : strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'oagi\\_%'")) {
+        root = DriverManager.getConnection(url(DB), "root", MARIADB.getPassword());
+        for (String schema : strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE '" + DB + "\\_%'")) {
             sql("DROP DATABASE `" + schema + "`");
         }
         sql("SET foreign_key_checks = 0");
@@ -254,8 +258,8 @@ class ReleasePackageLoadTransferTest {
         assertEquals("10.0", report.releaseNum());
         assertEquals("1.2", report.version());
         assertNotNull(report.format());
-        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
-        assertEquals(List.of(), strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'oagi\\_%'"));
+        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
+        assertEquals(List.of(), strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE '" + DB + "\\_%'"));
         assertEquals("0", strings("SELECT COUNT(*) FROM release_package_load_job").get(0), "no load is recorded by looking");
     }
 

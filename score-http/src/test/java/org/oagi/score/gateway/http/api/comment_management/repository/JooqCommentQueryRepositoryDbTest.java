@@ -15,7 +15,7 @@ import org.oagi.score.gateway.http.api.comment_management.repository.jooq.JooqCo
 import org.oagi.score.gateway.http.api.release_management.repository.flyway.FlywaySchemaMigrator;
 import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqReleasePackageLoadCommandRepository;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
-import org.testcontainers.junit.jupiter.Container;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
 
@@ -35,8 +35,7 @@ import static org.mockito.Mockito.mock;
 @Testcontainers(disabledWithoutDocker = true)
 class JooqCommentQueryRepositoryDbTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
 
     private static final String SCHEMA = "comment_hidden";
     private static final String REFERENCE = "ACC-1";

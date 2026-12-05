@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
@@ -27,8 +28,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 class ReleasePackageLoadApplicationBootTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root").withDatabaseName("oagi");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
+
+    /** The database of the application of this test, apart from those of the tests that share the server. */
+    private static final String DB = "oagi_boot";
 
     @Container
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
@@ -53,10 +56,11 @@ class ReleasePackageLoadApplicationBootTest {
 
     @DynamicPropertySource
     static void application(DynamicPropertyRegistry registry) {
+        SharedMariaDb.createDatabase(DB);
         createApplicationUser();
         registry.add("DB_HOST", MARIADB::getHost);
         registry.add("DB_PORT", () -> MARIADB.getMappedPort(3306));
-        registry.add("DB_DATABASE", () -> "oagi");
+        registry.add("DB_DATABASE", () -> DB);
         registry.add("DB_USERNAME", () -> APPLICATION_USER);
         registry.add("DB_PASSWORD", () -> APPLICATION_PASSWORD);
         registry.add("REDIS_HOST", REDIS::getHost);
@@ -76,18 +80,18 @@ class ReleasePackageLoadApplicationBootTest {
     void theApplicationStartsOnAnEmptyDatabaseAndTheLoadRepositoriesAreWiredOnItsFlywayAndItsDataSource() {
         ReleasePackageLoadQueryRepository query = repositories.query();
         ReleasePackageLoadCommandRepository command = repositories.command();
-        assertEquals("oagi", query.currentSchema());
+        assertEquals(DB, query.currentSchema());
         assertNotNull(flyway.info().current(), "the application migrated the empty database as it started");
 
-        command.createSchema("oagi_load_boot");
+        command.createSchema(DB + "_load_boot");
         try {
-            command.migrateSchema("oagi_load_boot", null);
+            command.migrateSchema(DB + "_load_boot", null);
 
-            assertEquals(List.of(), query.differences("oagi", "oagi_load_boot"),
+            assertEquals(List.of(), query.differences(DB, DB + "_load_boot"),
                     "a schema the load made is the same as the one the application migrated");
-            assertEquals("oagi", query.currentSchema(), "and the application is still on its own");
+            assertEquals(DB, query.currentSchema(), "and the application is still on its own");
         } finally {
-            command.dropSchema("oagi_load_boot");
+            command.dropSchema(DB + "_load_boot");
         }
     }
 
@@ -102,36 +106,36 @@ class ReleasePackageLoadApplicationBootTest {
     }
 
     private int triggersOfTheApplication() {
-        return dsl.resultQuery("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'oagi'").fetchOne(0, Integer.class);
+        return dsl.resultQuery("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = '" + DB + "'").fetchOne(0, Integer.class);
     }
 
     @Test
     void theApplicationGoesOnAfterItsSchemaIsSwappedAndAfterTheSwapIsUndone() {
         ReleasePackageLoadCommandRepository command = repositories.command();
-        command.createSchema("oagi_load_swap");
-        command.createSchema("oagi_backup_swap");
-        command.createSchema("oagi_discarded_swap");
+        command.createSchema(DB + "_load_swap");
+        command.createSchema(DB + "_backup_swap");
+        command.createSchema(DB + "_discarded_swap");
         try {
-            command.migrateSchema("oagi_load_swap", null);
-            dsl.execute("INSERT INTO oagi_load_swap.configuration (name, type, value) VALUES ('boot-test', 'test', 'staging')");
+            command.migrateSchema(DB + "_load_swap", null);
+            dsl.execute("INSERT INTO " + DB + "_load_swap.configuration (name, type, value) VALUES ('boot-test', 'test', 'staging')");
             int triggers = triggersOfTheApplication();
             assertTrue(triggers > 50, "triggers: " + triggers);
 
-            command.swap("oagi_load_swap", "oagi_backup_swap", Duration.ofSeconds(30));
+            command.swap(DB + "_load_swap", DB + "_backup_swap", Duration.ofSeconds(30));
 
             assertEquals(List.of("staging"), dsl.resultQuery("SELECT value FROM configuration WHERE name = 'boot-test'").fetch(0, String.class),
                     "what the application reads is now what the staging schema had");
             assertEquals(triggers, triggersOfTheApplication(), "with its triggers");
 
-            command.rollbackSwap("oagi_backup_swap", "oagi_discarded_swap", Duration.ofSeconds(30));
+            command.rollbackSwap(DB + "_backup_swap", DB + "_discarded_swap", Duration.ofSeconds(30));
 
             assertEquals(List.of(), dsl.resultQuery("SELECT value FROM configuration WHERE name = 'boot-test'").fetch(0, String.class),
                     "and after the undo it reads what it read before");
             assertEquals(triggers, triggersOfTheApplication());
         } finally {
-            command.dropSchema("oagi_load_swap");
-            command.dropSchema("oagi_backup_swap");
-            command.dropSchema("oagi_discarded_swap");
+            command.dropSchema(DB + "_load_swap");
+            command.dropSchema(DB + "_backup_swap");
+            command.dropSchema(DB + "_discarded_swap");
         }
     }
 }

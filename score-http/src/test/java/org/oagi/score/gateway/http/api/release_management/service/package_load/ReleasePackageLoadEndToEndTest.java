@@ -19,7 +19,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Container;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
 
@@ -47,13 +49,23 @@ import static org.junit.jupiter.api.Assertions.*;
  * A release package loaded into a copy of the schema of the application and swapped for it, with the whole application running:
  * on a MariaDB and a Redis made for the test, as the user a deployment would give it (all privileges on the schemas named
  * after the application's own), with a write freeze that the test controls, since the application's own is not made yet.
+ *
+ * <p>It takes about a minute, so it runs only when asked: before a release is deployed, and when the loads of release packages or the
+ * swap of the schemas are changed:
+ * <pre>
+ *   mvn test -Dtest=ReleasePackageLoadEndToEndTest -DargLine=-Dscore.releasePackageLoad=true
+ * </pre>
+ * or {@code -Dtest='ReleasePackageLoad*'} for the whole of the loads.
  */
+@EnabledIfSystemProperty(named = "score.releasePackageLoad", matches = "true")
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest
 class ReleasePackageLoadEndToEndTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root").withDatabaseName("oagi");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
+
+    /** The database of the application of this test, apart from those of the tests that share the server. */
+    private static final String DB = "oagi_e2e";
 
     @Container
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
@@ -64,13 +76,14 @@ class ReleasePackageLoadEndToEndTest {
 
     @DynamicPropertySource
     static void application(DynamicPropertyRegistry registry) throws SQLException {
+        SharedMariaDb.createDatabase(DB);
         try (Connection root = DriverManager.getConnection(url("mysql"), "root", MARIADB.getPassword()); Statement statement = root.createStatement()) {
             statement.execute("CREATE USER IF NOT EXISTS '" + APPLICATION_USER + "'@'%' IDENTIFIED BY '" + APPLICATION_PASSWORD + "'");
             statement.execute("GRANT ALL PRIVILEGES ON `oagi%`.* TO '" + APPLICATION_USER + "'@'%'");
         }
         registry.add("DB_HOST", MARIADB::getHost);
         registry.add("DB_PORT", () -> MARIADB.getMappedPort(3306));
-        registry.add("DB_DATABASE", () -> "oagi");
+        registry.add("DB_DATABASE", () -> DB);
         registry.add("DB_USERNAME", () -> APPLICATION_USER);
         registry.add("DB_PASSWORD", () -> APPLICATION_PASSWORD);
         registry.add("REDIS_HOST", REDIS::getHost);
@@ -157,8 +170,8 @@ class ReleasePackageLoadEndToEndTest {
 
     @BeforeEach
     void freshInstance() throws Exception {
-        root = DriverManager.getConnection(url("oagi"), "root", MARIADB.getPassword());
-        for (String schema : strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'oagi\\_%'")) {
+        root = DriverManager.getConnection(url(DB), "root", MARIADB.getPassword());
+        for (String schema : strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE '" + DB + "\\_%'")) {
             sql("DROP DATABASE `" + schema + "`");
         }
         freeze.reset();
@@ -294,7 +307,7 @@ class ReleasePackageLoadEndToEndTest {
 
     @Test
     void aPackageIsLoadedAndSwappedInWithTheWorkOfTheUsersAndItIsUndone() throws Exception {
-        int triggers = count("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'oagi'");
+        int triggers = count("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = '" + DB + "'");
         assertTrue(triggers > 50, "triggers: " + triggers);
 
         ReleasePackageLoadJob started = service.start(ADMIN, pack(), "10_0.zip");
@@ -310,20 +323,20 @@ class ReleasePackageLoadEndToEndTest {
 
         assertEquals(ReleasePackageLoadState.SUCCEEDED, job.state(), job.message());
         assertEquals(seen.stream().sorted().toList(), seen, "the states are gone through in order: " + seen);
-        assertEquals("oagi_load_" + job.id(), job.stagingSchema());
-        assertEquals("oagi_backup_" + job.id(), job.backupSchema());
+        assertEquals(DB + "_load_" + job.id(), job.stagingSchema());
+        assertEquals(DB + "_backup_" + job.id(), job.backupSchema());
         assertEquals("10.0", job.releaseNum());
         assertEquals(ADMIN.userId(), job.ownerUserId());
 
         // The developers' data is the package's, and what the users made is where it was.
-        assertEquals(List.of("dev-lib-new", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
-        assertEquals(List.of("urn:end-user"), strings("SELECT uri FROM oagi.namespace"));
-        assertEquals(List.of("my-tag"), strings("SELECT name FROM oagi.tag"));
-        assertEquals(List.of("mine"), strings("SELECT value FROM oagi.configuration WHERE name = 'setting'"));
-        assertEquals(List.of("Administrator of this instance"), strings("SELECT name FROM oagi.app_user WHERE app_user_id = 1"), "the first account is the instance's own");
-        assertEquals(0, count("SELECT COUNT(*) FROM oagi.record_change_log"), "what was copied is not a change");
-        assertEquals(triggers, count("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'oagi'"));
-        assertTrue(count("SELECT auto_increment FROM information_schema.tables WHERE table_schema = 'oagi' AND table_name = 'library'") > DELTA);
+        assertEquals(List.of("dev-lib-new", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
+        assertEquals(List.of("urn:end-user"), strings("SELECT uri FROM " + DB + ".namespace"));
+        assertEquals(List.of("my-tag"), strings("SELECT name FROM " + DB + ".tag"));
+        assertEquals(List.of("mine"), strings("SELECT value FROM " + DB + ".configuration WHERE name = 'setting'"));
+        assertEquals(List.of("Administrator of this instance"), strings("SELECT name FROM " + DB + ".app_user WHERE app_user_id = 1"), "the first account is the instance's own");
+        assertEquals(0, count("SELECT COUNT(*) FROM " + DB + ".record_change_log"), "what was copied is not a change");
+        assertEquals(triggers, count("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = '" + DB + "'"));
+        assertTrue(count("SELECT auto_increment FROM information_schema.tables WHERE table_schema = '" + DB + "' AND table_name = 'library'") > DELTA);
         // What was served is kept, the staging schema is gone, and the record of the load went through the swap.
         assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + job.backupSchema() + ".library ORDER BY library_id"));
         assertFalse(schemaExists(job.stagingSchema()));
@@ -334,10 +347,10 @@ class ReleasePackageLoadEndToEndTest {
         ReleasePackageLoadJob undone = awaitEnd(job.id());
 
         assertEquals(ReleasePackageLoadState.ROLLED_BACK, undone.state(), undone.message());
-        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
+        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
         assertFalse(schemaExists(undone.discardedSchema()), "what was loaded is not kept");
         assertFalse(schemaExists(job.backupSchema()), "what is put back is no more kept apart");
-        assertEquals(triggers, count("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'oagi'"));
+        assertEquals(triggers, count("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = '" + DB + "'"));
         assertEquals(List.of("freeze", "release", "freeze", "release"), freeze.calls);
         assertThrows(ReleasePackageLoadRefusedException.class, () -> service.rollback(ADMIN, job.id()), "a swap is undone once");
     }
@@ -349,9 +362,9 @@ class ReleasePackageLoadEndToEndTest {
         ReleasePackageLoadJob job = awaitEnd(service.start(ADMIN, older, "10_0_old.zip").id());
 
         assertEquals(ReleasePackageLoadState.SUCCEEDED, job.state(), job.message());
-        assertEquals(1, count("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'oagi' AND table_name = 'library' AND column_name = 'is_default'"),
+        assertEquals(1, count("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '" + DB + "' AND table_name = 'library' AND column_name = 'is_default'"),
                 "the shape of this version, which the package did not know");
-        assertEquals(List.of("dev-lib-new", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
+        assertEquals(List.of("dev-lib-new", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
     }
 
     @Test
@@ -361,7 +374,7 @@ class ReleasePackageLoadEndToEndTest {
         assertEquals(ReleasePackageLoadState.SUCCEEDED, job.state(), job.message());
         ReleasePackageLoadJobRepository jobs = repositories.jobs();
         assertEquals(List.of(), jobs.findActive());
-        assertEquals(1, count("SELECT COUNT(*) FROM oagi.release_package_load_job"), "one record, not the empty one of the staging schema");
+        assertEquals(1, count("SELECT COUNT(*) FROM " + DB + ".release_package_load_job"), "one record, not the empty one of the staging schema");
         assertEquals(job.id(), jobs.findLatest(ReleasePackageLoadState.SUCCEEDED).orElseThrow().id());
     }
 
@@ -370,9 +383,9 @@ class ReleasePackageLoadEndToEndTest {
     // ---------------------------------------------------------------------------------------------------------------
 
     private void assertServedSchemaUntouched() throws SQLException {
-        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
-        assertEquals(List.of("urn:end-user"), strings("SELECT uri FROM oagi.namespace"));
-        assertEquals(List.of(), strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'oagi\\_%'"),
+        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
+        assertEquals(List.of("urn:end-user"), strings("SELECT uri FROM " + DB + ".namespace"));
+        assertEquals(List.of(), strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE '" + DB + "\\_%'"),
                 "no schema of a load is left");
     }
 
@@ -402,7 +415,7 @@ class ReleasePackageLoadEndToEndTest {
         // The write comes from another connection once the copy has started, which is after the watermark was taken.
         List<Throwable> failures = new CopyOnWriteArrayList<>();
         Thread writer = new Thread(() -> {
-            try (Connection other = DriverManager.getConnection(url("oagi"), "root", MARIADB.getPassword());
+            try (Connection other = DriverManager.getConnection(url(DB), "root", MARIADB.getPassword());
                  Statement statement = other.createStatement()) {
                 await().atMost(Duration.ofSeconds(120)).pollInterval(Duration.ofMillis(5)).until(() -> {
                     try (ResultSet rs = statement.executeQuery("SELECT message FROM release_package_load_job")) {
@@ -423,9 +436,9 @@ class ReleasePackageLoadEndToEndTest {
         assertEquals(ReleasePackageLoadState.FAILED, job.state(), job.message());
         assertTrue(job.message().contains("changed by someone while it was being copied"), job.message());
         assertEquals(List.of("freeze", "release"), freeze.calls, "the freeze is ended when the load fails");
-        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
-        assertEquals(1, count("SELECT COUNT(*) FROM oagi.configuration WHERE name = 'late'"), "the write is where it was written");
-        assertEquals(List.of(), strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'oagi\\_%'"));
+        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
+        assertEquals(1, count("SELECT COUNT(*) FROM " + DB + ".configuration WHERE name = 'late'"), "the write is where it was written");
+        assertEquals(List.of(), strings("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE '" + DB + "\\_%'"));
     }
 
     @Test
@@ -442,7 +455,7 @@ class ReleasePackageLoadEndToEndTest {
                 && job.message().matches(".*\\d+ namespace records? refers? to library records.*"), job.message());
         assertTrue(job.message().contains("job number " + job.id().value()), job.message());
         assertEquals(List.of("freeze", "release"), freeze.calls);
-        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
+        assertEquals(List.of("dev-only-old", "dev-lib-old", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
     }
 
     @Test
@@ -531,7 +544,7 @@ class ReleasePackageLoadEndToEndTest {
 
         assertThrows(ReleasePackageLoadRefusedException.class, () -> service.start(ADMIN, notZip, "not.zip"));
 
-        assertEquals(0, count("SELECT COUNT(*) FROM oagi.release_package_load_job"));
+        assertEquals(0, count("SELECT COUNT(*) FROM " + DB + ".release_package_load_job"));
         assertFalse(Files.exists(notZip));
     }
 
@@ -560,7 +573,7 @@ class ReleasePackageLoadEndToEndTest {
         assertThrows(ReleasePackageLoadRefusedException.class, () -> service.start(ADMIN, older, "older.zip"));
 
         assertTrue(e.getMessage().contains("2.0") && e.getMessage().contains("cannot read"), e.getMessage());
-        assertEquals(0, count("SELECT COUNT(*) FROM oagi.release_package_load_job"));
+        assertEquals(0, count("SELECT COUNT(*) FROM " + DB + ".release_package_load_job"));
         assertFalse(Files.exists(newer));
         assertFalse(Files.exists(older));
         assertServedSchemaUntouched();
@@ -573,7 +586,7 @@ class ReleasePackageLoadEndToEndTest {
         ReleasePackageLoadJob job = awaitEnd(service.start(ADMIN, path, "10_0_v11.zip").id());
 
         assertEquals(ReleasePackageLoadState.SUCCEEDED, job.state(), job.message());
-        assertEquals(List.of("dev-lib-new", "end-user-lib"), strings("SELECT name FROM oagi.library ORDER BY library_id"));
+        assertEquals(List.of("dev-lib-new", "end-user-lib"), strings("SELECT name FROM " + DB + ".library ORDER BY library_id"));
     }
 
     @Test
@@ -586,8 +599,8 @@ class ReleasePackageLoadEndToEndTest {
         ReleasePackageLoadJob job = awaitEnd(service.start(ADMIN, pack(latestSchemaVersion(), script, "mig_10.0.sql"), "stale.zip").id());
 
         assertEquals(ReleasePackageLoadState.SUCCEEDED, job.state(), job.message());
-        assertEquals(0, count("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'oagi' AND table_name = 'xbt_manifest' AND column_name = 'stale_column'"));
-        assertTrue(count("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'oagi' AND table_name = 'xbt_manifest'") > 3);
+        assertEquals(0, count("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '" + DB + "' AND table_name = 'xbt_manifest' AND column_name = 'stale_column'"));
+        assertTrue(count("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '" + DB + "' AND table_name = 'xbt_manifest'") > 3);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -606,36 +619,36 @@ class ReleasePackageLoadEndToEndTest {
 
     @Test
     void aLoadThatNobodyDoesAnyMoreIsTakenBackItsStagingSchemaIsDroppedAndTheFreezeEnded() throws Exception {
-        ReleasePackageLoadJobId id = abandonedIn(ReleasePackageLoadState.COPYING, "oagi_load_gone");
+        ReleasePackageLoadJobId id = abandonedIn(ReleasePackageLoadState.COPYING, DB + "_load_gone");
 
         assertEquals(1, watchdog.recoverSince(LocalDateTime.now().minusHours(1)));
 
         ReleasePackageLoadJob job = repositories.jobs().find(id).orElseThrow();
         assertEquals(ReleasePackageLoadState.FAILED, job.state());
         assertTrue(job.message().contains("abandoned") && job.message().contains("another-server"), job.message());
-        assertFalse(schemaExists("oagi_load_gone"));
+        assertFalse(schemaExists(DB + "_load_gone"));
         assertEquals(List.of("release"), freeze.calls);
         assertEquals(0, watchdog.recoverSince(LocalDateTime.now().minusHours(1)), "it is taken back once");
     }
 
     @Test
     void aLoadThatWasSwappingWhenItWasAbandonedIsMarkedAndItsSchemasAreLeftToBeLookedAt() throws Exception {
-        ReleasePackageLoadJobId id = abandonedIn(ReleasePackageLoadState.SWAPPING, "oagi_load_midswap");
+        ReleasePackageLoadJobId id = abandonedIn(ReleasePackageLoadState.SWAPPING, DB + "_load_midswap");
 
         watchdog.recoverSince(LocalDateTime.now().minusHours(1));
 
         assertEquals(ReleasePackageLoadState.FAILED, repositories.jobs().find(id).orElseThrow().state());
-        assertTrue(schemaExists("oagi_load_midswap"), "what was being moved is not dropped");
+        assertTrue(schemaExists(DB + "_load_midswap"), "what was being moved is not dropped");
     }
 
     @Test
     void aLoadThatChangedLatelyIsNotTakenBack() throws Exception {
-        ReleasePackageLoadJobId id = abandonedIn(ReleasePackageLoadState.LOADING, "oagi_load_busy");
+        ReleasePackageLoadJobId id = abandonedIn(ReleasePackageLoadState.LOADING, DB + "_load_busy");
         repositories.jobs().progress(id, "still at it");
 
         assertEquals(0, watchdog.recoverSince(LocalDateTime.now().minusHours(1)));
 
         assertEquals(ReleasePackageLoadState.LOADING, repositories.jobs().find(id).orElseThrow().state());
-        assertTrue(schemaExists("oagi_load_busy"));
+        assertTrue(schemaExists(DB + "_load_busy"));
     }
 }

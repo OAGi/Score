@@ -61,6 +61,11 @@ abstract class AbstractRoundTripTest {
     private ReleasePackageLoadRecordingWriteFreeze freeze;
 
     /** A connection of the owner of the database, to the schema the application serves. */
+    /** The database the application serves. */
+    String database() {
+        return "oagi";
+    }
+
     abstract Connection root() throws Exception;
 
     /** How long a run may take. */
@@ -101,8 +106,8 @@ abstract class AbstractRoundTripTest {
         for (String table : new org.oagi.score.gateway.http.api.release_management.service.package_load.format.ReleasePackageFormatV1().numberedFromDelta()) {
             sql(root, "ALTER TABLE `" + table + "` AUTO_INCREMENT = " + (DELTA + 1));
         }
-        Map<String, String> before = SchemaChecksums.of(root, "oagi", NOT_COMPARED);
-        List<String> programsBefore = programs(root, "oagi");
+        Map<String, String> before = SchemaChecksums.of(root, database(), NOT_COMPARED);
+        List<String> programsBefore = programs(root, database());
         System.out.println("ROUNDTRIP before: " + before.size() + " tables, " + SchemaChecksums.records(before) + " records");
 
         ReleaseId release = new ReleaseId(new BigInteger(string(root,
@@ -124,16 +129,16 @@ abstract class AbstractRoundTripTest {
 
         // The structure: every table, column, index, key and check of the schema that is served now is that of the one that was. (The
         // triggers and the routines are not compared with it: the swap drops the triggers of the tables it moves, so the schema it keeps has none.)
-        List<String> structure = repositories.query().differences("oagi", done.backupSchema()).stream()
+        List<String> structure = repositories.query().differences(database(), done.backupSchema()).stream()
                 .filter(line -> !line.matches("(?s)only in \\S+: (trigger|routine) .*"))
                 .filter(line -> NOT_COMPARED.stream().noneMatch(table -> line.contains(" " + table + "|") || line.endsWith(" " + table))).toList();
         assertEquals(List.of(), structure, "structure");
-        assertEquals(programsBefore, programs(root, "oagi"), "triggers and routines");
+        assertEquals(programsBefore, programs(root, database()), "triggers and routines");
         assertFalse(programsBefore.isEmpty());
 
         // The data: every table, in the three places it is.
         Map<String, String> kept = SchemaChecksums.of(root, done.backupSchema(), NOT_COMPARED);
-        Map<String, String> after = SchemaChecksums.of(root, "oagi", NOT_COMPARED);
+        Map<String, String> after = SchemaChecksums.of(root, database(), NOT_COMPARED);
         System.out.println("ROUNDTRIP after: " + after.size() + " tables, " + SchemaChecksums.records(after) + " records");
         assertEquals(List.of(), SchemaChecksums.differences(before, kept), "the schema that was served is what it was");
         assertEquals(List.of(), SchemaChecksums.differences(before, after), "data");

@@ -15,7 +15,8 @@ import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqRe
 import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqReleasePackageLoadQueryRepository;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.ReleasePackageInfoLoader;
 import org.oagi.score.gateway.http.api.release_management.service.package_load.script.ScriptSource;
-import org.testcontainers.junit.jupiter.Container;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
 
@@ -38,12 +39,19 @@ import static org.junit.jupiter.api.Assertions.*;
  * What loads a release package into a schema of its own and swaps it in, against a MariaDB of the version the application
  * runs on: the schema of the application is made by its own migrations (a hundred tables, with triggers and foreign keys),
  * since it is what a swap has to move.
+ *
+ * <p>It takes about a minute and a half, so it runs only when asked: before a release is deployed, and when the loads of release packages or the
+ * swap of the schemas are changed:
+ * <pre>
+ *   mvn test -Dtest=ReleasePackageLoadRepositoryDbTest -DargLine=-Dscore.releasePackageLoad=true
+ * </pre>
+ * or {@code -Dtest='ReleasePackageLoad*'} for the whole of the loads.
  */
+@EnabledIfSystemProperty(named = "score.releasePackageLoad", matches = "true")
 @Testcontainers(disabledWithoutDocker = true)
 class ReleasePackageLoadRepositoryDbTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
 
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
 

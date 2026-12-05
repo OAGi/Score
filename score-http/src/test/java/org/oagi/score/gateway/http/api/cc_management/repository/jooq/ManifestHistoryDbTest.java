@@ -21,7 +21,7 @@ import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqRe
 import org.oagi.score.gateway.http.common.model.ScoreRole;
 import org.oagi.score.gateway.http.common.model.ScoreUser;
 import org.oagi.score.gateway.http.common.repository.jooq.RepositoryFactory;
-import org.testcontainers.junit.jupiter.Container;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
 
@@ -42,8 +42,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers(disabledWithoutDocker = true)
 class ManifestHistoryDbTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
 
     private static final String SCHEMA = "manifest_history_test";
     private static final ScoreUser REQUESTER = new ScoreUser(

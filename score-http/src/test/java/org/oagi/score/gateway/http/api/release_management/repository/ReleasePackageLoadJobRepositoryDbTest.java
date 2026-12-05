@@ -6,7 +6,8 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.jooq.impl.DataSourceConnectionProvider;
-import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.oagi.score.gateway.http.api.account_management.model.UserId;
@@ -14,13 +15,12 @@ import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLo
 import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadJobId;
 import org.oagi.score.gateway.http.api.release_management.model.ReleasePackageLoadState;
 import org.oagi.score.gateway.http.api.release_management.repository.jooq.JooqReleasePackageLoadJobRepository;
-import org.springframework.core.io.ClassPathResource;
-import org.testcontainers.junit.jupiter.Container;
+import org.oagi.score.gateway.http.api.release_management.repository.flyway.FlywaySchemaMigrator;
+import org.oagi.score.gateway.http.common.SharedMariaDb;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mariadb.MariaDBContainer;
 
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,46 +34,50 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers(disabledWithoutDocker = true)
 class ReleasePackageLoadJobRepositoryDbTest {
 
-    @Container
-    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11.8").withUsername("root");
+    static final MariaDBContainer MARIADB = SharedMariaDb.get();
 
     private static final UserId OWNER = new UserId(BigInteger.valueOf(7));
 
-    private HikariDataSource pool;
-    private DSLContext dsl;
+    /** What Spring makes of spring.flyway.* of application.yml, as far as this test needs it (see FlywaySchemaMigratorSpringConfigTest). */
+    private static final org.flywaydb.core.api.configuration.Configuration APPLICATION_FLYWAY =
+            org.flywaydb.core.Flyway.configure().locations("classpath:db/migration").load().getConfiguration();
+
+    private static String schema;
+    private static HikariDataSource pool;
+    private static DSLContext dsl;
     private ReleasePackageLoadJobRepository jobs;
 
-    @BeforeEach
-    void table() throws Exception {
-        String schema = "jobs_" + System.nanoTime();
+    /** The schema is made by the migrations of the application, all of them, so that the table is what they make of it. */
+    @BeforeAll
+    static void migrate() throws Exception {
+        schema = "jobs_" + System.nanoTime();
         try (var con = java.sql.DriverManager.getConnection(MARIADB.getJdbcUrl(), "root", MARIADB.getPassword());
              var statement = con.createStatement()) {
             statement.execute("CREATE DATABASE `" + schema + "`");
         }
         HikariConfig config = new HikariConfig();
-        // The migration is several statements, which the driver is told it may be given at once.
-        config.setJdbcUrl(MARIADB.getJdbcUrl().replaceFirst("/test(\\?|$)", "/" + schema + "$1")
-                + (MARIADB.getJdbcUrl().contains("?") ? "&" : "?") + "allowMultiQueries=true");
+        config.setJdbcUrl(MARIADB.getJdbcUrl().replaceFirst("/test(\\?|$)", "/" + schema + "$1"));
         config.setUsername("root");
         config.setPassword(MARIADB.getPassword());
         config.setMaximumPoolSize(10);
         pool = new HikariDataSource(config);
         dsl = DSL.using(new DataSourceConnectionProvider(pool), SQLDialect.MARIADB);
-        // The table is the one the migration makes, as the migration says it.
-        String migration = new ClassPathResource("db/migration/V3_6_2__upgrade_from_3_6_1.sql")
-                .getContentAsString(StandardCharsets.UTF_8);
-        try (var con = pool.getConnection(); var statement = con.createStatement()) {
-            // The migration also drops leftovers of two other tables, which a schema made for this test does not have.
-            statement.execute("CREATE TABLE `log` (`log_id` BIGINT PRIMARY KEY)");
-            statement.execute("CREATE TABLE `xbt_manifest` (`xbt_manifest_id` BIGINT PRIMARY KEY)");
-            statement.execute(migration);
-        }
+        new FlywaySchemaMigrator(pool, APPLICATION_FLYWAY).migrate(schema, null);
+    }
+
+    @BeforeEach
+    void empty() {
+        dsl.execute("DELETE FROM release_package_load_job");
         jobs = new JooqReleasePackageLoadJobRepository(dsl, null, null);
     }
 
-    @AfterEach
-    void close() {
+    @AfterAll
+    static void drop() throws Exception {
         pool.close();
+        try (var con = java.sql.DriverManager.getConnection(MARIADB.getJdbcUrl(), "root", MARIADB.getPassword());
+             var statement = con.createStatement()) {
+            statement.execute("DROP DATABASE IF EXISTS `" + schema + "`");
+        }
     }
 
     private ReleasePackageLoadJobId start() {
