@@ -68,7 +68,7 @@
         <cglib.version>3.3.0</cglib.version>
         <aspectj.version>1.9.27</aspectj.version>
         <!-- lettuce/netty versions are managed by the Spring Boot 4 BOM (pins removed for #1750). -->
-        <redisson.version>4.8.0</redisson.version>
+        <redisson.version>4.9.0</redisson.version>
         <lombok.version>1.18.48</lombok.version>
         <mariadb-client.version>3.5.11</mariadb-client.version>
         <log4j.version>2.26.1</log4j.version>
@@ -87,7 +87,7 @@
         <snakeyaml.version>2.7</snakeyaml.version>
         <json-schema-validator.version>2.0.8</json-schema-validator.version>
         <saxon.version>10.9</saxon.version>
-        <xsom.version>4.0.9</xsom.version>
+        <xsom.version>4.0.10</xsom.version>
         <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
 
@@ -419,7 +419,7 @@
                     <dependency>
                         <groupId>org.apache.maven.reporting</groupId>
                         <artifactId>maven-reporting-impl</artifactId>
-                        <version>4.0.0</version>
+                        <version>4.1.0</version>
                     </dependency>
                     <dependency>
                         <groupId>org.apache.maven.reporting</groupId>
