@@ -14,7 +14,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -83,12 +83,12 @@
         <fastods.version>0.8.1</fastods.version>
         <poi.version>5.5.1</poi.version>
         <plantuml.version>1.2026.10</plantuml.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
         <snakeyaml.version>2.7</snakeyaml.version>
         <json-schema-validator.version>2.0.8</json-schema-validator.version>
         <saxon.version>10.9</saxon.version>
         <xsom.version>4.0.10</xsom.version>
-        <spring-ai.version>2.1.0</spring-ai.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
     </properties>
 
     <dependencies>
